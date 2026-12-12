@@ -52,6 +52,7 @@ jobs:
           node tests/home-plan-browser.mjs
           node tests/home-plan-room-explorer.mjs
           node tests/home-plan-object-interaction.mjs
+          CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-room-groups.mjs
       - name: Historical address adapter contracts
         run: node tests/history-address-adapter.mjs
       - name: Build and test HACS entrypoint

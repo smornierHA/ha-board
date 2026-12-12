@@ -12,7 +12,7 @@ import {exactGroup,roomGroupSummary} from './home-plan-room-groups.js';
 import './home-plan-room-editor.js';
 import './home-plan-pc-setup.js';
 
-export const VERSION = '0.17.0-rc.2';
+export const VERSION = '0.17.0-rc.3';
 const ENTITY = /^[a-z_]+\.[a-z0-9_]+$/;
 const BAD = new Set(['unknown', 'unavailable']);
 const ALERT_CLASSES = new Set(['smoke','gas','moisture','problem','tamper','battery','safety']);
@@ -71,6 +71,7 @@ export function validateConfig(config) {
       if(key==='cover_options'&&item.max_position!==undefined&&(!Number.isFinite(item.max_position)||item.max_position<1||item.max_position>100))throw Error('Limite de course invalide.');
       for(const [field,value] of Object.entries(item)) if(field.endsWith('_entity') && value && !validEntity(value)) throw Error(`Entité invalide : ${field}`);
       if(item.entity&&!validEntity(item.entity))throw Error('Équipement de repère invalide.');
+      if(key==='markers' && item.hide_when_unavailable!==undefined && typeof item.hide_when_unavailable!=='boolean')throw Error('Visibilité de repère invalide.');
       if(item.excluded_entities&&(!Array.isArray(item.excluded_entities)||item.excluded_entities.some(e=>!validEntity(e))))throw Error('Liste d’exclusions invalide.');
       if(item.climate_entities&&(!Array.isArray(item.climate_entities)||item.climate_entities.some(e=>!validEntity(e)||!e.startsWith('climate.'))))throw Error('Thermostats invalides.');
       for(const [key,domain] of [['light_group','light'],['cover_group','cover'],['opening_group','binary_sensor']])if(item[key]!==undefined&&item[key]!==''&&(!validEntity(item[key])||!item[key].startsWith(domain+'.')))throw Error('Groupe de pièce invalide.');
@@ -180,15 +181,46 @@ export class HomePlanCard extends LitElement {
   _rooms(){const overrides=new Map(this._config.rooms.map(r=>[r.id,r]));return (this._model?.rooms||[]).map(r=>({...r,...overrides.get(r.id)}));}
   _apertures(){const overrides=new Map(this._config.apertures.map(a=>[a.id,a]));return (this._model?.apertures||[]).map(a=>({...a,...overrides.get(a.id)}));}
   _markers(){const overrides=new Map(this._config.markers.map(a=>[a.id,a]));const base=(this._model?.markers||[]).map(a=>({...a,...overrides.get(a.id)}));const ids=new Set(base.map(m=>m.id));return [...base,...this._config.markers.filter(m=>!ids.has(m.id))];}
+  _lightMarkers = new Map();
+  _lightMarkerLabel(id) {
+    const marker = this._lightMarkers.get(id);
+    return [marker?.name || this._name(id),this._format(id),marker?.status].filter(Boolean).join(', ');
+  }
+  _prepareLightMarkers() {
+    // Keep unavailable lights and their status sources observed so they can reappear.
+    this._lightMarkers.clear();
+    for (const marker of this._markers()) {
+      if (!marker.entity?.startsWith('light.') || !(marker.status_entity || marker.hide_when_unavailable)) continue;
+      const light = this._state(marker.entity);
+      const status = marker.status_entity ? this._state(marker.status_entity) : null;
+      const available = known(light) && (!marker.status_entity || known(status));
+      this._lightMarkers.set(marker.entity, {
+        name: marker.name || this._name(marker.entity),
+        icon: ICON[marker.icon] || marker.icon,
+        status: available && status ? this._format(marker.status_entity) : '',
+        hidden: !this.editMode && marker.hide_when_unavailable && !available,
+      });
+    }
+  }
   _entities(r){
     if(this._roomEntityCache?.has(r.id))return this._roomEntityCache.get(r.id);
     const explicit=[...(r.entities||[]),...(r.favorite_entities||[]),...(r.climate_entities||[]),r.temperature_entity,r.light_entity,r.light_group,r.cover_group,r.opening_group,...Object.values(r.scene_entities||{}),...this._apertures().filter(a=>a.room===r.id).flatMap(a=>[a.cover_entity,a.opening_entity,a.command_entity]),...this._markers().filter(a=>a.room===r.id).map(a=>a.entity)];
     const reg=this._registry.entities,devices=this._registry.devices;
     if(r.auto_area&&r.area_id)for(const e of Object.values(reg)){if(e.disabled_by||e.hidden_by||e.entity_category||r.excluded_entities?.includes(e.entity_id))continue;const area=e.area_id||devices[e.device_id]?.area_id;if(area!==r.area_id)continue;const d=e.entity_id.split('.')[0];if(['light','cover','fan','climate','vacuum','media_player','sensor','binary_sensor','switch','select','number','button','scene','humidifier','water_heater','lock'].includes(d))explicit.push(e.entity_id);}
-    const ids=[...new Set(explicit.filter(validEntity).map(id=>mediaPolicy(id,this._config.media_options).entity||id))].filter(id=>!r.excluded_entities?.includes(id));ids.forEach(id=>this._observed.add(id));this._roomEntityCache?.set(r.id,ids);return ids;
+    const ids=[...new Set(explicit.filter(validEntity).map(id=>mediaPolicy(id,this._config.media_options).entity||id))]
+      .filter(id=>!r.excluded_entities?.includes(id) && !this._lightMarkers.get(id)?.hidden);
+    ids.forEach(id=>this._observed.add(id));this._roomEntityCache?.set(r.id,ids);return ids;
   }
   _leaves(ids,domain,excluded=[]){const result=new Set(),seen=new Set();const visit=id=>{if(seen.has(id)||excluded.includes(id)||!id.startsWith(domain+'.'))return;seen.add(id);const members=this._state(id)?.attributes?.entity_id;if(Array.isArray(members)&&members.length)members.forEach(visit);else result.add(id);};ids.forEach(visit);return [...result];}
-  _lights(r){return this._leaves(r.light_group?[r.light_group]:this._entities(r),'light',r.excluded_entities).filter(id=>{if(r.entities?.includes(id)||this._markers().some(m=>m.entity===id&&m.room===r.id))return true;const e=this._registry.entities[id],area=e?.area_id||this._registry.devices[e?.device_id]?.area_id;return !r.area_id||!area||area===r.area_id;});}
+  _lights(r){
+    return this._leaves(r.light_group?[r.light_group]:this._entities(r),'light',r.excluded_entities).filter(id=>{
+      // Check individual members after expanding the native group, before exactGroup().
+      if (this._lightMarkers.get(id)?.hidden) return false;
+      if(r.entities?.includes(id)||this._markers().some(m=>m.entity===id&&m.room===r.id))return true;
+      const e=this._registry.entities[id],area=e?.area_id||this._registry.devices[e?.device_id]?.area_id;
+      return !r.area_id||!area||area===r.area_id;
+    });
+  }
   _covers(r){return this._leaves(this._entities(r),'cover',r.excluded_entities);}
   _openings(r){return this._leaves([r.opening_group,...this._apertures().filter(a=>a.room===r.id&&a.opening_entity).map(a=>a.opening_entity),...Object.values(r.scene_entities||{}).filter(id=>id.startsWith('binary_sensor.')&&OPEN_CLASSES.has(this._state(id)?.attributes?.device_class))].filter(Boolean),'binary_sensor',r.excluded_entities);}
   _roomGroupEntity(r,kind){
@@ -274,6 +306,7 @@ export class HomePlanCard extends LitElement {
   _mapMarkers(rooms){
     const markers=this._markers(),groups=this._noticeGroups(),claimed=new Set(),result=[];
     for(const m of markers){
+      if (this._lightMarkers.get(m.entity)?.hidden) continue;
       const group=this._groupForMarker(m,groups);
       if(group&&!this.editMode&&claimed.has(group.key))continue;
       if(group)claimed.add(group.key);
@@ -376,9 +409,33 @@ export class HomePlanCard extends LitElement {
     return html`<div class="hpf-group" data-group=${domain} data-room-group=${domain==='light'?'lights':'covers'}><div class="hpf-group-caption"><strong>${label}</strong><span>${ids.length} ${domain==='light'?'lumières':'volets'}</span>${entity?html`<button class="hpf-group-info" data-group-info=${domain} aria-label=${'Détails du groupe '+label} @click=${()=>this._more(entity)}>${icon('settings')}</button>`:nothing}</div><div class=${'hpf-group-actions '+(domain==='light'?'two':'')}>${actions.map(([action,label,i])=>html`<button ?disabled=${entity&&this._busy.has(entity)||ids.every(id=>{const s=this._state(id);return !known(s)||this._busy.has(id);})} @click=${()=>this._groupAction(ids,entity,action)}>${icon(i)}${label}</button>`)}</div>${domain==='cover'?this._coverPresets(ids,entity):nothing}</div>`;
   }
   _opening(entity,name){const s=this._state(entity);return html`<div class=${'hpf-opening '+(s?.state==='on'?'is-open':'')}>${this._entityIcon(entity)}<span>${name||this._name(entity)}</span><strong>${known(s)?s.state==='on'?'Ouverte':'Fermée':s?.state==='unavailable'?'Indisponible':'État inconnu'}</strong></div>`;}
-  _light(id){const s=this._state(id);return html`<div class="hpf-light-control"><button class=${'hpf-device '+(s?.state==='on'?'is-lit':'')} data-light=${id} ?disabled=${!known(s)||this._busy.has(id)} aria-pressed=${s?.state==='on'} @click=${()=>this._send(id,s.state==='on'?'light.turn_off':'light.turn_on')}>${this._entityIcon(id)}<span><strong>${this._name(id)}</strong><small>${this._format(id)}</small></span></button><button class="hpf-light-info hpf-cover-info" data-light-info=${id} aria-label=${'Détails de '+this._name(id)} @click=${()=>this._more(id)}>${icon('settings')}</button></div>`;}
+  _light(id) {
+    const state = this._state(id);
+    const marker = this._lightMarkers.get(id);
+    const name = marker?.name || this._name(id);
+    return html`<div class="hpf-light-control">
+      <button class=${'hpf-device '+(state?.state==='on'?'is-lit':'')} data-light=${id}
+        ?disabled=${!known(state)||this._busy.has(id)} aria-pressed=${state?.state==='on'}
+        @click=${()=>this._send(id,state.state==='on'?'light.turn_off':'light.turn_on')}>
+        ${this._entityIcon(id,marker?.icon)}
+        <span><strong>${name}</strong><small>${this._format(id)}</small>
+          ${marker?.status ? html`<small class="hpf-light-status">${marker.status}</small>` : nothing}
+        </span>
+      </button>
+      <button class="hpf-light-info hpf-cover-info" data-light-info=${id}
+        aria-label=${'Détails de '+name} @click=${()=>this._more(id)}>${icon('settings')}</button>
+    </div>`;
+  }
   _mediaControl(id){const v=this._media(id),action=v.active?'turn_off':'turn_on',command=mediaCommand(id,action,e=>this._state(e),this._config.media_options);return html`<div class="hpf-media-control" data-media=${id}>${this._entityIcon(id)}<span><strong>${this._name(id)}</strong><small>${v.label}</small></span><button data-media-power=${id} ?disabled=${!command||this._busy.has(command.entity)} @click=${()=>this._send(id,'media_player.'+action)} aria-label=${(v.active?v.policy.off_service?'Passer en mode Art : ':'Éteindre : ':'Allumer : ')+this._name(id)}>${icon('mdi:power')}${v.active?v.policy.off_service?'Mode Art':'Éteindre':'Allumer'}</button><button class="hpf-cover-info" aria-label=${'Détails de '+this._name(id)} @click=${()=>this._more(v.policy.command_entity||id)}>${icon('settings')}</button></div>`;}
-  _equipment(id){return id.startsWith('media_player.')?this._mediaControl(id):html`<button class="hpf-more" data-equipment=${id} @click=${()=>this._more(id)}>${this._entityIcon(id)}<span>${this._name(id)}</span><span>${this._format(id)}</span></button>`;}
+  _equipment(id) {
+    if (id.startsWith('media_player.')) return this._mediaControl(id);
+    const marker = this._lightMarkers.get(id);
+    if (marker?.hidden) return nothing;
+    return html`<button class="hpf-more" data-equipment=${id} @click=${()=>this._more(id)}>
+      ${this._entityIcon(id,marker?.icon)}<span>${marker?.name || this._name(id)}</span>
+      <span>${this._format(id)}${marker?.status ? html`<br>${marker.status}` : nothing}</span>
+    </button>`;
+  }
   _equipmentGroups(r){
     const groups=new Map();
     for(const id of this._entities(r)){
@@ -429,6 +486,7 @@ export class HomePlanCard extends LitElement {
   _sceneSignals(r){return Object.fromEntries(Object.entries(r.scene_entities||{}).map(([key,id])=>{if(id.startsWith('media_player.')){const v=this._media(id);return [key,v.art?{...v.state,state:'off'}:v.state];}return [key,this._state(id)];}));}
   _sceneControl(r){
     const key=this._activeHotspot,id=r.scene_entities?.[key];if(!key)return nothing;if(!id)return html`<section class="hpf-scene-control"><strong>${this._roomScene?.hotspots.find(h=>h.key===key)?.label||'Composant'}</strong><p>Associer un équipement dans Modifier la carte → Pièce 2D / 3D.</p></section>`;
+    if (this._lightMarkers.get(id)?.hidden) return nothing;
     const s=this._state(id),domain=id.split('.')[0],label=this._roomScene?.hotspots.find(h=>h.key===key)?.label||this._name(id);
     return html`<section class="hpf-scene-control" aria-label=${label} data-focused-equipment=${key}><div class="hpf-scene-control-title"><strong>${label}</strong><button aria-label="Fermer la commande sélectionnée" @click=${()=>this._activeHotspot=null}>${icon('x')}</button></div>
       ${domain==='light'?html`${this._light(id)}${known(s)&&s.attributes?.supported_color_modes?.some(m=>!['onoff','unknown'].includes(m))?html`<label class="hpf-brightness">Luminosité<output>${s.state==='on'&&Number.isFinite(s.attributes.brightness)?Math.round(s.attributes.brightness/255*100)+' %':'Éteint'}</output><input type="range" min="1" max="100" .value=${String(Math.round((s.attributes.brightness||128)/255*100))} aria-label=${'Luminosité '+label} ?disabled=${this._busy.has(id)} @change=${e=>this._send(id,'light.turn_on',{brightness_pct:Number(e.target.value)})}></label>`:nothing}<button class="hpf-more" @click=${()=>this._more(id)}>${icon('settings')}Couleurs et détails${icon('chevron-right')}</button>`:domain==='cover'?this._cover(id):domain==='climate'?this._thermostat(id):domain==='binary_sensor'?this._opening(id):domain==='device_tracker'?html`<p class="hpf-sheet-sub">${known(s)?s.state==='home'?'Équipement détecté sur le réseau':'Équipement non détecté sur le réseau':'Détection réseau indisponible'}</p>${this._equipment(id)}`:domain==='media_player'?this._mediaControl(id):this._equipment(id)}
@@ -437,7 +495,7 @@ export class HomePlanCard extends LitElement {
   _roomPlan(r){const margin=10,box=[r.x-margin,r.y-margin,r.w+margin*2,r.h+margin*2];return html`<div class="hpf-room-flat"><svg viewBox=${box.join(' ')} role="img" aria-label=${'Plan de '+r.name}>${svg`<defs><clipPath id="room-crop"><path d=${r.path}/></clipPath></defs><path class="hpf-room-floor" d=${r.path}/><g clip-path="url(#room-crop)">${unsafeSVG(this._model.artwork)}</g><path class="hpf-room-outline" d=${r.path}/>`}</svg><span>${r.name} · vue du plan</span></div>`;}
   _sceneEquipment(r){
     const category=id=>({light:0,media_player:1,device_tracker:1,cover:2,binary_sensor:2}[id?.split('.')[0]]??3);
-    const items=this._roomScene.hotspots.filter(h=>r.scene_entities?.[h.key]).sort((a,b)=>category(r.scene_entities[a.key])-category(r.scene_entities[b.key])||(a.label||this._name(r.scene_entities[a.key])).localeCompare(b.label||this._name(r.scene_entities[b.key]),'fr'));
+    const items=this._roomScene.hotspots.filter(h=>r.scene_entities?.[h.key] && !this._lightMarkers.get(r.scene_entities[h.key])?.hidden).sort((a,b)=>category(r.scene_entities[a.key])-category(r.scene_entities[b.key])||(a.label||this._name(r.scene_entities[a.key])).localeCompare(b.label||this._name(r.scene_entities[b.key]),'fr'));
     return html`<div class="hpf-scene-equipment" role="group" aria-label="Équipements représentés">${items.map(h=>html`<button data-scene-equipment=${h.key} aria-pressed=${this._activeHotspot===h.key} @click=${()=>this._activeHotspot=h.key}>${icon(h.icon)}<span>${h.label||this._name(r.scene_entities[h.key])}</span></button>`)}</div>`;
   }
   _cyclePreview(rooms,delta){const candidates=rooms.filter(r=>this._photo(r));if(!candidates.length)return;const current=candidates.findIndex(r=>r.id===(this._previewRoom||this._model.preview?.room));this._previewRoom=candidates[((current<0?0:current)+delta+candidates.length)%candidates.length].id;}
@@ -474,7 +532,7 @@ export class HomePlanCard extends LitElement {
       ${repeat(rooms,r=>r.id,r=>{const [x,y,w,h]=[r.x,r.y,r.w,r.h],l=r.label||[x+w/2,y+h/2],temp=this._temperature(r),opens=this._openings(r).some(id=>this._state(id)?.state==='on'),problems=this._problems(r);return html`<button class=${`hpf-zone ${opens?'has-opening':''} ${this._matches(r)?'':'is-muted'}`} style=${`left:${pct(x,0)}%;top:${pct(y,1)}%;width:${w/b[2]*100}%;height:${h/b[3]*100}%;clip-path:url(#hpf-room-${this._instance}-${rooms.indexOf(r)})`} aria-label=${r.name+', '+this._status(r)} aria-pressed=${r.id===this._selected} @pointerenter=${e=>{if(e.pointerType==='mouse'&&this._photo(r))this._previewRoom=r.id;}} @focus=${()=>{if(this._photo(r))this._previewRoom=r.id;}} @click=${e=>this._select(r,e.currentTarget)}><span class="hpf-room-name" ?hidden=${r.hide_label} style=${`left:${(l[0]-x)/w*100}%;top:${(l[1]-y)/h*100}%`}><strong><span class="hpf-name-full">${r.short||r.name}</span><span class="hpf-name-micro">${r.micro||r.short||r.name}</span>${opens||problems.length?html`<span class=${'hpf-room-alert '+(problems.length?'hpf-problem':'')}>!</span>`:nothing}</strong>${temp?this._climateMapReading(r):this._lights(r).some(id=>this._state(id)?.state==='on')?html`<span class="hpf-dot"></span>`:nothing}</span></button>`;})}
       <svg class="hpf-aperture-layer" viewBox=${b.join(' ')} aria-hidden="true">${apertures.map(a=>{const s=a.segment;if(!s||s.length!==4)return nothing;const p=`M${s[0]} ${s[1]}L${s[2]} ${s[3]}`,o=this._state(a.opening_entity),c=this._state(a.cover_entity),pos=this._coverValue(a.cover_entity),vertical=s[0]===s[2],shift=Number.isFinite(a.shutter_offset)?Math.max(-40,Math.min(40,a.shutter_offset)):(vertical?-12:12),parallel=`M${s[0]+(vertical?shift:0)} ${s[1]+(vertical?0:shift)}L${s[2]+(vertical?shift:0)} ${s[3]+(vertical?0:shift)}`;return svg`${o?.state==='on'?svg`<path class="aperture-halo" d=${p}/>`:nothing}<path class=${'aperture-line '+(o?.state==='on'?'is-open':'')} d=${p} data-map-aperture=${a.cover_entity||a.command_entity||a.opening_entity?a.id:nothing} @click=${e=>this._aperture(a,this.renderRoot.querySelector(`[data-aperture="${CSS.escape(a.id)}"]`))}/>${a.leaf?svg`${a.show_swing===false?nothing:svg`<path class=${'aperture-swing '+(o?.state==='on'?'is-open':'')} d=${`M${s[2]} ${s[3]}Q${a.leaf[2]} ${s[3]} ${a.leaf[2]} ${a.leaf[3]}`}/>`}<path class=${'aperture-leaf '+(o?.state==='on'?'is-open':'')} d=${o?.state==='on'?`M${a.leaf[0]} ${a.leaf[1]}L${a.leaf[2]} ${a.leaf[3]}`:p}/>`:nothing}${a.cover_entity?svg`<path class="shutter-track" d=${parallel}/>${pos!==null?svg`<path class="shutter-fill" d=${parallel} pathLength="100" stroke-dasharray=${`${100-pos} 100`}/>`:nothing}${this._mode==='covers'&&a.control?svg`<path class="aperture-leader" d=${`M${(s[0]+s[2])/2} ${(s[1]+s[3])/2}L${a.control[0]} ${a.control[1]}`}/>`:nothing}`:nothing}`;})}</svg>
       ${apertures.filter(a=>a.cover_entity||a.command_entity||a.opening_entity).map(a=>{const p=a.control||[(a.segment[0]+a.segment[2])/2,(a.segment[1]+a.segment[3])/2],o=this._state(a.opening_entity),c=this._state(a.cover_entity),r=rooms.find(r=>r.id===a.room);return html`<button data-aperture=${a.id} class=${`hpf-aperture ${a.cover_entity?'has-cover':''} ${this._mode==='covers'?'show-value':''} ${o?.state==='on'?'is-open':''} ${r&&this._matches(r)?'':'is-muted'}`} style=${pointStyle(p)} aria-label=${a.name+(a.cover_entity?', '+this._coverLabel(a.cover_entity):'')} @pointerdown=${e=>this._dragStart(e,'aperture',a)} @pointermove=${this._dragMove} @pointerup=${e=>this._dragEnd(e)} @pointercancel=${e=>this._dragEnd(e,true)} @keydown=${e=>this._editKey(e,'aperture',a)} @click=${e=>this._aperture(a,e.currentTarget)} data-edit-selected=${this._editSelection==='aperture:'+a.id}><span class="hpf-aperture-mark">${icon(a.cover_entity?'blinds':o?.state==='off'?'door-closed':'door-open')}${a.cover_entity?html`<span>${this._coverValue(a.cover_entity)===0?'Fermé':this._coverValue(a.cover_entity)===100?'Ouvert':this._coverValue(a.cover_entity)!==null?this._coverValue(a.cover_entity)+' %':'?'}</span>`:nothing}</span></button>`;})}
-      ${markers.filter(m=>this._markerVisible(m)).map(m=>{const state=this._state(m.entity),light=m.entity.startsWith('light.'),group=m.noticeGroup,level=group?.level,alert=level==='priority';return html`<button data-marker=${m.id} data-equipment-notice=${group?.key||nothing} data-edit-selected=${this._editSelection==='marker:'+m.id} class=${'hpf-room-marker '+(this._markerMuted(m)?'is-muted ':'')+(alert?'is-alert ':'')+(group?'hpf-equipment-notice '+level+' ':'')+(m.anchored?'hpf-notice-anchor ':'')+(group?.critical?'is-critical ':'')+(light?'is-light ':'')+(light&&state?.state==='on'?'is-on':'')} style=${pointStyle(m.point)} aria-label=${group?`${m.name||group.label}, ${group.notices.length} signalement${group.notices.length>1?'s':''} : ${group.notices.map(n=>n.details.join(', ')).join('; ')}`:this._name(m.entity)+', '+this._format(m.entity)} @pointerdown=${e=>this._dragStart(e,'marker',m)} @pointermove=${this._dragMove} @pointerup=${e=>this._dragEnd(e)} @pointercancel=${e=>this._dragEnd(e,true)} @keydown=${e=>this._editKey(e,'marker',m)} @click=${e=>group&&!this.editMode?this._openEquipmentNotices({...group,label:m.name||group.label},e.currentTarget):this._markerTap(m)}>${this._entityIcon(m.equipmentEntity||m.entity,m.icon&&m.icon!=='smoke'?ICON[m.icon]||m.icon:undefined)}${group?html`<span class="hpf-notice-count" aria-hidden="true">${group.notices.length}</span>`:nothing}</button>`;})}
+      ${markers.filter(m=>this._markerVisible(m)).map(m=>{const state=this._state(m.entity),light=m.entity.startsWith('light.'),group=m.noticeGroup,level=group?.level,alert=level==='priority';return html`<button data-marker=${m.id} data-equipment-notice=${group?.key||nothing} data-edit-selected=${this._editSelection==='marker:'+m.id} class=${'hpf-room-marker '+(this._markerMuted(m)?'is-muted ':'')+(alert?'is-alert ':'')+(group?'hpf-equipment-notice '+level+' ':'')+(m.anchored?'hpf-notice-anchor ':'')+(group?.critical?'is-critical ':'')+(light?'is-light ':'')+(light&&state?.state==='on'?'is-on':'')} style=${pointStyle(m.point)} aria-label=${group?`${m.name||group.label}, ${group.notices.length} signalement${group.notices.length>1?'s':''} : ${group.notices.map(n=>n.details.join(', ')).join('; ')}`:this._lightMarkerLabel(m.entity)} @pointerdown=${e=>this._dragStart(e,'marker',m)} @pointermove=${this._dragMove} @pointerup=${e=>this._dragEnd(e)} @pointercancel=${e=>this._dragEnd(e,true)} @keydown=${e=>this._editKey(e,'marker',m)} @click=${e=>group&&!this.editMode?this._openEquipmentNotices({...group,label:m.name||group.label},e.currentTarget):this._markerTap(m)}>${this._entityIcon(m.equipmentEntity||m.entity,m.icon&&m.icon!=='smoke'?ICON[m.icon]||m.icon:undefined)}${group?html`<span class="hpf-notice-count" aria-hidden="true">${group.notices.length}</span>`:nothing}</button>`;})}
 
     </div>
       ${!this.editMode&&selected&&this._model.preview?html`<div class="hpf-photo-shortcut hpf-scene-entry" style=${`left:${pct(this._model.preview.x,0)}%;top:${pct(this._model.preview.y,1)}%;width:${this._model.preview.w/b[2]*100}%;height:${this._model.preview.h/b[3]*100}%`}><button class="hpf-preview-image" data-preview-open @click=${e=>this._select(selected,e.currentTarget)} aria-label=${'Explorer '+selected.name}><img src=${this._photo(selected)} alt=""><span class="hpf-entry-label">Explorer la pièce ${icon('mdi:arrow-expand-all')}</span></button><div class="hpf-preview-navigation">${previews.length>1?html`<button data-preview-prev aria-label="Pièce précédente" @click=${()=>this._cyclePreview(rooms,-1)}>‹</button>`:nothing}<button data-preview-name @click=${e=>this._select(selected,e.currentTarget)} aria-label=${'Explorer '+selected.name}>${selected.short||selected.name}</button>${previews.length>1?html`<button data-preview-next aria-label="Pièce suivante" @click=${()=>this._cyclePreview(rooms,1)}>›</button>`:nothing}</div></div>`:nothing}
@@ -484,6 +542,7 @@ export class HomePlanCard extends LitElement {
 
   render(){
     this._observed=new Set();this._roomEntityCache=new Map();this._noticeCache=null;if(!this._model)return html`<ha-card><section class="hpf-home">${this._levelSelector()}<div class="hpf-empty" role="status">${this._error||'Chargement du plan…'}</div></section></ha-card>`;
+    this._prepareLightMarkers();
     const rooms=this._rooms(),lights=[...new Set(rooms.flatMap(r=>this._lights(r)))].filter(id=>this._state(id)?.state==='on'),openingIds=[...new Set(rooms.flatMap(r=>this._openings(r)))],open=openingIds.filter(id=>this._state(id)?.state==='on'),unknown=openingIds.filter(id=>!known(this._state(id))),problems=[...new Set(rooms.flatMap(r=>this._problems(r)))];
     if(this.editMode)return html`<ha-card><section class="hpf-home hpf-placement">${this._map(rooms)}<div class="hpf-placement-caption">Glisser un repère · flèches du clavier pour ajuster</div></section></ha-card>`;
     if(this._isRoomWorkspace())return this._roomWorkspace(rooms);
@@ -547,7 +606,14 @@ export class HomePlanCardEditor extends LitElement {
       <home-plan-card ?hidden=${this._editorTab==='scene'&&!!(r?.scene_url||r?.scene)} .editorConfig=${this._config} .hass=${this.hass} .editMode=${true} @plan-model-loaded=${e=>{e.stopPropagation();this._baseModel=e.detail.model;}} @plan-item-selected=${this._picked} @plan-position-changed=${this._position}></home-plan-card>
       ${r?html`<div class="row"><button @click=${()=>this._newMarker()}>Ajouter un repère</button><button @click=${this._placeLights}>Placer les lumières</button></div>
         <label>Repère<select .value=${this._marker} @change=${e=>{this._marker=e.target.value;this._apertureId='';}}><option value="">Choisir sur le plan</option>${this._allMarkers().filter(m=>m.room===r.id).map(m=>html`<option value=${m.id}>${m.name||m.entity||m.id}</option>`)}</select></label>
-        ${m?html`${form(m,[{name:'name',selector:{text:{}}},{name:'entity',selector:{entity:{}}},{name:'icon',selector:{icon:{}}},{name:'notification_only',selector:{boolean:{}}}],{name:'Libellé',entity:'Équipement',icon:'Icône personnalisée (facultative)',notification_only:'Afficher seulement si un signalement est actif'},value=>this._markerChange(value))}<div class="row"><label>Position X<input type="number" .value=${String(m.point?.[0]??0)} @change=${e=>this._markerChange({point:[Number(e.target.value),m.point?.[1]||0]})}></label><label>Position Y<input type="number" .value=${String(m.point?.[1]??0)} @change=${e=>this._markerChange({point:[m.point?.[0]||0,Number(e.target.value)]})}></label></div><button @click=${()=>{this._change({markers:this._config.markers.filter(x=>x.id!==m.id),...(this._baseModel?.markers?.some(x=>x.id===m.id)?{markers:[...this._config.markers.filter(x=>x.id!==m.id),{...m,entity:null}]}:{})});this._marker='';}}>Retirer ce repère</button>`:nothing}
+        ${m?html`${form(m,[{name:'name',selector:{text:{}}},{name:'entity',selector:{entity:{}}},{name:'icon',selector:{icon:{}}},{name:'notification_only',selector:{boolean:{}}},
+          ...(m.entity?.startsWith('light.') ? [
+            {name:'status_entity',selector:{entity:{}}},
+            {name:'hide_when_unavailable',selector:{boolean:{}}},
+          ] : [])],{name:'Libellé',entity:'Équipement',icon:'Icône personnalisée (facultative)',notification_only:'Afficher seulement si un signalement est actif',
+          status_entity:'Entité de suivi (facultative)',
+          hide_when_unavailable:'Masquer si la lumière ou le suivi est indisponible',
+        },value=>this._markerChange(m.status_entity && !value.status_entity ? {...value,status_entity:null} : value))}<div class="row"><label>Position X<input type="number" .value=${String(m.point?.[0]??0)} @change=${e=>this._markerChange({point:[Number(e.target.value),m.point?.[1]||0]})}></label><label>Position Y<input type="number" .value=${String(m.point?.[1]??0)} @change=${e=>this._markerChange({point:[m.point?.[0]||0,Number(e.target.value)]})}></label></div><button @click=${()=>{this._change({markers:this._config.markers.filter(x=>x.id!==m.id),...(this._baseModel?.markers?.some(x=>x.id===m.id)?{markers:[...this._config.markers.filter(x=>x.id!==m.id),{...m,entity:null}]}:{})});this._marker='';}}>Retirer ce repère</button>`:nothing}
         <details><summary>Équipements et zone de la pièce</summary>${form(r,[{name:'name',selector:{text:{}}},{name:'area_id',selector:{area:{}}},{name:'auto_area',selector:{boolean:{}}},{name:'entities',selector:{entity:{multiple:true}}},{name:'favorite_entities',selector:{entity:{multiple:true}}},{name:'excluded_entities',selector:{entity:{multiple:true}}},{name:'temperature_entity',selector:{entity:{filter:{domain:['sensor','climate']}}}},{name:'temperature_attribute',selector:{select:{options:[{value:'',label:'État du capteur'},{value:'current_temperature',label:'Température ambiante du chauffage'}]}}},{name:'climate_entities',selector:{entity:{multiple:true,filter:{domain:'climate'}}}},{name:'light_entity',selector:{entity:{filter:{domain:'light'}}}},{name:'light_group',selector:{entity:{filter:{domain:'light'}}}},{name:'cover_group',selector:{entity:{filter:{domain:'cover'}}}},{name:'opening_group',selector:{entity:{filter:{domain:'binary_sensor'}}}}],{name:'Nom de la pièce',area_id:'Zone Home Assistant',auto_area:'Suivre les équipements de cette zone',entities:'Équipements ajoutés à cette pièce',favorite_entities:'Accès rapides dans la fiche',excluded_entities:'Équipements automatiques à masquer',temperature_entity:'Température ambiante (facultative)',temperature_attribute:'Valeur à afficher',climate_entities:'Thermostats ajoutés (facultatif)',light_entity:'Éclairage principal',light_group:'Groupe natif des lumières',cover_group:'Groupe natif des volets',opening_group:'Groupe natif des fenêtres'},value=>this._roomChange(value))}<p>La température ambiante est explicitement choisie. Les mesures du four, du réfrigérateur et autres appareils restent dans leurs fiches.</p></details>
         <details ?open=${!!a}><summary>Fenêtres et portes</summary><label>Ouverture<select .value=${this._apertureId||''} @change=${e=>{this._apertureId=e.target.value;this._marker='';}}><option value="">Choisir une ouverture</option>${this._allApertures().filter(a=>a.room===r.id).map(a=>html`<option value=${a.id}>${a.name||a.id}</option>`)}</select></label>${a?html`${form(a,[{name:'opening_entity',selector:{entity:{filter:{domain:'binary_sensor'}}}},{name:'cover_entity',selector:{entity:{filter:{domain:'cover'}}}},{name:'command_entity',selector:{entity:{filter:{domain:'switch'}}}}],{opening_entity:'Contact physique',cover_entity:'Volet associé',command_entity:'Commande motorisée'},value=>this._apertureChange(a.id,value))}<div class="row">${[0,1].map((i)=>html`<label>${i?'Position Y':'Position X'}<input type="number" .value=${String(a.control?.[i]??0)} @change=${e=>{const p=copy(a.control||[0,0]);p[i]=Number(e.target.value);this._apertureChange(a.id,{control:p});}}></label>`)}</div>`:nothing}</details>
         <details><summary>Course et type d’un volet / écran</summary>${form({entity:cover},[{name:'entity',selector:{entity:{filter:{domain:'cover'}}}}],{entity:'Volet ou écran'},value=>this._coverEdit=value.entity)}${cover?form(policy,[{name:'kind',selector:{select:{options:[{value:'shutter',label:'Volet'},{value:'screen',label:'Écran de projection'}]}}},{name:'max_position',selector:{number:{min:1,max:100,mode:'box',unit_of_measurement:'%'}}},{name:'invert_position',selector:{boolean:{}}}],{kind:'Type',max_position:'Course maximale depuis cette carte',invert_position:'Inverser le sens de la position'},value=>this._change({cover_options:[...this._config.cover_options.filter(p=>p.entity!==cover),{...policy,...value}]})):nothing}<p>Les écrans sont exclus des commandes de volets groupées. La limite s’applique aux commandes de cette carte.</p></details>
