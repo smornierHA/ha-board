@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-12",
+  "candidate_version": "0.17.0-rc.3",
+  "base_commit": "5867d79dba3029b2e20d2a1a3121273c4ae98034",
+  "bundle_sha256": "c81d1b51129ce0659ec8d801ee931ab1e12740d5ad7d238fe89319b857e1c8ba",
+  "tests": {
+    "local_plan_suites_passed": 13,
+    "focused_regression": "tests/home-plan-room-groups.mjs",
+    "focused_exit": 0,
+    "synthetic_cases": [
+      "status changes without focus loss",
+      "missing or unavailable status and light",
+      "return to service",
+      "group target exclusion",
+      "editor",
+      "four viewport widths"
+    ]
+  },
+  "installation": {
+    "new_versioned_resource": true,
+    "other_resources_preserved": 42,
+    "previous_file_retained": true,
+    "identical_bundle_readback": true,
+    "matched_planned_dashboard_after_restart": true
+  },
+  "private_qa": {
+    "verified_in_browser": [
+      "marker position against requested reference",
+      "room command with light on and off",
+      "status refresh without navigation",
+      "time controls visible and editable"
+    ],
+    "excluded": [
+      "physical disconnection",
+      "future scheduled switching",
+      "native mobile app"
+    ]
+  },
+  "delivery": {
+    "standalone_candidate": true,
+    "merged": false,
+    "hacs_release": false
+  }
+}

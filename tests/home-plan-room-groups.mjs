@@ -61,5 +61,72 @@ try{
  await c.locator('.hpf-cover[data-entity="cover.a"] [data-cover-preset="25"]').click();
  assert.deepEqual(await page.evaluate(()=>calls.at(-1)),['cover','set_cover_position',{position:75},{entity_id:'cover.a'}]);
  for(const width of [320,390,736,1100]){await page.setViewportSize({width,height:1050});await page.evaluate(()=>card.updateComplete);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);const sizes=await c.locator('[data-room-summary]').evaluateAll(es=>es.map(e=>({w:e.offsetWidth,h:e.offsetHeight})));assert.ok(sizes.every(s=>s.w>60&&s.h>=44));}
- assert.deepEqual(errors,[]);console.log('Room groups: exact native targets, counters, unknown states, excluded member safety, cogs, opening presets, screen inversion and four responsive widths passed.');
+ // A scheduled light uses the HA sensor for its next event, including while hidden.
+ await page.evaluate(async config=>{
+   delete config.room_only;delete config.start_room;
+   config.markers=[{id:'seasonal',entity:'light.b',name:'Guirlande',icon:'mdi:string-lights',room:'room',point:[25,30],
+     status_entity:'sensor.next_event',hide_when_unavailable:true}];
+   card.setConfig(config);await card.updateComplete;
+ },config);
+ const marker=c.locator('[data-marker="seasonal"]'),light=c.locator('[data-light="light.b"]');
+ const publish=changes=>page.evaluate(async changes=>{
+   const states={...card.hass.states};
+   for(const [id,value] of Object.entries(changes)){
+     if(value===null)delete states[id];
+     else states[id]={...states[id],entity_id:id,attributes:states[id]?.attributes||{},state:value};
+   }
+   card.hass={...card.hass,states};await card.updateComplete;
+ },changes);
+ assert.equal(await marker.count(),0,'missing status hides the marker');
+ await publish({'sensor.next_event':'Allumage dans 2 h 15'});
+ assert.match(await marker.getAttribute('aria-label'),/Guirlande.*Allumage dans 2 h 15/);
+ await marker.click();
+ assert.deepEqual(await page.evaluate(()=>calls.at(-1)),['light','turn_on',{}, {entity_id:'light.b'}]);
+ await c.locator('.hpf-zone').click();
+ assert.match(await light.textContent(),/Guirlande.*Allumage dans 2 h 15/s);
+ assert.equal(await light.locator('ha-state-icon').evaluate(el=>el.icon),'mdi:string-lights');
+ await light.evaluate(el=>{window.initialLight=el;el.focus();});
+ await publish({'sensor.next_event':'Allumage dans 2 h 14'});
+ assert.equal(await light.locator('.hpf-light-status').textContent(),'Allumage dans 2 h 14');
+ assert.equal(await light.evaluate(el=>el===initialLight&&el.getRootNode().activeElement===el),true,'sensor update preserves the focused light button');
+ await publish({'light.b':'on','sensor.next_event':'Extinction dans 1 h 05'});
+ assert.equal(await light.getAttribute('aria-pressed'),'true');
+ assert.equal(await light.locator('.hpf-light-status').textContent(),'Extinction dans 1 h 05');
+ for(const width of [320,390,1100]){
+   await page.setViewportSize({width,height:1050});
+   assert.equal(await light.evaluate(el=>el.scrollWidth>el.clientWidth||el.scrollHeight>el.clientHeight),false);
+ }
+ await c.getByRole('button',{name:'Équipements',exact:true}).click();
+ assert.match(await c.locator('[data-equipment="light.b"]').textContent(),/Guirlande.*Extinction dans 1 h 05/s);
+ await c.getByRole('button',{name:'Commandes',exact:true}).click();
+ for(const id of ['light.b','sensor.next_event']){
+   for(const value of ['unknown','unavailable',null]){
+     await publish({[id]:value});
+     assert.equal(await light.count(),0);
+     assert.equal(await page.evaluate(()=>card._roomGroupEntity(card._rooms()[0],'lights')),'light.a','native group cannot include hidden members');
+     await publish({[id]:id==='light.b'?'on':'Extinction dans 1 h 04'});
+     assert.equal(await light.count(),1);
+   }
+ }
+ await publish({'sensor.next_event':'unavailable'});
+ await c.locator('[data-group=light]').getByRole('button',{name:'Tout allumer',exact:true}).click();
+ assert.deepEqual(await page.evaluate(()=>calls.at(-1)),['light','turn_on',{}, {entity_id:'light.a'}]);
+ await page.evaluate(async()=>{
+   if(!customElements.get('ha-form'))customElements.define('ha-form',class extends HTMLElement{});
+   const editor=customElements.get('home-plan-card').getConfigElement();
+   editor.hass=card.hass;editor.setConfig(card._rootConfig);editor._room='room';editor._marker='seasonal';
+   document.querySelector('main').append(editor);await editor.updateComplete;
+ });
+ const editor=page.locator('home-plan-card-editor');
+ await editor.locator('[data-marker="seasonal"]').waitFor({state:'attached',timeout:3000});
+ assert.deepEqual(await editor.locator('ha-form').evaluateAll(forms=>forms.find(f=>f.data?.id==='seasonal')?.schema.map(s=>s.name).slice(-2)),['status_entity','hide_when_unavailable']);
+ const edited=await editor.evaluate(el=>{
+   const form=[...el.shadowRoot.querySelectorAll('ha-form')].find(f=>f.data?.id==='seasonal');
+   const value={...form.data,hide_when_unavailable:false};delete value.status_entity;
+   form.dispatchEvent(new CustomEvent('value-changed',{detail:{value}}));
+   return el._rootConfig.markers[0];
+ });
+ assert.equal(edited.status_entity,null,'the editor can clear the optional status source');
+ assert.deepEqual([edited.hide_when_unavailable,edited.point],[false,[25,30]]);
+ assert.deepEqual(errors,[]);console.log('Room groups: exact native targets, counters, unknown states, excluded member safety, cogs, opening presets, screen inversion, four responsive widths, scheduled light visibility, status and editor passed.');
 }finally{await browser.close();await new Promise(r=>server.close(r));}

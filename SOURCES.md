@@ -1,3 +1,7 @@
+## Plan — suivi des lumières du 12 décembre 2026
+
+La version **0.17.0-rc.3** lit les états fournis par `hass.states`. Les horaires et les associations réelles restent dans la configuration privée. L’exemple de `docs/HOME-PLAN.md` et les cas de `tests/home-plan-room-groups.mjs` sont fictifs.
+
 ## Plan — objets directs, médias et comptes PC du 31 octobre 2026
 
 Le candidat autonome **0.16.0-rc.1** remplace les filtres et le rail caché par une grille directe de tous les objets associés. Les cartes personnelles démarrent en 3D dans des sections de deux colonnes, placées avant les autres blocs pour leurs utilisateurs. Un assistant administrateur temporaire prépare les comptes dédiés : la création et l’association attendent la saisie explicite des mots de passe dans Home Assistant. Aucun compte réel ni mot de passe n’est créé automatiquement. Le renderer prend en charge les fonds de bibliothèque et les cases réservées ; modèle, illustration et quatre photos privées sont raccordés sans données domestiques dans Git. Installé : neuf fichiers relus à l’identique, delta natif exact et 43 autres ressources conservées. Les comptes attendent toujours les mots de passe ; aucune création réelle ni recette iOS n’est revendiquée. Preuve : `evidence/home-plan-room-setup-2026-10-31.json`.

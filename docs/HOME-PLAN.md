@@ -1,3 +1,23 @@
+## Repères lumineux avec suivi — 0.17.0-rc.3
+
+Dans l’éditeur, choisissez un repère associé à une entité `light`. **Entité de suivi** ajoute son état sous celui de la lumière dans la fiche de la pièce, dans les onglets **Commandes** et **Équipements**. Le nom et l’icône du repère identifient la lumière. Pour un compte à rebours, le capteur Home Assistant fournit un texte tel que « Allumage dans 35 min » ou « Extinction dans 1 h 05 ». La carte suit les changements du capteur sans créer de minuterie ni recalculer les horaires.
+
+```yaml
+markers:
+  - id: guirlande
+    room: piece_test
+    point: [25, 30]
+    entity: light.guirlande
+    name: Guirlande
+    icon: mdi:string-lights
+    status_entity: sensor.prochain_evenement
+    hide_when_unavailable: true
+```
+
+Les deux options sont facultatives. Si `hide_when_unavailable` vaut `true`, une lumière absente, `unknown` ou `unavailable` disparaît du plan, de la fiche et des commandes groupées de la carte. La même règle s’applique à `status_entity` quand il est renseigné. Le repère reste modifiable dans l’éditeur et revient dès que les états sont connus. Par défaut, la lumière reste affichée et seul le suivi indisponible est omis.
+
+Si la pièce définit un `light_group`, la lumière doit en faire partie pour figurer dans **Commandes**. Le compte à rebours et le calendrier restent gérés dans Home Assistant.
+
 ## Plan — objets directs, médias et comptes PC du 31 octobre 2026
 
 Le candidat autonome **0.16.0-rc.1** remplace les filtres et le rail caché par une grille directe de tous les objets associés. Les cartes personnelles démarrent en 3D dans des sections de deux colonnes, placées avant les autres blocs pour leurs utilisateurs. Un assistant administrateur temporaire prépare les comptes dédiés : la création et l’association attendent la saisie explicite des mots de passe dans Home Assistant. Aucun compte réel ni mot de passe n’est créé automatiquement. Le renderer prend en charge les fonds de bibliothèque et les cases réservées ; modèle, illustration et quatre photos privées sont raccordés sans données domestiques dans Git. Installé : neuf fichiers relus à l’identique, delta natif exact et 43 autres ressources conservées. Les comptes attendent toujours les mots de passe ; aucune création réelle ni recette iOS n’est revendiquée. Preuve : `evidence/home-plan-room-setup-2026-10-31.json`.
