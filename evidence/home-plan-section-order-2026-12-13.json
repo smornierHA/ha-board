@@ -23,7 +23,13 @@
       "keyboard focus on state changes",
       "single and grouped shutter controls",
       "per-level editor, reset and config isolation"
-    ]
+    ],
+    "webgl_timing_check": {
+      "simulated_delay_ms": 450,
+      "fixed_wait_regression_reproduced": true,
+      "shader_state_wait_passed": true,
+      "bundle_changed_for_test_fix": false
+    }
   },
   "installed": {
     "bundle_readback_matches": true,

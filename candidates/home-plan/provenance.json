@@ -147,8 +147,8 @@
       "sha256": "d6620db377e81366910d925b5b4e92c60602b80c2e21adb11ca00a53fd6bd0a0"
     },
     "tests/home-plan-object-interaction.mjs": {
-      "bytes": 17400,
-      "sha256": "ea1af8b7fda879bb3e76509a9425a8b58f77ca725599cef7ce3dddfdb6859d63"
+      "bytes": 17895,
+      "sha256": "84878ed4e36518d405e0cf1242227e3020adbb316eca3f355c85b1eabcd97693"
     },
     "tests/scheduled-light-requirements.txt": {
       "bytes": 345,
@@ -205,7 +205,7 @@
   },
   "domestic_assets_in_module": false,
   "runtime": "lit-element 4.2.0 and locked transitive runtime; BSD-3-Clause embedded",
-  "tests": "20 local home-plan suites and 13 scheduled light tests passed. Section order tested at nine widths. CI results are tracked on the PR.",
+  "tests": "20 local home-plan suites and 13 scheduled light tests passed. Section order tested at nine widths. Wall selection verified with delayed rendering. CI results are tracked on the PR.",
   "ci_run": false,
   "merged": false,
   "hacs_release": false,
