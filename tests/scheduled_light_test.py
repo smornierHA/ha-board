@@ -92,9 +92,13 @@ class TestScheduledLight(unittest.TestCase):
         self.assertEqual(card["type"], "custom:home-plan-card")
         room, = card["rooms"]
         self.assertEqual(card["start_room"], room["id"])
-        self.assertTrue(room["compact_controls"])
+        self.assertIs(card["compact_controls"], True)
+        self.assertNotIn("compact_controls", room)  # Inherit house density.
+        self.assertEqual(card["timeline_mode"], "arriere-plan")
+        self.assertEqual(room["timeline_mode"], "micro-barre")
         scheduled, = [m for m in card["markers"] if "schedule" in m]
         self.assertEqual(scheduled["room"], room["id"])
+        self.assertEqual(scheduled["timeline_mode"], "detaille")
         self.assertIn(scheduled["entity"], self.data)
         self.assertTrue(scheduled["hide_when_unavailable"])
         times = {t["id"]: t["at"] for t in AUTOMATION["triggers"] if t["trigger"] == "time"}

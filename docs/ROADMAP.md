@@ -1,3 +1,7 @@
+## Plan · préférences du 13 décembre 2026
+
+Conserver la priorité lumière, pièce puis maison lors de la duplication d’une vue. Pour étendre les frises à d’autres lumières, valider d’abord leur vraie source horaire. Une observation à blanc ne doit jamais être présentée comme une programmation active. À chaque évolution du tiroir, vérifier les écrans étroits, la restauration du YAML et l’isolation des comptes.
+
 ## Plan · frise et observation du 13 décembre 2026
 
 Après sept jours, comparer les paires solaires complètes, les transitions du matin, les rappels de scène et les échéances indépendantes. Qualifier les périodes sans mesure. La frise est en production. Vérifier le retour d’état à la prochaine extinction programmée. Toute migration des automatismes nécessite une validation explicite après le bilan. Aucun changement de pilote à la fin de l’essai.

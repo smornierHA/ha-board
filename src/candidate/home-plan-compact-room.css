@@ -405,3 +405,52 @@
  .hp-compact .day-timer .line{gap:6px}
  .hp-compact .scheduled:has(.day-timer) .well.pine{display:grid}
 }
+
+/* The rail is decorative and never intercepts the tile's two touch targets.
+   Preserve the same space when a user hides the rail on a scheduled tile. */
+.hp-compact .lights[data-density] .tile.brief{--bleed:14px;container:brief / inline-size;position:relative;isolation:isolate;overflow:hidden;min-height:96px;display:flex;align-items:center;padding-block:10px 21px}
+.hp-compact .brief>.line{width:100%;flex-wrap:nowrap}
+.hp-compact .brief .state{flex-wrap:wrap;row-gap:0}
+.hp-compact .brief .until{white-space:nowrap}
+.hp-compact .brief .timeline{position:absolute;inset:0 var(--bleed);margin:0;pointer-events:none;z-index:-1}
+.hp-compact .brief .day-band{height:100%}
+.hp-compact .brief .day-band:after{display:none}
+.hp-compact .brief .sky-haze{inset:0 calc(-1 * var(--bleed));mask-image:none;opacity:.72;background:linear-gradient(90deg,#44467591,#595fa98c calc(var(--rise) - 7%),#ce8c575e var(--rise),#f3af6390 calc((var(--rise) + var(--set))/2),#bc846163 var(--set),#645a9d8a calc(var(--set) + 5%),#44467a77)}
+.hp-compact .brief .sky-arc{height:calc(100% - 12px);stroke:#ffe2ae99}
+.hp-compact .brief .sky-moon{top:16%;width:13px;height:13px}
+.hp-compact .brief .sky-sun{top:14%;width:15px;height:15px}
+.hp-compact .brief .sky-edge{top:35%;bottom:12px}
+.hp-compact .brief :is(.sky-edge,.sky-arc){opacity:.6}
+.hp-compact .brief .sky-star{opacity:.3}
+.hp-compact .brief .day-band:has(.sky-haze):after{display:block;inset:0 calc(-1 * var(--bleed)) 15px;height:auto;background:radial-gradient(ellipse at 42% 50%,#23202da6,transparent 71%)}
+.hp-compact .brief .time-rail{top:auto;bottom:10px;height:3px}
+.hp-compact .brief .time-stop{width:10px;height:10px;border-width:2px}
+.hp-compact .brief .time-cursor{height:17px;top:auto;bottom:6px}
+.hp-compact .brief .time-cursor:before{width:6px;height:6px}
+.hp-compact [data-timeline-mode=micro-barre] .time-rail[style]{background:linear-gradient(to right,#898bc0aa calc(var(--rise) - 3%),#d19f6b99 var(--rise),#d19f6b99 var(--set),#898bc0aa calc(var(--set) + 3%));box-shadow:none}
+.hp-compact [data-timeline-mode=micro-barre] .time-cursor{height:11px;width:3px;transform:translateX(-50%)}
+.hp-compact [data-timeline-mode=micro-barre] .time-cursor:before{display:none}
+@container brief (max-width:340px){
+ .hp-compact .brief .until span{display:none}
+ .hp-compact .brief .state{font-size:12px;gap:3px}
+ .hp-compact .brief>.line{gap:4px}
+}
+@container brief (max-width:230px){
+ .hp-compact .brief .light-info{gap:6px}
+ .hp-compact .brief .state{font-size:11.5px}
+}
+@container compact (max-width:540px){
+ .hp-compact .lights:has(.brief) .tile.compact{padding-block:7px;min-height:96px;align-content:center}
+ .hp-compact .lights:has(.brief) .tile.compact .light-info{gap:4px}
+ .hp-compact .lights[data-density] .tile.brief.compact{--bleed:11px;padding-block:4px 17px}
+ .hp-compact .lights[data-density] .brief.compact .state{font-size:11.5px;margin-top:2px}
+ .hp-compact .brief.compact .sky-moon{display:none}
+ .hp-compact .brief.compact .time-cursor{height:12px}
+}
+
+/* Keep section order, light actions and timelines intact in spacious mode. */
+.hp-compact.hp-spacious aside[data-ordered]{gap:26px}
+.hp-compact.hp-spacious .lights[data-density]{gap:14px;margin-top:20px}
+.hp-compact.hp-spacious .lights[data-density] .tile{min-height:116px;padding-block:24px}
+.hp-compact.hp-spacious .lights[data-density] .tile.brief{padding-block:20px 31px}
+.hp-compact.hp-spacious .motor{padding-block:27px 21px}

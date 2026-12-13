@@ -1,3 +1,7 @@
+## Plan · préférences du 13 décembre 2026
+
+Le [guide du plan](docs/HOME-PLAN.md) définit les priorités, le retour au YAML et la migration. Les [tests du tiroir](tests/home-plan-preferences.mjs) et les [tests de rendu](tests/home-plan-compact-timeline.mjs) complètent les [empreintes du module autonome](candidates/home-plan/provenance.json).
+
 ## Plan · lumière et horaires du 13 décembre 2026
 
 Le [guide du plan](docs/HOME-PLAN.md) présente la frise des lumières. Le [protocole de comparaison](docs/LIGHT-OBSERVER.md) renvoie aux assistants, aux tests et aux références Home Assistant. Le [relevé de contrôle](evidence/home-plan-light-observer-2026-12-13.json) distingue les tests en simulation, la vérification visuelle de **0.18.0-rc.4** en production et l’observation en cours.

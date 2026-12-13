@@ -1,3 +1,7 @@
+## Plan · préférences du 13 décembre 2026
+
+Le module autonome **0.18.0-rc.5** de la révision `e8624d9` est installé et vérifié sur Home Assistant Core 2026.12.2. Les deux contrôles GitHub ont réussi sur la combinaison `c334f78`. Le fichier relu est identique au module testé. La vérification des vues directes dans Chrome a confirmé les priorités, le style détaillé, le choix micro-barre et l’aperçu YAML. Les essais d’écriture locale et de prolongation ont utilisé des données fictives. Les deux automatisations suivies sont inchangées. [Relevé de contrôle](../evidence/home-plan-preferences-2026-12-13.json).
+
 ## Plan · frise et essai à blanc du 13 décembre 2026
 
 Le candidat **0.18.0-rc.4** de la révision `2ee4988` est installé en production. Le fichier relu est identique au module testé. La fiche de la pièce affiche la courbe solaire, la plage prévue, le curseur, la fin et le bouton de prolongation. L’échéance correspond à celle de l’en-tête. La prolongation et l’annulation ont été testées en simulation. La vérification en conditions réelles de la prochaine extinction reste à faire.

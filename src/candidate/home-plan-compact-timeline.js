@@ -33,7 +33,7 @@ export function timelineClock(element) {
   if(!document.hidden) tick();
 }
 
-function sky({rise,set}) {
+function sky({rise,set},backdrop) {
   const x=rise/DAY*1000,y=set/DAY*1000;
   // Extend only the haze into the tile padding. Its edges must stay aligned
   // with the ticks on the inner rail at every container width.
@@ -42,7 +42,7 @@ function sky({rise,set}) {
     viewBox="0 0 24 24" style=${'left:'+pc(position)}>${symbol}</svg>`;
   return html`<div class="sky-haze" style=${'--rise:'+blend(rise)+';--set:'+blend(set)}></div>
     <svg class="sky-arc" viewBox="0 0 1000 100" preserveAspectRatio="none">
-      <path d=${`M${x} 61 Q${(x+y)/2} -17 ${y} 61`} vector-effect="non-scaling-stroke"/>
+      <path d=${backdrop?`M${x} 100 Q${(x+y)/2} -86 ${y} 100`:`M${x} 61 Q${(x+y)/2} -17 ${y} 61`} vector-effect="non-scaling-stroke"/>
     </svg>
     ${stars.map(s=>s.x<x/10-1||s.x>y/10+1?html`<i class="sky-star" style=${`left:${s.x}%;top:${s.y}%`}></i>`:nothing)}
     ${rise>3600?body(rise/2,moon):nothing}${body((rise+set)/2,sun)}
@@ -50,14 +50,15 @@ function sky({rise,set}) {
     ${[rise,set].map(v=>html`<i class="sky-edge" style=${'left:'+pc(v)}></i>`)}`;
 }
 
-function windowBar({from,to}) {
+function windowBar({from,to},micro) {
   return html`<span class="time-period" style=${'left:'+pc(from)+';right:'+pc(DAY-Math.min(to,DAY))}>
-    ${to<=DAY?html`<i class="time-stop"></i>`:nothing}
+    ${!micro && to<=DAY?html`<i class="time-stop"></i>`:nothing}
   </span>`;
 }
 
-export function timeline(card,light,operation,clockIcon) {
-  const {event,name}=light;
+export function timeRail(card,light) {
+  const {event,name,mode}=light;
+  const micro=mode==='micro-barre', detailed=mode==='detaille';
   const {today,cursor,periods,remaining}=event.timeline;
   const solar=daylight(card.hass.config,card._state('sun.sun')?.attributes,today);
   const skyLabel=solar?(solar.estimated?'Soleil estimé':'Soleil')+' · Lever '+time(solar.rise)+' · Coucher '+time(solar.set):
@@ -65,15 +66,24 @@ export function timeline(card,light,operation,clockIcon) {
   const ranges=periods.map(shortPeriod).join(' et ');
   const scheduled=remaining?'Extinction prévue à '+time(periods[0].to)+(periods[0].to>=DAY?' demain':''):'Programme '+ranges;
   const label=[name,'Heure locale '+time(cursor),scheduled,skyLabel].join(' · ');
-  return html`<div class="timer day-timer">
-    <div class="timeline" role="img" aria-label=${label} title=${label}>
+  return html`<div class="timeline" role="img" aria-label=${label} title=${label}>
       <div class="day-band" aria-hidden="true">
-        ${solar?sky(solar):nothing}
-        <div class="time-rail">${periods.map(windowBar)}</div>
+        ${solar&&!micro?sky(solar,!detailed):nothing}
+        <div class="time-rail" style=${micro&&solar?'--rise:'+pc(solar.rise)+';--set:'+pc(solar.set):nothing}>
+          ${periods.map(p=>windowBar(p,micro))}
+        </div>
         <i class="time-cursor" style=${'left:'+pc(cursor)}></i>
       </div>
-      <div class="day-hours" aria-hidden="true">${hours.map(h=>html`<span>${h} h</span>`)}</div>
-    </div>
+      ${detailed?html`<div class="day-hours" aria-hidden="true">${hours.map(h=>html`<span>${h} h</span>`)}</div>`:nothing}
+    </div>`;
+}
+
+export function timeline(card,light,operation,clockIcon) {
+  const {event}=light;
+  const {periods,remaining}=event.timeline;
+  const ranges=periods.map(shortPeriod).join(' et ');
+  return html`<div class="timer day-timer">
+    ${timeRail(card,light)}
     <div class="line">
       <div class="time-info">
         <b class="inline">${clockIcon}${event.title}</b>

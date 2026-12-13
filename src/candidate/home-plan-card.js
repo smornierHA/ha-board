@@ -3,6 +3,9 @@ import { LitElement, html, css, unsafeCSS } from 'lit-element';
 import { svg, nothing } from 'lit-html';
 import { repeat } from 'lit-html/directives/repeat.js';
 import { unsafeSVG } from 'lit-html/directives/unsafe-svg.js';
+import preferenceStyles from './home-plan-preference-drawer.css';
+import {preferenceDrawer} from './home-plan-preference-drawer.js';
+import {PreferenceStore,PreferenceDraft,displayRoom,modeFor,validatePreferences} from './home-plan-preferences.js';
 import productStyles from './home-plan-card.css';
 import compactStyles from './home-plan-compact-room.css';
 import compactMotors from './home-plan-compact-motors.css';
@@ -17,7 +20,7 @@ import {exactGroup,roomGroupSummary} from './home-plan-room-groups.js';
 import './home-plan-room-editor.js';
 import './home-plan-pc-setup.js';
 
-export const VERSION = '0.18.0-rc.4';
+export const VERSION = '0.18.0-rc.5';
 const ENTITY = /^[a-z_]+\.[a-z0-9_]+$/;
 const BAD = new Set(['unknown', 'unavailable']);
 const ALERT_CLASSES = new Set(['smoke','gas','moisture','problem','tamper','battery','safety']);
@@ -30,7 +33,7 @@ let cardInstance=0;
 const LEVEL_FIELDS = ['floor','level_name','model','model_url','rooms','apertures','markers'];
 export function planLevels(config) { return [{id:'primary',name:config.level_name||config.floor||'Niveau principal'},...(config.levels||[]).map(l=>({id:l.id,name:l.level_name||l.floor||l.id}))]; }
 export function levelConfig(config,id='primary') {
-  const result={...config,levels:[]};
+  const result={...config,levels:[],_levelId:id};
   if(id==='primary')return result;
   const level=config.levels?.find(l=>l.id===id);if(!level)throw Error('Niveau introuvable.');
   // Each level owns its geometry and positions; policies and notification rules stay shared.
@@ -55,6 +58,7 @@ export function coverText(state) {
 export function validateConfig(config) {
   if (!config || typeof config !== 'object') throw Error('Configuration du plan requise.');
   const result = copy(config);
+  validatePreferences(result,'home');
   for (const key of ['rooms','apertures','markers','cover_options','cover_groups','notification_rules']) {
     if (result[key]!==undefined && !Array.isArray(result[key])) throw Error(`${key} doit être une liste.`);
     result[key] ||= [];
@@ -77,13 +81,8 @@ export function validateConfig(config) {
       for(const [field,value] of Object.entries(item)) if(field.endsWith('_entity') && value && !validEntity(value)) throw Error(`Entité invalide : ${field}`);
       if(item.entity&&!validEntity(item.entity))throw Error('Équipement de repère invalide.');
       if(key==='markers' && item.hide_when_unavailable!==undefined && typeof item.hide_when_unavailable!=='boolean')throw Error('Visibilité de repère invalide.');
-      if(key==='rooms' && item.compact_controls!==undefined && typeof item.compact_controls!=='boolean')throw Error('Mode compact invalide.');
-      if(key==='rooms' && item.section_order!==undefined){
-        if(!Array.isArray(item.section_order)||item.section_order.some(k=>typeof k!=='string'||!Object.hasOwn(sectionLabels,k))){
-          throw Error('section_order doit être une liste de blocs parmi '+Object.keys(sectionLabels).join(', ')+'.');
-        }
-        item.section_order=[...new Set(item.section_order)];
-      }
+      if(key==='rooms')validatePreferences(item,'room');
+      if(key==='markers')validatePreferences(item,'light');
       if(key==='rooms' && item.presence_entity && !item.presence_entity.startsWith('binary_sensor.'))throw Error('Le capteur de présence doit être binaire.');
       if(key==='markers' && item.off_deadline_entity && (!item.entity?.startsWith('light.') ||
         item.schedule || !/^(sensor|input_datetime)\./.test(item.off_deadline_entity))){
@@ -149,7 +148,7 @@ function validateModel(model) {
 
 export class HomePlanCard extends LitElement {
   static properties={hass:{},editMode:{type:Boolean},_config:{state:true},_model:{state:true},_registry:{state:true},_registryError:{state:true},_selected:{state:true},_quick:{state:true},_view:{state:true},_mode:{state:true},_error:{state:true},_feedback:{state:true},_busy:{state:true},_photoMode:{state:true},_photos:{state:true},_showAlerts:{state:true},_noticeFilter:{state:true},_compactNotice:{state:true},_noticeFloor:{state:true},_noticeRoom:{state:true},_noticeEquipmentKey:{state:true},_floorCovers:{state:true},_floorLights:{state:true},_floorClimate:{state:true},_heatPending:{state:true},_heatBatchChoice:{state:true},_floorGroup:{state:true},_equipmentTab:{state:true},_editSelection:{state:true},_zoom:{state:true},_pan:{state:true},_roomPanel:{state:true},_roomView:{state:true},_roomScene:{state:true},_sceneError:{state:true},_activeHotspot:{state:true},_previewRoom:{state:true}};
-  static styles=[unsafeCSS(productStyles),unsafeCSS(compactStyles),unsafeCSS(compactMotors),unsafeCSS(compactScene),unsafeCSS(compactExtras),css`
+  static styles=[unsafeCSS(productStyles),unsafeCSS(compactStyles),unsafeCSS(compactMotors),unsafeCSS(compactScene),unsafeCSS(compactExtras),unsafeCSS(preferenceStyles),css`
     :host{--ha-card-border-width:0} .hpf-home{max-width:none;border-radius:var(--ha-card-border-radius,24px);box-shadow:none;background:var(--ha-card-background,var(--card-background-color,#fff));--hp-paper:var(--ha-card-background,var(--card-background-color,#fff));--hp-ink:var(--primary-text-color);--hp-secondary:var(--secondary-text-color)}
     ha-icon{--mdc-icon-size:18px;width:18px;height:18px;display:inline-flex;flex-shrink:0}button{cursor:pointer}button:focus-visible{outline:2px solid var(--hp-blue);outline-offset:2px}
     .hpf-home-mark ha-icon{--mdc-icon-size:22px;width:22px;height:22px}.hpf-glance ha-icon{--mdc-icon-size:15px;width:15px;height:15px}.hpf-modebar ha-icon{--mdc-icon-size:19px;width:19px;height:19px}.hpf-cover-actions ha-icon,.hpf-aperture ha-icon{--mdc-icon-size:14px;width:14px;height:14px}
@@ -159,20 +158,52 @@ export class HomePlanCard extends LitElement {
     .hpf-more{display:flex;width:100%;gap:8px;align-items:center;justify-content:space-between;min-height:44px;text-align:left;border:0;border-bottom:1px solid var(--hp-line);padding:9px 0;background:transparent;font-size:12px}.hpf-more span:last-child{margin-left:auto;text-align:right;color:var(--hp-secondary)}
     .hpf-map .hpf-room-marker{position:absolute;z-index:3;transform:translate(-50%,-50%);display:grid;place-items:center;width:44px;height:44px;border:0;background:transparent;border-radius:10px}.hpf-room-marker ha-icon{background:var(--hp-paper);border-radius:5px;padding:2px;box-sizing:content-box;color:var(--hp-secondary)}.hpf-room-marker.is-alert ha-icon{color:var(--error-color,#b3261e);background:var(--hp-alert-bg)}
     .hpf-room-name .hpf-problem{color:var(--error-color,#b3261e)}.hpf-empty{padding:16px}.hpf-photo-caption ha-icon{width:14px;height:14px;--mdc-icon-size:14px}.hpf-device-grid{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}.hpf-device ha-icon{width:22px;height:22px;--mdc-icon-size:22px}.hpf-opening strong{white-space:nowrap}.hpf-cover-state{color:var(--hp-blue)}.hpf-footer .hpf-footer-copy{line-height:1.4}.hpf-danger{color:var(--error-color,#b3261e)}
+    .hpf-home button[data-preferences]{display:inline-grid;place-items:center;box-sizing:border-box;flex:0 0 38px;width:38px;height:38px;min-height:38px;padding:0;margin-inline-start:4px;border-radius:50%;border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 16%,transparent);color:inherit;background:color-mix(in srgb,currentColor 7%,transparent);cursor:pointer}
+    .hpf-home button[data-preferences]:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+    .hpf-home button[data-preferences] ha-icon{--mdc-icon-size:20px;width:20px;height:20px}
   `];
+  _preferenceStore=new PreferenceStore(this);
+  _preferencesButton(room){
+    return this.editMode?nothing:html`<button data-preferences type="button" aria-label="Préférences d’affichage"
+      aria-haspopup="dialog" title="Préférences d’affichage" @click=${()=>this._openPreferences(room)}>${icon('mdi:cog-outline')}</button>`;
+  }
+  async _openPreferences(room){
+    if(this._prefs||this.editMode)return;
+    const draft=this._prefs=new PreferenceDraft(this,room);
+    this.requestUpdate();
+    await this.updateComplete;
+    if(!this.isConnected||this._prefs!==draft)return;
+    const dialog=this.renderRoot.querySelector('dialog.hp-pref');
+    if(dialog&&!dialog.open)dialog.showModal();
+  }
+  _finishPreferences(message){
+    this.renderRoot?.querySelector('dialog.hp-pref[open]')?.close();
+    this._prefs=null;
+    this.requestUpdate();
+    if(message&&!this._busy.size){
+      clearTimeout(this._feedbackTimer);
+      this._feedback=message;
+      this._feedbackTimer=setTimeout(()=>{this._feedback='';},4200);
+    }
+  }
+  _timelineMode(room,id,marker){return modeFor(this._config,room,id,marker,this._preferenceStore.data);}
   constructor(){super();this._instance=++cardInstance;this._roomPanel='';this._config={rooms:[],apertures:[],markers:[]};this._view='plan';this._mode='';this._selected=null;this._quick=null;this._showAlerts=false;this._error='';this._feedback='';this._busy=new Set();this._heatPending=new Map();this._heatTimers=new Map();this._photoMode=new Set();this._photos={};this._epoch=0;this._unsubs=[];this._pulseTimers=new Set();this._observed=new Set();this._registry={entities:{},devices:{},areas:{},floors:{}};this._zoom=1;this._pan=[0,0];this._roomView="2d";this._sceneCache=new Map();this._sceneEpoch=0;}
   static getConfigElement(){return document.createElement('home-plan-card-editor');}
   static getStubConfig(){return {name:'Maison',floor:'Rez-de-chaussée',rooms:[],apertures:[],markers:[]};}
   setConfig(config){this._rootConfig=validateConfig(config);if(!planLevels(this._rootConfig).some(l=>l.id===this._level))this._level='primary';this._activateLevel();}
   _switchLevel(id){if(id===this._level)return;this._level=id;this._photos={};this._photoMode=new Set();this._editSelection=null;this._floorGroup='current';this._activateLevel();}
-  _activateLevel(){this._compactNotice=null;this._cancelScene();this._zoom=1;this._pan=[0,0];this._gesture=null;this._resetHeatPending();this._commandEpoch=(this._commandEpoch||0)+1;clearTimeout(this._feedbackTimer);this._pulseTimers.forEach(clearTimeout);this._pulseTimers.clear();this._busy=new Set();this._feedback='';this._config=levelConfig(this._rootConfig,this._level);this._selected=null;this._previewRoom=null;this._quick=null;this._showAlerts=false;this._floorCovers=false;this._floorLights=false;this._floorClimate=false;this._equipmentTab=false;this._drag=null;this._error='';this._noticeCache=null;this._roomEntityCache=new Map();if(this._config.model||this._loadedSource!==this._config.model_url)this._model=null;this.requestUpdate();this._loadModel();}
+  _activateLevel(){if(this._prefs)this._finishPreferences();this._compactNotice=null;this._cancelScene();this._zoom=1;this._pan=[0,0];this._gesture=null;this._resetHeatPending();this._commandEpoch=(this._commandEpoch||0)+1;clearTimeout(this._feedbackTimer);this._pulseTimers.forEach(clearTimeout);this._pulseTimers.clear();this._busy=new Set();this._feedback='';this._config=levelConfig(this._rootConfig,this._level);this._selected=null;this._previewRoom=null;this._quick=null;this._showAlerts=false;this._floorCovers=false;this._floorLights=false;this._floorClimate=false;this._equipmentTab=false;this._drag=null;this._error='';this._noticeCache=null;this._roomEntityCache=new Map();if(this._config.model||this._loadedSource!==this._config.model_url)this._model=null;this.requestUpdate();this._loadModel();}
   _levelSelector(){return planLevels(this._rootConfig||this._config).length>1?html`<div class="hpf-levels" role="group" aria-label="Niveau affiché">${planLevels(this._rootConfig).map(l=>html`<button data-level=${l.id} aria-pressed=${this._level===l.id} @click=${()=>this._switchLevel(l.id)}>${l.name}</button>`)}</div>`:nothing;}
   getCardSize(){return 10;}
   getGridOptions(){return {columns:12,rows:'auto',min_columns:6};}
-  connectedCallback(){super.connectedCallback();this._epoch++;this._loadModel();this._startRegistry();}
-  disconnectedCallback(){this._cancelScene();this._gesture=null;this._resetHeatPending();this._drag=null;this._epoch++;this._modelRequest?.abort();this._modelRequest=null;this._modelLoading=false;this._registryLoading=false;this._unsubs.splice(0).forEach(fn=>fn());clearTimeout(this._feedbackTimer);this._pulseTimers.forEach(clearTimeout);this._pulseTimers.clear();this._busy=new Set();super.disconnectedCallback();}
+  connectedCallback(){super.connectedCallback();this._preferenceStore.connect();this._epoch++;this._loadModel();this._startRegistry();}
+  disconnectedCallback(){this._preferenceStore.disconnect();if(this._prefs)this._finishPreferences();this._cancelScene();this._gesture=null;this._resetHeatPending();this._drag=null;this._epoch++;this._modelRequest?.abort();this._modelRequest=null;this._modelLoading=false;this._registryLoading=false;this._unsubs.splice(0).forEach(fn=>fn());clearTimeout(this._feedbackTimer);this._pulseTimers.forEach(clearTimeout);this._pulseTimers.clear();this._busy=new Set();super.disconnectedCallback();}
+  willUpdate(){
+    this._preferenceStore.sync();
+    if(this._prefs&&(this.editMode||!this._isRoomWorkspace()))this._finishPreferences();
+  }
   updated(changed){if(changed.has('hass')){this._reconcileHeatPending();this.toggleAttribute('dark',!!this.hass?.themes?.darkMode);if(!this._registryLoaded&&!this._registryLoading)this._startRegistry();}}
-  shouldUpdate(changed){if(changed.size===1&&changed.has('hass')){const old=changed.get('hass');if(old&&old.config===this.hass?.config&&old.entities===this.hass?.entities&&old.devices===this.hass?.devices&&old.themes===this.hass?.themes&&old.locale===this.hass?.locale&&[...this._observed].every(id=>old.states?.[id]===this.hass?.states?.[id]))return false;}return true;}
+  shouldUpdate(changed){if(changed.size===1&&changed.has('hass')){const old=changed.get('hass');if(old&&old.user?.id===this.hass?.user?.id&&old.config===this.hass?.config&&old.entities===this.hass?.entities&&old.devices===this.hass?.devices&&old.themes===this.hass?.themes&&old.locale===this.hass?.locale&&[...this._observed].every(id=>old.states?.[id]===this.hass?.states?.[id]))return false;}return true;}
   _startRoom(){
     if(!this._config.start_room)return;
     const r=this._rooms().find(r=>r.id===this._config.start_room);
@@ -218,7 +249,8 @@ export class HomePlanCard extends LitElement {
   }
   _media(id){return mediaPresentation(id,e=>this._state(e),this._config.media_options);}
   _format(id){if(mediaPolicy(id,this._config.media_options).entity)return this._media(id).label;const rest=this._config.notification_rules.find(r=>r.idle_label&&(r.entity===id||r.aliases?.includes(id))&&r.unless&&conditionMatches(r.unless,e=>this._state(e))===true);if(rest)return rest.idle_label;const s=this._state(id);if(!s)return 'Entité introuvable';if(s.state==='unavailable')return 'Indisponible';if(s.state==='unknown')return 'Inconnu';if(this.hass?.formatEntityState)return this.hass.formatEntityState(s);return s.state+(s.attributes?.unit_of_measurement?' '+s.attributes.unit_of_measurement:'');}
-  _rooms(){const overrides=new Map(this._config.rooms.map(r=>[r.id,r]));return (this._model?.rooms||[]).map(r=>({...r,...overrides.get(r.id)}));}
+  _rooms(){return this._baseRooms().map(r=>displayRoom(this._config,r,this._preferenceStore.data));}
+  _baseRooms(){const overrides=new Map(this._config.rooms.map(r=>[r.id,r]));return (this._model?.rooms||[]).map(r=>({...r,...overrides.get(r.id)}));}
   _apertures(){const overrides=new Map(this._config.apertures.map(a=>[a.id,a]));return (this._model?.apertures||[]).map(a=>({...a,...overrides.get(a.id)}));}
   _markers(){const overrides=new Map(this._config.markers.map(a=>[a.id,a]));const base=(this._model?.markers||[]).map(a=>({...a,...overrides.get(a.id)}));const ids=new Set(base.map(m=>m.id));return [...base,...this._config.markers.filter(m=>!ids.has(m.id))];}
   _lightMarkers = new Map();
@@ -568,7 +600,7 @@ export class HomePlanCard extends LitElement {
   _cyclePreview(rooms,delta){const candidates=rooms.filter(r=>this._photo(r));if(!candidates.length)return;const current=candidates.findIndex(r=>r.id===(this._previewRoom||this._model.preview?.room));this._previewRoom=candidates[((current<0?0:current)+delta+candidates.length)%candidates.length].id;}
   _roomWorkspace(rooms){const r=rooms.find(r=>r.id===this._selected);if(!r)return nothing;const hasScene=!!(r.scene_url||r.scene),view=this._roomView,photo=safeImage(r.photos?.[this._photos[r.id]||0]),illustration=safeImage(r.illustration)||photo,tabs=[...(illustration?[['illustration','Illustration']]:[]),['2d','2D'],...(hasScene?[['3d','3D']]:[]),...(photo?[['photos','Photos']]:[])];
     if(r.compact_controls)return compactRoom(this,r,{illustration,photo});
-    return html`<ha-card><section class="hpf-home hpf-room-workspace" aria-label=${'Explorer '+r.name} @keydown=${e=>{if(e.key==='Escape')this._close();}}><header class="hpf-explorer-head">${this._config.room_only?nothing:html`<button data-room-back @click=${this._close} aria-label="Revenir au plan">${icon('mdi:arrow-left')}</button>`}<div><span class="hpf-explorer-level">${this._config.floor||this._model.floor}</span><h2>${r.name}</h2></div><span class="hpf-explorer-temp">${this._temperature(r)?this._temperatureText(r):''}</span>${this._roomSummary(r)}</header>
+    return html`<ha-card><section class="hpf-home hpf-room-workspace" aria-label=${'Explorer '+r.name} @keydown=${e=>{if(e.key==='Escape')this._close();}}><header class="hpf-explorer-head">${this._config.room_only?nothing:html`<button data-room-back @click=${this._close} aria-label="Revenir au plan">${icon('mdi:arrow-left')}</button>`}<div><span class="hpf-explorer-level">${this._config.floor||this._model.floor}</span><h2>${r.name}</h2></div><span class="hpf-explorer-temp">${this._temperature(r)?this._temperatureText(r):''}</span>${this._roomSummary(r)}${this._preferencesButton(r)}</header>
       <div class="hpf-explorer-layout"><div class="hpf-room-visual"><div class="hpf-visual-tabs" role="group" aria-label="Vue de la pièce">${tabs.map(([mode,label])=>html`<button aria-pressed=${view===mode} data-room-view=${mode} @click=${()=>this._roomView=mode}>${mode==='3d'?icon('mdi:cube-outline'):nothing}${label}</button>`)}</div>
         ${['3d','2d'].includes(view)&&this._roomScene?html`<home-plan-room-scene .scene=${this._roomScene} .signals=${this._sceneSignals(r)} .environment=${this._sceneEnvironment(r)} .mode=${view} .activeKey=${this._activeHotspot} @room-equipment-selected=${e=>{this._activeHotspot=e.detail.key;}}></home-plan-room-scene>`:view==='3d'?html`<div class="hpf-room-flat" role="status">${this._sceneError||'Préparation de la pièce…'}${this._sceneError?html`<button @click=${()=>this._roomView='2d'}>Afficher le plan 2D</button>`:nothing}</div>`:view==='2d'?this._roomPlan(r):html`<div class="hpf-explorer-photo"><img src=${view==='photos'?photo:illustration} alt=${(view==='photos'?'Photo de ':'Illustration de ')+r.name}>${view==='photos'&&r.photos?.length>1?html`<div class="hpf-gallery-controls"><button aria-label="Photo précédente" @click=${()=>this._photos={...this._photos,[r.id]:((this._photos[r.id]||0)+r.photos.length-1)%r.photos.length}}>‹</button><span>${(this._photos[r.id]||0)+1} / ${r.photos.length}</span><button aria-label="Photo suivante" @click=${()=>this._photos={...this._photos,[r.id]:((this._photos[r.id]||0)+1)%r.photos.length}}>›</button></div>`:nothing}</div>`}
         <div class="hpf-scene-caption">${hasScene?'Toucher un objet pour le sélectionner et afficher ses commandes.':'La pièce et ses commandes, réunies dans une seule vue.'}</div>
@@ -613,7 +645,7 @@ export class HomePlanCard extends LitElement {
     this._prepareLightMarkers();
     const rooms=this._rooms(),lights=[...new Set(rooms.flatMap(r=>this._lights(r)))].filter(id=>this._state(id)?.state==='on'),openingIds=[...new Set(rooms.flatMap(r=>this._openings(r)))],open=openingIds.filter(id=>this._state(id)?.state==='on'),unknown=openingIds.filter(id=>!known(this._state(id))),problems=[...new Set(rooms.flatMap(r=>this._problems(r)))];
     if(this.editMode)return html`<ha-card><section class="hpf-home hpf-placement">${this._map(rooms)}<div class="hpf-placement-caption">Glisser un repère · flèches du clavier pour ajuster</div></section></ha-card>`;
-    if(this._isRoomWorkspace())return this._roomWorkspace(rooms);
+    if(this._isRoomWorkspace())return html`${this._roomWorkspace(rooms)}${this._prefs?preferenceDrawer(this):nothing}`;
     const climateRows=this._climateRows(rooms),hasClimate=climateRows.length>0,heatConflicts=climateRows.filter(r=>r.info.status==='conflict').length;
     return html`<ha-card><section class="hpf-home" aria-label="Plan et commandes de la maison"><header class="hpf-head"><div class="hpf-heading"><span class="hpf-home-mark">${icon('house')}</span><div><h2>${this._config.name||'Maison'}</h2><span class="hpf-floor-name">${this._config.floor||this._model.floor}</span></div></div>${this._levelSelector()}</header>
       <div class="hpf-tools"><div class="hpf-glance"><button data-light-count aria-pressed=${this._mode==='lights'} @click=${()=>this._mode=this._mode==='lights'?'':'lights'}>${icon('lightbulb')}${lights.length} lumière${lights.length>1?'s':''}</button><button data-open-count aria-pressed=${this._mode==='openings'} @click=${()=>this._mode=this._mode==='openings'?'':'openings'}>${icon('door-open')}${open.length} ouverture${open.length>1?'s':''}${unknown.length?' · '+unknown.length+' ?':''}</button></div><div class="hpf-view" role="group" aria-label="Présentation"><button aria-pressed=${this._view==='plan'} @click=${()=>this._view='plan'}>Plan</button><button aria-pressed=${this._view==='rooms'} @click=${()=>this._view='rooms'}>Pièces</button></div></div>
@@ -654,7 +686,7 @@ export class HomePlanCardEditor extends LitElement {
   _change(patch){const local={},shared={};for(const [k,v]of Object.entries(patch))(LEVEL_FIELDS.includes(k)?local:shared)[k]=v;let root={...this._rootConfig,...shared};if(this._level==='primary')root={...root,...local};else root={...root,levels:root.levels.map(l=>l.id===this._level?{...l,...local}:l)};this._rootConfig=root;this._config=levelConfig(root,this._level);this.dispatchEvent(new CustomEvent('config-changed',{detail:{config:copy(root)},bubbles:true,composed:true}));}
   _roomChange(patch){this._change({rooms:this._config.rooms.map(r=>r.id===this._room?{...r,...patch}:r)});}
   _sectionEditor(room){
-    const order=sectionOrder(room.section_order);
+    const order=sectionOrder(room.section_order??this._config.section_order);
     const move=async (key,step)=>{
       const i=order.indexOf(key), next=i+step;
       if(i<0||next<0||next>=order.length)return;
@@ -720,8 +752,8 @@ export class HomePlanCardEditor extends LitElement {
     return html`<div class="fields">
       ${planLevels(this._rootConfig||this._config).length>1?html`<label>Niveau<select data-editor-level .value=${this._level} @change=${e=>this._switchLevel(e.target.value)}>${planLevels(this._rootConfig).map(l=>html`<option value=${l.id}>${l.name}</option>`)}</select></label>`:nothing}
       <label>Pièce<select .value=${this._room} @change=${e=>{this._room=e.target.value;this._marker='';this._apertureId='';}}><option value="">Choisir une pièce</option>${this._config.rooms.map(r=>html`<option value=${r.id}>${r.name||r.id}</option>`)}</select></label>
-      ${r ? html`<label><input type="checkbox" .checked=${!!r.compact_controls} @change=${e=>this._roomChange({compact_controls:e.target.checked})}> Commandes compactes de la pièce</label>`:nothing}
-      ${r?.compact_controls ? this._sectionEditor(r) : nothing}
+      ${r ? html`<label><input type="checkbox" .checked=${!!(r.compact_controls??this._config.compact_controls)} @change=${e=>this._roomChange({compact_controls:e.target.checked})}> Commandes compactes de la pièce</label>`:nothing}
+      ${r&&(r.compact_controls??this._config.compact_controls) ? this._sectionEditor(r) : nothing}
       ${r?html`<label>Vue par défaut de cette pièce<select data-room-default-view .value=${r.default_view||((r.scene_url||r.scene)?'3d':'illustration')} @change=${e=>this._roomChange({default_view:e.target.value})}><option value="illustration">Illustration</option><option value="2d">Plan 2D</option><option value="3d" ?disabled=${!(r.scene_url||r.scene)}>Vue 3D</option></select></label>`:nothing}
       ${r&&(r.scene_url||r.scene)?html`<div class="row" role="group" aria-label="Écrans de configuration"><button data-editor-tab="plan" aria-pressed=${this._editorTab==='plan'} @click=${()=>this._editorTab='plan'}>Plan et repères</button><button data-editor-tab="scene" aria-pressed=${this._editorTab==='scene'} @click=${()=>this._editorTab='scene'}>Pièce 2D / 3D</button></div>`:nothing}
       ${this._editorTab==='scene'&&r&&(r.scene_url||r.scene)?html`<home-plan-room-editor .room=${r} .hass=${this.hass} @room-scene-changed=${e=>{e.stopPropagation();this._roomChange({scene:e.detail.scene});}} @room-binding-changed=${e=>{e.stopPropagation();this._roomChange({scene_entities:e.detail.entities});}} @room-scene-reset=${e=>{e.stopPropagation();this._change({rooms:this._config.rooms.map(x=>{if(x.id!==r.id)return x;const next={...x};delete next.scene;return next;})});}}></home-plan-room-editor>`:nothing}

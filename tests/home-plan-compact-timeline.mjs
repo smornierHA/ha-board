@@ -57,7 +57,7 @@ assert.equal(scheduleAt(now,{[schedule.off_entity]:state('unavailable')}),undefi
 
 const config={type:'custom:home-plan-card',room_only:true,start_room:'sample',floor:'Niveau test',
   model:{bounds:[0,0,100,100],artwork:'',rooms:[{id:'sample',name:'Pièce témoin',x:0,y:0,w:100,h:100,path:'M0 0H100V100H0Z'}]},
-  rooms:[{id:'sample',compact_controls:true,entities:['light.lamp','light.festive','light.desk']}],
+  rooms:[{id:'sample',compact_controls:true,timeline_mode:'detaille',entities:['light.lamp','light.festive','light.desk']}],
   markers:[
     {id:'garland',room:'sample',name:'Guirlande',entity:'light.festive',point:[12,10],icon:'mdi:pine-tree',
       schedule,status_entity:'sensor.status',hide_when_unavailable:true},
@@ -96,6 +96,7 @@ try {
     await card.updateComplete;
   },{patch,config});
   await timeline.waitFor();
+  assert.equal(await tile.getAttribute('data-timeline-mode'),'detaille');
   assert.match(await label(),/16:40 · Programme 08:30 – 22:00 .*Lever 08:00 · Coucher 18:00/);
   assert.equal(await compact.locator('.timeline').count(),1,'off lamp and ordinary lights remain compact');
   for(const width of [320,350,390,540,768,860,861,1024,1366]){
@@ -156,9 +157,90 @@ try {
   assert.ok(await stopped(),'disconnect removes clock');
   await page.evaluate(async()=>{document.body.append(card);await card.updateComplete;});
   assert.ok(!await stopped(),'reconnect reinstates one clock');
+
+  const desk=compact.locator('article').filter({has:page.locator('[data-light="light.desk"]')});
+  const modeOf=tile=>tile.getAttribute('data-timeline-mode');
+  const grid=compact.locator('.lights');
+  const ordinary=grid.locator('article').filter({has:page.locator('[data-light="light.lamp"]')});
+  await update({'light.desk':state('on')});
+  for(const mode of ['arriere-plan','micro-barre','desactive']){
+    const settings=structuredClone(config);
+    // Exercise both the default and an explicit room preference.
+    if(mode==='arriere-plan') delete settings.rooms[0].timeline_mode;
+    else settings.rooms[0].timeline_mode=mode;
+    await page.evaluate(async cfg=>{card.setConfig(cfg);await card.updateComplete;},settings);
+    assert.equal(await modeOf(tile),mode);
+    assert.equal(await modeOf(desk),mode);
+    assert.equal(await modeOf(ordinary),'desactive');
+    assert.equal(await grid.locator('.timeline').count(),mode==='desactive'?0:2);
+    assert.equal(await grid.locator('.sky-arc').count(),mode==='arriere-plan'?2:0);
+    assert.equal(await grid.locator('.day-hours,.day-timer').count(),0);
+    assert.equal(await tile.locator('[data-schedule-operation=extend]').count(),1);
+    assert.match(await desk.innerText(),/18:00/);
+    if(mode!=='desactive'){
+      const rail=timeline.locator('.time-rail');
+      assert.equal((await rail.boundingBox()).height,3);
+      assert.match(await label(),/16:42 · Programme 08:30 – 22:00/);
+      if(mode==='micro-barre'){
+        assert.equal(await rail.locator('.time-stop').count(),0);
+        const paint=()=>rail.evaluate(el=>getComputedStyle(el).backgroundImage);
+        assert.match(await paint(),/gradient/);
+        await update({'sun.sun':state('unavailable')},zone);
+        assert.equal(await paint(),'none','missing solar times leave the rail neutral');
+        await update({'sun.sun':states['sun.sun']},place);
+      }
+    }
+    await update({[schedule.extension_entity]:state('2025-02-08 22:30:00'),'sensor.status':state('Extinction à 22:30 · dans 5 h 48')});
+    assert.match(await tile.innerText(),/22:30/);
+    assert.equal(await tile.locator('[data-schedule-operation=cancel]').count(),1);
+    for(const width of [320,350,390,540,768,860,861,1024,1366]){
+      await page.setViewportSize({width,height:1000});
+      const overflow=await grid.evaluate(el=>Math.max(el.scrollWidth-el.clientWidth,
+        ...[...el.querySelectorAll('button,.state,.line')].map(e=>e.scrollWidth-e.clientWidth)));
+      assert.ok(overflow<=1,mode+' no overflow at '+width);
+      const box=await tile.boundingBox(), narrow=await desk.boundingBox();
+      assert.ok(narrow.width<box.width/2,'single deadline shares a row');
+      assert.equal(box.height,96,mode+' recurring light at '+width);
+      assert.equal(narrow.height,96,mode+' one-time light at '+width);
+      if(process.env.HOME_PLAN_QA_OUTPUT && [320,390,861,1366].includes(width)){
+        await grid.screenshot({path:process.env.HOME_PLAN_QA_OUTPUT+'/'+mode+'-'+width+'.png'});
+      }
+    }
+    await update({'sensor.status':state('Extinction non confirmée · 22:30')});
+    assert.equal(await tile.locator('.failed-alert').count(),1);
+    assert.equal(await modeOf(tile),'desactive');
+    await update({...states,'light.desk':state('on')});
+  }
   assert.deepEqual(await page.evaluate(()=>calls),[],'no equipment action during display, clock or controls refresh');
+  // Hiding the drawing must never remove or change the extension controls.
+  await tile.locator('[data-schedule-operation=extend]').click();
+  await update({[schedule.extension_entity]:state('2025-02-08 22:30:00'),'sensor.status':state('Extinction à 22:30 · dans 5 h 48')});
+  await tile.locator('[data-schedule-operation=cancel]').click();
+  assert.deepEqual(await page.evaluate(()=>calls),['extend','cancel'].map(operation=>[
+    'script','turn_on',{variables:{operation}},{entity_id:schedule.script_entity},
+  ]));
+
+  const dense=structuredClone(config);
+  dense.rooms[0].timeline_mode='micro-barre';
+  const patch={...states,'light.desk':state('on')};
+  for(let i=0;i<4;i++){
+    const entity='light.extra_'+i;
+    dense.rooms[0].entities.push(entity);
+    dense.markers.push({...config.markers[1],entity,id:'extra_'+i,name:'Spot '+i,point:[60,10+i*10]});
+    patch[entity]=state(i?'unavailable':'on');
+  }
+  await update(patch);
+  await page.evaluate(async cfg=>{card.setConfig(cfg);await card.updateComplete;},dense);
+  assert.equal(await grid.locator('article').count(),7);
+  assert.equal(await grid.locator('.warn[data-timeline-mode=desactive]').count(),3);
+  assert.equal(await grid.locator('.timeline').count(),3);
+  for(const width of [320,390,861,1366]){
+    await page.setViewportSize({width,height:1000});
+    assert.equal((await desk.boundingBox()).height,96,'dense one-time lights at '+width);
+    if(process.env.HOME_PLAN_QA_OUTPUT) await grid.screenshot({path:process.env.HOME_PLAN_QA_OUTPUT+'/dense-'+width+'.png'});
+  }
   assert.deepEqual(errors,[]);
-  console.log('Daylight, local times, extension, separate deadline, visual placement at nine widths and cleanup passed.');
+  console.log('Four timeline modes, daylight, extension, separate deadline, placement at nine widths and cleanup passed.');
 } finally {
   await browser.close();
 }

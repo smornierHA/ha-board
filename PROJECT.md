@@ -1,3 +1,7 @@
+## Plan · préférences du 13 décembre 2026
+
+Le candidat autonome **0.18.0-rc.5** sépare les préférences du navigateur de la configuration Lovelace de référence. Les trois portées partagent uniquement des réglages d’affichage. Les comptes, réglages réels et captures de production restent exclus du dépôt public. Distribution HACS inchangée.
+
 ## Plan · lumière et horaires du 13 décembre 2026
 
 La version autonome **0.18.0-rc.4** installée en production affiche une frise jour et nuit à partir du programme ou d’une échéance datée. L’essai comparatif natif reste indépendant de la carte. Le dépôt public reçoit un modèle fictif et les tests. Les identifiants domestiques, la configuration géographique, les heures d’observation et les journaux réels restent privés.
