@@ -1,3 +1,19 @@
+## Plan · ordre des commandes du 13 décembre 2026
+
+Le [guide du plan](docs/HOME-PLAN.md) et l’[exemple multi-pièces](examples/compact-multiple-rooms.yaml) décrivent `section_order`. Le [test de navigation et de l’éditeur](tests/home-plan-compact-order.mjs) emploie des données fictives. Le [relevé de contrôle](evidence/home-plan-section-order-2026-12-13.json) précise le périmètre des vérifications.
+
+## Plan · commandes par pièce du 13 décembre 2026
+
+L’[exemple Lovelace à deux pièces](examples/compact-multiple-rooms.yaml) et le [guide du plan](docs/HOME-PLAN.md) décrivent la configuration. Les suites de navigateur emploient des données synthétiques. Le [relevé de contrôle](evidence/home-plan-multiroom-2026-12-13.json) distingue les vérifications sur l’installation des commandes simulées.
+
+## Plan compact · 13 décembre 2026
+
+Les [exemples fictifs](examples/compact-room.yaml), le [script de report](examples/scheduled-light-extension.yaml) et les tests de la carte décrivent le contrat Lovelace. Le [relevé de contrôle](evidence/home-plan-compact-2026-12-13.json) sépare les simulations des vérifications sur l’installation. Le tableau de bord privé et ses visuels restent hors du dépôt.
+
+## Éclairage programmé · 13 décembre 2026
+
+Les exemples utilisent des entités fictives. Les tests de rendu et de structure sont dans `tests/scheduled_light_test.py`. Les fonctions natives sont documentées dans les [déclencheurs](https://www.home-assistant.io/docs/automation/trigger/), les [actions](https://www.home-assistant.io/docs/automation/building-blocks/) et les [traces](https://www.home-assistant.io/docs/automation/testing/) de Home Assistant.
+
 ## Plan — suivi des lumières du 12 décembre 2026
 
 La version **0.17.0-rc.3** lit les états fournis par `hass.states`. Les horaires et les associations réelles restent dans la configuration privée. L’exemple de `docs/HOME-PLAN.md` et les cas de `tests/home-plan-room-groups.mjs` sont fictifs.

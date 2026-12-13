@@ -17,5 +17,5 @@ export function roomGroupSummary(kind,ids,getState,position){
  let count=0,unknown=0;const unique=[...new Set(ids)];
  for(const id of unique){const s=getState(id);if(unavailable(s)){unknown++;continue;}if(kind==='covers'){const p=position?.(id);if(typeof p==='number'&&Number.isFinite(p)){if(p>0)count++;}else if(['open','opening','closing'].includes(s.state))count++;else if(s.state!=='closed')unknown++;}else if(s.state==='on')count++;else if(s.state!=='off')unknown++;}
  const noun={lights:'allumées',covers:'ouverts',openings:'ouvertes'}[kind];
- return {count,total:unique.length,unknown,active:count>0,text:unknown===unique.length?'État inconnu':`${count}/${unique.length} ${noun}${unknown?' · '+unknown+' ?':''}`};
+ return {count,total:unique.length,unknown,active:count>0,text:unknown===unique.length?'État inconnu':`${count}/${unique.length} ${noun}${unknown?' · '+unknown+' indispo.':''}`};
 }

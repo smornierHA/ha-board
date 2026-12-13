@@ -11,7 +11,7 @@ concurrency:
 jobs:
   contracts:
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -45,6 +45,11 @@ jobs:
           node tests/home-plan-notices.mjs
           node tests/home-plan-collection.mjs
           node tests/home-plan-climate.mjs
+          node tests/home-plan-compact-schedule.mjs
+      - name: Scheduled light templates and exception date
+        run: |
+          python3.12 -m pip install --only-binary=:all: --require-hashes --target "$RUNNER_TEMP/light-deps" -r tests/scheduled-light-requirements.txt
+          PYTHONPATH="$RUNNER_TEMP/light-deps" python3.12 tests/scheduled_light_test.py -v
       - name: Home Plan frozen bundle and fictitious browser contracts
         run: |
           node scripts/build_home_plan.mjs
@@ -53,6 +58,12 @@ jobs:
           node tests/home-plan-room-explorer.mjs
           node tests/home-plan-object-interaction.mjs
           CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-room-groups.mjs
+          CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-compact-room.mjs
+          CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-compact-order.mjs
+          CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-compact-status.mjs
+          CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-compact-motors.mjs
+          CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-compact-extras.mjs
+          CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-compact-scene.mjs
       - name: Historical address adapter contracts
         run: node tests/history-address-adapter.mjs
       - name: Build and test HACS entrypoint

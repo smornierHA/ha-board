@@ -1,3 +1,61 @@
+## Ordre des blocs par pièce · 0.18.0-rc.3
+
+Dans l’éditeur, choisir le niveau et la pièce, activer les commandes compactes et ouvrir **Ordre des blocs de commande**. Les flèches déplacent chaque bloc. Le bouton **Rétablir l’ordre par défaut** retire la préférence de la pièce sélectionnée.
+
+```yaml
+rooms:
+  - id: studio
+    compact_controls: true
+    section_order: [climate, covers]
+    climate_entities: [climate.demo_thermostat]
+    entities: [cover.demo_unique, light.demo_liseuse]
+```
+
+Le [tableau de bord de démonstration](../examples/compact-multiple-rooms.yaml) contient le modèle complet. Chaque carte conserve sa configuration. Reprendre la même liste dans les entrées de `rooms` ou `levels[].rooms` des différents accès, y compris les cartes `room_only`.
+
+Une liste partielle suffit. Les sections restantes suivent l’ordre habituel `lights` (éclairages), `covers` (volets et écrans), `openings` (contacts), `favorites` (accès rapides), `media` (multimédia), `climate` (chauffage). Les répétitions ne produisent qu’un bloc. Les clés inconnues déclenchent un message de configuration. Les blocs sans contenu restent masqués. Le chauffage se déplie à l’entrée quand `climate` est explicitement en tête. L’utilisateur peut le replier. Les changements d’état respectent son choix. Les commandes collectives et les limites des moteurs restent inchangées.
+
+Pour annuler la personnalisation, retirer `section_order` des accès concernés. Pour revenir au module précédent, rétablir ensuite son URL versionnée et recharger le navigateur. Les équipements et automatisations restent en place.
+
+## Commandes de plusieurs pièces · 0.18.0-rc.2
+
+L’[exemple à deux pièces](../examples/compact-multiple-rooms.yaml) utilise uniquement des entités fictives. Activer `compact_controls: true` dans chaque pièce voulue, y compris les entrées de `levels[].rooms` et celles des cartes dédiées. Le même rendu fonctionne avec les vues photo, galerie, 2D et 3D. Garder les associations de scène et les conditions de visibilité existantes. Pour une page directe, préciser `room_only: true` et `start_room` avec le même identifiant que dans le modèle.
+
+- Le paramètre facultatif `presence_entity` cible le capteur binaire de la pièce. Les états « aucune présence » et « présence indisponible » sont distincts. Les badges ouvrent les signalements de la pièce, puis les fiches des appareils concernés.
+- Une lumière indisponible garde sa fiche et perd son interrupteur. À partir de cinq lumières, la grille réduit les marges. Les groupes ne commandent que les membres disponibles.
+- Un seul volet garde ses boutons individuels et son curseur. Dès deux volets, la barre du groupe propose ouverture, arrêt, fermeture et les positions 25, 50 et 75 %. Un écran de projection est exclu de ces commandes. Le groupe natif sert uniquement si ses membres correspondent aux cibles. En cas de disponibilité partielle, la carte adresse les membres compatibles.
+- Lier les contacts des fenêtres aux ouvertures du modèle et, le cas échéant, au groupe de fenêtres. Cette liste prime sur les portes des appareils ménagers. Les entités dans `favorite_entities` donnent accès au robot, aux médias et aux équipements utiles. Le chauffage se déplie à la demande.
+
+Pour revenir à la version précédente, restaurer uniquement les champs et sous-vues modifiés, puis l’URL antérieure de la ressource. Recharger le navigateur. Les automatisations et les groupes natifs restent en place.
+
+## Commandes compactes et prolongation du soir · 0.18.0-rc.1
+
+La [vue Lovelace fictive](../examples/compact-room.yaml) illustre la configuration complète. Avec `compact_controls: true`, la pièce affiche un seul titre, sa température, le bilan des lumières, la prochaine échéance et les commandes disponibles. Une lumière momentanément indisponible est signalée en rouge. Le repère saisonnier doté de `hide_when_unavailable` peut disparaître du décompte. Les autres pièces conservent leur affichage. Les scènes 3D prennent en charge ces commandes à partir du candidat suivant.
+
+Pour accéder directement à la pièce, utiliser `start_room` et `room_only: true`. Pour entrer par le plan, ajouter les mêmes options à la pièce et à ses repères dans la carte existante. Un seul volet n’a pas de bandeau collectif. L’écran est indépendant. Sur un moteur inversé, `max_position: 90` limite le déploiement depuis la carte à 90 %, soit 10 % en position native. Ce réglage ne limite pas les autres interfaces du moteur.
+
+### Installer la programmation
+
+1. Créer les trois horaires décrits ci-dessous. Ajouter `input_datetime.demo_report` avec date et heure, sans valeur initiale forcée au démarrage. Régler une fois sa valeur sur `2000-01-01 00:00:00` pour signifier « aucune exception ».
+2. Adapter le [script](../examples/scheduled-light-extension.yaml) et les deux modèles ci-dessous. Conserver une seule automatisation. Contrôler les identifiants du script, de l’automatisation et du capteur après enregistrement.
+3. Renseigner les cinq champs de `schedule` sur le repère. La carte appelle `script.turn_on` avec `variables.operation` égal à `extend` ou `cancel`. Seul le script écrit l’exception. Les trois horaires habituels restent inchangés.
+4. Vérifier la durée et les deux heures affichées, prolonger puis annuler avant l’échéance habituelle. La deuxième demande de prolongation ne cumule aucun délai. Une annulation durant les trente minutes supplémentaires demande une extinction immédiate.
+5. Le report vaut uniquement pour la soirée dont l’heure normale plus trente minutes correspond à la date et à l’heure enregistrées. Une valeur périmée est ignorée. L’automatisation décale aussi le contrôle de confirmation à trois minutes après l’heure effective. La date reste valable lors d’un redémarrage ou si le report franchit minuit.
+
+Pour restaurer la version antérieure, annuler le report avant l’heure normale, remettre les anciennes vues et l’URL versionnée précédente, puis restaurer ensemble le capteur et l’automatisation. Vérifier les références avant de retirer le script et l’aide de date. Aucune réinstallation de Home Assistant n’est requise.
+
+## Suivi d’une prise à horaires fixes
+
+Le [modèle d’automatisation](../examples/scheduled-light.yaml) et les [champs du capteur](../examples/scheduled-light-status.yaml) illustrent `status_entity`. Les horaires, les commandes et les alertes restent gérés par Home Assistant. La carte ne déclenche aucune action horaire.
+
+1. Associer une prise, sa lumière, un indicateur de présence réseau et trois horaires de type `input_datetime` sans date. Les deux heures d’allumage précèdent l’heure d’extinction du même jour. Les identifiants sont fictifs.
+2. Conserver la configuration précédente, puis adapter le modèle dans l’éditeur YAML d’une seule automatisation. Le contrôle trois minutes après l’extinction protège contre un échec de la séquence principale. Il s’applique si la prise est restée allumée depuis l’échéance. Un rallumage manuel postérieur est respecté.
+3. Créer ou modifier un capteur de modèle en reportant les champs `state` et `availability` séparément. Vérifier l’identifiant effectif de l’automatisation dans `state_attr`. Associer le capteur à `status_entity` avec `hide_when_unavailable: true`.
+4. Chaque cycle effectue au plus quatre demandes explicites. Le retour de la prise est attendu jusqu’à 10, 20, 30 puis 30 secondes. Une absence de confirmation déclenche une notification locale. Le délai des appels au fournisseur s’ajoute à ces attentes. Une panne durable peut empêcher toute commande.
+5. Pour revenir en arrière, restaurer le capteur et l’automatisation enregistrés avant la modification. Ne pas exécuter deux programmations en parallèle.
+
+La suite locale couvre le rendu des modèles et la structure des séquences. Elle ne simule ni le moteur de Home Assistant ni le fournisseur distant.
+
 ## Repères lumineux avec suivi — 0.17.0-rc.3
 
 Dans l’éditeur, choisissez un repère associé à une entité `light`. **Entité de suivi** ajoute son état sous celui de la lumière dans la fiche de la pièce, dans les onglets **Commandes** et **Équipements**. Le nom et l’icône du repère identifient la lumière. Pour un compte à rebours, le capteur Home Assistant fournit un texte tel que « Allumage dans 35 min » ou « Extinction dans 1 h 05 ». La carte suit les changements du capteur sans créer de minuterie ni recalculer les horaires.

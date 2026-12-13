@@ -1,10 +1,10 @@
 {
-  "version": "0.17.0-rc.3",
+  "version": "0.18.0-rc.3",
   "standalone_candidate": true,
   "files": {
     "src/candidate/home-plan-card.js": {
-      "bytes": 122847,
-      "sha256": "782574457045641ece42567882782dafd0dc67cc91c4f635a525f2bc7d5d96b8"
+      "bytes": 130261,
+      "sha256": "b3b6f15d0f3100c14a23f7a6d259fa9f859658aa95c28049a370feb92f25b4da"
     },
     "src/candidate/home-plan-card.css": {
       "bytes": 46189,
@@ -12,15 +12,15 @@
     },
     "scripts/build_home_plan.mjs": {
       "bytes": 666,
-      "sha256": "53a6af93831c3dad4897e42a81c5c99b087eae8c82061d4186fc382da2b4398c"
+      "sha256": "45618bae7ce1830afab969877b7e7545c0e04b5464fd7eeca717f31e4020bd3f"
     },
     "tests/home-plan-browser.mjs": {
       "bytes": 55720,
       "sha256": "3dbef6b87932cb3809b253aaa8f6c79dc0dae5d824105f68478aa327d60c8cf5"
     },
     "candidates/home-plan/home-plan-card.js": {
-      "bytes": 332121,
-      "sha256": "c81d1b51129ce0659ec8d801ee931ab1e12740d5ad7d238fe89319b857e1c8ba"
+      "bytes": 408573,
+      "sha256": "a7a38a9390ab553631c0f54660d5a0f45bb67c46182c67d6b67764089a58da5a"
     },
     "src/candidate/home-plan-notices.js": {
       "bytes": 9960,
@@ -47,8 +47,8 @@
       "sha256": "307db15cd68fa81f5ff8e94a4ae196dc456b894ae3e19e1f90acecab412ef9c4"
     },
     ".github/workflows/poc-contracts.yml": {
-      "bytes": 4374,
-      "sha256": "d34b58aa53ca638caabfef9eb68dfb1694c7bec1099854c4c973bdb7a02f0142"
+      "bytes": 5283,
+      "sha256": "0076f5cabbe621f1e0af93df8c9e6e1ec9afda71ec04decba2e48abd3dd2f159"
     },
     "src/candidate/home-plan-climate.js": {
       "bytes": 3048,
@@ -59,8 +59,8 @@
       "sha256": "72b054249ab7368587054de40230a0cc38c8bf8a11ab049e582a94186a3c4a6b"
     },
     "src/candidate/home-plan-room-scene.js": {
-      "bytes": 55062,
-      "sha256": "6fd6de719a0e3c4ead2fc792d9f6a9d5cb1a939b7c977bf01034f8a2e50e7d30"
+      "bytes": 55536,
+      "sha256": "8e0f6ae471ea1e83a7b0ac9ff1649e772291864d25a4108816157bbe61b4a79d"
     },
     "src/candidate/home-plan-media.js": {
       "bytes": 1745,
@@ -95,24 +95,124 @@
       "sha256": "e6cc0269226cafcb1da89a5023fafd58fcca2ca3a10606c6d5333852b0fcb5d4"
     },
     "src/candidate/home-plan-room-groups.js": {
-      "bytes": 1849,
-      "sha256": "f3921a5606eb3a8b0748674fd754697ab3c75f196d3d55eb709776217a8537f1"
+      "bytes": 1856,
+      "sha256": "5d9e37cba2b8eed6e569aa729f717466c80b47b95ac12b286cb2d44f1cb0e77c"
     },
     "tests/home-plan-room-groups.mjs": {
-      "bytes": 12115,
-      "sha256": "4b56d77c974eb8cbcb992c21f44cd34ad74d693f6a43f14dab49c80d7c4e16e4"
+      "bytes": 12122,
+      "sha256": "acbb7c57262ad565ef968e0a1ea5afab1d5b06e49a322da7e2530989adbb7740"
+    },
+    "examples/compact-room.yaml": {
+      "bytes": 1790,
+      "sha256": "737c05371892c89e59efbea0feb298027c4a5a19c0bc19aca883fad15e6a6bc1"
+    },
+    "examples/scheduled-light-extension.yaml": {
+      "bytes": 2812,
+      "sha256": "616825f9d9cd1b0e4d1eb7fdf98d984d15f2811423c0951d910c54e80a3587e3"
+    },
+    "examples/scheduled-light-status.yaml": {
+      "bytes": 2886,
+      "sha256": "3f5a2581fcf67bac39e980915be550b818f1aa8e60440520d0146d0a913925a7"
+    },
+    "examples/scheduled-light.yaml": {
+      "bytes": 9185,
+      "sha256": "b0871c862eca233793a9661c4a48aedfa7864cfaf8fd6f539b359306906b0423"
+    },
+    "src/candidate/home-plan-compact-room.css": {
+      "bytes": 24751,
+      "sha256": "f3dff8544ab99465fd8d603ccc011ea75031e6baf9067c7ceb3b53b65b33cb92"
+    },
+    "src/candidate/home-plan-compact-room.js": {
+      "bytes": 23210,
+      "sha256": "8a4fd16a2e7d9ac21dd8419d8346c07c688a7298b642ef9769a4415c4493db43"
+    },
+    "src/candidate/home-plan-compact-schedule.js": {
+      "bytes": 3994,
+      "sha256": "3d24f54c4b362a2a8ffb7ab8f42485c03499d529b209acee2841f1245c35fcb7"
+    },
+    "tests/home-plan-ambience.mjs": {
+      "bytes": 7099,
+      "sha256": "79dc8dbd73d8337bc08d37cf849218f3ec4571f0a9aa72b4db64eed57ec479fd"
+    },
+    "tests/home-plan-compact-room.mjs": {
+      "bytes": 17664,
+      "sha256": "2459769637db8dd78d05cd26f9a8b84aa7ac21e69ead3b535d160cdb9dd0a8cd"
+    },
+    "tests/home-plan-compact-schedule.mjs": {
+      "bytes": 4194,
+      "sha256": "0d9207c7ffc4de16665c6fd30bc7c2196181875442c8c98c9051ce4d2cd4f426"
+    },
+    "tests/home-plan-lighting.mjs": {
+      "bytes": 4162,
+      "sha256": "d6620db377e81366910d925b5b4e92c60602b80c2e21adb11ca00a53fd6bd0a0"
+    },
+    "tests/home-plan-object-interaction.mjs": {
+      "bytes": 17895,
+      "sha256": "84878ed4e36518d405e0cf1242227e3020adbb316eca3f355c85b1eabcd97693"
+    },
+    "tests/scheduled-light-requirements.txt": {
+      "bytes": 345,
+      "sha256": "0b6ffa7bf134a0a88270ecee47a7d854a1db653536ff41fede9d9f921603be26"
+    },
+    "tests/scheduled_light_test.py": {
+      "bytes": 12616,
+      "sha256": "461fc5578637e634594baad83d4a52d518df1a52f687a94474924593fc800434"
+    },
+    "examples/compact-multiple-rooms.yaml": {
+      "bytes": 1930,
+      "sha256": "5466513e0b5073052a7d2fb762379396fc27b8d81ed3138f50a75e6d693634e2"
+    },
+    "src/candidate/home-plan-compact-extras.css": {
+      "bytes": 5043,
+      "sha256": "36bbcc8da6715d996ce05234b98c4532065c256fe4a452a4f9827973abed724b"
+    },
+    "src/candidate/home-plan-compact-extras.js": {
+      "bytes": 4383,
+      "sha256": "7c494137b4e6b3747407ee5032bb5b112862746a22157dce4256395c4362d78f"
+    },
+    "src/candidate/home-plan-compact-motors.css": {
+      "bytes": 1636,
+      "sha256": "acb1040e9b7dd8849e7b3263e9548e6ef8ed6a2b6b93811b6e1f9356eabbb685"
+    },
+    "src/candidate/home-plan-compact-scene.css": {
+      "bytes": 3146,
+      "sha256": "e91f3a093a44d7f8689b5d7ab549901ded84a34d5ba7105c98ea93afc7f73e92"
+    },
+    "src/candidate/home-plan-compact-status.js": {
+      "bytes": 2840,
+      "sha256": "3be2a88ab748c8ac0dc6f29cd073ee46f08fc9f2bd64e303906f537924d73a0d"
+    },
+    "tests/home-plan-compact-extras.mjs": {
+      "bytes": 7261,
+      "sha256": "e1d92a0f516cb37c4db57efd017828ebda6fa6bc84c58b2fc25134fb25f09175"
+    },
+    "tests/home-plan-compact-motors.mjs": {
+      "bytes": 6613,
+      "sha256": "5c17690d48243f54f5a1f5c959d0210e3f4a62ceba7fc366502c9dfed24ee6da"
+    },
+    "tests/home-plan-compact-scene.mjs": {
+      "bytes": 7947,
+      "sha256": "12e6da78aad3eeb67ffda468e356abf9d15f7e9931448de9f2e6626f751dff56"
+    },
+    "tests/home-plan-compact-status.mjs": {
+      "bytes": 6456,
+      "sha256": "c2efee31ad6b0398aadddaae56cab6eb3fb4dce7d8c049d4e7315780fa3f349b"
+    },
+    "tests/home-plan-compact-order.mjs": {
+      "bytes": 8971,
+      "sha256": "7d518335625bbe088d22d355c4a5da7a4d9ce354743dfde1f6680a5687c46c25"
     }
   },
   "domestic_assets_in_module": false,
   "runtime": "lit-element 4.2.0 and locked transitive runtime; BSD-3-Clause embedded",
-  "tests": "All 13 home-plan suites passed locally with synthetic states, including 14 browser checks, light countdown updates without focus loss, native group targeting, availability recovery and editor controls. Chromium 143 and Node 24.",
+  "tests": "20 local home-plan suites and 13 scheduled light tests passed. Section order tested at nine widths. Wall selection verified with delayed rendering. CI results are tracked on the PR.",
   "ci_run": false,
   "merged": false,
   "hacs_release": false,
   "notices": "docs/HOME-PLAN-NOTICES.md; BSD-3-Clause embedded in the standalone bundle",
-  "date": "2026-12-12",
-  "base_commit": "5867d79dba3029b2e20d2a1a3121273c4ae98034",
-  "bundle_sha256": "c81d1b51129ce0659ec8d801ee931ab1e12740d5ad7d238fe89319b857e1c8ba",
+  "date": "2026-12-13",
+  "base_commit": "1cd86fe3070157297683995aaedf907299c6c315",
+  "bundle_sha256": "a7a38a9390ab553631c0f54660d5a0f45bb67c46182c67d6b67764089a58da5a",
   "installed_candidate": true,
   "pc_accounts": "Existing native personal sections and user visibility retained; no account creation in this revision."
 }

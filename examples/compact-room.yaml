@@ -1,0 +1,76 @@
+# Exemple fictif. Le module autonome home-plan-card doit être chargé.
+views:
+- title: Pièce témoin
+  path: demo-room
+  type: panel
+  cards:
+  - type: custom:home-plan-card
+    name: Pièce témoin
+    floor: Niveau principal
+    start_room: sample
+    room_only: true
+    model:
+      bounds:
+      - 0
+      - 0
+      - 180
+      - 120
+      rooms:
+      - id: sample
+        name: Pièce témoin
+        x: 10
+        y: 10
+        w: 160
+        h: 100
+        path: M10 10H170V110H10Z
+        label:
+        - 90
+        - 60
+      artwork: <path d="M10 10H170V110H10Z" fill="#40394b" stroke="#887e94"/>
+    rooms:
+    - id: sample
+      compact_controls: true
+      default_view: 2d
+      temperature_entity: sensor.demo_temperature
+      entities:
+      - cover.demo_blind
+      - cover.demo_screen
+      - binary_sensor.demo_door
+    markers:
+    - id: garland
+      room: sample
+      name: Guirlande
+      entity: light.demo_guirlande
+      status_entity: sensor.demo_etat_guirlande
+      icon: mdi:pine-tree
+      hide_when_unavailable: true
+      schedule:
+        weekday_entity: input_datetime.demo_semaine
+        weekend_entity: input_datetime.demo_weekend
+        off_entity: input_datetime.demo_extinction
+        extension_entity: input_datetime.demo_report
+        script_entity: script.demo_prolongation
+      point:
+      - 30
+      - 90
+    - id: small
+      room: sample
+      name: Lampe de lecture
+      entity: light.demo_desk
+      icon: mdi:desk-lamp
+      point:
+      - 140
+      - 35
+    - id: other
+      room: sample
+      name: Lampe sur pied
+      entity: light.demo_floor
+      icon: mdi:lamp
+      point:
+      - 140
+      - 85
+    cover_options:
+    - entity: cover.demo_screen
+      kind: screen
+      max_position: 90
+      invert_position: true

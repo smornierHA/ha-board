@@ -1,0 +1,82 @@
+# Script unique dans l’éditeur YAML de Home Assistant. Le report utilise un input_datetime avec date et heure, sans valeur initiale.
+alias: Démo · Prolongation de 30 min
+description: Prolonge une seule fois la soirée en cours ou restaure l’heure habituelle. Annuler après l’heure
+  habituelle demande l’extinction immédiate.
+mode: queued
+max: 3
+fields:
+  operation:
+    name: Action
+    required: true
+    selector:
+      select:
+        options:
+        - label: Prolonger de 30 minutes
+          value: extend
+        - label: Annuler le report
+          value: cancel
+sequence:
+- choose:
+  - conditions:
+    - condition: template
+      value_template: '{{ operation | default('''') == ''cancel'' }}'
+    sequence:
+    - action: input_datetime.set_datetime
+      target:
+        entity_id: input_datetime.demo_report
+      data:
+        datetime: '2000-01-01 00:00:00'
+  - conditions:
+    - condition: template
+      value_template: '{{ operation | default('''') == ''extend'' }}'
+    - condition: state
+      entity_id: switch.demo_guirlande
+      state: 'on'
+    - condition: state
+      entity_id: automation.demo_guirlande
+      state: 'on'
+    - condition: not
+      conditions:
+      - condition: state
+        entity_id: device_tracker.demo_guirlande
+        state: not_home
+    - condition: or
+      conditions:
+      - condition: time
+        after: input_datetime.demo_semaine
+        before: input_datetime.demo_extinction
+        weekday:
+        - mon
+        - tue
+        - wed
+        - thu
+        - fri
+      - condition: time
+        after: input_datetime.demo_weekend
+        before: input_datetime.demo_extinction
+        weekday:
+        - sat
+        - sun
+    - condition: template
+      value_template: |-
+        {% if has_value('input_datetime.demo_extinction') and has_value('input_datetime.demo_report') %}
+          {% set base = today_at(states('input_datetime.demo_extinction')) %}
+          {% set saved = states('input_datetime.demo_report') %}
+          {% set extra = base + timedelta(minutes=30) %}
+          {% set match = saved == extra.strftime('%Y-%m-%d %H:%M:%S') %}
+          {% set prior = saved == (extra - timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S') %}
+          {% set finish = extra if match else base %}
+          {% set previous = (extra if prior else base) - timedelta(days=1) %}
+          {{ now() < base and now() >= previous and not match }}
+        {% else %}
+          {{ false }}
+        {% endif %}
+    sequence:
+    - action: input_datetime.set_datetime
+      target:
+        entity_id: input_datetime.demo_report
+      data:
+        datetime: '{{ (today_at(states(''input_datetime.demo_extinction'')) + timedelta(minutes=30)).strftime(''%Y-%m-%d
+          %H:%M:%S'') }}'
+  default:
+  - stop: Report impossible ou déjà appliqué

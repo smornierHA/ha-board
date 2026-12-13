@@ -1,0 +1,276 @@
+# Automatisation existante dans l’éditeur YAML de Home Assistant. Conserver son identifiant.
+alias: Demo guirlande
+description: Horaires du tableau de bord et prolongation datée de 30 min. Quatre essais par cycle avec confirmation
+  de la prise, puis contrôle trois minutes après l’échéance effective. Reprise au démarrage et à la reconnexion.
+triggers:
+- trigger: time
+  at: input_datetime.demo_semaine
+  weekday:
+  - mon
+  - tue
+  - wed
+  - thu
+  - fri
+  id: semaine
+- trigger: time
+  at: input_datetime.demo_weekend
+  weekday:
+  - sat
+  - sun
+  id: week_end
+- trigger: time
+  at: input_datetime.demo_extinction
+  id: extinction
+- trigger: homeassistant
+  event: start
+  id: demarrage
+- trigger: state
+  entity_id: switch.demo_guirlande
+  from:
+  - unavailable
+  - unknown
+  to:
+  - 'on'
+  - 'off'
+  id: retour_prise
+- trigger: state
+  entity_id: device_tracker.demo_guirlande
+  from: not_home
+  to: home
+  id: retour_reseau
+- trigger: template
+  id: controle_extinction
+  value_template: |-
+    {% if has_value('input_datetime.demo_extinction') and is_state('switch.demo_guirlande', 'on') %}
+      {% set base = today_at(states('input_datetime.demo_extinction')) %}
+      {% set saved = states('input_datetime.demo_report') %}
+      {% set extra = base + timedelta(minutes=30) %}
+      {% set match = saved == extra.strftime('%Y-%m-%d %H:%M:%S') %}
+      {% set prior = saved == (extra - timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S') %}
+      {% set finish = extra if match else base %}
+      {% set previous = (extra if prior else base) - timedelta(days=1) %}
+      {% set limit = finish if now() >= finish else previous %}
+      {% set age = as_timestamp(now()) - as_timestamp(limit) %}
+      {{ 180 <= age < 240 and states.switch.demo_guirlande.last_changed <= limit }}
+    {% else %}
+      {{ false }}
+    {% endif %}
+- trigger: time
+  at: input_datetime.demo_report
+  id: report
+- trigger: state
+  entity_id: input_datetime.demo_report
+  to: '2000-01-01 00:00:00'
+  id: annulation
+conditions:
+- condition: not
+  conditions:
+  - condition: state
+    entity_id: device_tracker.demo_guirlande
+    state: not_home
+- condition: not
+  conditions:
+  - condition: state
+    entity_id: input_datetime.demo_semaine
+    state:
+    - unknown
+    - unavailable
+  - condition: state
+    entity_id: input_datetime.demo_weekend
+    state:
+    - unknown
+    - unavailable
+  - condition: state
+    entity_id: input_datetime.demo_extinction
+    state:
+    - unknown
+    - unavailable
+- alias: Ignorer une échéance remplacée ou une annulation avant l'heure habituelle
+  condition: template
+  value_template: |-
+    {% set key = trigger.id | default('') if trigger is defined else '' %}
+    {% if key == 'annulation' %}
+      {% set former = trigger.from_state.state if trigger.from_state is not none else '' %}
+      {% set base = today_at(states('input_datetime.demo_extinction')) %}
+      {% set saved = former %}
+      {% set extra = base + timedelta(minutes=30) %}
+      {% set match = saved == extra.strftime('%Y-%m-%d %H:%M:%S') %}
+      {% set prior = saved == (extra - timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S') %}
+      {% set finish = extra if match else base %}
+      {% set previous = (extra if prior else base) - timedelta(days=1) %}
+      {{ (match and base <= now() <= finish) or (prior and base - timedelta(days=1) <= now() <= previous) }}
+    {% elif key in ['extinction', 'report'] %}
+      {% set base = today_at(states('input_datetime.demo_extinction')) %}
+      {% set saved = states('input_datetime.demo_report') %}
+      {% set extra = base + timedelta(minutes=30) %}
+      {% set match = saved == extra.strftime('%Y-%m-%d %H:%M:%S') %}
+      {% set prior = saved == (extra - timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S') %}
+      {% set finish = extra if match else base %}
+      {% set previous = (extra if prior else base) - timedelta(days=1) %}
+      {{ not match if key == 'extinction' else (match or prior) }}
+    {% else %}
+      {{ true }}
+    {% endif %}
+actions:
+- alias: Appliquer le créneau du jour
+  if:
+  - condition: or
+    conditions:
+    - condition: time
+      after: input_datetime.demo_semaine
+      before: input_datetime.demo_extinction
+      weekday:
+      - mon
+      - tue
+      - wed
+      - thu
+      - fri
+    - condition: time
+      after: input_datetime.demo_weekend
+      before: input_datetime.demo_extinction
+      weekday:
+      - sat
+      - sun
+    - alias: Soirée prolongée, y compris au retour de la prise
+      condition: template
+      value_template: |-
+        {% set base = today_at(states('input_datetime.demo_extinction')) %}
+        {% set saved = states('input_datetime.demo_report') %}
+        {% set extra = base + timedelta(minutes=30) %}
+        {% set match = saved == extra.strftime('%Y-%m-%d %H:%M:%S') %}
+        {% set prior = saved == (extra - timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S') %}
+        {% set finish = extra if match else base %}
+        {% set previous = (extra if prior else base) - timedelta(days=1) %}
+        {{ (match and base <= now() < finish) or (prior and now() < previous) }}
+  then:
+  - if:
+    - condition: state
+      entity_id: switch.demo_guirlande
+      state: 'on'
+    then:
+    - action: persistent_notification.dismiss
+      data:
+        notification_id: demo_lighting_schedule
+      continue_on_error: true
+    - stop: Allumage confirmé par la prise
+  - alias: Allumage avec contrôle du retour de la prise
+    repeat:
+      for_each:
+      - 10
+      - 20
+      - 30
+      - 30
+      sequence:
+      - if:
+        - condition: state
+          entity_id: device_tracker.demo_guirlande
+          state: not_home
+        then:
+        - stop: Prise absente du réseau
+      - if:
+        - condition: state
+          entity_id: switch.demo_guirlande
+          state: 'off'
+        then:
+        - action: switch.turn_on
+          target:
+            entity_id: switch.demo_guirlande
+          continue_on_error: true
+      - wait_template: '{{ is_state(''switch.demo_guirlande'', ''on'') or is_state(''device_tracker.demo_guirlande'',
+          ''not_home'') }}'
+        timeout:
+          seconds: '{{ repeat.item }}'
+        continue_on_timeout: true
+      - if:
+        - condition: state
+          entity_id: switch.demo_guirlande
+          state: 'on'
+        then:
+        - action: persistent_notification.dismiss
+          data:
+            notification_id: demo_lighting_schedule
+          continue_on_error: true
+        - stop: Allumage confirmé par la prise
+  - if:
+    - condition: not
+      conditions:
+      - condition: state
+        entity_id: device_tracker.demo_guirlande
+        state: not_home
+    then:
+    - action: persistent_notification.create
+      data:
+        notification_id: demo_lighting_schedule
+        title: Guirlande · Allumage non confirmé
+        message: 'À {{ now().strftime(''%H:%M'') }}, l’allumage reste sans confirmation. État de la prise : {{
+          states(''switch.demo_guirlande'') }}. Vérifier la prise et la connexion de la passerelle dans Home Assistant.'
+    - stop: Allumage non confirmé
+      error: true
+  else:
+  - if:
+    - condition: state
+      entity_id: switch.demo_guirlande
+      state: 'off'
+    then:
+    - action: persistent_notification.dismiss
+      data:
+        notification_id: demo_lighting_schedule
+      continue_on_error: true
+    - stop: Extinction confirmée par la prise
+  - alias: Extinction avec contrôle du retour de la prise
+    repeat:
+      for_each:
+      - 10
+      - 20
+      - 30
+      - 30
+      sequence:
+      - if:
+        - condition: state
+          entity_id: device_tracker.demo_guirlande
+          state: not_home
+        then:
+        - stop: Prise absente du réseau
+      - if:
+        - condition: state
+          entity_id: switch.demo_guirlande
+          state: 'on'
+        then:
+        - action: switch.turn_off
+          target:
+            entity_id: switch.demo_guirlande
+          continue_on_error: true
+      - wait_template: '{{ is_state(''switch.demo_guirlande'', ''off'') or is_state(''device_tracker.demo_guirlande'',
+          ''not_home'') }}'
+        timeout:
+          seconds: '{{ repeat.item }}'
+        continue_on_timeout: true
+      - if:
+        - condition: state
+          entity_id: switch.demo_guirlande
+          state: 'off'
+        then:
+        - action: persistent_notification.dismiss
+          data:
+            notification_id: demo_lighting_schedule
+          continue_on_error: true
+        - stop: Extinction confirmée par la prise
+  - if:
+    - condition: not
+      conditions:
+      - condition: state
+        entity_id: device_tracker.demo_guirlande
+        state: not_home
+    then:
+    - action: persistent_notification.create
+      data:
+        notification_id: demo_lighting_schedule
+        title: Guirlande · Extinction non confirmée
+        message: 'À {{ now().strftime(''%H:%M'') }}, l’extinction reste sans confirmation. État de la prise :
+          {{ states(''switch.demo_guirlande'') }}. Vérifier la prise et la connexion de la passerelle dans Home
+          Assistant.'
+    - stop: Extinction non confirmée
+      error: true
+mode: restart
+trace:
+  stored_traces: 25

@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-13",
+  "version": "0.18.0-rc.1",
+  "bundle_sha256": "3f98390e35ce7327fa3313ea45f8f22922384e660b2aa0621b7422ad434b66c2",
+  "local": {
+    "home_plan_suites_passed": 15,
+    "scheduled_light_tests_passed": 13,
+    "compact_widths_px": [
+      320,
+      350,
+      351,
+      370,
+      371,
+      390,
+      391,
+      540,
+      541,
+      768,
+      860,
+      861,
+      1000,
+      1001,
+      1024,
+      1110,
+      1111,
+      1160,
+      1161,
+      1350
+    ],
+    "motor_commands": "simulated only"
+  },
+  "installed": {
+    "bundle_readback_matches": true,
+    "dashboard_readback_matches": true,
+    "entry_points": [
+      "floor plan",
+      "direct subview"
+    ],
+    "browser_css_widths": [
+      390,
+      1024,
+      1702
+    ],
+    "observed": [
+      "dynamic unavailable notice and recovery",
+      "non-cumulative extension",
+      "cancel restores baseline and progress",
+      "dated exception cleared",
+      "screen slider limited to 90 percent"
+    ],
+    "power_unchanged_during_check": true,
+    "scheduled_off_at_wall_clock": "pending observation"
+  },
+  "hacs_release": false
+}

@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-13",
+  "version": "0.18.0-rc.2",
+  "bundle_sha256": "929e5c2992484de09560d78cfa7f9a4c2b63319882cf27bd87e8c86bddce292b",
+  "local": {
+    "home_plan_suites_passed": 19,
+    "scheduled_light_tests_passed": 13,
+    "offline_render_paths": 36,
+    "offline_widths_px": [
+      390,
+      960,
+      1260
+    ],
+    "additional_synthetic_minimum_width_px": 320,
+    "offline_errors": 0,
+    "live_device_commands": 0
+  },
+  "installed": {
+    "bundle_readback_matches": true,
+    "dashboard_readback_matches": true,
+    "views_observed": 11,
+    "observed": [
+      "single and grouped shutter controls",
+      "individual and group availability",
+      "3D views",
+      "presence and battery chips",
+      "maintenance counts after registry refresh",
+      "robot, audio and climate shortcuts"
+    ],
+    "motors": "simulated only"
+  },
+  "hacs_release": false
+}

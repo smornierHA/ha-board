@@ -5,7 +5,49 @@ const model={bounds:[0,0,600,500],rooms:[{id:'room',name:'Pièce test',x:60,y:70
 const server=http.createServer((req,res)=>{if(req.url==='/bundle.js'){res.setHeader('content-type','text/javascript');res.end(fs.readFileSync(path.join(root,'candidates/home-plan/home-plan-card.js')));}else if(req.url==='/local/room.json'){res.end(JSON.stringify(scene));}else{res.setHeader('content-type','text/html');res.end('<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui;margin:12px;--card-background-color:#f9fafb;--primary-text-color:#26333e;--secondary-text-color:#64717d}ha-card,home-plan-card{display:block}home-plan-card-editor{display:block;max-width:650px;margin:auto}</style><script type="module" src="/bundle.js"></script><main></main>');}});await new Promise(r=>server.listen(0,'127.0.0.1',r));const bin=process.env.CHROME_BIN||['google-chrome','chromium','chromium-browser'].map(n=>{try{return execFileSync('which',[n],{encoding:'utf8'}).trim();}catch{return null;}}).find(Boolean);const browser=await chromium.launch({executablePath:bin,headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const page=await browser.newPage({viewport:{width:1100,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
 try{
 await page.goto(`http://127.0.0.1:${server.address().port}`);await page.waitForFunction(()=>customElements.get('home-plan-card'));await page.evaluate(({cfg,states})=>{customElements.define('ha-form',class extends HTMLElement{});window.calls=[];window.hass={states,themes:{},callService:async(...x)=>calls.push(x),callWS:async()=>[]};window.card=document.createElement('home-plan-card');card.setConfig(cfg);card.hass=hass;document.querySelector('main').append(card);},{cfg,states});await page.waitForFunction(()=>card._model);await page.evaluate(()=>card._select(card._rooms()[0]));await page.waitForFunction(()=>card.shadowRoot.querySelector('home-plan-room-scene')?._count>0);const c=page.locator('home-plan-card'),r=c.locator('home-plan-room-scene');assert.equal(await r.locator('[data-scene-hotspot]').count(),0);
-const hit=await page.evaluate(()=>{const r=card.shadowRoot.querySelector('home-plan-room-scene'),p=r._positions.find(x=>x.key==='tv'),b=r.shadowRoot.querySelector('canvas').getBoundingClientRect();return {x:b.x+p.x/100*b.width,y:b.y+p.y/100*b.height};});await page.mouse.click(hit.x,hit.y);await page.waitForFunction(()=>card._activeHotspot==='tv');assert.equal(await page.evaluate(()=>calls.length),0,'touching the 3D object selects without actuating');assert.equal(await r.locator('.selected-label').innerText(),'Télévision');const autoWall=await r.locator('canvas').screenshot();await r.locator('[data-walls]').click();await page.waitForFunction(()=>card.shadowRoot.querySelector('home-plan-room-scene').wallMode==='solid');await page.waitForTimeout(100);const solidWall=await r.locator('canvas').screenshot();assert.notDeepEqual(autoWall,solidWall,'near walls are hidden automatically');const blocked=await page.evaluate(({x,y})=>card.shadowRoot.querySelector('home-plan-room-scene')._pick(x,y),hit);assert.equal(blocked,0,'solid wall blocks pointer selection of the TV behind it');await r.locator('[data-walls]').click();await page.waitForTimeout(100);const through=await page.evaluate(({x,y})=>card.shadowRoot.querySelector('home-plan-room-scene')._pick(x,y),hit);assert.equal(through,1,'hidden wall allows selecting an object behind it');const hiddenWall=await r.locator('canvas').screenshot();await r.evaluate(async r=>{window.withWall=r.scene;r.scene={...r.scene,objects:r.scene.objects.filter(o=>o.id!=='front-wall')};await r.updateComplete;});await page.waitForTimeout(100);const noWall=await r.locator('canvas').screenshot();assert.deepEqual(hiddenWall,noWall,'auto-hidden wall is fully absent, matching a scene without that wall');await r.evaluate(r=>r.scene=withWall);await page.waitForTimeout(100);
+// The Lit property can change before the next WebGL frame submits the new wall mode.
+// Keep the pick and screenshot checks independent of the speed of the graphics driver.
+const waitForWalls = mode => page.waitForFunction(mode=>{
+  const room=card.shadowRoot.querySelector('home-plan-room-scene');
+  const gl=room?._gl, program=room?._main;
+  if (!gl || !program || room.wallMode!==mode) return false;
+  const uniform=gl.getUniformLocation(program,'uWallFade');
+  return uniform!==null && gl.getUniform(program,uniform)===(mode==='solid'?0:1);
+},mode,{timeout:10000});
+const hit=await r.evaluate(room=>{
+  const p=room._positions.find(x=>x.key==='tv');
+  const b=room.shadowRoot.querySelector('canvas').getBoundingClientRect();
+  return {x:b.x+p.x/100*b.width,y:b.y+p.y/100*b.height};
+});
+await page.mouse.click(hit.x,hit.y);
+await page.waitForFunction(()=>card._activeHotspot==='tv');
+assert.equal(await page.evaluate(()=>calls.length),0,'touching the 3D object selects without actuating');
+assert.equal(await r.locator('.selected-label').innerText(),'Télévision');
+const autoWall=await r.locator('canvas').screenshot();
+await r.locator('[data-walls]').click();
+await waitForWalls('solid');
+const solidWall=await r.locator('canvas').screenshot();
+assert.notDeepEqual(autoWall,solidWall,'near walls are hidden automatically');
+const blocked=await r.evaluate((room,{x,y})=>room._pick(x,y),hit);
+assert.equal(blocked,0,'solid wall blocks pointer selection of the TV behind it');
+await r.locator('[data-walls]').click();
+await waitForWalls('auto');
+const through=await r.evaluate((room,{x,y})=>room._pick(x,y),hit);
+assert.equal(through,1,'hidden wall allows selecting an object behind it');
+const hiddenWall=await r.locator('canvas').screenshot();
+await r.evaluate(async room=>{
+  window.withWall=room.scene;
+  room.scene={...room.scene,objects:room.scene.objects.filter(o=>o.id!=='front-wall')};
+  await room.updateComplete;
+  await new Promise(resolve=>requestAnimationFrame(resolve));
+});
+const noWall=await r.locator('canvas').screenshot();
+assert.deepEqual(hiddenWall,noWall,'auto-hidden wall is fully absent, matching a scene without that wall');
+await r.evaluate(async room=>{
+  room.scene=window.withWall;
+  await room.updateComplete;
+  await new Promise(resolve=>requestAnimationFrame(resolve));
+});
 const materialCount=()=>page.evaluate(()=>{const v=card.shadowRoot.querySelector('home-plan-room-scene')._geometry();let count=0;for(let i=9;i<v.length;i+=15)if(v[i]===5)count++;return count;});assert.equal(await materialCount(),0);
 await page.evaluate(()=>{hass={...hass,states:{...hass.states,'light.example':{...hass.states['light.example'],state:'on'}}};card.hass=hass;});await page.evaluate(()=>card.updateComplete);assert.equal(await materialCount(),0,'desk lighting never lights the PC screen');
 await page.evaluate(()=>{hass={...hass,states:{...hass.states,'device_tracker.computer':{...hass.states['device_tracker.computer'],state:'home'}}};card.hass=hass;});await page.evaluate(()=>card.updateComplete);assert.ok(await materialCount()>0,'PC network state enables the screen');await page.waitForFunction(()=>!!card.shadowRoot.querySelector('home-plan-room-scene')._animationTimer);const pcA=await r.locator('canvas').screenshot();await page.waitForTimeout(250);const pcB=await r.locator('canvas').screenshot();assert.notDeepEqual(pcA,pcB,'PC alone animates a game independently from the TV');await page.evaluate(()=>{hass={...hass,states:{...hass.states,'device_tracker.computer':{...hass.states['device_tracker.computer'],state:'not_home'}}};card.hass=hass;});await page.waitForTimeout(150);assert.equal(await page.evaluate(()=>card.shadowRoot.querySelector('home-plan-room-scene')._animationTimer),0);

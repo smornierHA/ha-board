@@ -1,3 +1,15 @@
+## Plan · ordre des commandes du 13 décembre 2026
+
+La version autonome **0.18.0-rc.3** permet de choisir l’ordre des blocs par pièce en YAML et dans l’éditeur Lovelace. Les cartes sans préférence conservent leur présentation. Le dépôt public contient les sources de la carte et des exemples fictifs. L’inventaire réel et les historiques restent privés.
+
+## Plan · commandes par pièce du 13 décembre 2026
+
+La version autonome **0.18.0-rc.2** harmonise l’affichage des pièces du plan et des vues dédiées, y compris les scènes interactives. Les règles de visibilité des cartes personnelles sont conservées. Les équipements réels et les données de présence restent dans Home Assistant.
+
+## Plan · commandes compactes du 13 décembre 2026
+
+Le module autonome **0.18.0-rc.1** est installé. Une pièce peut reprendre les mêmes commandes depuis le plan ou une sous-vue Lovelace. Home Assistant conserve les horaires et applique un report unique de trente minutes. Les exemples du dépôt sont fictifs. La distribution HACS ne change pas.
+
 ## Plan — suivi des lumières du 12 décembre 2026
 
 Le candidat autonome **0.17.0-rc.3** est installé. Une lumière peut afficher le texte d’un capteur et se retirer du plan lorsque son état ou celui du capteur est indisponible. Le calcul du prochain événement et la commande horaire restent dans Home Assistant. Les associations et la géométrie réelles restent privées. Voir `docs/HOME-PLAN.md` et `docs/STATUS.md`.

@@ -1,4 +1,4 @@
-/* HA-BOARD Home Plan 0.17.0-rc.3 | Lit incorporated | see THIRD-PARTY-NOTICES.md
+/* HA-BOARD Home Plan 0.18.0-rc.3 | Lit incorporated | see THIRD-PARTY-NOTICES.md
 BSD 3-Clause License
 
 Copyright (c) 2017 Google LLC. All rights reserved.
@@ -714,6 +714,471 @@ var o6 = e4(t5);
 // src/candidate/home-plan-card.css
 var home_plan_card_default = '\n    :host { display:block; color-scheme:light; } :host([dark]) {color-scheme:dark;}\n    .hpf-home {\n      --hp-paper: light-dark(#fbfbfc,#1d2026); --hp-ink: light-dark(#20242b,#f4f5f8);\n      --hp-secondary: light-dark(#626b76,#aab2bf); --hp-line: light-dark(#e7e9ee,#353b46);\n      --hp-soft: light-dark(#f0f2f6,#2b303a); --hp-blue: light-dark(#2673e7,#74adff);\n      --hp-selected: light-dark(#e2ecff,#273e5b); --hp-warm: light-dark(#fff0c8,#55472c);\n      --hp-amber: light-dark(#926000,#f9cc6e); --hp-orange: light-dark(#b8561c,#ffb187);\n      --hp-alert-bg: light-dark(#fff1e7,#473428); --hp-floor: light-dark(#efede6,#30353c);\n      --hp-wall: light-dark(#bcbdb8,#68727e); --hp-furniture: light-dark(#dedbd2,#424a55);\n      --hp-furniture-line: light-dark(#c7c4bb,#5a6572); --hp-water: light-dark(#9fd0d8,#346472);\n      --hp-glass: light-dark(#c4dce5,#5b7b8d); --hp-good: light-dark(#367258,#89c6aa);\n      position: relative; max-width: 680px; margin: 0 auto; overflow: hidden; isolation: isolate;\n      background: var(--hp-paper); color: var(--hp-ink); border-radius: 26px;\n      box-shadow: 0 8px 34px light-dark(#202b4212,#00000026);\n      font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-size: 14px;\n      -webkit-tap-highlight-color: transparent;\n    }\n    .hpf-home * { box-sizing: border-box; }\n    button, input { font: inherit; }\n    button { color: inherit; }\n    button:disabled { opacity: .5; }\n    .hpf-head { padding: 21px 22px 13px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }\n    .hpf-heading { display: flex; align-items: center; gap: 11px; }\n    .hpf-home-mark { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 13px; color: var(--hp-blue); background: var(--hp-selected); }\n    .hpf-home-mark svg { width: 21px; height: 21px; }\n    h2 { margin: 0; font-size: 21px; line-height: 1.2; font-weight: 650; letter-spacing: -.5px; }\n    .hpf-floor-name { display: block; margin-top: 4px; font-size: 12px; color: var(--hp-secondary); }\n    .hpf-preview-mark { margin-right: 4px; font-size: 11px; color: var(--hp-secondary); white-space: nowrap; }\n    .hpf-tools { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; padding: 0 22px 8px; }\n    .hpf-glance { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: nowrap; }\n    .hpf-glance button { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; border: 0; border-radius: 12px; background: transparent; padding: 4px 7px; font-size: 12px; white-space: nowrap; }\n    .hpf-glance button:first-child { margin-left: -7px; }\n    .hpf-glance svg { width: 15px; height: 15px; }\n    .hpf-glance button[data-light-count] { color: var(--hp-amber); }\n    .hpf-glance button[data-open-count] { color: var(--hp-orange); }\n    .hpf-glance button[aria-pressed="true"] { background: var(--hp-soft); }\n    .hpf-view { display: flex; padding: 3px; margin-left: auto; border-radius: 11px; background: var(--hp-soft); }\n    .hpf-view button { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 35px; padding: 5px 9px; border: 0; border-radius: 8px; background: transparent; color: var(--hp-secondary); font-size: 12px; }\n    .hpf-view button svg { width: 17px; height: 17px; }\n    .hpf-view button[aria-pressed="true"] { background: var(--hp-paper); color: var(--hp-ink); box-shadow: 0 1px 4px #00000013; }\n    .hpf-map { position: relative; margin: 0 auto; width: calc(100% - 24px); max-width: 560px; aspect-ratio: 1000 / 660; }\n    .hpf-aperture-layer { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; overflow: visible; pointer-events: none; }\n    .hpf-aperture-layer [data-map-aperture] { pointer-events: stroke; }\n    .hpf-drawing { display: block; width: 100%; height: 100%; overflow: visible; }\n    .hpf-room-floor { fill: var(--hp-floor); transition: fill .2s; }\n    .hpf-room-floor.is-lit { fill: var(--hp-warm); }\n    .hpf-room-floor.is-selected { fill: var(--hp-selected); }\n    .hpf-room-floor.is-muted { opacity: .28; }\n    .hpf-drawing .wall { fill: none; stroke: var(--hp-wall); stroke-width: 7; stroke-linecap: square; stroke-linejoin: miter; }\n    .hpf-drawing .inner-wall { fill: none; stroke: var(--hp-wall); stroke-width: 5; }\n    .hpf-drawing .thin { fill: none; stroke: var(--hp-glass); stroke-width: 1.6; opacity: .55; }\n    .hpf-drawing .door { fill: none; stroke: var(--hp-wall); stroke-width: 2.6; opacity: .75; }\n    .hpf-drawing .window { fill: none; stroke: var(--hp-glass); stroke-width: 5; }\n    .hpf-drawing .furniture { fill: var(--hp-furniture); stroke: var(--hp-furniture-line); stroke-width: 1.6; }\n    .hpf-drawing .furniture-line, .hpf-drawing .stairs { fill: none; stroke: var(--hp-furniture-line); stroke-width: 2; }\n    .hpf-drawing .plant { fill: none; stroke: var(--hp-good); stroke-width: 2; opacity: .4; }\n    .hpf-drawing .pool { fill: var(--hp-water); stroke: var(--hp-glass); stroke-width: 2; }\n    .hpf-drawing .pool-line { fill: none; stroke: var(--hp-paper); stroke-width: 2; opacity: .38; }\n    .hpf-drawing .trace-wall { fill: var(--hp-wall); }\n    .hpf-drawing .trace-door { fill: var(--hp-good); opacity: .7; }\n    .hpf-drawing .trace-window { fill: var(--hp-glass); }\n    .hpf-drawing .trace-stair { fill: var(--hp-furniture); }\n    .hpf-drawing .terrace { fill: var(--hp-soft); opacity: .7; }\n    .hpf-modebar { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 3px; margin: 2px 16px 8px; padding: 3px; border-radius: 14px; background: var(--hp-soft); }\n    .hpf-modebar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 49px; padding: 6px 1px; border: 0; border-radius: 11px; background: transparent; color: var(--hp-secondary); font-size: 11px; }\n    .hpf-modebar svg { width: 19px; height: 19px; }\n    .hpf-modebar button[aria-pressed="true"] { background: var(--hp-paper); color: var(--hp-ink); box-shadow: 0 1px 4px light-dark(#00000012,#00000026); }\n    .hpf-mode-short { display: none; }\n    .hpf-aperture-layer .aperture-line { fill: none; stroke: var(--hp-glass); stroke-width: 6; stroke-linecap: butt; }\n    .hpf-aperture-layer .aperture-halo { fill: none; stroke: var(--hp-orange); stroke-width: 20; opacity: .18; }\n    .hpf-aperture-layer .aperture-line.is-open, .hpf-aperture-layer .aperture-leaf { stroke: var(--hp-orange); }\n    .hpf-aperture-layer .aperture-leaf { fill: none; stroke-width: 4; }\n    .hpf-aperture-layer .shutter-track { fill: none; stroke: var(--hp-glass); stroke-width: 12; opacity: .5; }\n    .hpf-aperture-layer .shutter-fill { fill: none; stroke: var(--hp-blue); stroke-width: 12; }\n    .hpf-aperture-layer .aperture-leader { fill: none; stroke: var(--hp-blue); stroke-width: 1.4; opacity: .55; }\n    .hpf-aperture { position: absolute; z-index: 3; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; transform: translate(-50%,-50%); border: 0; border-radius: 12px; background: transparent; }\n    .hpf-aperture-mark { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 22px; min-height: 23px; padding: 3px 5px; border-radius: 7px; background: var(--hp-paper); color: var(--hp-blue); box-shadow: 0 1px 5px light-dark(#1d2a4525,#00000055); font-size: 11px; font-variant-numeric: tabular-nums; }\n    .hpf-aperture-mark svg { width: 14px; height: 14px; }\n    .hpf-aperture.is-open:not(.has-cover) .hpf-aperture-mark { color: var(--hp-orange); background: var(--hp-alert-bg); }\n    .hpf-aperture:not(.show-value) .hpf-aperture-mark > span { display: none; }\n    .hpf-aperture.is-muted { opacity: .32; }\n    .hpf-map-legend { min-height: 30px; padding: 3px 17px 9px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 14px; font-size: 11px; color: var(--hp-secondary); }\n    .hpf-map-legend span { display: inline-flex; gap: 5px; align-items: center; }\n    .hpf-map-legend svg { width: 13px; height: 13px; }\n    .hpf-map-legend .opening-key { color: var(--hp-orange); }\n    .hpf-map-legend .cover-key { color: var(--hp-blue); }\n    .hpf-room-tile .hpf-tile-cover { color: var(--hp-blue); }\n    .hpf-photo-style { position: absolute; left: 9px; bottom: 9px; border: 0; border-radius: 9px; min-height: 34px; padding: 5px 10px; background: var(--hp-paper); color: var(--hp-ink); font-size: 11px; }\n    .hpf-cover-state { font-size: 12px; margin-left: auto; color: var(--hp-blue); font-variant-numeric: tabular-nums; }\n    .hpf-quick-room { display: flex; align-items: center; justify-content: center; gap: 7px; border: 0; background: transparent; padding: 10px; min-height: 44px; width: 100%; color: var(--hp-blue); font-size: 12px; }\n    .hpf-quick-room svg { width: 15px; height: 15px; }\n    .hpf-photo-shortcut { position: absolute; display: flex; flex-direction: column; padding: 0; overflow: hidden; border: 1px solid var(--hp-line); border-radius: 16px; background: var(--hp-paper); text-align: left; }\n    .hpf-photo-shortcut img { width: 100%; flex: 1 1 0; min-height: 0; object-fit: cover; }\n    .hpf-photo-caption { display: flex; align-items: center; justify-content: space-between; gap: 4px; width: 100%; padding: 9px 10px; font-size: 12px; font-weight: 600; }\n    .hpf-photo-caption svg { flex: 0 0 auto; width: 14px; height: 14px; }\n    .hpf-room-photo { position: relative; height: 160px; margin: 0 0 14px; overflow: hidden; border-radius: 15px; background: var(--hp-soft); }\n    .hpf-room-photo img { width: 100%; height: 100%; object-fit: cover; }\n    .hpf-photo-next { position: absolute; right: 9px; bottom: 9px; min-width: 44px; min-height: 36px; border: 0; border-radius: 10px; background: #15202dcc; color: #fff; padding: 6px 10px; font-size: 12px; }\n    .hpf-zone { position: absolute; margin: 0; border: 0; padding: 0; background: transparent; overflow: visible; border-radius: 4px; }\n    .hpf-zone.is-muted { opacity: .36; }\n    .hpf-room-name { position: absolute; display: flex; align-items: center; flex-direction: column; gap: 3px; transform: translate(-50%,-50%); white-space: nowrap; pointer-events: none; }\n    .hpf-room-name strong { font-size: clamp(11px,1.8vw,14px); line-height: 1.15; font-weight: 620; letter-spacing: -.2px; text-shadow: 0 1px 8px var(--hp-floor); }\n    .hpf-room-name small { font-size: 11px; line-height: 1.1; color: var(--hp-secondary); }\n    .hpf-name-micro { display: none; }\n    .hpf-zone.has-opening strong, .hpf-zone.has-opening small { color: var(--hp-orange); }\n    .hpf-zone[aria-pressed="true"] strong { color: var(--hp-blue); }\n    .hpf-room-name .hpf-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--hp-amber); }\n    .hpf-room-alert { display: inline-grid; place-items: center; margin-left: 3px; width: 12px; height: 12px; font-size: 10px; color: var(--hp-paper); background: var(--hp-orange); border-radius: 50%; text-shadow: none; vertical-align: 1px; }\n    .hpf-room-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; padding: 9px 20px 18px; }\n    .hpf-room-grid[hidden], [hidden] { display: none !important; }\n    .hpf-room-tile { min-width: 0; padding: 15px; min-height: 99px; text-align: left; border: 0; border-radius: 17px; background: var(--hp-soft); }\n    .hpf-room-tile svg { display: block; width: 20px; height: 20px; margin-bottom: 10px; color: var(--hp-secondary); }\n    .hpf-room-tile strong { display: block; font-size: 13px; font-weight: 600; }\n    .hpf-room-tile small { display: block; margin-top: 4px; font-size: 11px; color: var(--hp-secondary); }\n    .hpf-room-tile.is-lit { background: var(--hp-warm); }\n    .hpf-room-tile.has-opening { background: var(--hp-alert-bg); }\n    .hpf-room-tile.has-opening small { color: var(--hp-orange); }\n    .hpf-footer { display: flex; align-items: center; gap: 8px; padding: 12px 21px 17px; border-top: 1px solid var(--hp-line); }\n    .hpf-footer > svg { flex: 0 0 auto; width: 16px; height: 16px; color: var(--hp-orange); }\n    .hpf-footer-copy { font-size: 12px; min-width: 0; flex: 1; color: var(--hp-secondary); }\n    .hpf-footer button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; flex: 0 0 auto; border: 0; padding: 6px 0 6px 9px; background: transparent; color: var(--hp-ink); font-size: 12px; font-weight: 600; }\n    .hpf-footer button svg { width: 14px; height: 14px; }\n    .hpf-sheet { position: absolute; z-index: 5; inset: auto 0 0; margin: 0; width: 100%; max-width: none; max-height: 100%; padding: 18px 22px 21px; border: 1px solid var(--hp-line); border-bottom: 0; border-radius: 23px 23px 0 0; background: var(--hp-paper); color: var(--hp-ink); box-shadow: 0 -15px 50px #00000022; overflow-y: auto; }\n    .hpf-sheet::backdrop { background: transparent; }\n    .hpf-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }\n    .hpf-sheet h3 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -.4px; }\n    .hpf-sheet-sub { display: block; margin-top: 4px; font-size: 12px; color: var(--hp-secondary); }\n    .hpf-close { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 auto; border: 0; border-radius: 50%; background: var(--hp-soft); }\n    .hpf-close svg { width: 18px; height: 18px; }\n    .hpf-device-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }\n    .hpf-device { display: flex; align-items: center; gap: 11px; min-height: 68px; border: 0; border-radius: 16px; background: var(--hp-soft); padding: 13px 14px; text-align: left; }\n    .hpf-device > svg { width: 23px; height: 23px; flex: 0 0 auto; }\n    .hpf-device.is-lit { background: var(--hp-warm); color: var(--hp-amber); }\n    .hpf-device strong { display: block; font-size: 13px; font-weight: 600; }\n    .hpf-device small { display: block; margin-top: 4px; font-size: 12px; }\n    .hpf-device .hpf-light-status { overflow-wrap: anywhere; line-height: 1.3; text-wrap: pretty; }\n    .hpf-cover { margin-top: 10px; padding: 13px 15px; border-radius: 16px; background: var(--hp-soft); }\n    .hpf-cover-caption { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }\n    .hpf-cover-caption svg { width: 17px; height: 17px; }\n    .hpf-cover-caption output { margin-left: auto; font-weight: 500; font-variant-numeric: tabular-nums; }\n    .hpf-cover input { width: 100%; margin: 9px 0 5px; min-height: 30px; accent-color: var(--hp-blue); }\n    .hpf-cover-actions { display: grid; grid-template-columns: repeat(3,1fr); gap: 5px; }\n    .hpf-cover-actions button { min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 5px; border: 0; border-radius: 9px; background: var(--hp-paper); font-size: 12px; }\n    .hpf-cover-actions svg { width: 14px; height: 14px; }\n    .hpf-opening { display: flex; align-items: center; gap: 9px; padding: 12px 1px 2px; font-size: 12px; color: var(--hp-secondary); }\n    .hpf-opening svg { width: 17px; height: 17px; flex: 0 0 auto; }\n    .hpf-opening.is-open { color: var(--hp-orange); }\n    .hpf-opening strong { margin-left: auto; font-weight: 600; }\n    .hpf-sheet details { margin-top: 13px; border-top: 1px solid var(--hp-line); padding-top: 6px; }\n    .hpf-sheet summary { padding: 9px 0; font-size: 12px; color: var(--hp-secondary); }\n    .hpf-extra { display: flex; align-items: center; gap: 8px; padding: 7px 0; font-size: 12px; }\n    .hpf-extra svg { width: 16px; height: 16px; color: var(--hp-secondary); }\n    .hpf-extra span:last-child { margin-left: auto; color: var(--hp-secondary); }\n    .hpf-empty { padding: 20px 0 14px; font-size: 13px; color: var(--hp-secondary); }\n    .hpf-alerts { display: grid; gap: 8px; }\n    ha-state-icon { --mdc-icon-size:18px; width:18px; height:18px; display:inline-flex; flex-shrink:0; }\n    .hpf-device ha-state-icon { --mdc-icon-size:22px; width:22px; height:22px; }\n    .hpf-more > span:first-of-type { flex:1; min-width:0; overflow-wrap:anywhere; }\n    .hpf-more > span:last-child { flex:0 0 auto; max-width:44%; overflow-wrap:anywhere; }\n    .hpf-sheet .hpf-room-photo { height:106px; margin:10px 0; }\n    .hpf-sheet-tabs { display:flex; padding:3px; gap:3px; border-radius:11px; background:var(--hp-soft); margin:0 0 10px; }\n    .hpf-sheet-tabs button { flex:1; min-height:38px; padding:6px 8px; border:0; border-radius:8px; background:transparent; font-size:12px; }\n    .hpf-sheet-tabs button[aria-pressed="true"] { background:var(--hp-paper); }\n    .hpf-group { margin:9px 0; padding:10px 12px; border-radius:14px; background:var(--hp-selected); }\n    .hpf-group-caption { display:flex; justify-content:space-between; gap:8px; font-size:12px; margin-bottom:8px; }\n    .hpf-group-caption span { color:var(--hp-secondary); }\n    .hpf-group-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }\n    .hpf-group-actions.two { grid-template-columns:repeat(2,minmax(0,1fr)); }\n    .hpf-group-actions button { display:flex; align-items:center; justify-content:center; gap:5px; border:0; border-radius:8px; background:var(--hp-paper); min-height:44px; padding:5px; font-size:12px; }\n    .hpf-group-actions ha-icon { --mdc-icon-size:15px; width:15px; height:15px; }\n    .hpf-position-control { display:grid; grid-template-columns:35px minmax(0,1fr); gap:12px; align-items:center; margin:4px 0 10px; }\n    .hpf-cover-preview { width:32px; height:41px; display:block; position:relative; overflow:hidden; background:var(--hp-paper); border:2px solid var(--hp-glass); border-radius:3px; }\n    .hpf-cover-preview::after { content:""; position:absolute; inset:0 0 auto; height:var(--closed); background:repeating-linear-gradient(to bottom,var(--hp-blue) 0 3px,var(--hp-selected) 3px 5px); }\n    .hpf-cover-preview.is-screen::after { top:auto; bottom:0; height:calc(100% - var(--closed)); background:var(--hp-blue); opacity:.65; }\n    .hpf-range-labels { display:flex; justify-content:space-between; gap:6px; color:var(--hp-secondary); font-size:11px; }\n    .hpf-cover .hpf-cover-caption { gap:6px; flex-wrap:nowrap; }\n    .hpf-cover .hpf-cover-caption > span { min-width:0; overflow-wrap:anywhere; }\n    .hpf-cover-info { display:grid; place-items:center; flex:0 0 auto; width:32px; height:38px; padding:0; border:0; border-radius:8px; background:transparent; }\n    .hpf-equipment-group > summary { display:flex; align-items:center; gap:10px; min-height:52px; list-style:none; }\n    .hpf-equipment-group > summary::-webkit-details-marker { display:none; }\n    .hpf-equipment-group > summary > span { flex:1; min-width:0; }\n    .hpf-equipment-group strong,.hpf-equipment-group small { display:block; overflow-wrap:anywhere; }\n    .hpf-equipment-group strong { color:var(--hp-ink); font-weight:500; font-size:13px; }\n    .hpf-equipment-group small { margin-top:3px; font-size:11px; }\n    .hpf-sheet details.hpf-equipment-group { margin:0; padding:0; }\n    .hpf-equipment-group[open] > summary > ha-icon { transform:rotate(180deg); }\n    .hpf-floor-covers { display:flex; align-items:center; justify-content:center; gap:8px; width:calc(100% - 32px); margin:0 16px 4px; min-height:38px; padding:5px 10px; border:0; border-radius:10px; background:var(--hp-selected); font-size:12px; }\n    .hpf-map .hpf-room-marker.is-light ha-state-icon { color:var(--hp-secondary); background:var(--hp-paper); padding:4px; border-radius:50%; width:25px; height:25px; box-sizing:content-box; box-shadow:0 1px 5px #0002; }\n    .hpf-map .hpf-room-marker.is-light.is-on ha-state-icon { color:var(--hp-amber); background:var(--hp-warm); box-shadow:0 0 14px var(--hp-warm); }\n    .hpf-map .hpf-room-marker:not(.is-light) ha-state-icon { color:var(--hp-secondary); padding:3px; border-radius:7px; background:var(--hp-paper); box-sizing:content-box; }\n    .hpf-map .hpf-room-marker.is-alert ha-state-icon { color:var(--error-color,#b3261e); background:var(--hp-alert-bg); }\n    .hpf-aperture-layer .aperture-swing { fill:none; stroke:var(--hp-wall); stroke-width:2; stroke-dasharray:4 4; opacity:.6; }\n    .hpf-aperture-layer .aperture-leaf { stroke:var(--hp-wall); }\n    .hpf-aperture-layer .aperture-leaf.is-open,.hpf-aperture-layer .aperture-swing.is-open { stroke:var(--hp-orange); }\n    .hpf-placement .hpf-map { width:100%; }\n    .hpf-placement .hpf-zone { pointer-events:none; }\n    .hpf-map.is-editing .hpf-aperture,.hpf-map.is-editing .hpf-room-marker { touch-action:none; cursor:grab; z-index:4; }\n    .hpf-map.is-editing [data-edit-selected="true"] { outline:2px solid var(--hp-blue); outline-offset:-2px; background:var(--hp-selected); }\n    .hpf-placement-caption { padding:5px 12px 10px; font-size:11px; text-align:center; color:var(--hp-secondary); }\n    .hpf-alert-item { display: flex; align-items: center; gap: 12px; min-height: 61px; padding: 11px 14px; background: var(--hp-alert-bg); border: 0; border-radius: 15px; text-align: left; }\n    .hpf-alert-item > svg { width: 20px; height: 20px; color: var(--hp-orange); }\n    .hpf-alert-item strong { display: block; font-size: 13px; font-weight: 600; }\n    .hpf-alert-item small { display: block; margin-top: 4px; font-size: 12px; color: var(--hp-orange); }\n    .hpf-announcement { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }\n    @media (max-width: 460px) {\n      .hpf-head { padding: 18px 16px 10px; }\n      .hpf-tools { padding: 0 16px 7px; gap: 6px; }\n      .hpf-preview-mark { font-size: 11px; }\n      .hpf-room-grid { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 6px 14px 14px; gap: 8px; }\n      .hpf-room-tile { min-height: 91px; padding: 12px; }\n      .hpf-footer { padding: 8px 15px 12px; }\n      .hpf-sheet { padding: 16px; }\n      .hpf-room-name strong { font-size: 11px; }\n      .hpf-view button { min-width: 35px; padding: 5px 7px; }\n      .hpf-glance { gap: 3px; }\n      .hpf-glance button { padding-inline: 5px; font-size: 11px; gap: 4px; }\n      .hpf-room-photo { height: 120px; }\n      .hpf-photo-caption { padding: 8px; font-size: 11px; }\n      .hpf-photo-shortcut { border-radius: 12px; }\n    }\n    @media (pointer: coarse) {\n      .hpf-glance button, .hpf-view button, .hpf-cover-actions button, .hpf-footer button { min-height: 44px; }\n      .hpf-view button { min-width: 42px; }\n    }\n    @media (max-width: 360px) {\n      .hpf-name-full { display: none; }\n      .hpf-name-micro { display: inline; }\n      .hpf-mode-long { display: none; }\n      .hpf-mode-short { display: inline; }\n    }\n    @media (prefers-reduced-motion: reduce) { .hpf-room-floor { transition: none; } }\n\n    .hpf-level-picker { display:flex; gap:12px; align-items:center; font-size:12px; margin:8px 0; }\n    .hpf-level-picker select { flex:1; min-width:0; min-height:44px; font:inherit; color:var(--hp-ink); background:var(--hp-soft); border:1px solid var(--hp-line); border-radius:10px; padding:8px; }\n    /* Keep the slatted shutter/screen illustration; range fill represents closure/deployment. */\n    .hpf-home :is(ha-icon,ha-state-icon) { display:inline-flex; align-items:center; justify-content:center; line-height:1; vertical-align:middle; flex-shrink:0; }\n    .hpf-home button :is(ha-icon,ha-state-icon) { align-self:center; }\n    .hpf-map .hpf-room-marker :is(ha-icon,ha-state-icon),.hpf-map .hpf-room-marker.is-light ha-state-icon,.hpf-map .hpf-room-marker:not(.is-light) ha-state-icon { --mdc-icon-size:18px; width:32px; height:32px; box-sizing:border-box; padding:0; display:flex; align-items:center; justify-content:center; }\n    .hpf-map .hpf-room-marker.is-maintenance ha-state-icon { color:var(--hp-amber); background:var(--hp-warm); }\n    .hpf-room-activity { display:inline-flex; align-items:center; justify-content:center; gap:3px; color:var(--hp-blue); font-size:11px; }\n    .hpf-room-activity ha-state-icon { --mdc-icon-size:12px; width:12px; height:12px; }\n    .hpf-home { --hp-danger:light-dark(#b3261e,#ffb4ab); --hp-danger-bg:light-dark(#ffedeb,#48272b); }\n    .hpf-notice-footer { display:flex; align-items:center; justify-content:flex-start; flex-wrap:wrap; gap:6px; min-height:53px; padding:8px 12px; border-top:1px solid var(--hp-line); }\n    .hpf-notice-footer .hpf-footer-copy:empty { display:none; }\n    .hpf-notice-chip { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:36px; padding:5px 8px; border:0; border-radius:10px; background:var(--hp-soft); font-size:12px; color:var(--hp-secondary); }\n    .hpf-notice-chip ha-icon { --mdc-icon-size:15px; width:15px; height:15px; }\n    .hpf-notice-chip strong { font-weight:600; font-variant-numeric:tabular-nums; }\n    .hpf-notice-chip.priority { color:var(--hp-orange); background:var(--hp-alert-bg); }\n    .hpf-notice-chip.priority.is-critical { color:var(--hp-danger); background:var(--hp-danger-bg); }\n    .hpf-notice-chip.maintenance { color:var(--hp-amber); background:var(--hp-warm); }\n    .hpf-notice-chip.info { color:var(--hp-blue); background:var(--hp-selected); }\n    .hpf-room-notices { display:flex; flex-wrap:wrap; gap:5px; margin:0 0 10px; }\n    .hpf-notice-tabs { display:grid; grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(74px,1fr); overflow-x:auto; gap:4px; padding:3px; border-radius:12px; background:var(--hp-soft); }\n    .hpf-notice-tabs button { display:grid; place-items:center; gap:2px; min-width:0; min-height:48px; padding:5px 2px; border:0; border-radius:9px; background:transparent; color:var(--hp-secondary); font-size:12px; }\n    .hpf-notice-tabs button[aria-pressed="true"] { background:var(--hp-paper); color:var(--hp-ink); }\n    .hpf-notice-tabs button span { font-size:11px; font-variant-numeric:tabular-nums; }\n    .hpf-notice-filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px; margin:12px 0; }\n    .hpf-notice-filters label { display:grid; gap:5px; font-size:11px; color:var(--hp-secondary); }\n    .hpf-notice-filters select { width:100%; min-width:0; min-height:42px; padding:8px; border:1px solid var(--hp-line); border-radius:9px; background:var(--hp-soft); color:var(--hp-ink); font:inherit; font-size:12px; }\n    .hpf-notice-list { display:grid; gap:7px; }\n    .hpf-notice-row { display:flex; align-items:center; gap:10px; width:100%; min-height:72px; padding:12px; border:0; border-radius:12px; background:var(--hp-soft); text-align:left; }\n    .hpf-notice-row > span { display:grid; flex:1; min-width:0; gap:4px; }\n    .hpf-notice-row strong { font-weight:600; font-size:13px; overflow-wrap:anywhere; }\n    .hpf-notice-row .hpf-notice-reason { font-size:12px; overflow-wrap:anywhere; }\n    .hpf-notice-row small { font-size:11px; color:var(--hp-secondary); }\n    .hpf-notice-row.is-critical { background:var(--hp-danger-bg); }\n    .hpf-notice-row.is-critical > ha-icon,.hpf-notice-row.is-critical .hpf-notice-reason { color:var(--hp-danger); }\n    .hpf-notice-row.priority:not(.is-critical) > ha-icon { color:var(--hp-orange); }\n    .hpf-notice-row.maintenance > ha-icon { color:var(--hp-amber); }\n    .hpf-drawing .sliding-track { fill:none; stroke:var(--hp-glass); stroke-width:3; }\n    .hpf-drawing .sliding-panel { fill:none; stroke:var(--hp-glass); stroke-width:2; }\n\n    .hpf-notice-chip.ready { color:var(--success-color,light-dark(#237244,#8ed4a7)); background:light-dark(#eaf5ee,#203c2c); }\n    .hpf-notice-row.ready > ha-icon { color:var(--success-color,light-dark(#237244,#8ed4a7)); }\n    @media (max-width:460px) { .hpf-notice-tabs button { font-size:11px; } }\n\n    .hpf-notice-chip.battery { color:light-dark(#9a5900,#ffd18a); background:light-dark(#fff0da,#48351d); }\n    .hpf-notice-row.battery > ha-icon { color:light-dark(#9a5900,#ffd18a); }\n    .hpf-map .hpf-equipment-notice { --notice-color:var(--hp-amber); --notice-bg:var(--hp-warm); }\n    .hpf-map .hpf-equipment-notice.priority { --notice-color:var(--hp-orange); --notice-bg:var(--hp-alert-bg); }\n    .hpf-map .hpf-equipment-notice.is-critical { --notice-color:var(--hp-danger); --notice-bg:var(--hp-danger-bg); }\n    .hpf-map .hpf-equipment-notice.ready { --notice-color:light-dark(#237244,#8ed4a7); --notice-bg:light-dark(#eaf5ee,#203c2c); }\n    .hpf-map .hpf-equipment-notice.battery { --notice-color:light-dark(#9a5900,#ffd18a); --notice-bg:light-dark(#fff0da,#48351d); }\n    .hpf-map .hpf-equipment-notice ha-state-icon { color:var(--notice-color)!important; background:var(--notice-bg)!important; border:1px solid var(--notice-color); border-radius:11px; box-shadow:0 2px 6px #0002; }\n    .hpf-notice-count { position:absolute; top:0; right:0; display:grid; place-items:center; min-width:17px; height:17px; padding:0 3px; border:2px solid var(--hp-paper); border-radius:10px; background:var(--notice-color); color:light-dark(#fff,#20242b); font-size:10px; line-height:1; font-weight:700; }\n\n    .hpf-map .hpf-equipment-notice.info { --notice-color:var(--hp-blue); --notice-bg:var(--hp-selected); }\n    .hpf-map .hpf-equipment-notice.info ha-state-icon { opacity:.85; border:0; box-shadow:none; }\n    .hpf-equipment-notice.info .hpf-notice-count { display:none; }\n    .hpf-map .hpf-room-marker :is(ha-icon,ha-state-icon),.hpf-map .hpf-room-marker.is-light ha-state-icon,.hpf-map .hpf-room-marker:not(.is-light) ha-state-icon { --mdc-icon-size:14px; width:24px; height:24px; border-radius:7px; }\n    .hpf-map .hpf-room-marker.is-muted { opacity:.32; }\n    .hpf-map .hpf-room-marker.is-muted:is(:hover,:focus-visible) { opacity:1; }\n    .hpf-map .hpf-room-marker.is-muted .hpf-notice-count { box-shadow:none; }\n    .hpf-map .hpf-room-marker:not(.is-light) .hpf-notice-count { width:13px; height:13px; min-width:13px; font-size:9px; top:5px; right:5px; }\n    .hpf-levels { display:flex; flex-wrap:nowrap; flex-shrink:0; gap:2px; padding:3px; background:var(--hp-soft); border-radius:12px; }\n    .hpf-levels button { border:0; border-radius:9px; min-height:44px; padding:7px 9px; background:transparent; color:var(--hp-secondary); font:inherit; font-size:12px; font-weight:600; }\n    .hpf-levels button[aria-pressed="true"] { background:var(--hp-selected); color:var(--hp-ink); }\n    .hpf-home > .hpf-levels { margin:12px 16px; width:fit-content; }\n    .hpf-temperature-reading { display:inline-flex; align-items:center; gap:3px; }\n    .hpf-temperature-reading ha-icon { --mdc-icon-size:11px; width:11px; height:11px; }\n    .hpf-temperature-reading.is-heating { color:var(--hp-orange); }\n    .hpf-temperature-reading.is-conflict { color:var(--hp-amber); }\n    .hpf-room-name .hpf-heat-map-target { font-size:10px; color:var(--hp-blue); }\n    .hpf-climate-shortcut { width:100%; display:flex; align-items:center; gap:10px; min-height:58px; border:0; border-radius:15px; padding:12px; margin:0 0 10px; background:var(--hp-selected); color:var(--hp-ink); text-align:left; }\n    .hpf-climate-shortcut > span { flex:1; font-size:12px; }\n    .hpf-climate-shortcut strong { display:block; margin-top:3px; font-size:12px; color:var(--hp-secondary); font-weight:500; }\n    .hpf-climate-sheet .hpf-sheet-head { margin-bottom:12px; }\n    .hpf-thermostat { padding:14px; border-radius:20px; background:var(--hp-soft); margin-bottom:10px; }\n    .hpf-thermostat-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }\n    .hpf-thermostat-head > span { display:flex; align-items:center; gap:8px; min-width:0; }\n    .hpf-thermostat-head strong { font-size:12px; line-height:1.3; }\n    .hpf-thermostat-head ha-state-icon { width:20px; height:20px; --mdc-icon-size:20px; color:var(--hp-secondary); }\n    .hpf-heat-status { display:flex; align-items:center; justify-content:center; gap:5px; margin:4px 0; font-size:12px; color:var(--hp-secondary); }\n    .hpf-heat-status ha-icon { width:14px; height:14px; --mdc-icon-size:14px; }\n    .hpf-heat-status.heating { color:var(--hp-orange); }\n    .hpf-heat-status.conflict { color:var(--hp-amber); }\n    .hpf-thermostat-dial { display:grid; grid-template-columns:48px 1fr 48px; align-items:center; gap:8px; max-width:340px; margin:10px auto 12px; }\n    .hpf-thermostat-dial > div { text-align:center; }\n    .hpf-thermostat-dial button { width:48px; height:48px; display:grid; place-items:center; border:0; border-radius:50%; background:var(--hp-paper); color:var(--hp-ink); }\n    .hpf-thermostat-dial button ha-icon { width:22px; height:22px; --mdc-icon-size:22px; }\n    .hpf-heat-setpoint-label { font-size:11px; color:var(--hp-secondary); }\n    .hpf-thermostat-dial output { display:block; font-size:clamp(38px,7vw,48px); line-height:1.2; font-weight:500; letter-spacing:-1.5px; font-variant-numeric:tabular-nums; }\n    .hpf-heat-measurement { display:flex; align-items:baseline; justify-content:center; flex-wrap:wrap; gap:4px 6px; font-size:11px; color:var(--hp-secondary); text-align:center; }\n    .hpf-heat-measurement strong { color:var(--hp-ink); font-size:14px; }\n    .hpf-heat-measurement > span { flex-basis:100%; font-size:10px; }\n    .hpf-heat-pending,.hpf-heat-conflict { margin:10px 0; font-size:11px; color:var(--hp-amber); text-align:center; line-height:1.4; }\n    .hpf-heat-presets,.hpf-heat-modes { display:grid; grid-template-columns:repeat(var(--preset-count,3),minmax(0,1fr)); gap:3px; margin-top:14px; padding:3px; border-radius:12px; background:var(--hp-paper); }\n    .hpf-heat-presets button,.hpf-heat-modes button { min-width:0; min-height:44px; padding:4px 2px; border:0; border-radius:9px; background:transparent; font-size:clamp(10px,2.6vw,11px); color:var(--hp-secondary); white-space:nowrap; }\n    .hpf-heat-presets button[aria-pressed="true"],.hpf-heat-modes button[aria-pressed="true"] { background:var(--hp-selected); color:var(--hp-blue); font-weight:650; }\n    .hpf-heat-overview { display:flex; flex-wrap:wrap; gap:10px; padding:4px 0 14px; font-size:12px; color:var(--hp-secondary); }\n    .hpf-heat-room { display:flex; align-items:center; gap:10px; text-align:left; width:100%; min-height:66px; border:0; border-bottom:1px solid var(--hp-line); background:transparent; padding:10px 0; }\n    .hpf-heat-room > span:first-of-type { flex:1; min-width:0; }\n    .hpf-heat-room strong { display:block; font-size:13px; }\n    .hpf-heat-room small { display:block; margin-top:4px; font-size:11px; color:var(--hp-secondary); }\n    .hpf-heat-room-values { text-align:right; font-variant-numeric:tabular-nums; }\n    .hpf-heat-room-values small { color:var(--hp-blue); }\n    .hpf-heat-room.heating > ha-icon { color:var(--hp-orange); }\n    .hpf-heat-room.conflict > ha-icon,.hpf-heat-room.conflict > span:first-of-type small { color:var(--hp-amber); }\n    .hpf-heat-batch { border:1px solid var(--hp-line); border-radius:14px; padding:0 12px 12px; margin-top:14px; }\n    .hpf-heat-batch summary { min-height:44px; padding:14px 0 6px; cursor:pointer; font-size:12px; }\n    .hpf-heat-batch label { display:flex; flex-direction:column; gap:6px; margin-top:8px; font-size:12px; }\n    .hpf-heat-batch select { min-height:44px; width:100%; border:1px solid var(--hp-line); border-radius:10px; background:var(--hp-paper); color:var(--hp-ink); padding:8px; }\n    .hpf-heat-batch p { font-size:11px; color:var(--hp-secondary); }\n    .hpf-heat-batch > button { width:100%; min-height:44px; border:0; border-radius:11px; color:var(--hp-blue); background:var(--hp-selected); }\n\n    .hpf-heat-modes { margin-top:10px; }\n    .hpf-heat-status.idle,.hpf-heat-status.enabled { color:var(--hp-good); }\n    .hpf-heat-profiles { margin-top:14px; border-top:1px solid var(--hp-line); padding-top:10px; }\n    .hpf-heat-profiles summary { font-size:11px; color:var(--hp-secondary); cursor:pointer; min-height:32px; align-content:center; }\n    .hpf-heat-profiles p { font-size:10px; line-height:1.4; color:var(--hp-secondary); }\n\n/* The room view keeps the visual and real controls in one document flow. */\n.hpf-viewport{position:relative;width:calc(100% - 24px);max-width:600px;margin:16px auto 8px;overflow:hidden;border-radius:14px;touch-action:pan-y;isolation:isolate}\n.hpf-viewport.is-zoomed{touch-action:none;cursor:grab}\n.hpf-viewport>.hpf-map{width:100%;max-width:none;margin:0;transform-origin:center;will-change:transform}\n.hpf-plan-camera{position:absolute;z-index:4;left:10px;top:10px;display:flex;align-items:center;gap:1px;border:1px solid var(--hp-line);border-radius:12px;background:var(--hp-paper);box-shadow:0 2px 12px #0000000d}\n.hpf-plan-camera button{border:0;background:transparent;color:var(--hp-ink);min-width:38px;min-height:44px;font:600 16px system-ui}\n.hpf-plan-camera button:nth-child(2){font-size:10px;min-width:45px}.hpf-plan-camera button:disabled{opacity:.3}\n.hpf-scene-entry{z-index:4}.hpf-entry-label{position:absolute;left:7px;right:7px;bottom:34px;color:#fff;font-size:8px;letter-spacing:.04em;text-shadow:0 1px 5px #000;background:#2336457a;border-radius:6px;padding:3px 5px;text-align:center}\n.hpf-explorer-head{display:flex;align-items:center;gap:12px;padding:18px 18px 12px}.hpf-explorer-head>button{display:grid;place-items:center;flex:none;width:44px;height:44px;border:0;border-radius:14px;background:var(--hp-soft);color:var(--hp-ink)}\n.hpf-explorer-head h2{font-size:22px;letter-spacing:-.5px;margin:2px 0 0}.hpf-explorer-level{font-size:10px;color:var(--hp-secondary)}.hpf-explorer-temp{margin-left:auto;font-size:18px;white-space:nowrap}\n.hpf-explorer-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(270px,.85fr);gap:18px;padding:0 18px 18px;align-items:start}\n.hpf-room-visual{min-width:0;position:sticky;top:12px}.hpf-visual-tabs{display:flex;padding:4px;gap:3px;border-radius:12px;background:var(--hp-soft);margin:0 0 10px}.hpf-visual-tabs button{display:flex;justify-content:center;align-items:center;gap:4px;flex:1;min-width:0;min-height:40px;padding:6px;border:0;border-radius:9px;font:600 11px system-ui;background:transparent;color:var(--hp-secondary)}.hpf-visual-tabs button[aria-pressed=true]{background:var(--hp-paper);color:var(--hp-ink);box-shadow:0 1px 5px #0000000d}.hpf-visual-tabs ha-icon{--mdc-icon-size:16px;width:16px;height:16px}\n.hpf-explorer-photo{position:relative;aspect-ratio:1.15;overflow:hidden;border-radius:20px;background:var(--hp-soft)}.hpf-explorer-photo img{display:block;width:100%;height:100%;object-fit:cover}.hpf-gallery-controls{display:flex;align-items:center;gap:14px;position:absolute;bottom:12px;left:50%;transform:translateX(-50%);padding:3px 6px;border-radius:14px;color:#fff;background:#243340d6;font-size:11px}.hpf-gallery-controls button{height:38px;width:38px;border:0;background:transparent;font-size:23px;color:inherit;border-radius:10px}\n.hpf-room-workspace .hpf-room-commands{min-width:0}.hpf-room-workspace .hpf-sheet{position:relative;inset:auto;max-height:none;overflow:visible;width:100%;padding:0;margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;z-index:auto}.hpf-room-workspace .hpf-sheet-head h3{font-size:14px}.hpf-room-workspace .hpf-sheet-head [data-close]{display:none}\n.hpf-scene-caption{font-size:10px;color:var(--hp-secondary);line-height:1.5;margin:10px 2px}.hpf-scene-equipment{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px;margin:8px 0;min-width:0}.hpf-scene-equipment button{display:grid;grid-template-columns:17px minmax(0,1fr);align-items:center;gap:6px;min-height:44px;min-width:0;border:1px solid var(--hp-line);border-radius:10px;padding:7px 8px;background:var(--hp-paper);color:var(--hp-secondary);font:500 10px/1.3 system-ui;text-align:left}.hpf-scene-equipment button>span{min-width:0;overflow-wrap:break-word}.hpf-scene-equipment button[aria-pressed=true]{background:var(--hp-blue-soft);color:var(--hp-blue);border-color:var(--hp-blue)}.hpf-scene-equipment ha-icon{width:17px;height:17px;--mdc-icon-size:17px}@media(max-width:460px){.hpf-scene-equipment{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:350px){.hpf-scene-equipment{grid-template-columns:repeat(2,minmax(0,1fr))}}\n\n.hpf-scene-control{border:1px solid var(--hp-blue);background:var(--hp-soft);padding:12px;border-radius:17px;margin:0 0 14px}.hpf-scene-control-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px}.hpf-scene-control-title button{border:0;border-radius:9px;width:36px;height:36px;display:grid;place-items:center;background:var(--hp-paper);color:var(--hp-ink)}.hpf-scene-control .hpf-device{width:100%}.hpf-brightness{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:11px;margin:12px 0}.hpf-brightness output{margin-left:auto}.hpf-brightness input{width:100%;min-height:36px;accent-color:var(--hp-blue)}.hpf-tv-control{display:flex;align-items:center;justify-content:space-between;font-size:12px}.hpf-tv-control button{display:flex;gap:6px;align-items:center;min-height:44px;border:0;border-radius:10px;padding:8px 12px;background:var(--hp-paper);color:var(--hp-ink)}\n.hpf-room-flat{display:grid;place-items:center;min-height:280px;aspect-ratio:1.15;background:var(--hp-soft);border-radius:20px;padding:24px}.hpf-room-flat svg{width:100%;height:100%;max-height:400px}.hpf-room-flat>span{font-size:11px;color:var(--hp-secondary)}.hpf-room-outline{fill:none;stroke:var(--hp-wall);stroke-width:2}.hpf-room-flat .wall{fill:none;stroke:var(--hp-wall);stroke-width:3}\n@media(max-width:650px){.hpf-explorer-layout{grid-template-columns:minmax(0,1fr);gap:14px;padding:0 12px 16px}.hpf-room-visual{position:static}.hpf-explorer-head{padding:14px 12px 12px}.hpf-explorer-head h2{font-size:20px}.hpf-explorer-temp{font-size:16px}.hpf-plan-camera{top:6px;left:6px}.hpf-plan-camera button{min-width:32px}.hpf-entry-label{display:none}.hpf-room-workspace .hpf-sheet-head{display:none}.hpf-room-flat{min-height:260px}}\n\n\n\n.hpf-device>span{min-width:0}.hpf-device strong{overflow-wrap:anywhere}\n\n.hpf-room-workspace{overflow:clip}\n\n/* Separate details access keeps light toggles unambiguous. */\n.hpf-light-control{position:relative;min-width:0}.hpf-light-control>.hpf-device{width:100%;height:100%;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:22px auto;align-content:start;gap:6px;padding:12px 13px}.hpf-light-control>.hpf-device>span{width:100%}.hpf-light-control .hpf-device strong{overflow-wrap:normal;word-break:normal;line-height:1.3}.hpf-light-info{position:absolute;right:0;top:0;border:0;background:transparent;color:var(--hp-secondary);width:44px;height:44px;min-width:44px;min-height:44px;display:grid;place-items:center}.hpf-light-info ha-icon{width:16px;height:16px;--mdc-icon-size:16px}\n.hpf-media-control{display:flex;align-items:center;gap:8px;border-radius:13px;padding:10px;background:var(--hp-soft);margin:6px 0;min-width:0}.hpf-media-control>span{display:grid;gap:3px;flex:1;min-width:0;font-size:12px}.hpf-media-control small{font-size:10px;color:var(--hp-secondary)}.hpf-media-control>button{border:0;border-radius:9px;background:var(--hp-paper);color:var(--hp-ink);min-height:44px;min-width:44px;font-size:10px;display:inline-flex;gap:5px;align-items:center;justify-content:center}.hpf-media-control>button:disabled{opacity:.4}\n.hpf-map .hpf-room-marker.hpf-notice-anchor{margin-left:20px;margin-top:-19px;z-index:5}\n\n\n/* A room preview can be browsed without leaving the house plan. */\n.hpf-preview-image{position:relative;display:flex;flex:1;min-height:0;width:100%;padding:0;border:0;background:var(--hp-soft)}.hpf-preview-image img{height:100%;flex:1;display:block}.hpf-preview-image .hpf-entry-label{bottom:7px;display:flex;align-items:center;justify-content:center;gap:6px}.hpf-entry-label ha-icon{width:12px;height:12px;--mdc-icon-size:12px}.hpf-preview-navigation{display:flex;align-items:center;min-height:38px;flex:none;width:100%;background:var(--hp-paper)}.hpf-preview-navigation button{border:0;background:transparent;color:var(--hp-ink);min-height:38px;min-width:38px;padding:0 3px;font-size:20px;flex:none}.hpf-preview-navigation [data-preview-name]{flex:1;min-width:0;font:600 10px system-ui;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hpf-preview-navigation button:focus-visible{outline-offset:-3px}\n\n/* Room groups stay directly visible; colours supplement text and counters. */\n.hpf-explorer-head{flex-wrap:wrap}.hpf-room-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-left:auto;flex:0 1 390px;min-width:0}.hpf-room-summary:empty{display:none}.hpf-room-summary button{display:flex;align-items:center;gap:7px;min-height:48px;min-width:0;text-align:left;padding:7px 9px;border:1px solid var(--hp-line);border-radius:12px;background:var(--hp-soft);color:var(--hp-secondary)}.hpf-room-summary button>ha-icon{--mdc-icon-size:19px;width:19px;height:19px;flex:none}.hpf-room-summary button span{min-width:0}.hpf-room-summary strong,.hpf-room-summary small{display:block}.hpf-room-summary strong{font-size:12px;color:var(--hp-ink)}.hpf-room-summary small{font-size:10px;white-space:normal;line-height:1.25;margin-top:3px}.hpf-room-summary .is-active.lights{color:var(--hp-amber);background:var(--hp-warm)}.hpf-room-summary .is-active.covers{color:var(--hp-blue);background:var(--hp-selected)}.hpf-room-summary .is-active.openings{color:var(--hp-orange);background:var(--hp-alert-bg)}\n.hpf-group-caption{align-items:center}.hpf-group-caption strong{flex:1}.hpf-group-caption span{white-space:nowrap}.hpf-group-info{display:grid;place-items:center;width:32px;height:32px;min-height:32px;flex:none;padding:0;border:0;border-radius:8px;background:transparent;color:var(--hp-ink)}.hpf-group-info ha-icon{--mdc-icon-size:18px;width:18px;height:18px}.hpf-cover-presets{display:flex;align-items:center;gap:5px;margin-top:7px}.hpf-cover-presets>span{font-size:10px;color:var(--hp-secondary);margin-right:3px;white-space:nowrap}.hpf-cover-presets button{flex:1;min-width:0;min-height:36px;border:1px solid var(--hp-line);border-radius:18px;padding:6px;background:var(--hp-soft);color:var(--hp-ink);font-size:11px}.hpf-cover-presets button[aria-pressed=true]{background:var(--hp-selected);border-color:var(--hp-blue);color:var(--hp-blue)}\n@media(max-width:650px){.hpf-room-summary{flex-basis:100%;max-width:none;margin-left:0}.hpf-room-summary button{padding:6px 8px}.hpf-cover-presets button{min-height:44px}}\n';
 
+// src/candidate/home-plan-compact-room.css
+var home_plan_compact_room_default = `/* Scoped to the opt-in room layout. Breakpoints follow the card, not the Lovelace viewport. */
+.hp-compact *{box-sizing:border-box}
+.hp-compact [hidden]{display:none!important}
+.hpf-home.hp-compact{container:compact / inline-size;color-scheme:dark;--text:#fbf9fc;--muted:#c0bbc8;--line:#ffffff1a;--tile:#2e2c36;--gold:#ffda8b;--blue:#b5c7ff;--rose:#ffadac;--mint:#a8e7ce}
+.hpf-home.hp-compact{margin:0;color:var(--text);background:radial-gradient(ellipse at 18% 0%,#39303f 0,transparent 58%),linear-gradient(130deg,#25232c,#1c1b22 85%);font:500 15px/1.35 Inter,system-ui,"Segoe UI",sans-serif;letter-spacing:-.015em;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.hp-compact button,.hp-compact input{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.hp-compact button{border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0;transition:.16s background-color,.16s filter}
+.hp-compact button:disabled{opacity:.42;cursor:default}
+.hp-compact button:not(:disabled):hover{filter:brightness(1.13)}
+.hp-compact button:focus-visible,.hp-compact input:focus-visible{outline:3px solid #d5c9ff;outline-offset:3px}
+.hp-compact h2,.hp-compact h3,.hp-compact p{margin:0}
+.hp-compact h2{font-size:clamp(28px,2.7cqw,39px);line-height:1.15;letter-spacing:-.05em;font-weight:650}
+.hp-compact h3{font-size:20px;letter-spacing:-.036em;font-weight:630}
+.hp-compact b,.hp-compact strong{font-weight:620}
+.hp-compact .frame{width:min(1300px,94%);margin:0 auto;padding:clamp(16px,2.4cqw,38px) 0 20px}
+.hp-compact :is(header,.inline,.room-title,.summary,.line,.legend,.group,.quick,.stepper,.device){display:flex;align-items:center}
+.hp-compact .symbol{display:block;width:21px;height:21px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.hp-compact header{justify-content:space-between;gap:15px;margin-bottom:clamp(21px,2.7cqw,38px)}
+.hp-compact .location{font-size:13px;font-weight:520;color:#d0c7d7;gap:7px;margin-bottom:8px}
+.hp-compact .location svg{width:17px;height:17px}
+.hp-compact .room-title{gap:16px}
+.hp-compact .temp{gap:4px;padding:6px 12px;font-size:16px;letter-spacing:-.035em;font-weight:570;color:#f1e5ff;border:1px solid #e8ccff19;border-radius:20px;background:#d7baff12;white-space:nowrap}
+.hp-compact .temp svg{width:17px;height:17px;color:#d6b8ee}
+.hp-compact .summary{gap:24px}
+.hp-compact .s-stat{min-height:43px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-content:center;align-items:center;gap:3px 11px;font-size:13px;color:var(--muted)}
+.hp-compact .s-stat+.s-stat{border-left:1px solid var(--line);padding-left:24px}
+.hp-compact .s-stat b{font-size:15px;color:var(--text)}
+.hp-compact .s-stat>svg{grid-row:1/3;width:24px;height:24px}
+.hp-compact .s-stat:first-child>svg,.hp-compact .schedule{color:var(--gold)}
+.hp-compact .s-stat:nth-child(2)>svg{color:var(--blue)}
+.hp-compact .s-stat:last-child>svg{color:var(--mint)}
+.hp-compact .schedule{gap:5px;font-weight:550;white-space:nowrap}
+.hp-compact .schedule svg{width:15px;height:15px}
+.hp-compact .fault{color:var(--rose);font-size:13px}
+.hp-compact .layout{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(510px,1fr);gap:clamp(24px,3.3cqw,54px)}
+.hp-compact .visual{border-radius:26px;overflow:hidden;position:relative;isolation:isolate;box-shadow:0 12px 40px #0e0b1420;min-height:0;background:#292832}
+.hp-compact .photo,.hp-compact .plan,.hp-compact .visual:after{position:absolute;inset:0;overflow:hidden}
+.hp-compact .visual:after{content:'';border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff18;background:linear-gradient(0deg,#120f1966,transparent 24%);pointer-events:none}
+.hp-compact .plan{display:flex;justify-content:center;align-items:center;padding:24px 12px 80px;background-color:#252632;background-image:radial-gradient(#ffffff16 1px,transparent 1px);background-size:18px 18px}
+.hp-compact .plan>svg{width:100%;height:100%;display:block}
+.hp-compact .view-buttons{position:absolute;inset:auto 18px 18px;display:flex;justify-content:space-between;align-items:center;z-index:1}
+.hp-compact .view-switch,.hp-compact .expand{padding:4px;border-radius:40px;background:#222029b8;backdrop-filter:blur(18px);border:1px solid #ffffff2b;box-shadow:0 3px 15px #16131d12}
+.hp-compact .view-switch{display:flex}
+.hp-compact .view-switch button{min-height:38px;border-radius:24px;padding:0 16px;font-size:14px;font-weight:570}
+.hp-compact .view-switch svg,.hp-compact .expand svg{width:18px;height:18px}
+.hp-compact .view-switch button[aria-pressed=true]{color:#25222d;background:#faf9f8}
+.hp-compact .expand{height:46px;width:46px}
+.hp-compact aside{min-width:0}
+.hp-compact .line{justify-content:space-between;gap:10px}
+.hp-compact .group{gap:8px}
+.hp-compact .pill{min-height:40px;padding:0 14px;background:#ffffff0b;border:1px solid #ffffff14;color:#e8e4ed;border-radius:36px;font-size:13px;font-weight:550;white-space:nowrap}
+.hp-compact .pill svg{width:17px;height:17px}
+.hp-compact .pill:hover{background:#ffffff16}
+.hp-compact .lights{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:16px}
+.hp-compact .tile,.hp-compact .motions{border:1px solid #ffffff10;border-radius:21px;background:var(--tile)}
+.hp-compact .tile{padding:17px 18px}
+.hp-compact .scheduled{grid-column:1/-1}
+.hp-compact .lit{background:linear-gradient(115deg,#51422c,#3a322b);border-color:#eac37c59;color:#fff4d9}
+.hp-compact .device{gap:12px;min-width:0}
+.hp-compact .well{width:46px;height:46px;display:grid;place-items:center;flex-shrink:0;border-radius:50%;background:#ffffff0d;color:#d1cdd9}
+.hp-compact .well svg{width:24px;height:24px}
+.hp-compact .lit .well{background:var(--gold);color:#4b3713}
+.hp-compact .well.pine svg{width:28px;height:28px;stroke-width:1.6}
+.hp-compact .device b{font-size:16px;overflow-wrap:anywhere;line-height:1.2;display:block;letter-spacing:-.025em}
+.hp-compact .device .state{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--muted);margin-top:5px}
+.hp-compact .lit .state{color:var(--gold)}
+.hp-compact .compact{text-align:left;justify-content:flex-start;min-height:92px;padding:16px;gap:11px}
+.hp-compact .compact .well{width:42px;height:42px}
+.hp-compact .compact b{font-size:15px}
+.hp-compact .warn{background:#3c2b33;border-color:#ee929451}
+.hp-compact .warn .well{background:#ff999821}
+.hp-compact .warn .well,.hp-compact .warn .state{color:var(--rose)}
+.hp-compact .warn .state{font-weight:640}
+.hp-compact .warn .state svg{width:15px;height:15px;stroke-width:2}
+.hp-compact .switch{flex:none;display:inline-grid;align-items:center;min-height:44px;width:45px;padding:0;justify-content:stretch;position:relative}
+.hp-compact .switch:before,.hp-compact .switch:after{content:'';display:block;grid-area:1/1}
+.hp-compact .switch:before{width:45px;height:26px;border-radius:20px;background:#585662}
+.hp-compact .switch:after{width:20px;height:20px;margin:0 3px;border-radius:50%;background:#f8f6fa;box-shadow:0 1px 5px #0002;transition:transform .19s ease-in-out}
+.hp-compact [aria-checked=true] .switch:before,.hp-compact .switch[aria-checked=true]:before{background:var(--gold)}
+.hp-compact [aria-checked=true] .switch:after,.hp-compact .switch[aria-checked=true]:after{background:#4b381a;transform:translateX(19px)}
+.hp-compact .compact .switch{margin-left:auto}
+.hp-compact .quick{gap:17px}
+.hp-compact .quick .pill{color:var(--gold);border-color:#ffda8b50;background:#ffda8b0e;font-size:14px;min-height:38px}
+.hp-compact .timer{margin-top:18px}
+.hp-compact .legend{justify-content:space-between;gap:8px;font-size:14px}
+.hp-compact .legend .inline{gap:6px}
+.hp-compact .legend svg{width:17px;height:17px;color:var(--gold)}
+.hp-compact .legend strong{font-size:15px;color:var(--gold);white-space:nowrap}
+.hp-compact .track{height:6px;border-radius:12px;background:#ffffff22;margin:11px 0 3px;overflow:hidden}
+.hp-compact .fill{display:block;height:100%;background:var(--gold);border-radius:inherit;width:0%;transition:width .25s ease}
+.hp-compact .scheduled:not(.lit) .fill{background:var(--blue)}
+.hp-compact .scheduled:not(.lit) .legend :is(strong,svg){color:var(--blue)}
+.hp-compact .shades{margin-top:29px}
+.hp-compact .motions{margin-top:15px;padding:0 20px}
+.hp-compact .motor{padding:17px 0 11px}
+.hp-compact .motor+.motor{border-top:1px solid #ffffff18}
+.hp-compact .motor .well{color:var(--blue);background:#8aaaff19}
+.hp-compact .motor .well svg{width:23px;height:23px}
+.hp-compact .motor.projector .well{color:#d8bfff;background:#b890ff19}
+.hp-compact .stepper{gap:7px}
+.hp-compact .stepper button{border:1px solid #ffffff10;border-radius:15px;background:#ffffff09;width:50px;height:42px}
+.hp-compact .stepper button:not(:disabled):hover{background:#ffffff1d}
+.hp-compact .stepper button svg{width:22px;height:22px;stroke-width:2}
+.hp-compact .stepper button.stop svg{width:18px;height:18px;stroke-width:0;fill:currentColor}
+.hp-compact .stepper button.stop.running{background:var(--blue);color:#272736}
+.hp-compact .motor .state{font-weight:510}
+.hp-compact .slider{display:flex;align-items:center;gap:14px;margin-top:7px;color:var(--blue)}
+.hp-compact .motor.projector .slider{color:#ceb4fb}
+.hp-compact input[type=range]{width:100%;height:33px;appearance:none;background:transparent;margin:0;padding:0;min-width:0;--pc:100%;--tint:currentColor;--rail:linear-gradient(90deg,var(--tint) 0 var(--pc),#ffffff22 var(--pc) 100%)}
+.hp-compact input[type=range]::-webkit-slider-runnable-track{border:0;height:6px;border-radius:6px;background:var(--rail)}
+.hp-compact input[type=range]::-webkit-slider-thumb{appearance:none;height:17px;width:17px;background:currentColor;border-radius:100%;margin-top:-5.5px;box-shadow:0 0 0 3px #302e38,0 0 0 4px #ffffff24}
+.hp-compact input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:var(--rail)}
+.hp-compact input[type=range]::-moz-range-thumb{height:17px;width:17px;background:currentColor;border:0;border-radius:50%;box-shadow:0 0 0 3px #302e38,0 0 0 4px #ffffff24}
+.hp-compact output{flex:none;text-align:right;font-size:14px;font-weight:600;min-width:46px}
+
+
+@container compact (max-width:1160px){
+.hp-compact .summary{gap:16px}
+.hp-compact .s-stat+.s-stat{padding-left:16px}
+.hp-compact .s-stat{gap:2px 8px}
+.hp-compact .tile.compact{padding:14px;gap:9px}
+.hp-compact .compact .well{width:37px;height:37px}
+.hp-compact .device.compact b{font-size:14px}
+.hp-compact .compact .well svg{width:21px;height:21px}
+.hp-compact .lights{gap:10px}
+.hp-compact .device.compact .switch{transform:scale(.88)}
+}
+@container compact (max-width:1000px){
+.hp-compact .layout{grid-template-columns: minmax(0,.85fr) minmax(454px,1fr);gap:20px}
+.hp-compact .frame{width:95%}
+.hp-compact .room-title{gap:10px}
+.hp-compact .temp{font-size:14px;padding:5px 10px}
+.hp-compact .s-stat>svg{width:20px;height:20px}
+.hp-compact .s-stat,.hp-compact .s-stat b,.hp-compact .s-stat .fault{font-size:12px}
+.hp-compact .pill{font-size:12px;padding:0 10px}
+.hp-compact .tile.compact{padding:10px;gap:7px}
+.hp-compact .device.compact b{font-size:13px}
+.hp-compact .motions{padding:0 16px}
+.hp-compact .device .state{font-size:12px}
+}
+@container compact (max-width:860px){
+.hp-compact .frame{width:min(94%,650px);padding-top:23px}
+.hp-compact .frame header{display:block;margin-bottom:18px}
+.hp-compact .room-title{justify-content:space-between}
+.hp-compact h2{font-size:30px}
+.hp-compact .summary{margin-top:19px;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px}
+.hp-compact .summary .s-stat{font-size:13px}
+.hp-compact .s-stat b{font-size:14px}
+.hp-compact .layout{display:flex;flex-direction:column;gap:22px}
+.hp-compact .visual{height:clamp(195px,48cqw,306px);border-radius:20px}
+.hp-compact .view-buttons{inset:auto 12px 12px}
+.hp-compact .view-switch button{min-height:32px;font-size:12px;padding:0 13px}
+.hp-compact .expand{height:42px;width:42px}
+.hp-compact .tile.compact{padding:15px;min-height:83px}
+.hp-compact .device.compact b{font-size:15px}
+.hp-compact .compact .well{width:40px;height:40px}
+.hp-compact .lights{margin-top:13px}
+.hp-compact .shades{margin-top:22px}
+}
+@container compact (max-width:540px){
+.hp-compact .frame{width:calc(100% - 32px);padding-top:20px}
+.hp-compact .summary .s-stat{font-size:12px;gap:4px 5px}
+.hp-compact .s-stat b{font-size:13px}
+.hp-compact .s-stat+.s-stat{padding-left:12px}
+.hp-compact .s-stat>svg{grid-column:1;grid-row:1;width:16px;height:16px}
+.hp-compact .s-stat b{grid-column:1/3;grid-row:2}
+.hp-compact .s-stat:first-child b{grid-row:1;grid-column:2}
+.hp-compact .s-stat .schedule{grid-column:1/3;font-size:12px}
+.hp-compact .s-stat:first-child .fault{display:none}
+.hp-compact .s-stat:first-child .narrow-fault{display:inline!important;color:var(--rose);font-size:11px}
+.hp-compact .s-stat:nth-child(2),.hp-compact .s-stat:nth-child(3){justify-items:center;justify-content:center}
+.hp-compact .s-stat:nth-child(2)>svg,.hp-compact .s-stat:nth-child(3)>svg{width:15px;height:15px}
+.hp-compact .room-title h2{font-size:27px}
+.hp-compact .temp{font-size:14px}
+.hp-compact .location{font-size:12px;margin-bottom:6px}
+.hp-compact .line h3,.hp-compact h3{font-size:18px}
+.hp-compact .group{gap:5px}
+.hp-compact .group .pill{min-height:38px;padding:0 11px}
+.hp-compact .group .pill svg{display:none}
+.hp-compact .tile{padding:15px;border-radius:17px}
+.hp-compact .well{width:39px;height:39px}
+.hp-compact .well.pine svg{width:25px;height:25px}
+.hp-compact .device{gap:9px}
+.hp-compact .device b{font-size:15px}
+.hp-compact .device .state{margin-top:4px}
+.hp-compact .quick{gap:11px}
+.hp-compact .quick .pill{padding:0 10px;font-size:12px;min-height:37px}
+.hp-compact .legend,.hp-compact .legend strong{font-size:13px}
+.hp-compact .legend .inline{gap:4px}
+.hp-compact .timer{margin-top:13px}
+.hp-compact .legend svg{width:15px;height:15px}
+.hp-compact .lights{gap:9px}
+.hp-compact .tile.compact{flex-wrap:wrap;padding:12px 13px;gap:7px;min-height:105px;align-content:space-between}
+.hp-compact .tile.compact .well{width:32px;height:32px}
+.hp-compact .tile.compact .well svg{width:19px;height:19px}
+.hp-compact .tile.compact .device-title{width:100%;order:3;flex:0 0 100%}
+.hp-compact .tile.compact b{font-size:14px}
+.hp-compact .device.compact .switch{min-height:32px;transform-origin:100% center}
+.hp-compact .motions{margin-top:12px;border-radius:17px;padding:0 13px}
+.hp-compact .stepper{gap:5px}
+.hp-compact .stepper button{width:40px;height:41px;border-radius:12px}
+.hp-compact .motor{padding:14px 0 8px}
+.hp-compact .motor .well{width:35px;height:35px}
+.hp-compact .motor .well svg{width:20px;height:20px}
+.hp-compact .motor .device b{font-size:14px}
+.hp-compact .motor .state{font-size:11px}
+.hp-compact .slider{margin:8px 4px 0;gap:10px}
+.hp-compact .slider output{font-size:13px}
+}
+@container compact (max-width:390px){
+.hp-compact .summary .s-stat{gap:3px 4px;font-size:11px}
+.hp-compact .s-stat b{font-size:12px}
+.hp-compact .s-stat+.s-stat{padding-left:8px}
+.hp-compact .summary{gap:6px}
+.hp-compact .s-stat:first-child .narrow-fault{font-size:10px}
+.hp-compact .s-stat .schedule{font-size:11px}
+.hp-compact .room-title h2{font-size:24px}
+.hp-compact .temp{padding:4px 8px;font-size:13px}
+.hp-compact .tile{padding:12px}
+.hp-compact .device b{font-size:14px}
+.hp-compact .quick{gap:6px}
+.hp-compact .quick .pill{padding:0 8px}
+.hp-compact .line h3,.hp-compact h3{font-size:17px}
+.hp-compact .group .pill{font-size:11px;padding:0 8px}
+.hp-compact .legend,.hp-compact .legend strong{font-size:12px}
+.hp-compact .legend .inline{gap:4px}
+.hp-compact .stepper button{width:35px;height:40px}
+.hp-compact .tile.compact{padding:11px}
+.hp-compact .tile.compact b{font-size:13px}
+.hp-compact .motor .well{display:none}
+.hp-compact .motor .device b{font-size:14px}
+}
+@container compact (max-width:350px){
+.hp-compact .frame{width:calc(100% - 22px)}
+.hp-compact .well.pine{display:none}
+.hp-compact .device b{font-size:13px}
+.hp-compact .line h3{font-size:16px}
+.hp-compact .group .pill{padding:0 7px}
+.hp-compact .tile.compact b{font-size:12px}
+.hp-compact .legend svg,.hp-compact .s-stat:nth-child(2)>svg,.hp-compact .s-stat:nth-child(3)>svg{display:none}
+.hp-compact .s-stat:nth-child(2)>span,.hp-compact .s-stat:nth-child(3)>span{grid-column:1/3}
+.hp-compact .legend,.hp-compact .legend strong{font-size:11px}
+.hp-compact .schedule{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.hp-compact *{transition:none!important}}
+.hp-compact .lit.failed{background:linear-gradient(110deg,#493134,#392c32);border-color:#ff99985e}
+.hp-compact .lit.failed .state{color:#ffd7d5}
+.hp-compact .failed-alert{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ff999830;margin-top:14px;padding-top:13px;gap:12px}
+.hp-compact .failed-alert .inline{gap:7px;color:var(--rose);font-size:15px;font-weight:600}
+.hp-compact .failed-alert .pill{color:#301e25;background:#ffb8b2;border-color:transparent;font-size:14px}
+.hp-compact .schedule.failed{color:var(--rose)}
+
+@container compact (max-width:540px){
+.hp-compact .failed-alert .inline{font-size:13px;gap:5px}
+.hp-compact .failed-alert .inline svg{width:17px;height:17px}
+.hp-compact .failed-alert .pill{font-size:13px;padding:0 10px}
+.hp-compact .failed-alert{gap:6px}
+}
+@container compact (max-width:390px){
+.hp-compact .failed-alert .pill{font-size:12px}
+.hp-compact .failed-alert .inline{font-size:12px}
+.hp-compact .failed-alert .pill svg{display:none}
+.hp-compact .schedule.failed{white-space:normal}
+}
+
+.hp-compact .line{flex-wrap:wrap}
+.hp-compact .device{text-align:left}
+.hp-compact .device-title{min-width:0}
+.hp-compact .light-info{justify-content:flex-start;flex:1}
+.hp-compact [data-room-back]{background:#ffffff0e;height:36px;width:36px;border-radius:12px}
+.hp-compact .s-stat{text-align:left;justify-content:start}
+.hp-compact .s-stat .narrow-fault{display:none}
+.hp-compact .well ha-state-icon{--mdc-icon-size:24px}
+.hp-compact .visual .photo img{width:100%;height:100%;object-fit:cover;display:block}
+.hp-compact .visual .hpf-room-flat{width:100%;height:100%;min-height:0;padding:0;aspect-ratio:auto;background:transparent}
+.hp-compact .visual .hpf-room-flat svg{height:100%;width:100%;max-height:none}
+.hp-compact .visual .hpf-room-flat span{display:none}
+.hp-compact dialog{border:0;padding:0;overflow:hidden;border-radius:22px;background:#1f1e25;width:min(94vw,115svh);height:min(84vw,92svh);color:var(--text)}
+.hp-compact dialog .photo img{object-fit:contain}
+.hp-compact dialog .expand{position:absolute;top:12px;right:12px}
+.hp-compact dialog::backdrop{background:#121118dc}
+.hp-compact .gallery{position:absolute;left:50%;top:12px;transform:translateX(-50%);border-radius:30px;background:#121118ab;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.hp-compact .gallery button{width:42px;height:42px;font-size:26px}
+.hp-compact .compact-feedback{position:sticky;bottom:12px;border:1px solid var(--line);border-radius:18px;padding:12px 16px;background:#49404ff7;color:white;font-size:14px;width:max-content;max-width:95%;margin:auto;box-shadow:0 10px 38px #0004;pointer-events:none;z-index:3}
+.hp-compact .equipment{margin-top:22px;color:var(--muted);--hp-secondary:var(--muted);--hp-line:var(--line);--hp-soft:var(--tile);--hp-ink:var(--text);--hp-paper:#25232c}
+.hp-compact .equipment>summary{cursor:pointer;min-height:44px;padding:12px 0;font-size:14px;border-top:1px solid var(--line)}
+.hp-compact .equipment .settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin-bottom:12px}
+.hp-compact .equipment .settings button{display:grid;padding:10px;background:var(--tile);border-radius:14px;font-size:12px}
+.hp-compact .equipment .settings b{font-size:16px;color:var(--text)}
+.hp-compact .equipment .hpf-more{padding:10px;justify-content:start;flex-wrap:wrap;font-size:13px}
+.hp-compact .equipment .hpf-media-control button{padding:8px;border:1px solid var(--line);border-radius:12px}
+.hp-compact input[type=range]{touch-action:pan-y}
+@container compact (min-width:861px){
+ .hp-compact .visual{min-height:340px}
+ .hp-compact .view-buttons{justify-content:center}
+ .hp-compact .view-switch{background:#24212bdd;padding:6px}
+ .hp-compact .expand{position:absolute;right:0}
+}
+@container compact (min-width:861px) and (max-width:1110px){
+ .hp-compact .view-buttons{justify-content:space-between}
+ .hp-compact .view-buttons .expand{position:static}
+ .hp-compact .view-switch button{font-size:12px;padding:0 9px}
+ .hp-compact .view-switch button svg{display:none}
+}
+@container compact (max-width:540px){
+ .hp-compact .compact .light-info{flex-wrap:wrap;gap:10px;align-items:flex-start}
+ .hp-compact .tile.compact{position:relative}
+ .hp-compact .tile.compact .switch{position:absolute;right:11px;top:6px}
+ .hp-compact .lights .compact .device-title{width:100%}
+ .hp-compact .light-info .device-title b{overflow-wrap:anywhere}
+ .hp-compact .scheduled .line{flex-wrap:nowrap}
+ .hp-compact .legend{flex-wrap:wrap}
+}
+@container compact (max-width:370px){
+ .hp-compact .view-switch button{padding:0 9px}
+ .hp-compact .summary .s-stat:first-child .narrow-fault{display:block!important}
+ .hp-compact .device-title b{line-height:1.25}
+ .hp-compact .motor .line{flex-wrap:nowrap}
+ .hp-compact .view-switch button svg{display:none}
+}
+
+/* Context stays visible before the photo or 3D scene, even on a narrow phone. */
+.hp-compact .frame header:has(+.room-status){margin-bottom:13px}
+.hp-compact .room-status{margin:0 0 18px}
+.hp-compact .room-signals{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hp-compact .room-chip{border-radius:24px;padding:7px 13px;min-height:38px;line-height:1.25;font-size:13px;font-weight:600;background:#ffffff0b;border:1px solid #ffffff1a;color:var(--muted)}
+.hp-compact .room-status ha-icon{--mdc-icon-size:18px;width:18px;height:18px;flex-shrink:0;display:grid;place-content:center}
+.hp-compact .room-chip:is(.occupied,.ready){background:#233e39;border-color:#487464;color:var(--mint)}
+.hp-compact .room-chip:is(.maintenance,.battery){background:#483829;border-color:#926d43;color:var(--gold)}
+.hp-compact .room-chip:is(.missing,.priority){background:#482a33;border-color:#9c535c;color:#ffb8b5}
+.hp-compact .room-chip[aria-expanded=true]{outline:1px solid currentColor}
+.hp-compact .signal-panel{border:1px solid var(--line);border-radius:18px;margin-top:12px;padding:12px 16px 6px;background:var(--tile)}
+.hp-compact .signal-panel .line{padding-bottom:10px}
+.hp-compact .signal-item{width:100%;display:flex;justify-content:space-between;text-align:left;border-top:1px solid var(--line);min-height:44px;padding:10px 0;font-size:14px;overflow-wrap:anywhere}
+.hp-compact .signal-item small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.hp-compact .missing-count{color:var(--rose);display:block;font-size:12px}
+.hp-compact .summary:has(>.s-stat:only-child){justify-content:start}
+.hp-compact .s-stat,.hp-compact .title-group,.hp-compact .summary{min-width:0}
+.hp-compact .summary .s-stat{overflow-wrap:anywhere}
+.hp-compact .summary .s-stat[data-room-summary=covers]>svg{color:var(--blue)}
+.hp-compact .lights>.tile:only-child{grid-column:1/-1}
+.hp-compact .lights[data-density=dense]{gap:9px;margin-top:12px}
+.hp-compact .lights[data-density=dense] .tile.compact{min-height:71px;border-radius:17px;padding:11px 12px;gap:7px}
+.hp-compact .lights[data-density=dense] .device b{font-size:14px}
+.hp-compact .lights[data-density=dense] .light-info{gap:9px}
+.hp-compact .lights[data-density=dense] .well{width:33px;height:33px}
+.hp-compact .lights[data-density=dense] .well :is(svg,ha-state-icon){width:20px;height:20px;--mdc-icon-size:20px}
+.hp-compact .lights[data-density=dense] .device .state{font-size:12px}
+.hp-compact .lights[data-density=dense] .compact.warn{border-color:#b35f65;background:#422b35}
+@container compact (max-width:540px){
+ .hp-compact .lights[data-density=dense] .tile.compact{min-height:97px}
+ .hp-compact .room-chip{padding:7px 10px;font-size:12px}
+ .hp-compact .summary .s-stat:not([data-room-summary=lights]):first-child b{grid-column:1/3;grid-row:2}
+ .hp-compact .summary .s-stat[data-room-summary=lights]:not(:has(.schedule))>span{grid-column:1/3}
+ .hp-compact .summary .s-stat[data-room-summary=lights]:not(:has(.schedule)) .narrow-fault{display:block!important}
+}
+
+/* Explicitly ranked sections share one rhythm, including a light block below the motors. */
+.hp-compact aside[data-ordered]{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:18px}
+.hp-compact aside[data-ordered]>:is(.room-extras,.shades){margin-top:0}
+.hp-compact aside[data-ordered]>.room-extras+.room-extras{margin-top:-8px}
+`;
+
+// src/candidate/home-plan-compact-motors.css
+var home_plan_compact_motors_default = "/* Keep the collective presets above the same motors at every card width. */\n.hp-compact .shades:first-child{margin-top:0}\n.hp-compact .shutter-group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 8px;margin-top:12px}\n.hp-compact .shutter-group .pill{padding:0 6px;border-radius:15px;gap:4px}\n.hp-compact .shutter-group .stop svg{fill:currentColor;width:15px;height:15px}\n.hp-compact .shutter-group [data-cover-preset]{min-height:36px;border-radius:14px;color:var(--blue);background:#8aaaff12;font-size:13px;font-weight:600}\n.hp-compact .shutter-group [aria-pressed=true]{color:#25232c;background:var(--blue)}\n.hp-compact .shutter-group button[aria-pressed=false]:enabled:hover{background:#8aaaff26}\n.hp-compact .shutter-group+.motions{margin-top:11px}\n.hp-compact .shutter-group+.motions .motor{padding:11px 0 6px}\n.hp-compact .shutter-group+.motions .slider{margin-top:2px}\n.hp-compact .motor .line{flex-wrap:nowrap}\n.hp-compact .motor .stepper{flex-shrink:0}\n.hp-compact .motor .device{flex:1;justify-content:flex-start}\n.hp-compact .motor.offline .state,.hp-compact .shutter-alert{color:var(--rose);font-weight:600}\n.hp-compact .motor.offline .slider{display:none}\n.hp-compact .motor.offline .state svg,.hp-compact .shutter-alert svg{width:15px;height:15px}\n.hp-compact .shutter-alert{font-size:13px;gap:5px}\n@container compact (max-width:440px){\n  .hp-compact .shutter-group{gap:5px}\n  .hp-compact .shutter-group .pill{font-size:12px;padding:0 2px}\n  .hp-compact .shutter-group .pill svg{display:none}\n  .hp-compact .shutter-group [data-cover-preset]{min-height:39px}\n  .hp-compact .motor .well{display:none}\n}\n";
+
+// src/candidate/home-plan-compact-scene.css
+var home_plan_compact_scene_default = "/* Keep the scene camera clear of the view selector and device controls. */\n.hp-compact .scene-column {\n  container:scene / inline-size;\n  display:grid;\n  grid-template-columns:minmax(0,1fr);\n  gap:12px;\n  align-content:start;\n  min-width:0;\n  --hp-soft:var(--tile);\n  --hp-line:var(--line);\n  --hp-secondary:var(--muted);\n  --hp-ink:var(--text);\n  --hp-paper:#393641;\n  --hp-amber:var(--gold);\n  --hp-warm:#493e30;\n  --hp-blue:var(--blue);\n  --hp-blue-soft:#384158;\n}\n.hp-compact .scene-column .view-switch {gap:3px;box-shadow:none;background:#ffffff0b}\n.hp-compact .scene-column .view-switch button {\n  flex:1;\n  min-height:40px;\n  padding:0 6px;\n  white-space:nowrap;\n  font-size:clamp(12px,1.3cqw,14px);\n}\n.hp-compact .scene-column .view-switch ha-icon {--mdc-icon-size:18px}\n.hp-compact .scene-column :is(.visual,.scene-loading) {\n  width:100%;\n  height:auto;\n  min-height:280px;\n  max-height:600px;\n  aspect-ratio:1.15;\n}\n.hp-compact .scene-column .view-buttons {justify-content:flex-end}\n.hp-compact .scene-column .view-buttons .expand {position:static}\n.hp-compact .scene-column .scene-loading {\n  display:grid;\n  place-content:center;\n  gap:14px;\n  padding:18px;\n  text-align:center;\n  border-radius:20px;\n  color:var(--muted);\n  background:var(--tile);\n}\n.hp-compact .scene-column .hpf-scene-equipment {\n  margin:0;\n  grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));\n  gap:7px;\n}\n.hp-compact .scene-column .hpf-scene-equipment:empty {display:none}\n.hp-compact .scene-column .hpf-scene-equipment button {\n  display:grid;\n  padding:7px 10px;\n  text-align:left;\n  border:1px solid var(--line);\n  border-radius:13px;\n  background:var(--tile);\n  font-size:12px;\n}\n.hp-compact .scene-column .hpf-scene-equipment button[aria-pressed=true] {\n  background:var(--hp-blue-soft);\n  color:var(--blue);\n  border-color:var(--blue);\n}\n.hp-compact .scene-column .hpf-scene-control {margin:0;border-color:#b5c7ff70}\n.hp-compact .scene-column .hpf-scene-control-title strong {overflow-wrap:anywhere}\n.hp-compact .scene-column .hpf-scene-control-title button {flex:none;background:var(--hp-paper)}\n.hp-compact .scene-column .hpf-scene-control :is(.hpf-more,.hpf-media-control button) {\n  font-size:12px;\n  padding:6px;\n}\n.hp-compact .scene-column .hpf-scene-control .hpf-media-control button {\n  background:var(--hp-paper);\n  border-radius:10px;\n  flex-wrap:wrap;\n}\n.hp-compact .scene-column .hpf-scene-control .motor {padding:0}\n.hp-compact .scene-column .hpf-scene-control .hpf-media-control strong {overflow-wrap:anywhere}\n.hp-compact .scene-column .hpf-scene-control .hpf-device {text-align:left;background:var(--hp-paper)}\n.hp-compact .scene-column .hpf-scene-control .hpf-device.is-lit {background:var(--hp-warm)}\n.hp-compact .scene-column .hpf-scene-control .hpf-device:disabled {background:#3c2b33;color:var(--rose);opacity:1}\n.hp-compact .scene-column .hpf-scene-control .hpf-brightness input {color:var(--gold);--rail:#ffffff40}\n@container scene (max-width:420px) {\n  .hp-compact .scene-column .view-switch button :is(svg,ha-icon) {display:none}\n  .hp-compact .scene-column .view-switch button {font-size:12px;padding:0 3px}\n}\n";
+
+// src/candidate/home-plan-compact-extras.css
+var home_plan_compact_extras_default = "/* Supplemental controls for opt-in compact rooms. */\n.hp-compact .room-extras{\n  --hp-paper:#25232c;--hp-ink:var(--text);--hp-secondary:var(--muted);\n  --hp-soft:var(--tile);--hp-line:var(--line);--hp-blue:var(--blue);\n  display:grid;grid-template-columns:minmax(0,1fr);gap:10px;font-size:14px;\n}\n.hp-compact .room-extras:not(:first-child){margin-top:16px}\n.hp-compact .room-extras :is(b,strong,span,small){overflow-wrap:anywhere;min-width:0}\n.hp-compact .room-extras small{display:block;color:var(--muted);font-size:12px;margin-top:3px}\n.hp-compact .room-extras ha-state-icon{width:21px;height:21px;--mdc-icon-size:21px;color:var(--muted);flex:none}\n.hp-compact .extra-openings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:8px}\n.hp-compact .room-extras :is(.extra-contact,.extra-devices,.hpf-media-control,.extra-heating){\n  background:var(--tile);border:1px solid #ffffff10;border-radius:17px;\n}\n.hp-compact .room-extras .extra-contact{\n  padding:10px 12px;text-align:left;justify-content:start;gap:9px;font-size:13px;min-height:58px;\n}\n.hp-compact .extra-contact.closed :is(ha-state-icon,small){color:var(--mint)}\n.hp-compact .extra-contact.open :is(ha-state-icon,small){color:var(--gold)}\n.hp-compact .extra-contact.missing :is(ha-state-icon,small){color:var(--rose)}\n.hp-compact .extra-devices{padding:0 12px}\n.hp-compact .extra-devices .hpf-more{font-size:14px;min-height:50px;gap:10px}\n.hp-compact .extra-devices .hpf-more:last-child{border-bottom:0}\n.hp-compact .extra-devices .hpf-more ha-state-icon{color:var(--blue)}\n.hp-compact .extra-devices .hpf-more span:last-child{font-size:13px}\n.hp-compact .extra-media{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}\n.hp-compact .extra-media .hpf-media-control{padding:9px 10px 9px 13px;gap:10px;margin:0}\n.hp-compact .extra-media .hpf-media-control>ha-state-icon{color:#d8bfff}\n.hp-compact .extra-media .hpf-media-control>span{font-size:14px;gap:0}\n.hp-compact .extra-media .hpf-media-control>button{\n  border:1px solid var(--line);font-size:12px;border-radius:14px;background:#ffffff09;\n}\n.hp-compact .extra-media [data-media-power]{padding:0 12px}\n.hp-compact .room-extras :is(.extra-contact,.extra-devices button,.extra-media button:not(:disabled)):hover{background:#ffffff13}\n.hp-compact .extra-heating>summary{\n  display:flex;align-items:center;gap:10px;cursor:pointer;min-height:60px;padding:10px 14px;list-style:none;\n}\n.hp-compact .extra-heating>summary::-webkit-details-marker{display:none}\n.hp-compact .extra-heating>summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:16px}\n.hp-compact .extra-heating>summary ha-icon:first-child{color:var(--gold)}\n.hp-compact .extra-heating>summary ha-icon:last-child{margin-left:auto}\n.hp-compact .extra-heating[open]>summary ha-icon:last-child{transform:rotate(180deg)}\n.hp-compact .extra-heating .hpf-thermostat{margin:0;border-top:1px solid var(--line);border-radius:0;background:transparent}\n.hp-compact .extra-heating .hpf-thermostat-dial output{text-align:center;font-size:31px}\n.hp-compact .extra-heating .hpf-thermostat-dial{grid-template-columns:44px minmax(0,1fr) 44px}\n.hp-compact .extra-heating .hpf-thermostat-dial button{width:44px;height:44px}\n.hp-compact .extra-heating :is(.hpf-heat-modes,.hpf-heat-presets) button{white-space:normal;overflow-wrap:anywhere}\n.hp-compact .extra-heating [data-floor-climate]{margin:4px 12px 12px}\n/* When expanded, the dial already shows the setpoint and equipment status. */\n.hp-compact aside[data-ordered] .extra-heating[open]>summary{min-height:48px}\n.hp-compact aside[data-ordered] .extra-heating[open]>summary small{display:none}\n.hp-compact aside[data-ordered] .hpf-thermostat{padding:6px 12px 10px}\n.hp-compact aside[data-ordered] .hpf-thermostat-dial button{\n  background:#ffffff0b;border:1px solid var(--line);color:var(--blue);\n}\n.hp-compact aside[data-ordered] .hpf-heat-profiles{margin-top:8px;padding-top:4px}\n.hp-compact aside[data-ordered] .hpf-heat-profiles summary{min-height:44px;font-size:12px}\n.hp-compact aside[data-ordered] .hpf-heat-presets{grid-template-columns:repeat(auto-fit,minmax(min(88px,100%),1fr))}\n.hp-compact aside[data-ordered] .hpf-heat-presets button{font-size:12px}\n@container compact (max-width:540px){\n  .hp-compact .room-extras{gap:8px}\n  .hp-compact .room-extras .extra-contact{padding:9px;gap:7px}\n  .hp-compact .extra-media .hpf-media-control{gap:7px;padding:8px 9px}\n  .hp-compact .extra-media [data-media-power]{padding:0 9px}\n  .hp-compact .extra-media [data-media-power] ha-icon{display:none}\n}\n@container compact (max-width:425px){\n  .hp-compact .extra-contact:last-child:nth-child(odd){grid-column:1/-1}\n  .hp-compact .extra-contact:last-child:nth-child(odd)>span{display:flex;flex:1;align-items:center;justify-content:space-between;gap:6px}\n}\n@container compact (max-width:370px){\n  .hp-compact .extra-media .hpf-media-control>ha-state-icon{display:none}\n  .hp-compact .extra-media .hpf-media-control>span,.hp-compact .extra-devices .hpf-more{font-size:13px}\n}\n";
+
+// src/candidate/home-plan-compact-status.js
+var levels = [
+  ["priority", "alert-circle-outline", (n5) => n5 > 1 ? "alertes" : "alerte"],
+  ["battery", "battery-alert-variant-outline", (n5) => n5 > 1 ? "piles faibles" : "pile faible"],
+  ["maintenance", "wrench-outline", (n5) => n5 > 1 ? "entretiens" : "entretien"],
+  ["ready", "check-circle-outline", () => "à récupérer"],
+  ["info", "information-outline", () => "en service"]
+];
+var glyph = (name) => b2`<ha-icon icon=${"mdi:" + name} aria-hidden="true"></ha-icon>`;
+function occupancy(card, room) {
+  const id = room.presence_entity;
+  if (!id || room.excluded_entities?.includes(id)) return A;
+  const state = card._state(id)?.state;
+  const label = state === "on" ? "Présence détectée" : state === "off" ? "Aucune présence" : "Présence indisponible";
+  const style = state === "on" ? "occupied" : state === "off" ? "vacant" : "missing";
+  return b2`<button data-room-presence=${id} class=${"room-chip " + style}
+      title=${card._name(id)} @click=${() => card._more(id)}>
+    ${glyph("motion-sensor")}<span aria-live="polite">${label}</span>
+  </button>`;
+}
+function roomStatus(card, room) {
+  const notices = card._roomNotices(room);
+  const presence = occupancy(card, room);
+  if (!notices.length && presence === A) return A;
+  const active = card._compactNotice;
+  const selected = active?.room === room.id ? active.level : null;
+  const rows = notices.filter((n5) => n5.level === selected);
+  const panel = "signals-" + card._instance;
+  const close = () => {
+    card._compactNotice = null;
+    card.renderRoot.querySelector("[data-room-notice][aria-expanded=true]")?.focus();
+  };
+  return b2`<div class="room-status">
+    <div class="room-signals" role="group" aria-label="Présence et signalements">
+      ${presence}
+      ${levels.map(([level, icon3, label]) => {
+    const count = notices.filter((n5) => n5.level === level).length;
+    if (!count) return A;
+    return b2`<button class=${"room-chip " + level} data-room-notice=${level}
+          aria-expanded=${selected === level} aria-controls=${panel}
+          @click=${() => {
+      card._compactNotice = selected === level ? null : { room: room.id, level };
+    }}>
+          ${glyph(icon3)}${count} ${label(count)}
+        </button>`;
+  })}
+    </div>
+    <div id=${panel} class="signal-panel" ?hidden=${!rows.length}
+      @keydown=${(e6) => {
+    if (e6.key === "Escape") {
+      e6.stopPropagation();
+      close();
+    }
+  }}>
+      <div class="line"><strong>À suivre</strong><button class="pill" @click=${close}>Fermer</button></div>
+      ${rows.map((n5) => b2`<button class="signal-item" data-notice=${n5.key} @click=${() => card._more(n5.entity)}>
+        <span><b>${n5.label}</b><small>${n5.details.join(" · ")}</small></span>${glyph("chevron-right")}
+      </button>`)}
+    </div>
+  </div>`;
+}
+
+// src/candidate/home-plan-climate.js
+var bad = /* @__PURE__ */ new Set(["unknown", "unavailable"]);
+var presetLabel = (value) => ({ auto: "Auto", comfort: "Confort", eco: "Éco", anti_frost: "Hors-gel", frost_protection: "Hors-gel", stop: "STOP", off: "Arrêt", none: "Sans profil", away: "Absent", home: "Présent", sleep: "Nuit", boost: "Boost" })[String(value).toLowerCase()] || value;
+var modeLabel = (value) => ({ heat: "Chauffage", auto: "Auto", off: "Éteint", cool: "Climatisation" })[value] || value;
+var numeric = (v3) => typeof v3 === "number" && Number.isFinite(v3) ? v3 : null;
+function climateInfo(state) {
+  const a3 = state?.attributes || {}, available2 = !!state && !bad.has(state.state), f3 = a3.supported_features || 0, current = numeric(a3.current_temperature), target = numeric(a3.temperature), min = numeric(a3.min_temp), max = numeric(a3.max_temp), step = numeric(a3.target_temp_step) > 0 ? a3.target_temp_step : 0.5;
+  const order = { auto: 0, comfort: 1, eco: 2, anti_frost: 3, frost_protection: 3, stop: 4, off: 4 };
+  const presets = f3 & 16 && Array.isArray(a3.preset_modes) ? [...new Set(a3.preset_modes.filter((x2) => typeof x2 === "string" && x2.toLowerCase() !== "none"))].sort((a4, b3) => (order[a4.toLowerCase()] ?? 9) - (order[b3.toLowerCase()] ?? 9)) : [];
+  const modes = Array.isArray(a3.hvac_modes) ? a3.hvac_modes.filter((x2) => ["heat", "auto", "off"].includes(x2)) : [];
+  const stopped = state?.state === "off", enabled = available2 ? !stopped : null, action = a3.hvac_action, conflict = available2 && stopped && ["heating", "cooling"].includes(action);
+  const status = !available2 ? "unavailable" : conflict ? "conflict" : stopped ? "off" : action === "heating" ? "heating" : action === "cooling" ? "cooling" : ["idle", "off"].includes(action) ? "idle" : "enabled";
+  const label = { unavailable: state?.state === "unknown" ? "État inconnu" : "Indisponible", conflict: "Éteint · À vérifier", off: "Éteint", heating: "Activé · En chauffe", cooling: "Activé · Refroidit", idle: "Activé · Au repos", enabled: "Activé · Activité inconnue" }[status];
+  return { available: available2, enabled, current: available2 ? current : null, target: available2 ? target : null, min, max, step, presets, modes, status, label, preset: a3.preset_mode, action, canSet: available2 && !!(f3 & 1) && target !== null && min !== null && max !== null && max > min };
+}
+function climateCommand(state, action, data = {}) {
+  const info = climateInfo(state);
+  if (!info.available) return null;
+  if (action === "set_temperature") return info.canSet && typeof data.temperature === "number" && Number.isFinite(data.temperature) && data.temperature >= info.min && data.temperature <= info.max ? { temperature: data.temperature } : null;
+  if (action === "set_preset_mode") return info.presets.includes(data.preset_mode) ? { preset_mode: data.preset_mode } : null;
+  if (action === "set_hvac_mode") return info.modes.includes(data.hvac_mode) ? { hvac_mode: data.hvac_mode } : null;
+  return null;
+}
+function climateIncrement(state, direction, base) {
+  const i7 = climateInfo(state);
+  if (!i7.canSet || ![1, -1].includes(direction)) return null;
+  const start = numeric(base) ?? i7.target;
+  return Math.round(Math.min(i7.max, Math.max(i7.min, start + direction * i7.step)) * 1e3) / 1e3;
+}
+
 // src/candidate/home-plan-media.js
 var known = (s5) => !!s5 && !["unknown", "unavailable", ""].includes(s5.state);
 var text = (v3) => String(v3 ?? "").toLowerCase().replace(/[ _-]/g, "");
@@ -725,15 +1190,514 @@ function mediaPolicy(id, options = []) {
   return options.find((p4) => p4.entity === id || p4.aliases?.includes(id)) || {};
 }
 function mediaPresentation(id, getState, options = []) {
-  const policy = mediaPolicy(id, options), source = policy.state_entity || id, s5 = getState(source), available = known(s5), art = available && isArtMode(s5), active = available && !art && ["on", "playing", "paused", "buffering"].includes(s5.state);
-  return { policy, state: s5, available, art, active, label: !available ? s5?.state === "unavailable" ? "Indisponible" : "État inconnu" : art ? "Mode Art" : active ? "En service" : "Éteint" };
+  const policy = mediaPolicy(id, options), source = policy.state_entity || id, s5 = getState(source), available2 = known(s5), art = available2 && isArtMode(s5), active = available2 && !art && ["on", "playing", "paused", "buffering"].includes(s5.state);
+  return { policy, state: s5, available: available2, art, active, label: !available2 ? s5?.state === "unavailable" ? "Indisponible" : "État inconnu" : art ? "Mode Art" : active ? "En service" : "Éteint" };
 }
 function mediaCommand(id, action, getState, options = []) {
   if (!["turn_on", "turn_off"].includes(action)) return null;
-  const view = mediaPresentation(id, getState, options), entity = view.policy.command_entity || id, target = getState(entity);
-  if (!view.available || !known(target) || !(target.attributes?.supported_features & (action === "turn_on" ? 128 : 256))) return null;
-  if (action === "turn_off" && view.policy.off_service === "samsungtv_smart.set_art_mode") return view.art ? null : { entity, domain: "samsungtv_smart", action: "set_art_mode", data: { entity_id: entity }, nativeTarget: false };
+  const view2 = mediaPresentation(id, getState, options), entity = view2.policy.command_entity || id, target = getState(entity);
+  if (!view2.available || !known(target) || !(target.attributes?.supported_features & (action === "turn_on" ? 128 : 256))) return null;
+  if (action === "turn_off" && view2.policy.off_service === "samsungtv_smart.set_art_mode") return view2.art ? null : { entity, domain: "samsungtv_smart", action: "set_art_mode", data: { entity_id: entity }, nativeTarget: false };
   return { entity, domain: "media_player", action, data: {}, nativeTarget: true };
+}
+
+// src/candidate/home-plan-compact-extras.js
+function contact(card, id) {
+  const value = card._state(id)?.state;
+  const label = value === "on" ? "Ouverte" : value === "off" ? "Fermée" : value === "unavailable" ? "Indisponible" : "État inconnu";
+  const tone = value === "on" ? "open" : value === "off" ? "closed" : "missing";
+  return b2`<button class=${"extra-contact " + tone} data-opening=${id}
+    @click=${() => card._more(id)}>
+    ${card._entityIcon(id)}
+    <span><b>${card._name(id)}</b><small>${label}</small></span>
+  </button>`;
+}
+function heating(card, ids, first) {
+  const labels = ids.map((id) => {
+    const info = climateInfo(card._state(id));
+    return info.target === null ? info.label : "Consigne " + card._degree(info.target) + " · " + info.label;
+  });
+  return b2`<details class="extra-heating" data-room-group="climate" ?open=${first || card._mode === "temperature"}>
+    <summary data-room-climate>
+      <ha-icon icon="mdi:thermostat" aria-hidden="true"></ha-icon>
+      <span><b>Chauffage</b><small>${labels.join(" / ")}</small></span>
+      <ha-icon icon="mdi:chevron-down" aria-hidden="true"></ha-icon>
+    </summary>
+    ${c4(ids, (id) => id, (id) => card._thermostat(id, ids.length > 1))}
+    ${card._config.room_only ? A : b2`<button class="pill" data-floor-climate
+      @click=${(e6) => card._openFloorClimate(e6.currentTarget)}>Chauffage du niveau</button>`}
+  </details>`;
+}
+function readings(card, ids) {
+  const preferred = /* @__PURE__ */ new Set(["humidity", "carbon_dioxide", "illuminance", "pm25", "temperature"]);
+  const candidates = ids.filter((id) => /^(?:sensor|binary_sensor|switch|fan)\./.test(id));
+  const rank = (id) => preferred.has(card._state(id)?.attributes?.device_class) ? 0 : 1;
+  return candidates.sort((a3, b3) => rank(a3) - rank(b3)).slice(0, 3);
+}
+function compactDevices(card, room, openings) {
+  const ids = card._entities(room);
+  const climates = card._climates(room).filter((id) => !room.excluded_entities?.includes(id));
+  const occupied = /* @__PURE__ */ new Set([...openings, room.opening_group, room.presence_entity, card._temperature(room)]);
+  const remaining = ids.filter((id) => !occupied.has(id) && !/^(?:climate|light|cover)\./.test(id));
+  const preferred = room.favorite_entities?.map((id) => mediaPolicy(id, card._config.media_options).entity || id);
+  const shortcuts = preferred ? [...new Set(preferred)].filter((id) => remaining.includes(id)) : remaining.filter((id) => /^(?:fan|vacuum|media_player)\./.test(id)).slice(0, 3);
+  const players = shortcuts.filter((id) => id.startsWith("media_player."));
+  const devices = shortcuts.filter((id) => !id.startsWith("media_player."));
+  const fallback = !openings.length && !climates.length && !shortcuts.length && !card._lights(room).length && !card._covers(room).length;
+  const other = fallback ? readings(card, remaining) : devices;
+  const sections = {};
+  if (openings.length) sections.openings = b2`<section class="extra-openings" aria-label="Ouvertures" data-room-group="openings">
+      ${c4(openings, (id) => id, (id) => contact(card, id))}
+    </section>`;
+  if (other.length) sections.favorites = b2`<section class="extra-devices" data-room-group="favorites" aria-label=${fallback ? "Données de la pièce" : "Accès rapides"}>
+      ${c4(other, (id) => id, (id) => card._equipment(id))}
+    </section>`;
+  if (players.length) sections.media = b2`<section class="extra-media" data-room-group="media" aria-label="Multimédia">
+      ${c4(players, (id) => id, (id) => card._mediaControl(id))}
+    </section>`;
+  if (climates.length) sections.climate = heating(card, climates, room.section_order?.[0] === "climate");
+  if (fallback && !other.length) sections.favorites = ids.length ? b2`<button class="pill" @click=${() => {
+    const list = card.renderRoot.querySelector(".equipment");
+    if (!list) return;
+    list.open = true;
+    list.querySelector("summary")?.focus();
+    list.scrollIntoView({ block: "nearest" });
+  }}>Consulter les équipements</button>` : b2`<p>Aucun équipement associé à cette pièce.</p>`;
+  return sections;
+}
+
+// src/candidate/home-plan-compact-schedule.js
+var DAY = 86400;
+var EXTRA = 30 * 60;
+var invalid = /* @__PURE__ */ new Set([void 0, null, "", "unknown", "unavailable"]);
+var hourText = (h4, m3) => String(h4).padStart(2, "0") + " h " + m3;
+var cachedFormatter;
+function wallSeconds(date, timeZone) {
+  try {
+    if (!cachedFormatter || cachedFormatter.timeZone !== timeZone) {
+      const format = new Intl.DateTimeFormat("en-GB", {
+        timeZone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23"
+      });
+      cachedFormatter = { timeZone, format };
+    }
+    const parts = cachedFormatter.format.formatToParts(date);
+    const p4 = Object.fromEntries(parts.map(({ type, value }) => [type, Number(value)]));
+    return Date.UTC(p4.year, p4.month - 1, p4.day, p4.hour, p4.minute, p4.second) / 1e3;
+  } catch {
+    return NaN;
+  }
+}
+function timeSeconds(text3) {
+  const match = /^(\d|[01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/.exec(text3);
+  return match ? Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3] || 0) : NaN;
+}
+function dateSeconds(text3) {
+  const parts = /^(\d{4})-(\d\d)-(\d\d)[ T](.+)$/.exec(text3);
+  return parts ? Date.UTC(+parts[1], +parts[2] - 1, +parts[3]) / 1e3 + timeSeconds(parts[4]) : NaN;
+}
+function eventText(status) {
+  const text3 = String(status || "").trim().replace(/\s+/gu, " ");
+  const [label, detail = ""] = text3.split(/\s*·\s*/);
+  const target = /(?:^|\s)(\d|[01]\d|2[0-3]):([0-5]\d)\b/.exec(text3);
+  const targetTime = target ? hourText(target[1], target[2]) : "";
+  const pending = /en cours/i.test(label);
+  const failed = /non confirm/i.test(label);
+  const duration = /^dans (\d+) (?:h (\d\d)|min)$/i.exec(detail);
+  const minutes = duration ? duration[2] ? +duration[1] * 60 + Number(duration[2]) : +duration[1] : 0;
+  return {
+    title: invalid.has(status) ? "Horaire indisponible" : label.replace(/\d{1,2}:\d\d/, targetTime),
+    countdown: pending || failed || !duration ? "" : "D" + detail.slice(1),
+    targetTime,
+    pending,
+    failed,
+    minutes
+  };
+}
+function scheduledLight({ lit, status, schedule = {}, getState, timeZone, now = /* @__PURE__ */ new Date() }) {
+  const read = (id) => id ? getState(id)?.state : void 0;
+  const weekday = timeSeconds(read(schedule.weekday_entity));
+  const weekend = timeSeconds(read(schedule.weekend_entity));
+  const off = timeSeconds(read(schedule.off_entity));
+  const exception = dateSeconds(read(schedule.extension_entity));
+  const script = read(schedule.script_entity);
+  const { minutes, ...event } = eventText(status);
+  const clock = wallSeconds(now, timeZone);
+  const today = Math.floor(clock / DAY) * DAY;
+  const start = (day) => {
+    const dow = new Date(day * 1e3).getUTCDay();
+    return day + (dow === 0 || dow === 6 ? weekend : weekday);
+  };
+  const finish = (day) => day + off + (exception === day + off + EXTRA ? EXTRA : 0);
+  const carry = exception === today - DAY + off + EXTRA && clock < exception;
+  const extended = carry || exception === today + off + EXTRA && clock < exception;
+  const baseTime = Number.isFinite(off) ? hourText(Math.floor(off / 3600), String(Math.floor(off / 60) % 60).padStart(2, "0")) : "";
+  const canExtend = !!lit && !extended && !event.failed && !event.pending && minutes > 0 && Number.isFinite(exception) && script === "off" && clock < today + off && clock >= start(today);
+  const onset = lit ? carry ? today - DAY : today : clock < start(today) ? today : today + DAY;
+  const seconds = lit ? finish(onset) - start(onset) : start(onset) - finish(onset - DAY);
+  const progress = seconds > 0 && minutes > 0 && !event.failed && !event.pending ? Math.min(100, 100 * minutes * 60 / seconds) : 0;
+  return { ...event, baseTime, progress, extended, canExtend };
+}
+
+// src/candidate/home-plan-compact-room.js
+var sectionLabels = Object.freeze({
+  lights: "Éclairages",
+  covers: "Volets et écrans",
+  openings: "Ouvertures",
+  favorites: "Accès rapides",
+  media: "Multimédia",
+  climate: "Chauffage"
+});
+function sectionOrder(preferences = []) {
+  const keys = Array.isArray(preferences) ? preferences : [];
+  return [.../* @__PURE__ */ new Set([...keys, ...Object.keys(sectionLabels)])].filter((key) => typeof key === "string" && Object.hasOwn(sectionLabels, key));
+}
+var glyphs = {
+  layers: w`<path d="M2 7.5 12 2l10 5.5L12 13zM2 12l10 5.5L22 12M2 16.5 12 22l10-5.5"/>`,
+  thermo: w`<path d="M9 13.2V5a3 3 0 0 1 6 0v8.2a5 5 0 1 1-6 0ZM12 9v8"/><circle cx="12" cy="17" r="1" fill="currentColor"/>`,
+  bulb: w`<path d="M8.5 16v-1.6C8.5 12.6 5 12 5 8.5a7 7 0 0 1 14 0c0 3.5-3.5 4.1-3.5 5.9V16ZM9 19h6m-5 3h4"/>`,
+  clock: w`<circle cx="12" cy="12" r="9"/><path d="M12 6.7V12l3.5 2"/>`,
+  warn: w`<path d="M10.2 4.5a2.1 2.1 0 0 1 3.6 0l8 13.5a2 2 0 0 1-1.8 3H4a2 2 0 0 1-1.8-3zM12 10v4m0 3v.1"/>`,
+  shadeIcon: w`<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 7h18M3 11h18M12 11v10"/>`,
+  door: w`<path d="M3 21h18M5 21V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v17M15 12.5h.2"/>`,
+  photoIcon: w`<path d="M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/>`,
+  planIcon: w`<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 13h7V3m-1 10v3m5-7h7m-6 6h6"/>`,
+  full: w`<path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/>`,
+  close: w`<path d="m6 6 12 12M18 6 6 18"/>`,
+  pine: w`<path d="M12 2 6.7 8.5h2.7l-4.8 5.3h3.2L3.5 19H20.5l-4.3-5.2h3.2l-4.8-5.3h2.7ZM12 19v3"/>`,
+  desk: w`<path d="M3 11a9 8 0 0 1 18 0c-1.5 2-4.5 2-6 0a4 4 0 0 1-6 0c-1.5 2-4.5 2-6 0ZM11 13v2c0 3-2 4-4 6h10c-2-2-4-3-4-6v-2"/>`,
+  lamp: w`<path d="M7 3h10l4 11H3l4-11Zm5 11v7m-4 0h8M17 14v4"/>`,
+  projector: w`<rect x="2" y="3" width="20" height="3" rx="1"/><path d="M4 6v11h16V6M12 17v4m-2 0h4"/>`,
+  up: w`<path d="m6 15 6-6 6 6"/>`,
+  down: w`<path d="m6 9 6 6 6-6"/>`,
+  stop: w`<rect x="5" y="5" width="14" height="14" rx="2.5"/>`,
+  power: w`<path d="M12 2v10M6.5 5a9 9 0 1 0 11 0"/>`,
+  plus: w`<path d="M12 5v14M5 12h14"/>`,
+  resetIcon: w`<path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/>`,
+  back: w`<path d="M20 12H4m7-7-7 7 7 7"/>`
+};
+var icon = (name) => b2`<svg class="symbol" viewBox="0 0 24 24" aria-hidden="true">${glyphs[name]}</svg>`;
+var usable = (state) => !!state && !["unknown", "unavailable"].includes(state.state);
+var available = (card, id) => usable(card._state(id)) && !card._busy.has(id);
+var primary = (card, room, kind) => card._roomGroupEntity(room, kind);
+function lightState(card, id, marker) {
+  const state = card._state(id), lit = state?.state === "on";
+  const name = marker?.name || card._name(id), schedule = marker?.schedule;
+  const event = schedule ? scheduledLight({
+    lit,
+    schedule,
+    status: card._state(marker.status_entity)?.state,
+    getState: (key) => card._state(key),
+    timeZone: card.hass?.config?.time_zone
+  }) : null;
+  const custom = marker?.icon || state?.attributes?.icon;
+  const symbol = custom === "mdi:pine-tree" ? icon("pine") : custom === "mdi:desk-lamp" ? icon("desk") : custom === "mdi:lamp" || !custom ? icon("lamp") : card._entityIcon(id, custom);
+  return { id, lit, name, event, symbol, schedule, known: usable(state), status: card._lightMarkers.get(id)?.status };
+}
+function summary(card, room, lights, shutters, openings) {
+  if (!lights.length && !shutters.length && !openings.length) return A;
+  const lit = lights.filter((l3) => l3.lit).length, unavailable2 = lights.filter((l3) => !l3.known).length;
+  const event = lights.find((l3) => l3.event?.failed)?.event || lights.find((l3) => l3.event && l3.lit)?.event || lights.find((l3) => l3.event)?.event;
+  const details = (kind) => {
+    const id = primary(card, room, kind) || kind === "openings" && openings.length === 1 && openings[0];
+    if (id) return card._more(id);
+    const target = card.renderRoot.querySelector(`[data-room-group="${kind}"]`);
+    target?.scrollIntoView({ block: "nearest" });
+  };
+  const contact2 = openings.length === 1 ? card._state(openings[0]) : null;
+  const opened = openings.filter((id) => card._state(id)?.state === "on").length;
+  const door = contact2?.attributes?.device_class === "door";
+  const unavailableCount = (ids) => ids.filter((id) => !usable(card._state(id))).length;
+  const tally = (ids, amount, noun) => {
+    const missing = unavailableCount(ids);
+    return b2`${amount}/${ids.length} ${noun}${missing ? b2`<span class="missing-count"> · ${missing} indispo.</span>` : A}`;
+  };
+  const openCount = shutters.filter((id) => usable(card._state(id)) && (card._coverValue(id) > 0 || card._coverValue(id) === null && ["opening", "open", "closing"].includes(card._state(id)?.state))).length;
+  return b2`<div class="summary" role="group" aria-label="Synthèse de la pièce">
+    ${!lights.length ? A : b2`<button data-room-summary="lights" class="s-stat" @click=${() => details("lights")}>
+      ${icon("bulb")}
+      <b>${lit}/${lights.length} allumées${unavailable2 ? b2`<span class="fault"> · ${unavailable2} indisponible${unavailable2 > 1 ? "s" : ""}</span><span class="narrow-fault" aria-hidden="true"> · ${unavailable2} indispo.</span>` : A}</b>
+      ${event ? b2`<span class=${"inline schedule" + (event.failed ? " failed" : "")}>${icon(event.failed ? "warn" : "clock")}${event.title}</span>` : b2`<span>Lumières</span>`}
+    </button>`}
+    ${!shutters.length ? A : b2`<button data-room-summary="covers" class="s-stat" @click=${() => details("covers")}>
+      ${icon("shadeIcon")}<span>${shutters.length === 1 ? "Volet" : "Volets"}</span>
+      <b>${shutters.length === 1 ? usable(card._state(shutters[0])) ? card._coverLabel(shutters[0]) : "Indisponible" : tally(shutters, openCount, "ouverts")}</b>
+    </button>`}
+    ${!openings.length ? A : b2`<button data-room-summary="openings" class="s-stat" @click=${() => details("openings")}>
+      ${icon("door")}<span>${door ? "Porte" : openings.length === 1 ? "Fenêtre" : "Ouvertures"}</span>
+      <b>${openings.length === 1 ? !usable(contact2) ? "Indisponible" : opened ? "Ouverte" : "Fermée" : tally(openings, opened, "ouvertes")}</b>
+    </button>`}
+  </div>`;
+}
+function view(card, room, photo, illustration) {
+  const kind = card._roomView;
+  const furnished = !!(room.scene_url || room.scene);
+  const is3d = furnished && kind === "3d";
+  const img = kind === "photos" ? photo : illustration;
+  const plan = !is3d && (kind === "2d" || !img);
+  const gallery = kind === "photos" && room.photos?.length > 1;
+  const slide = (offset) => {
+    const i7 = card._photos[room.id] || 0, n5 = room.photos.length;
+    card._photos = { ...card._photos, [room.id]: (i7 + offset + n5) % n5 };
+  };
+  const content = (mode) => plan ? b2`<div class="plan">${card._roomPlan(room, mode)}</div>` : b2`<div class="photo"><img alt=${"Photo de " + room.name} src=${img}></div>`;
+  const show = (e6) => e6.currentTarget.closest(".visual").querySelector("dialog").showModal();
+  const selector = b2`<div class="view-switch" role="group" aria-label="Vue de la pièce">
+    ${furnished ? b2`<button aria-pressed=${is3d} data-room-view="3d" @click=${() => card._roomView = "3d"}>
+      <ha-icon icon="mdi:cube-outline" aria-hidden="true"></ha-icon>3D</button>` : A}
+    ${illustration ? b2`<button aria-pressed=${!plan && !is3d && kind !== "photos"} data-room-view="illustration"
+      @click=${() => card._roomView = "illustration"}>${icon("photoIcon")}Photo</button>` : A}
+    <button aria-pressed=${plan} data-room-view="2d" @click=${() => card._roomView = "2d"}>${icon("planIcon")}Plan 2D</button>
+    ${photo && (photo !== illustration || room.photos?.length > 1) ? b2`<button
+      aria-pressed=${kind === "photos"} data-room-view="photos" @click=${() => card._roomView = "photos"}>Galerie</button>` : A}
+  </div>`;
+  const flat = () => b2`<div class="visual">
+    ${content()}
+    <div class="view-buttons">
+      ${furnished ? A : selector}
+      <button class="expand" aria-label="Agrandir le visuel" @click=${show}>${icon("full")}</button>
+    </div>
+    ${gallery ? b2`<div class="gallery">
+      <button aria-label="Photo précédente" @click=${() => slide(-1)}>‹</button>
+      <span>${(card._photos[room.id] || 0) + 1} / ${room.photos.length}</span>
+      <button aria-label="Photo suivante" @click=${() => slide(1)}>›</button>
+    </div>` : A}
+    <dialog aria-label=${"Agrandissement de " + room.name} @keydown=${(e6) => e6.stopPropagation()}
+      @click=${(e6) => {
+    if (e6.target === e6.currentTarget) e6.currentTarget.close();
+  }}>
+      ${content("expanded")}
+      <button class="expand" aria-label="Refermer le visuel" @click=${(e6) => e6.currentTarget.closest("dialog").close()}>${icon("close")}</button>
+    </dialog>
+  </div>`;
+  if (!furnished) return flat();
+  return b2`<div class="scene-column">
+    ${selector}
+    ${(is3d || plan) && card._roomScene ? b2`<home-plan-room-scene
+      .scene=${card._roomScene} .signals=${card._sceneSignals(room)}
+      .environment=${card._sceneEnvironment(room)} .mode=${is3d ? "3d" : "2d"}
+      .activeKey=${card._activeHotspot}
+      @room-equipment-selected=${(e6) => {
+    card._activeHotspot = e6.detail.key;
+  }}>
+    </home-plan-room-scene>` : is3d ? b2`<div class="scene-loading" role="status">
+      ${card._sceneError || "Préparation de la pièce…"}
+      ${card._sceneError ? b2`<button class="pill" @click=${() => card._roomView = "2d"}>Afficher le plan 2D</button>` : A}
+    </div>` : flat()}
+    ${card._roomScene ? b2`${card._sceneControl(room, (id) => motor(card, id, false))}${card._sceneEquipment(room)}` : A}
+  </div>`;
+}
+function scheduleControl(card, light) {
+  const { event, schedule } = light;
+  if (!event || !(event.canExtend || event.extended)) return A;
+  const operation = event.extended ? "cancel" : "extend";
+  const id = schedule.script_entity;
+  return b2`<button class="pill" data-schedule-operation=${operation}
+    aria-label=${event.extended ? "Annuler la prolongation et revenir à " + event.baseTime : "Prolonger de 30 minutes ce soir"}
+    ?disabled=${!available(card, id) || card._state(id)?.state !== "off"}
+    @click=${() => card._send(id, "script.turn_on", { variables: { operation } })}>
+    ${icon(event.extended ? "resetIcon" : "plus")}${event.extended ? "Annuler" : "30 min"}
+  </button>`;
+}
+function timer(card, light) {
+  const { id, event, lit } = light;
+  if (!event) return A;
+  const retry = lit && /^Extinction /i.test(event.title) ? "light.turn_off" : !lit && /^Allumage /i.test(event.title) ? "light.turn_on" : null;
+  if (event.failed || event.pending) return b2`<div class="failed-alert" role="status">
+    <span class="inline">${icon(event.failed ? "warn" : "clock")}${event.title}</span>
+    ${event.failed && retry ? b2`<button class="pill" ?disabled=${!available(card, id)}
+      @click=${() => card._send(id, retry)}>${icon("resetIcon")}Réessayer</button>` : A}
+  </div>`;
+  return b2`<div class="timer">
+    <div class="legend"><span class="inline">${icon("clock")}${event.title}</span><strong>${event.countdown}</strong></div>
+    ${event.countdown ? b2`<div class="track" role="progressbar" aria-label="Temps restant"
+      aria-valuenow=${Math.round(event.progress)} aria-valuetext=${event.countdown}>
+      <span class="fill" style=${"width:" + event.progress + "%"}></span>
+    </div>` : A}
+  </div>`;
+}
+function lightTile(card, light) {
+  const { id, known: known4, lit, event, name, symbol, status } = light;
+  const labels = event?.failed && event.targetTime ? `${lit ? "Allumé" : "Éteint"} · ${/^Extinction /i.test(event.title) ? "arrêt" : "allumage"} prévu à ${event.targetTime}` : known4 ? lit ? "Allumé" : "Éteint" : "Indisponible";
+  const info = b2`<button class="device light-info" data-light-info=${id} title=${"Détails de " + name}
+     @click=${() => card._more(id)}>
+    <span class=${"well" + (event ? " pine" : "")}>${symbol}</span>
+    <span class="device-title"><b>${name}</b>
+      <span class="state">${known4 ? A : icon("warn")}${labels}</span>
+      ${status && !event ? b2`<span class="state">${status}</span>` : A}
+    </span>
+  </button>`;
+  const toggle = known4 ? b2`<button class="switch" role="switch" data-light=${id}
+    aria-label=${name} aria-checked=${lit} ?disabled=${card._busy.has(id)}
+    @click=${() => card._send(id, lit ? "light.turn_off" : "light.turn_on")}></button>` : A;
+  const style = !known4 ? "warn" : event?.failed ? "lit failed" : lit ? "lit" : "";
+  return event ? b2`<article class=${"tile scheduled " + style}>
+    <div class="line">${info}<div class="quick">${known4 ? scheduleControl(card, light) : A}${toggle}</div></div>
+    ${known4 ? timer(card, light) : A}
+  </article>` : b2`<article class=${"tile compact device " + style}>${info}${toggle}</article>`;
+}
+function lightControls(card, room, lights) {
+  if (!lights.length) return A;
+  const ids = lights.map((l3) => l3.id).filter((id) => available(card, id));
+  const group = primary(card, room, "lights");
+  return b2`<section data-room-group="lights" aria-label="Éclairages">
+    <div class="line"><h3>Éclairages</h3>
+      ${lights.length > 1 ? b2`<div class="group" data-group="light">
+        ${[["turn_on", "Tout allumer", "bulb"], ["turn_off", "Tout éteindre", "power"]].map(([action, label, symbol]) => b2`<button
+          class="pill" ?disabled=${!ids.length || card._busy.has(group)}
+          @click=${() => card._groupAction(ids, group, action)}>${icon(symbol)}${label}</button>`)}
+      </div>` : A}
+    </div>
+    <div class="lights" data-density=${lights.length >= 5 ? "dense" : "normal"}>${c4(lights, (l3) => l3.id, (l3) => lightTile(card, l3))}</div>
+  </section>`;
+}
+function positionFeedback(element, position, limit) {
+  const output = element.parentElement.querySelector("output");
+  element.style.setProperty("--pc", Math.max(0, Math.min(100, position / limit * 100)) + "%");
+  output.value = position + " %";
+}
+function motor(card, id, single) {
+  const state = card._state(id), features = state?.attributes?.supported_features || 0;
+  const policy = card._policy(id), screen = policy.kind === "screen", limit = policy.max_position || 100;
+  const position = card._coverValue(id);
+  const known4 = usable(state), active = known4 && !card.editMode && !card._busy.has(id);
+  const value = known4 && position !== null ? Math.min(position, limit) : 0;
+  const label = screen ? card._name(id) : single ? "Volet" : card._name(id);
+  const moving = ["opening", "closing"].includes(state?.state);
+  const feature = (action) => action === "stop_cover" ? 8 : policy.invert_position || action === "open_cover" && limit < 100 ? 4 : action === "open_cover" ? 1 : 2;
+  const up = screen ? "close_cover" : "open_cover", down = screen ? "open_cover" : "close_cover";
+  const actions = [[up, screen ? "Rentrer" : "Ouvrir", "up"], ["stop_cover", "Arrêter", "stop"], [down, screen ? "Déployer" : "Fermer", "down"]];
+  const atLimit = (action) => !moving && position !== null && (action === "close_cover" && position === 0 || action === "open_cover" && position >= limit);
+  return b2`<div class=${"motor" + (screen ? " projector" : "") + (known4 ? "" : " offline")} data-entity=${id}>
+    <div class="line"><button class="device" title=${"Détails de " + card._name(id)} @click=${() => card._more(id)}>
+      <span class="well">${icon(screen ? "projector" : "shadeIcon")}</span>
+      <span class="device-title"><b>${label}</b>
+        <span class="state">${known4 ? card._coverLabel(id) : b2`${icon("warn")}Indisponible`}${limit < 100 ? " · max. " + limit + " %" : ""}</span>
+      </span>
+    </button>
+    <div class="stepper">${actions.map(([action, text3, glyph2]) => b2`<button
+      class=${glyph2 + (moving ? " running" : "")} data-cover-action=${action}
+      aria-label=${text3 + " · " + label} title=${text3}
+      ?disabled=${!active || !(features & feature(action)) || atLimit(action)}
+      @click=${() => available(card, id) && card._send(id, "cover." + action)}>${icon(glyph2)}</button>`)}
+    </div></div>
+    <div class="slider"><input type="range" min="0" max=${limit} step="1" .value=${String(value)}
+      aria-label=${(screen ? "Déploiement de " : "Ouverture de ") + label} style=${"--pc:" + value / limit * 100 + "%"}
+      ?disabled=${!active || position === null || !(features & 4)}
+      @input=${(e6) => positionFeedback(e6.target, Number(e6.target.value), limit)}
+      @change=${(e6) => {
+    const target = Number(e6.target.value);
+    e6.target.value = String(value);
+    positionFeedback(e6.target, value, limit);
+    if (available(card, id)) card._send(id, "cover.set_cover_position", { position: target });
+  }}>
+      <output .value=${known4 && position !== null ? position + " %" : "—"}></output>
+    </div>
+  </div>`;
+}
+function coverControls(card, room, shutters, screens) {
+  if (!shutters.length && !screens.length) return A;
+  const title = [
+    shutters.length > 1 ? "Volets" : shutters.length ? "Volet" : "",
+    screens.length > 1 ? "écrans" : screens.length ? "écran" : ""
+  ].filter(Boolean).join(" et ");
+  const grouped = shutters.length > 1;
+  const group = grouped ? primary(card, room, "covers") : null;
+  const offline = shutters.filter((id) => !usable(card._state(id))).length;
+  const targets = (bit) => card.editMode || card._busy.has(group) ? [] : shutters.filter((id) => available(card, id) && card._state(id).attributes?.supported_features & bit);
+  const commands2 = [
+    ["open_cover", 1, "Tout ouvrir", "up"],
+    ["stop_cover", 8, "Tout arrêter", "stop"],
+    ["close_cover", 2, "Tout fermer", "down"]
+  ];
+  return b2`<section class="shades" data-room-group="covers" aria-label=${title}>
+    <div class="line"><h3>${title.charAt(0).toUpperCase() + title.slice(1)}</h3>
+      ${grouped && offline ? b2`<span class="shutter-alert inline">${icon("warn")}${offline} indisponible${offline > 1 ? "s" : ""}</span>` : A}
+    </div>
+    ${grouped ? b2`<div class="shutter-group" data-group="cover" role="group" aria-label="Commandes groupées des volets">
+      ${commands2.map(([action, bit, label, symbol]) => b2`<button class=${"pill " + symbol}
+        ?disabled=${!targets(bit).length} @click=${() => card._groupAction(targets(bit), group, action)}>
+        ${icon(symbol)}${label}</button>`)}
+      ${[25, 50, 75].map((position) => b2`<button data-cover-preset=${position}
+        aria-label=${"Ouvrir à " + position + " %"} title=${"Ouvrir à " + position + " %"}
+        aria-pressed=${shutters.every((id) => usable(card._state(id)) && card._coverValue(id) === position)}
+        ?disabled=${!targets(4).length}
+        @click=${() => card._groupAction(targets(4), group, "set_cover_position", { position })}>${position} %</button>`)}
+    </div>` : A}
+    <div class="motions">${c4([...shutters, ...screens], (id) => id, (id) => motor(card, id, shutters.length === 1))}</div>
+  </section>`;
+}
+function equipment(card, room, lights) {
+  const settings = new Set(lights.flatMap((l3) => l3.schedule ? [l3.schedule.weekday_entity, l3.schedule.weekend_entity, l3.schedule.off_entity] : []));
+  return b2`<details class="equipment">
+    <summary>Équipements et réglages</summary>
+    ${settings.size ? b2`<div class="settings">
+      ${Array.from(settings, (id) => b2`<button @click=${() => card._more(id)}>
+        <span>${card._name(id)}</span><b>${card._state(id)?.state?.slice(0, 5) || "—"}</b>
+      </button>`)}
+    </div>` : A}
+    ${card._equipmentGroups(room)}
+  </details>`;
+}
+function commands(card, room, lights, shutters, screens, openings) {
+  const extras = compactDevices(card, room, openings);
+  const sections = {
+    lights: lightControls(card, room, lights),
+    covers: coverControls(card, room, shutters, screens),
+    ...extras
+  };
+  if (!room.section_order?.length) {
+    const keys = Object.keys(extras);
+    return b2`${sections.lights}${sections.covers}
+      ${keys.length ? b2`<div class="room-extras">${c4(keys, (key) => key, (key) => extras[key])}</div>` : A}`;
+  }
+  const visible = sectionOrder(room.section_order).filter((key) => sections[key] && sections[key] !== A);
+  return c4(visible, (key) => room.id + "/" + key, (key) => extras[key] ? b2`<div class="room-extras">${sections[key]}</div>` : sections[key]);
+}
+function compactRoom(card, room, { illustration, photo }) {
+  const markers = new Map(card._markers().filter((m3) => m3.room === room.id && !m3.notification_only).map((m3) => [m3.entity, m3]));
+  const ids = new Set(card._lights(room));
+  const ordered = [.../* @__PURE__ */ new Set([...markers.keys(), ...ids])].filter((id) => ids.has(id));
+  const lights = ordered.map((id) => lightState(card, id, markers.get(id))).sort((a3, b3) => Number(!!b3.event) - Number(!!a3.event));
+  const shutters = card._windowCovers([room]);
+  const screens = card._covers(room).filter((id) => card._policy(id).kind === "screen");
+  const mapped = card._openings(room);
+  const openings = mapped.length ? mapped : (room.entities || []).filter((id) => id.startsWith("binary_sensor.") && ["door", "window", "opening", "garage_door"].includes(card._state(id)?.attributes?.device_class) && !room.excluded_entities?.includes(id));
+  const temperature = card._temperature(room);
+  return b2`<ha-card><section class="hpf-home hp-compact" aria-label=${"Explorer " + room.name}
+    @keydown=${(e6) => {
+    if (e6.key === "Escape") card._close();
+  }}>
+    <div class="frame"><header>
+      <div class="title-group">
+        <div class="location inline">${card._config.room_only ? icon("layers") : b2`<button data-room-back
+           aria-label="Revenir au plan" @click=${() => card._close()}>${icon("back")}</button>`}
+          ${card._config.floor || card._config.level_name || card._model.floor}
+        </div>
+        <div class="room-title"><h2>${room.name}</h2>${temperature ? b2`<button class="temp" @click=${() => card._more(temperature)}>
+          ${icon("thermo")}${usable(card._state(temperature)) ? card._temperatureText(room) : "—"}
+        </button>` : A}</div>
+      </div>
+      ${summary(card, room, lights, shutters, openings)}
+    </header>
+    ${roomStatus(card, room)}
+    <div class="layout">
+      ${view(card, room, photo, illustration)}
+      <aside ?data-ordered=${!!room.section_order?.length}>
+        ${commands(card, room, lights, shutters, screens, openings)}
+      </aside>
+    </div>
+    ${equipment(card, room, lights)}
+    ${card._feedback ? b2`<div class="compact-feedback" role="status" aria-live="polite">${card._feedback}</div>` : A}
+    ${card._error ? b2`<div role="alert">${card._error}</div>` : A}
+    </div>
+  </section></ha-card>`;
 }
 
 // src/candidate/home-plan-notices.js
@@ -786,8 +1750,8 @@ function baseNotice(s5, { opening = false, batteryThreshold = 20 } = {}) {
 }
 function ruleNotice(rule, getState) {
   if (rule.level === "ignore") return null;
-  const equipment = getState(rule.entity);
-  if (rule.level === "info" && rule.entity?.startsWith("vacuum.") && (!known2(equipment) || ["docked", "charging"].includes(equipment.state) || equipment.attributes?.docked === true || text2(equipment.attributes?.docked) === "true")) return null;
+  const equipment2 = getState(rule.entity);
+  if (rule.level === "info" && rule.entity?.startsWith("vacuum.") && (!known2(equipment2) || ["docked", "charging"].includes(equipment2.state) || equipment2.attributes?.docked === true || text2(equipment2.attributes?.docked) === "true")) return null;
   const source = rule.state_entity || rule.entity;
   if (rule.level === "info" && source.startsWith("media_player.") && isArtMode(getState(source))) return null;
   const condition = { ...rule, entity: source };
@@ -870,36 +1834,6 @@ function groupEquipmentNotices(notices) {
     g2.entities = [.../* @__PURE__ */ new Set([...g2.entities, ...n5.entities])];
   }
   return [...groups.values()];
-}
-
-// src/candidate/home-plan-climate.js
-var bad = /* @__PURE__ */ new Set(["unknown", "unavailable"]);
-var presetLabel = (value) => ({ auto: "Auto", comfort: "Confort", eco: "Éco", anti_frost: "Hors-gel", frost_protection: "Hors-gel", stop: "STOP", off: "Arrêt", none: "Sans profil", away: "Absent", home: "Présent", sleep: "Nuit", boost: "Boost" })[String(value).toLowerCase()] || value;
-var modeLabel = (value) => ({ heat: "Chauffage", auto: "Auto", off: "Éteint", cool: "Climatisation" })[value] || value;
-var numeric = (v3) => typeof v3 === "number" && Number.isFinite(v3) ? v3 : null;
-function climateInfo(state) {
-  const a3 = state?.attributes || {}, available = !!state && !bad.has(state.state), f3 = a3.supported_features || 0, current = numeric(a3.current_temperature), target = numeric(a3.temperature), min = numeric(a3.min_temp), max = numeric(a3.max_temp), step = numeric(a3.target_temp_step) > 0 ? a3.target_temp_step : 0.5;
-  const order = { auto: 0, comfort: 1, eco: 2, anti_frost: 3, frost_protection: 3, stop: 4, off: 4 };
-  const presets = f3 & 16 && Array.isArray(a3.preset_modes) ? [...new Set(a3.preset_modes.filter((x2) => typeof x2 === "string" && x2.toLowerCase() !== "none"))].sort((a4, b3) => (order[a4.toLowerCase()] ?? 9) - (order[b3.toLowerCase()] ?? 9)) : [];
-  const modes = Array.isArray(a3.hvac_modes) ? a3.hvac_modes.filter((x2) => ["heat", "auto", "off"].includes(x2)) : [];
-  const stopped = state?.state === "off", enabled = available ? !stopped : null, action = a3.hvac_action, conflict = available && stopped && ["heating", "cooling"].includes(action);
-  const status = !available ? "unavailable" : conflict ? "conflict" : stopped ? "off" : action === "heating" ? "heating" : action === "cooling" ? "cooling" : ["idle", "off"].includes(action) ? "idle" : "enabled";
-  const label = { unavailable: state?.state === "unknown" ? "État inconnu" : "Indisponible", conflict: "Éteint · À vérifier", off: "Éteint", heating: "Activé · En chauffe", cooling: "Activé · Refroidit", idle: "Activé · Au repos", enabled: "Activé · Activité inconnue" }[status];
-  return { available, enabled, current: available ? current : null, target: available ? target : null, min, max, step, presets, modes, status, label, preset: a3.preset_mode, action, canSet: available && !!(f3 & 1) && target !== null && min !== null && max !== null && max > min };
-}
-function climateCommand(state, action, data = {}) {
-  const info = climateInfo(state);
-  if (!info.available) return null;
-  if (action === "set_temperature") return info.canSet && typeof data.temperature === "number" && Number.isFinite(data.temperature) && data.temperature >= info.min && data.temperature <= info.max ? { temperature: data.temperature } : null;
-  if (action === "set_preset_mode") return info.presets.includes(data.preset_mode) ? { preset_mode: data.preset_mode } : null;
-  if (action === "set_hvac_mode") return info.modes.includes(data.hvac_mode) ? { hvac_mode: data.hvac_mode } : null;
-  return null;
-}
-function climateIncrement(state, direction, base) {
-  const i7 = climateInfo(state);
-  if (!i7.canSet || ![1, -1].includes(direction)) return null;
-  const start = numeric(base) ?? i7.target;
-  return Math.round(Math.min(i7.max, Math.max(i7.min, start + direction * i7.step)) * 1e3) / 1e3;
 }
 
 // src/candidate/home-plan-room-lighting.js
@@ -1404,7 +2338,14 @@ var SHADOW_F = `#version 300 es
 precision highp float;in float vSkip;in vec2 vShadowWall;uniform float uWallFade;uniform vec3 uEye;void main(){if(uWallFade>.5&&length(vShadowWall)>.1&&dot(normalize(uEye.xz),normalize(vShadowWall))<.22)discard;if(vSkip>5.5&&vSkip<6.5)discard;}`;
 var HomePlanRoomScene = class extends i4 {
   static properties = { scene: {}, signals: {}, environment: {}, mode: {}, activeKey: {}, editMode: { type: Boolean }, editMarkers: { type: Boolean }, showMarkers: { type: Boolean }, selectedObject: {}, wallMode: {}, _failed: { state: true }, _positions: { state: true } };
-  static styles = i`:host{display:block;min-width:0;color:var(--hp-ink,#27313a)}.stage{position:relative;width:100%;box-sizing:border-box;aspect-ratio:1.15;min-height:280px;max-height:600px;overflow:hidden;border-radius:20px;background:radial-gradient(ellipse at 50% 40%,#f4f1e8,#dedfdc);touch-action:pan-y}.stage.is-3d{touch-action:none}.stage canvas,.top{display:block;width:100%;height:100%;position:absolute;inset:0}.tools{position:absolute;left:12px;bottom:12px;display:flex;gap:4px;padding:4px;border-radius:13px;background:#fffffff0;color:#29353e;box-shadow:0 3px 16px #17253316}.tools button{min-width:38px;height:38px;border:0;border-radius:9px;background:transparent;color:inherit;font:600 15px system-ui;cursor:pointer}.tools button[aria-pressed=true]{background:#dcebf7;color:#275f91}.tools button[data-walls]{font-size:10px}.tools button:hover{background:#e6eaec}.hint{position:absolute;right:14px;bottom:64px;max-width:48%;text-align:right;color:var(--scene-caption,#627078);font:10px system-ui;pointer-events:none}.hotspot{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:32px;height:32px;border:1px solid #ffffffc9;border-radius:12px;background:#fffffff0;color:#536370;box-shadow:0 3px 12px #25323c25;cursor:pointer;z-index:2}.hotspot.editing{touch-action:none;cursor:grab}.hotspot.editing:active{cursor:grabbing}.hotspot.editing.selected{z-index:5}.hotspot:after{content:"";position:absolute;inset:-6px}.hotspot.on{background:#fff0b8;color:#8e6200}.hotspot.selected{outline:3px solid #548add80;background:#e9f1ff;color:#2365bb}.hotspot.unavailable{color:#92999c;border-style:dashed}.hotspot ha-icon{--mdc-icon-size:18px;width:18px;height:18px;display:block}.hotspot span{position:absolute;top:41px;left:50%;transform:translateX(-50%);padding:4px 7px;background:#fffffff0;border-radius:6px;white-space:nowrap;font:600 10px system-ui;opacity:0;pointer-events:none}.hotspot:focus-visible span,.hotspot:hover span,.hotspot.selected span{opacity:1}button:focus-visible{outline:3px solid #3270cf}.scale{position:absolute;left:15px;top:14px;font:10px system-ui;letter-spacing:.04em;color:var(--scene-caption,#65747a)}.fallback{padding:12px;color:#6a7379;font:12px system-ui}.top{box-sizing:border-box;padding:62px 14px 22px}.stage.is-2d .tools{top:9px;right:9px;left:auto;bottom:auto}.stage.is-2d .hint{bottom:6px;left:14px;right:14px;max-width:none;text-align:center}.top .object{stroke:#ffffffaa;stroke-width:.015}.top text{font: .095px system-ui;fill:#586b76}.top .wall{fill:none;stroke:#8c989d;stroke-width:.07}.selected-label{position:absolute;right:12px;top:12px;padding:7px 11px;background:#e6f1ff;color:#245a90;border:1px solid #92b9ea;border-radius:10px;font:600 11px system-ui;max-width:50%}.top [role=button]{cursor:pointer;outline:none}.top .chosen .object{stroke:#347fc6;stroke-width:.05}.top .grid{stroke:#9ba6a419;stroke-width:.01}@media(max-width:460px){.stage{min-height:290px;aspect-ratio:1.06}.hint{font-size:9px;right:10px;bottom:62px;max-width:calc(100% - 20px)}.tools{left:8px;bottom:8px}.hotspot{width:32px;height:32px;border-radius:10px}.tools button{min-width:34px}}`;
+  static styles = i`:host{display:block;min-width:0;color:var(--hp-ink,#27313a)}.stage{position:relative;width:100%;box-sizing:border-box;aspect-ratio:1.15;min-height:280px;max-height:600px;overflow:hidden;border-radius:20px;background:radial-gradient(ellipse at 50% 40%,#f4f1e8,#dedfdc);touch-action:pan-y}.stage.is-3d{touch-action:none}.stage canvas,.top{display:block;width:100%;height:100%;position:absolute;inset:0}.tools{position:absolute;left:12px;bottom:12px;display:flex;gap:4px;padding:4px;border-radius:13px;background:#fffffff0;color:#29353e;box-shadow:0 3px 16px #17253316}.tools button{min-width:38px;height:38px;border:0;border-radius:9px;background:transparent;color:inherit;font:600 15px system-ui;cursor:pointer}.tools button[aria-pressed=true]{background:#dcebf7;color:#275f91}.tools button[data-walls]{font-size:10px}.tools button:hover{background:#e6eaec}.hint{position:absolute;right:14px;bottom:64px;max-width:48%;text-align:right;color:var(--scene-caption,#627078);font:10px system-ui;pointer-events:none}.hotspot{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:32px;height:32px;border:1px solid #ffffffc9;border-radius:12px;background:#fffffff0;color:#536370;box-shadow:0 3px 12px #25323c25;cursor:pointer;z-index:2}.hotspot.editing{touch-action:none;cursor:grab}.hotspot.editing:active{cursor:grabbing}.hotspot.editing.selected{z-index:5}.hotspot:after{content:"";position:absolute;inset:-6px}.hotspot.on{background:#fff0b8;color:#8e6200}.hotspot.selected{outline:3px solid #548add80;background:#e9f1ff;color:#2365bb}.hotspot.unavailable{color:#92999c;border-style:dashed}.hotspot ha-icon{--mdc-icon-size:18px;width:18px;height:18px;display:block}.hotspot span{position:absolute;top:41px;left:50%;transform:translateX(-50%);padding:4px 7px;background:#fffffff0;border-radius:6px;white-space:nowrap;font:600 10px system-ui;opacity:0;pointer-events:none}.hotspot:focus-visible span,.hotspot:hover span,.hotspot.selected span{opacity:1}
+ .stage.is-2d{container-type:inline-size}
+ .is-2d .hotspot:is(:focus-visible,:hover,.selected){z-index:3}
+ .is-2d .hotspot span{box-sizing:border-box;width:max-content;max-width:min(170px,52cqw);white-space:normal;overflow-wrap:anywhere}
+ .is-2d .hotspot span.above{top:auto;bottom:40px}
+ .is-2d .hotspot span.near-left{transform:none}
+ .is-2d .hotspot span.near-right{transform:translateX(-100%)}
+ button:focus-visible{outline:3px solid #3270cf}.scale{position:absolute;left:15px;top:14px;font:10px system-ui;letter-spacing:.04em;color:var(--scene-caption,#65747a)}.fallback{padding:12px;color:#6a7379;font:12px system-ui}.top{box-sizing:border-box;padding:62px 14px 22px}.stage.is-2d .tools{top:9px;right:9px;left:auto;bottom:auto}.stage.is-2d .hint{bottom:6px;left:14px;right:14px;max-width:none;text-align:center}.top .object{stroke:#ffffffaa;stroke-width:.015}.top text{font: .095px system-ui;fill:#586b76}.top .wall{fill:none;stroke:#8c989d;stroke-width:.07}.selected-label{position:absolute;right:12px;top:12px;padding:7px 11px;background:#e6f1ff;color:#245a90;border:1px solid #92b9ea;border-radius:10px;font:600 11px system-ui;max-width:50%}.top [role=button]{cursor:pointer;outline:none}.top .chosen .object{stroke:#347fc6;stroke-width:.05}.top .grid{stroke:#9ba6a419;stroke-width:.01}@media(max-width:460px){.stage{min-height:290px;aspect-ratio:1.06}.hint{font-size:9px;right:10px;bottom:62px;max-width:calc(100% - 20px)}.tools{left:8px;bottom:8px}.hotspot{width:32px;height:32px;border-radius:10px}.tools button{min-width:34px}}`;
   constructor() {
     super();
     this.mode = "3d";
@@ -1891,7 +2832,7 @@ var HomePlanRoomScene = class extends i4 {
           e6.stopPropagation();
           this._markerSelected(h4.key);
         } else this._select(h4.key);
-      }} data-scene-hotspot=${h4.key}><ha-icon icon=${h4.icon || "mdi:circle-outline"}></ha-icon><span>${h4.label}</span></button>`;
+      }} data-scene-hotspot=${h4.key}><ha-icon icon=${h4.icon || "mdi:circle-outline"}></ha-icon><span class=${(h4.y > 67 ? "above " : "") + (h4.x < 32 ? "near-left" : h4.x > 68 ? "near-right" : "")}>${h4.label}</span></button>`;
     }) : A}${this.activeKey && this.mode === "3d" && !this.showMarkers ? b2`<span class="selected-label" role="status">${this.scene.hotspots.find((h4) => h4.key === this.activeKey)?.label}</span>` : A}<div class="tools" role="group" aria-label="Caméra de la pièce"><button aria-label="Réduire la pièce" @click=${() => this._zoom(-0.15)}>−</button><button aria-label="Agrandir la pièce" @click=${() => this._zoom(0.15)}>+</button><button aria-label="Recentrer la pièce" @click=${() => {
       this.yaw = this.scene.camera?.yaw ?? -0.57;
       this.pitch = this.scene.camera?.pitch ?? 0.83;
@@ -1956,7 +2897,7 @@ function roomGroupSummary(kind, ids, getState, position) {
     else if (s5.state !== "off") unknown++;
   }
   const noun = { lights: "allumées", covers: "ouverts", openings: "ouvertes" }[kind];
-  return { count, total: unique.length, unknown, active: count > 0, text: unknown === unique.length ? "État inconnu" : `${count}/${unique.length} ${noun}${unknown ? " · " + unknown + " ?" : ""}` };
+  return { count, total: unique.length, unknown, active: count > 0, text: unknown === unique.length ? "État inconnu" : `${count}/${unique.length} ${noun}${unknown ? " · " + unknown + " indispo." : ""}` };
 }
 
 // src/candidate/home-plan-room-editor.js
@@ -2180,14 +3121,14 @@ function validatePCProfiles(profiles) {
 }
 function arrangePersonalRoomSections(config, profiles, { viewIndex = 0, removeSetup = false } = {}) {
   validatePCProfiles(profiles);
-  const next = structuredClone(config), view = next.views?.[viewIndex];
-  if (!Array.isArray(view?.sections)) throw Error("Vue Aperçu introuvable.");
+  const next = structuredClone(config), view2 = next.views?.[viewIndex];
+  if (!Array.isArray(view2?.sections)) throw Error("Vue Aperçu introuvable.");
   const chosen = profiles.map((p4) => {
-    const matches = view.sections.flatMap((s5) => s5.cards || []).filter((c5) => c5.type === TYPE && c5.room_only === true && c5.start_room === p4.room_id);
+    const matches = view2.sections.flatMap((s5) => s5.cards || []).filter((c5) => c5.type === TYPE && c5.room_only === true && c5.start_room === p4.room_id);
     if (matches.length !== 1) throw Error("Une seule carte personnelle est requise par pièce.");
     return { profile: p4, card: matches[0] };
   });
-  const selected = new Set(chosen.map((x2) => x2.card)), rest = view.sections.map((section) => ({ ...section, cards: (section.cards || []).filter((c5) => !selected.has(c5) && !(removeSetup && c5.type === SETUP)) })).filter((s5) => s5.cards.length);
+  const selected = new Set(chosen.map((x2) => x2.card)), rest = view2.sections.map((section) => ({ ...section, cards: (section.cards || []).filter((c5) => !selected.has(c5) && !(removeSetup && c5.type === SETUP)) })).filter((s5) => s5.cards.length);
   for (const section of rest) if (section.cards.some((c5) => c5.type === TYPE)) section.column_span = 2;
   const first = chosen.map(({ profile: p4, card }) => {
     const conditions = card.visibility || [], userCondition = conditions.find((c5) => c5.condition === "user"), users = [.../* @__PURE__ */ new Set([...userCondition?.users || [], ...p4.user_id ? [p4.user_id] : []])];
@@ -2199,7 +3140,7 @@ function arrangePersonalRoomSections(config, profiles, { viewIndex = 0, removeSe
     room.default_view = "3d";
     return { type: "grid", column_span: 2, visibility: structuredClone(card.visibility), cards: [card] };
   });
-  view.sections = [...first, ...rest];
+  view2.sections = [...first, ...rest];
   return next;
 }
 
@@ -2354,13 +3295,13 @@ var HomePlanPCSetupEditor = class extends i4 {
 if (!customElements.get("home-plan-pc-setup-editor")) customElements.define("home-plan-pc-setup-editor", HomePlanPCSetupEditor);
 
 // src/candidate/home-plan-card.js
-var VERSION = "0.17.0-rc.3";
+var VERSION = "0.18.0-rc.3";
 var ENTITY2 = /^[a-z_]+\.[a-z0-9_]+$/;
 var BAD2 = /* @__PURE__ */ new Set(["unknown", "unavailable"]);
 var OPEN_CLASSES = /* @__PURE__ */ new Set(["door", "window", "opening", "garage_door"]);
 var MODES = [["", "home", "Pièces"], ["lights", "lightbulb", "Lumières"], ["temperature", "thermometer", "Temp."], ["openings", "door-open", "Ouvertures"], ["covers", "blinds", "Volets"]];
 var ICON = { home: "mdi:home-outline", house: "mdi:home-outline", lightbulb: "mdi:lightbulb-outline", thermometer: "mdi:thermometer", "door-open": "mdi:door-open", blinds: "mdi:blinds-horizontal", sofa: "mdi:sofa-outline", waves: "mdi:pool", sun: "mdi:white-balance-sunny", armchair: "mdi:seat-outline", bath: "mdi:bathtub-outline", "washing-machine": "mdi:washing-machine", "cooking-pot": "mdi:countertop-outline", utensils: "mdi:silverware-fork-knife", "briefcase-business": "mdi:desk", "bed-double": "mdi:bed-outline", "door-closed": "mdi:door-closed", x: "mdi:close", "chevron-right": "mdi:chevron-right", "chevron-up": "mdi:chevron-up", "chevron-down": "mdi:chevron-down", square: "mdi:stop", "shield-check": "mdi:shield-check-outline", "circle-alert": "mdi:alert-circle-outline", tv: "mdi:television", bot: "mdi:robot-vacuum", refrigerator: "mdi:fridge-outline", "panels-top-left": "mdi:window-closed-variant", smoke: "mdi:smoke-detector-variant", plus: "mdi:plus", settings: "mdi:cog-outline" };
-var icon = (name) => b2`<ha-icon icon=${ICON[name] || name || "mdi:circle-small"} aria-hidden="true"></ha-icon>`;
+var icon2 = (name) => b2`<ha-icon icon=${ICON[name] || name || "mdi:circle-small"} aria-hidden="true"></ha-icon>`;
 var copy = (value) => structuredClone(value);
 var cardInstance = 0;
 var LEVEL_FIELDS = ["floor", "level_name", "model", "model_url", "rooms", "apertures", "markers"];
@@ -2422,6 +3363,19 @@ function validateConfig(config) {
       for (const [field, value] of Object.entries(item)) if (field.endsWith("_entity") && value && !validEntity(value)) throw Error(`Entité invalide : ${field}`);
       if (item.entity && !validEntity(item.entity)) throw Error("Équipement de repère invalide.");
       if (key === "markers" && item.hide_when_unavailable !== void 0 && typeof item.hide_when_unavailable !== "boolean") throw Error("Visibilité de repère invalide.");
+      if (key === "rooms" && item.compact_controls !== void 0 && typeof item.compact_controls !== "boolean") throw Error("Mode compact invalide.");
+      if (key === "rooms" && item.section_order !== void 0) {
+        if (!Array.isArray(item.section_order) || item.section_order.some((k2) => typeof k2 !== "string" || !Object.hasOwn(sectionLabels, k2))) {
+          throw Error("section_order doit être une liste de blocs parmi " + Object.keys(sectionLabels).join(", ") + ".");
+        }
+        item.section_order = [...new Set(item.section_order)];
+      }
+      if (key === "rooms" && item.presence_entity && !item.presence_entity.startsWith("binary_sensor.")) throw Error("Le capteur de présence doit être binaire.");
+      if (key === "markers" && item.schedule != null) {
+        if (!item.entity?.startsWith("light.") || !item.status_entity?.startsWith("sensor.")) throw Error("Le repère programmé nécessite une lumière et son capteur de suivi.");
+        const schedule = item.schedule;
+        if (!["weekday_entity", "weekend_entity", "off_entity", "extension_entity"].every((k2) => validEntity(schedule[k2]) && schedule[k2].startsWith("input_datetime.")) || !validEntity(schedule.script_entity) || !schedule.script_entity.startsWith("script.")) throw Error("Les quatre horaires et le script de prolongation sont requis.");
+      }
       if (item.excluded_entities && (!Array.isArray(item.excluded_entities) || item.excluded_entities.some((e6) => !validEntity(e6)))) throw Error("Liste d’exclusions invalide.");
       if (item.climate_entities && (!Array.isArray(item.climate_entities) || item.climate_entities.some((e6) => !validEntity(e6) || !e6.startsWith("climate.")))) throw Error("Thermostats invalides.");
       for (const [key2, domain] of [["light_group", "light"], ["cover_group", "cover"], ["opening_group", "binary_sensor"]]) if (item[key2] !== void 0 && item[key2] !== "" && (!validEntity(item[key2]) || !item[key2].startsWith(domain + "."))) throw Error("Groupe de pièce invalide.");
@@ -2484,8 +3438,8 @@ function validateModel(model) {
   return { ...copy(model), artwork: sanitizeArtwork(model.artwork) };
 }
 var HomePlanCard = class extends i4 {
-  static properties = { hass: {}, editMode: { type: Boolean }, _config: { state: true }, _model: { state: true }, _registry: { state: true }, _registryError: { state: true }, _selected: { state: true }, _quick: { state: true }, _view: { state: true }, _mode: { state: true }, _error: { state: true }, _feedback: { state: true }, _busy: { state: true }, _photoMode: { state: true }, _photos: { state: true }, _showAlerts: { state: true }, _noticeFilter: { state: true }, _noticeFloor: { state: true }, _noticeRoom: { state: true }, _noticeEquipmentKey: { state: true }, _floorCovers: { state: true }, _floorLights: { state: true }, _floorClimate: { state: true }, _heatPending: { state: true }, _heatBatchChoice: { state: true }, _floorGroup: { state: true }, _equipmentTab: { state: true }, _editSelection: { state: true }, _zoom: { state: true }, _pan: { state: true }, _roomPanel: { state: true }, _roomView: { state: true }, _roomScene: { state: true }, _sceneError: { state: true }, _activeHotspot: { state: true }, _previewRoom: { state: true } };
-  static styles = [r(home_plan_card_default), i`
+  static properties = { hass: {}, editMode: { type: Boolean }, _config: { state: true }, _model: { state: true }, _registry: { state: true }, _registryError: { state: true }, _selected: { state: true }, _quick: { state: true }, _view: { state: true }, _mode: { state: true }, _error: { state: true }, _feedback: { state: true }, _busy: { state: true }, _photoMode: { state: true }, _photos: { state: true }, _showAlerts: { state: true }, _noticeFilter: { state: true }, _compactNotice: { state: true }, _noticeFloor: { state: true }, _noticeRoom: { state: true }, _noticeEquipmentKey: { state: true }, _floorCovers: { state: true }, _floorLights: { state: true }, _floorClimate: { state: true }, _heatPending: { state: true }, _heatBatchChoice: { state: true }, _floorGroup: { state: true }, _equipmentTab: { state: true }, _editSelection: { state: true }, _zoom: { state: true }, _pan: { state: true }, _roomPanel: { state: true }, _roomView: { state: true }, _roomScene: { state: true }, _sceneError: { state: true }, _activeHotspot: { state: true }, _previewRoom: { state: true } };
+  static styles = [r(home_plan_card_default), r(home_plan_compact_room_default), r(home_plan_compact_motors_default), r(home_plan_compact_scene_default), r(home_plan_compact_extras_default), i`
     :host{--ha-card-border-width:0} .hpf-home{max-width:none;border-radius:var(--ha-card-border-radius,24px);box-shadow:none;background:var(--ha-card-background,var(--card-background-color,#fff));--hp-paper:var(--ha-card-background,var(--card-background-color,#fff));--hp-ink:var(--primary-text-color);--hp-secondary:var(--secondary-text-color)}
     ha-icon{--mdc-icon-size:18px;width:18px;height:18px;display:inline-flex;flex-shrink:0}button{cursor:pointer}button:focus-visible{outline:2px solid var(--hp-blue);outline-offset:2px}
     .hpf-home-mark ha-icon{--mdc-icon-size:22px;width:22px;height:22px}.hpf-glance ha-icon{--mdc-icon-size:15px;width:15px;height:15px}.hpf-modebar ha-icon{--mdc-icon-size:19px;width:19px;height:19px}.hpf-cover-actions ha-icon,.hpf-aperture ha-icon{--mdc-icon-size:14px;width:14px;height:14px}
@@ -2545,6 +3499,7 @@ var HomePlanCard = class extends i4 {
     this._activateLevel();
   }
   _activateLevel() {
+    this._compactNotice = null;
     this._cancelScene();
     this._zoom = 1;
     this._pan = [0, 0];
@@ -2619,9 +3574,20 @@ var HomePlanCard = class extends i4 {
     }
     return true;
   }
+  _startRoom() {
+    if (!this._config.start_room) return;
+    const r4 = this._rooms().find((r5) => r5.id === this._config.start_room);
+    if (!r4) return;
+    this._selected = r4.id;
+    this._roomView = r4.default_view || (r4.scene_url || r4.scene ? "3d" : r4.compact_controls ? "illustration" : "3d");
+    this._loadScene(r4);
+  }
   async _loadModel() {
     if (!this.isConnected) return;
-    if (this._model && this._config.model_url && this._loadedSource === this._config.model_url && !this._config.model) return;
+    if (this._model && this._config.model_url && this._loadedSource === this._config.model_url && !this._config.model) {
+      if (!this._selected) this._startRoom();
+      return;
+    }
     this._modelRequest?.abort();
     const abort = new AbortController();
     this._modelRequest = abort;
@@ -2641,14 +3607,7 @@ var HomePlanCard = class extends i4 {
       const prepared = validateModel(model);
       if (abort.signal.aborted || epoch !== this._epoch || !this.isConnected) return;
       this._model = prepared;
-      if (this._config.start_room) {
-        const r4 = this._rooms().find((r5) => r5.id === this._config.start_room);
-        if (r4) {
-          this._selected = r4.id;
-          this._roomView = r4.default_view || "3d";
-          this._loadScene(r4);
-        }
-      }
+      this._startRoom();
       this._loadedSource = this._config.model_url;
       this._error = "";
       this.dispatchEvent(new CustomEvent("plan-model-loaded", { detail: { model: prepared }, bubbles: true, composed: true }));
@@ -2707,8 +3666,13 @@ var HomePlanCard = class extends i4 {
     return b2`<ha-state-icon .hass=${this.hass} .stateObj=${this._state(id)} .icon=${override || this._registry.entities[id]?.icon || void 0} aria-hidden="true"></ha-state-icon>`;
   }
   _name(id) {
-    const s5 = this._state(id);
-    return s5?.attributes?.friendly_name || id;
+    const name = this._state(id)?.attributes?.friendly_name || id;
+    if (!id?.startsWith("vacuum.") || typeof name !== "string") return name;
+    const words = name.trim().split(/\s+/);
+    const half = words.length / 2;
+    if (half < 2 || !Number.isInteger(half)) return name;
+    const device = words.slice(0, half).join(" ");
+    return device === words.slice(half).join(" ") ? device : name;
   }
   _media(id) {
     return mediaPresentation(id, (e6) => this._state(e6), this._config.media_options);
@@ -2749,18 +3713,18 @@ var HomePlanCard = class extends i4 {
       if (!marker.entity?.startsWith("light.") || !(marker.status_entity || marker.hide_when_unavailable)) continue;
       const light = this._state(marker.entity);
       const status = marker.status_entity ? this._state(marker.status_entity) : null;
-      const available = known3(light) && (!marker.status_entity || known3(status));
+      const available2 = known3(light) && (!marker.status_entity || known3(status));
       this._lightMarkers.set(marker.entity, {
         name: marker.name || this._name(marker.entity),
         icon: ICON[marker.icon] || marker.icon,
-        status: available && status ? this._format(marker.status_entity) : "",
-        hidden: !this.editMode && marker.hide_when_unavailable && !available
+        status: available2 && status ? this._format(marker.status_entity) : "",
+        hidden: !this.editMode && marker.hide_when_unavailable && !available2
       });
     }
   }
   _entities(r4) {
     if (this._roomEntityCache?.has(r4.id)) return this._roomEntityCache.get(r4.id);
-    const explicit = [...r4.entities || [], ...r4.favorite_entities || [], ...r4.climate_entities || [], r4.temperature_entity, r4.light_entity, r4.light_group, r4.cover_group, r4.opening_group, ...Object.values(r4.scene_entities || {}), ...this._apertures().filter((a3) => a3.room === r4.id).flatMap((a3) => [a3.cover_entity, a3.opening_entity, a3.command_entity]), ...this._markers().filter((a3) => a3.room === r4.id).map((a3) => a3.entity)];
+    const explicit = [...r4.entities || [], ...r4.favorite_entities || [], ...r4.climate_entities || [], r4.temperature_entity, r4.presence_entity, r4.light_entity, r4.light_group, r4.cover_group, r4.opening_group, ...Object.values(r4.scene_entities || {}), ...this._apertures().filter((a3) => a3.room === r4.id).flatMap((a3) => [a3.cover_entity, a3.opening_entity, a3.command_entity]), ...this._markers().filter((a3) => a3.room === r4.id).map((a3) => a3.entity)];
     const reg = this._registry.entities, devices = this._registry.devices;
     if (r4.auto_area && r4.area_id) for (const e6 of Object.values(reg)) {
       if (e6.disabled_by || e6.hidden_by || e6.entity_category || r4.excluded_entities?.includes(e6.entity_id)) continue;
@@ -2798,7 +3762,13 @@ var HomePlanCard = class extends i4 {
     return this._leaves(this._entities(r4), "cover", r4.excluded_entities);
   }
   _openings(r4) {
-    return this._leaves([r4.opening_group, ...this._apertures().filter((a3) => a3.room === r4.id && a3.opening_entity).map((a3) => a3.opening_entity), ...Object.values(r4.scene_entities || {}).filter((id) => id.startsWith("binary_sensor.") && OPEN_CLASSES.has(this._state(id)?.attributes?.device_class))].filter(Boolean), "binary_sensor", r4.excluded_entities);
+    const contacts = [
+      ...this._apertures().filter((a3) => a3.room === r4.id && a3.opening_entity).map((a3) => a3.opening_entity),
+      ...Object.values(r4.scene_entities || {}).filter((id) => id.startsWith("binary_sensor.") && OPEN_CLASSES.has(this._state(id)?.attributes?.device_class))
+    ];
+    const group = r4.opening_group;
+    if (group && (!r4.compact_controls || !contacts.length || this._state(group)?.attributes?.entity_id?.length)) contacts.unshift(group);
+    return this._leaves(contacts, "binary_sensor", r4.excluded_entities);
   }
   _roomGroupEntity(r4, kind) {
     const ids = kind === "lights" ? this._lights(r4) : kind === "covers" ? this._windowCovers([r4]) : this._openings(r4), domain = { lights: "light", covers: "cover", openings: "binary_sensor" }[kind], preferred = r4[{ lights: "light_group", covers: "cover_group", openings: "opening_group" }[kind]], candidates = [preferred, ...this._entities(r4).filter((id) => id.startsWith(domain + "."))].filter(Boolean);
@@ -2817,7 +3787,7 @@ var HomePlanCard = class extends i4 {
           this._equipmentTab = false;
           this.updateComplete.then(() => this.renderRoot.querySelector('[data-room-group="' + kind + '"]')?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
         }
-      }}>${icon(i7)}<span><strong>${label}</strong><small>${v3.text}</small></span></button>`;
+      }}>${icon2(i7)}<span><strong>${label}</strong><small>${v3.text}</small></span></button>`;
     })}</div>`;
   }
   _climates(r4) {
@@ -2908,9 +3878,9 @@ var HomePlanCard = class extends i4 {
     this._focusSheet();
   }
   _heatChoices(rows) {
-    const available = rows.filter((r4) => r4.info.available && !this._busy.has(r4.id));
-    if (!available.length) return [];
-    const presets = available[0].info.presets.filter((p4) => available.every((r4) => r4.info.presets.includes(p4))), modes = available[0].info.modes.filter((m3) => available.every((r4) => r4.info.modes.includes(m3)));
+    const available2 = rows.filter((r4) => r4.info.available && !this._busy.has(r4.id));
+    if (!available2.length) return [];
+    const presets = available2[0].info.presets.filter((p4) => available2.every((r4) => r4.info.presets.includes(p4))), modes = available2[0].info.modes.filter((m3) => available2.every((r4) => r4.info.modes.includes(m3)));
     return [...modes.map((value) => ({ key: "mode:" + value, value, label: modeLabel(value), action: "set_hvac_mode" })), ...presets.map((value) => ({ key: "preset:" + value, value, label: presetLabel(value), action: "set_preset_mode" }))];
   }
   async _climateBatch(rows, choice) {
@@ -2927,15 +3897,15 @@ var HomePlanCard = class extends i4 {
   }
   _climateMapReading(r4) {
     const infos = this._climates(r4).map((id) => climateInfo(this._state(id))), active = infos.some((i7) => i7.status === "heating"), conflict = infos.some((i7) => i7.status === "conflict"), targets = [...new Set(infos.map((i7) => i7.target).filter((t6) => t6 !== null))];
-    return b2`<small class=${"hpf-temperature-reading " + (conflict ? "is-conflict" : active ? "is-heating" : "")}>${active || conflict ? icon(conflict ? "mdi:alert-circle-outline" : "mdi:fire") : A}${this._temperatureMapText(r4)}</small>${this._mode === "temperature" && infos.length ? b2`<small class="hpf-heat-map-target" aria-label=${targets.length === 1 ? "Consigne " + this._degree(targets[0]) : "Plusieurs thermostats"}>${targets.length === 1 ? "→ " + this._degree(targets[0]) : targets.length > 1 ? "Consignes multiples" : "Consigne inconnue"}</small>` : A}`;
+    return b2`<small class=${"hpf-temperature-reading " + (conflict ? "is-conflict" : active ? "is-heating" : "")}>${active || conflict ? icon2(conflict ? "mdi:alert-circle-outline" : "mdi:fire") : A}${this._temperatureMapText(r4)}</small>${this._mode === "temperature" && infos.length ? b2`<small class="hpf-heat-map-target" aria-label=${targets.length === 1 ? "Consigne " + this._degree(targets[0]) : "Plusieurs thermostats"}>${targets.length === 1 ? "→ " + this._degree(targets[0]) : targets.length > 1 ? "Consignes multiples" : "Consigne inconnue"}</small>` : A}`;
   }
   _thermostat(id, showName = true) {
     const s5 = this._state(id), info = climateInfo(s5), pending = this._heatPending.get(id), base = pending?.status === "sent" ? pending.target : info.target, disabled = this._busy.has(id) || !info.canSet;
     return b2`<article class=${"hpf-thermostat " + info.status} data-thermostat=${id}>
-      <div class="hpf-thermostat-head"><span>${this._entityIcon(id, "mdi:thermostat")}<strong>${showName ? this._name(id) : "Thermostat"}</strong></span><button class="hpf-cover-info" aria-label=${"Détails du thermostat " + this._name(id)} @click=${() => this._more(id)}>${icon("settings")}</button></div>
-      <div class=${"hpf-heat-status " + info.status}>${icon(info.status === "conflict" ? "mdi:alert-circle-outline" : info.status === "heating" ? "mdi:fire" : info.enabled ? "mdi:power" : "mdi:power-off")}${info.label}</div>
+      <div class="hpf-thermostat-head"><span>${this._entityIcon(id, "mdi:thermostat")}<strong>${showName ? this._name(id) : "Thermostat"}</strong></span><button class="hpf-cover-info" aria-label=${"Détails du thermostat " + this._name(id)} @click=${() => this._more(id)}>${icon2("settings")}</button></div>
+      <div class=${"hpf-heat-status " + info.status}>${icon2(info.status === "conflict" ? "mdi:alert-circle-outline" : info.status === "heating" ? "mdi:fire" : info.enabled ? "mdi:power" : "mdi:power-off")}${info.label}</div>
       <div class="hpf-heat-modes" style=${"--preset-count:" + Math.max(1, info.modes.length)} role="group" aria-label="Activation du chauffage">${info.modes.map((value) => b2`<button data-heat-mode=${value} aria-pressed=${s5?.state === value} ?disabled=${!info.available || this._busy.has(id)} @click=${() => this._climateMode(id, "set_hvac_mode", value)}>${modeLabel(value)}</button>`)}</div>
-      <div class="hpf-thermostat-dial"><button data-heat-minus aria-label="Baisser la consigne" ?disabled=${disabled || base === null || base <= info.min} @click=${() => this._changeClimate(id, -1)}>${icon("mdi:minus")}</button><div><span class="hpf-heat-setpoint-label">Consigne ${pending?.status === "sent" ? "demandée" : ""}</span><output data-setpoint>${this._degree(base)}</output></div><button data-heat-plus aria-label="Augmenter la consigne" ?disabled=${disabled || base === null || base >= info.max} @click=${() => this._changeClimate(id, 1)}>${icon("mdi:plus")}</button></div>
+      <div class="hpf-thermostat-dial"><button data-heat-minus aria-label="Baisser la consigne" ?disabled=${disabled || base === null || base <= info.min} @click=${() => this._changeClimate(id, -1)}>${icon2("mdi:minus")}</button><div><span class="hpf-heat-setpoint-label">Consigne ${pending?.status === "sent" ? "demandée" : ""}</span><output data-setpoint>${this._degree(base)}</output></div><button data-heat-plus aria-label="Augmenter la consigne" ?disabled=${disabled || base === null || base >= info.max} @click=${() => this._changeClimate(id, 1)}>${icon2("mdi:plus")}</button></div>
       <div class="hpf-heat-measurement">Mesurée par le thermostat <strong>${this._degree(info.current)}</strong><span>Pas de ${this._degree(info.step)}</span></div>
       ${pending ? b2`<p class="hpf-heat-pending" role="status">${pending.status === "sent" ? "En attente du retour de l’équipement" : "Demande " + this._degree(pending.target) + " sans retour confirmé"}</p>` : A}
       ${info.status === "conflict" ? b2`<p class="hpf-heat-conflict">Mode Éteint, mais une activité est signalée par l’équipement.</p>` : A}
@@ -2949,13 +3919,13 @@ var HomePlanCard = class extends i4 {
     }}><div class="hpf-sheet-head"><div><h3>${r4.name}</h3><span class="hpf-sheet-sub">Chauffage</span></div>${close()}</div><button class="hpf-more" data-room-commands @click=${() => {
       this._roomPanel = "commands";
       this._equipmentTab = false;
-    }}>${icon("mdi:arrow-left")}Toutes les commandes de la pièce</button>${c4(this._climates(r4), (id) => id, (id) => this._thermostat(id, this._climates(r4).length > 1))}<button class="hpf-quick-room" @click=${() => this._openFloorClimate(this._opener)}>${icon("mdi:thermostat")}Tous les chauffages du niveau${icon("chevron-right")}</button><button class="hpf-more" data-climate-other @click=${() => this._equipmentTab = true}>Autres équipements de la pièce${icon("chevron-right")}</button></section>`;
+    }}>${icon2("mdi:arrow-left")}Toutes les commandes de la pièce</button>${c4(this._climates(r4), (id) => id, (id) => this._thermostat(id, this._climates(r4).length > 1))}<button class="hpf-quick-room" @click=${() => this._openFloorClimate(this._opener)}>${icon2("mdi:thermostat")}Tous les chauffages du niveau${icon2("chevron-right")}</button><button class="hpf-more" data-climate-other @click=${() => this._equipmentTab = true}>Autres équipements de la pièce${icon2("chevron-right")}</button></section>`;
   }
   _climateFloorSheet(rooms, close) {
     const rows = this._climateRows(rooms), choices = this._heatChoices(rows), choice = choices.find((c5) => c5.key === this._heatBatchChoice), unavailable2 = rows.filter((r4) => !r4.info.available).length;
     return b2`<section class="hpf-sheet hpf-climate-sheet" role="region" aria-label="Chauffage du niveau" @keydown=${(e6) => {
       if (e6.key === "Escape") this._close();
-    }}><div class="hpf-sheet-head"><div><h3>Chauffage</h3><span class="hpf-sheet-sub">${this._config.floor || this._model.floor} · ${rows.length} zones</span></div>${close()}</div><div class="hpf-heat-overview"><span>${rows.filter((r4) => r4.info.enabled === true).length} activé${rows.filter((r4) => r4.info.enabled === true).length > 1 ? "s" : ""}</span><span>${rows.filter((r4) => r4.info.status === "heating").length} en chauffe</span>${rows.some((r4) => r4.info.status === "conflict") ? b2`<span class="hpf-danger">${rows.filter((r4) => r4.info.status === "conflict").length} à vérifier</span>` : A}${unavailable2 ? b2`<span>${unavailable2} indisponible${unavailable2 > 1 ? "s" : ""}</span>` : A}</div><div class="hpf-heat-room-list">${rows.map(({ id, room, info }) => b2`<button data-climate-room=${room.id} class=${"hpf-heat-room " + info.status} @click=${(e6) => this._select(room, e6.currentTarget)}>${icon("mdi:thermostat")}<span><strong>${room.name}</strong><small>${info.label}</small></span><span class="hpf-heat-room-values"><strong>${this._temperatureMapText(room)}</strong><small>→ ${this._degree(info.target)}</small></span>${icon("chevron-right")}</button>`)}</div>${choices.length ? b2`<details class="hpf-heat-batch"><summary>Réglage pour tout le niveau</summary><label>Choisir une action<select data-climate-batch-choice .value=${this._heatBatchChoice || ""} @change=${(e6) => this._heatBatchChoice = e6.target.value}><option value="">Choisir…</option>${["set_hvac_mode", "set_preset_mode"].map((action) => b2`<optgroup label=${action === "set_hvac_mode" ? "Activation" : "Profils du thermostat"}>${choices.filter((c5) => c5.action === action).map((c5) => b2`<option value=${c5.key}>${c5.label}</option>`)}</optgroup>`)}</select></label><p>${rows.length - unavailable2} zone${rows.length - unavailable2 > 1 ? "s" : ""} disponible${rows.length - unavailable2 > 1 ? "s" : ""} · les consignes restent propres à chaque pièce.</p><button data-climate-batch-apply ?disabled=${!choice} @click=${() => this._climateBatch(rows, choice)}>Appliquer ${choice?.label || "le réglage"} au niveau</button></details>` : A}</section>`;
+    }}><div class="hpf-sheet-head"><div><h3>Chauffage</h3><span class="hpf-sheet-sub">${this._config.floor || this._model.floor} · ${rows.length} zones</span></div>${close()}</div><div class="hpf-heat-overview"><span>${rows.filter((r4) => r4.info.enabled === true).length} activé${rows.filter((r4) => r4.info.enabled === true).length > 1 ? "s" : ""}</span><span>${rows.filter((r4) => r4.info.status === "heating").length} en chauffe</span>${rows.some((r4) => r4.info.status === "conflict") ? b2`<span class="hpf-danger">${rows.filter((r4) => r4.info.status === "conflict").length} à vérifier</span>` : A}${unavailable2 ? b2`<span>${unavailable2} indisponible${unavailable2 > 1 ? "s" : ""}</span>` : A}</div><div class="hpf-heat-room-list">${rows.map(({ id, room, info }) => b2`<button data-climate-room=${room.id} class=${"hpf-heat-room " + info.status} @click=${(e6) => this._select(room, e6.currentTarget)}>${icon2("mdi:thermostat")}<span><strong>${room.name}</strong><small>${info.label}</small></span><span class="hpf-heat-room-values"><strong>${this._temperatureMapText(room)}</strong><small>→ ${this._degree(info.target)}</small></span>${icon2("chevron-right")}</button>`)}</div>${choices.length ? b2`<details class="hpf-heat-batch"><summary>Réglage pour tout le niveau</summary><label>Choisir une action<select data-climate-batch-choice .value=${this._heatBatchChoice || ""} @change=${(e6) => this._heatBatchChoice = e6.target.value}><option value="">Choisir…</option>${["set_hvac_mode", "set_preset_mode"].map((action) => b2`<optgroup label=${action === "set_hvac_mode" ? "Activation" : "Profils du thermostat"}>${choices.filter((c5) => c5.action === action).map((c5) => b2`<option value=${c5.key}>${c5.label}</option>`)}</optgroup>`)}</select></label><p>${rows.length - unavailable2} zone${rows.length - unavailable2 > 1 ? "s" : ""} disponible${rows.length - unavailable2 > 1 ? "s" : ""} · les consignes restent propres à chaque pièce.</p><button data-climate-batch-apply ?disabled=${!choice} @click=${() => this._climateBatch(rows, choice)}>Appliquer ${choice?.label || "le réglage"} au niveau</button></details>` : A}</section>`;
   }
   _notices(rooms = this._rooms()) {
     if (this._noticeCache) return this._noticeCache;
@@ -3002,7 +3972,7 @@ var HomePlanCard = class extends i4 {
     const list = this._roomNotices(r4);
     return list.length ? b2`<div class="hpf-room-notices">${NOTICE_LEVELS.map((level) => {
       const rows = list.filter((n5) => n5.level === level);
-      return rows.length ? b2`<button class=${"hpf-notice-chip " + level} @click=${(e6) => this._openNotices(level, e6.currentTarget, r4.id)}>${icon(level === "priority" ? "circle-alert" : level === "ready" ? "mdi:check-circle-outline" : level === "battery" ? "mdi:battery-alert-variant-outline" : level === "maintenance" ? "mdi:wrench-outline" : "mdi:information-outline")}${rows.length} ${{ priority: "priorité", ready: "à récupérer", battery: "pile faible", maintenance: "entretien", info: "en service" }[level]}${rows.length > 1 && level === "priority" ? "s" : ""}</button>` : A;
+      return rows.length ? b2`<button class=${"hpf-notice-chip " + level} @click=${(e6) => this._openNotices(level, e6.currentTarget, r4.id)}>${icon2(level === "priority" ? "circle-alert" : level === "ready" ? "mdi:check-circle-outline" : level === "battery" ? "mdi:battery-alert-variant-outline" : level === "maintenance" ? "mdi:wrench-outline" : "mdi:information-outline")}${rows.length} ${{ priority: "priorité", ready: "à récupérer", battery: "pile faible", maintenance: "entretien", info: "en service" }[level]}${rows.length > 1 && level === "priority" ? "s" : ""}</button>` : A;
     })}</div>` : A;
   }
   _noticeGroups() {
@@ -3057,14 +4027,14 @@ var HomePlanCard = class extends i4 {
     this._noticeEquipmentKey = group.key;
   }
   _noticeRow(n5) {
-    return b2`<button data-notice=${n5.key} class=${"hpf-notice-row " + n5.level + (n5.critical ? " is-critical" : "")} @click=${() => this._more(n5.entity)}>${icon(n5.icon)}<span><strong>${n5.label}</strong><span class="hpf-notice-reason">${n5.details.join(" · ")}</span><small>${n5.location.floor_name} · ${n5.location.room_name}</small></span>${icon("chevron-right")}</button>`;
+    return b2`<button data-notice=${n5.key} class=${"hpf-notice-row " + n5.level + (n5.critical ? " is-critical" : "")} @click=${() => this._more(n5.entity)}>${icon2(n5.icon)}<span><strong>${n5.label}</strong><span class="hpf-notice-reason">${n5.details.join(" · ")}</span><small>${n5.location.floor_name} · ${n5.location.room_name}</small></span>${icon2("chevron-right")}</button>`;
   }
   _noticeSheet(rooms, close) {
     if (this._noticeEquipmentKey) {
       const group = this._noticeGroups().find((g2) => g2.key === this._noticeEquipmentKey);
       return b2`<section class="hpf-sheet hpf-notice-sheet" role="region" aria-label="Signalements de l’appareil" @keydown=${(e6) => {
         if (e6.key === "Escape") this._close();
-      }}><div class="hpf-sheet-head"><div><h3>${group?.label || "Équipement"}</h3><span class="hpf-sheet-sub">${group ? `${group.notices.length} signalement${group.notices.length > 1 ? "s" : ""} · ${group.location.room_name}` : "Plus aucun signalement en cours"}</span></div>${close()}</div><div class="hpf-notice-list">${group?.notices.map((n5) => this._noticeRow(n5))}</div><button class="hpf-quick-room" @click=${(e6) => this._openNotices("priority", e6.currentTarget)}>Tous les signalements${icon("chevron-right")}</button></section>`;
+      }}><div class="hpf-sheet-head"><div><h3>${group?.label || "Équipement"}</h3><span class="hpf-sheet-sub">${group ? `${group.notices.length} signalement${group.notices.length > 1 ? "s" : ""} · ${group.location.room_name}` : "Plus aucun signalement en cours"}</span></div>${close()}</div><div class="hpf-notice-list">${group?.notices.map((n5) => this._noticeRow(n5))}</div><button class="hpf-quick-room" @click=${(e6) => this._openNotices("priority", e6.currentTarget)}>Tous les signalements${icon2("chevron-right")}</button></section>`;
     }
     const all = this._notices(rooms), floor = this._noticeFloor || "", room = this._noticeRoom || "", level = this._noticeFilter || "priority", scoped = all.filter((n5) => (!floor || n5.location.floor_id === floor) && (!room || n5.location.room === room)), shown = scoped.filter((n5) => n5.level === level);
     const floors = new Map(all.map((n5) => [n5.location.floor_id, n5.location.floor_name])), roomOptions = new Map(all.filter((n5) => !floor || n5.location.floor_id === floor).map((n5) => [n5.location.room, n5.location.room_name]));
@@ -3129,6 +4099,7 @@ var HomePlanCard = class extends i4 {
     else this.renderRoot.querySelector(".hpf-sheet")?.scrollIntoView({ behavior: "auto", block: "nearest" });
   }
   _close() {
+    this._compactNotice = null;
     this._roomPanel = "commands";
     if (this._config.room_only) {
       this._quick = null;
@@ -3170,7 +4141,19 @@ var HomePlanCard = class extends i4 {
     return [...new Set(ids)].filter((id) => this._policy(id).kind !== "screen" && !["awning", "garage", "gate", "door"].includes(this._state(id)?.attributes?.device_class));
   }
   _windowCovers(rooms) {
-    return this._shutters(rooms.flatMap((r4) => r4.cover_group ? this._leaves([r4.cover_group], "cover", r4.excluded_entities) : this._covers(r4)));
+    return this._shutters(rooms.flatMap((r4) => {
+      if (!r4.cover_group) return this._covers(r4);
+      const group = this._state(r4.cover_group);
+      if (r4.compact_controls && !known3(group) && !group?.attributes?.entity_id?.length) {
+        const assigned = [
+          ...this._apertures().filter((a3) => a3.room === r4.id).map((a3) => a3.cover_entity),
+          ...r4.entities || [],
+          ...Object.values(r4.scene_entities || {})
+        ].filter((id) => id?.startsWith("cover.") && id !== r4.cover_group);
+        if (assigned.length) return this._leaves(assigned, "cover", r4.excluded_entities);
+      }
+      return this._leaves([r4.cover_group], "cover", r4.excluded_entities);
+    }));
   }
   _coverGroups(rooms) {
     const groups = [{ id: "current", name: this._config.floor || this._model.floor || "Ce niveau", ids: this._windowCovers(rooms) }], currentFloors = new Set(rooms.map((r4) => this._registry.areas[r4.area_id]?.floor_id).filter(Boolean));
@@ -3202,22 +4185,26 @@ var HomePlanCard = class extends i4 {
     this.dispatchEvent(event);
   }
   async _batch(ids, action, data = {}) {
-    const feature = { open_cover: 1, close_cover: 2, stop_cover: 8, set_cover_position: 4, turn_on: 0, turn_off: 0 }[action], unique = [...new Set(ids)], available = unique.filter((id) => {
+    const feature = { open_cover: 1, close_cover: 2, stop_cover: 8, set_cover_position: 4, turn_on: 0, turn_off: 0 }[action], unique = [...new Set(ids)], available2 = unique.filter((id) => {
       const s5 = this._state(id);
       return s5 && s5.state !== "unavailable" && (!id.startsWith("light.") || known3(s5)) && !this._busy.has(id) && (!feature || s5.attributes.supported_features & feature);
     }), epoch = this._epoch, generation = this._commandEpoch;
-    if (available.length) this._haptic("light");
-    const result = await Promise.all(available.map((id) => this._send(id, id.split(".")[0] + "." + action, data, false)));
+    if (available2.length) this._haptic("light");
+    const result = await Promise.all(available2.map((id) => this._send(id, id.split(".")[0] + "." + action, data, false)));
     if (epoch !== this._epoch || generation !== this._commandEpoch || !this.isConnected) return;
     if (result.some((v3) => !v3)) this._haptic("failure");
-    else if (available.length < unique.length) this._haptic("warning");
-    this._feedback = `${result.filter(Boolean).length}/${unique.length} commande${unique.length > 1 ? "s" : ""} envoyée${unique.length > 1 ? "s" : ""}${unique.length > available.length ? " · équipements indisponibles ou non compatibles ignorés" : ""}${result.some((v3) => !v3) ? " · au moins un échec" : ""}`;
+    else if (available2.length < unique.length) this._haptic("warning");
+    this._feedback = `${result.filter(Boolean).length}/${unique.length} commande${unique.length > 1 ? "s" : ""} envoyée${unique.length > 1 ? "s" : ""}${unique.length > available2.length ? " · équipements indisponibles ou non compatibles ignorés" : ""}${result.some((v3) => !v3) ? " · au moins un échec" : ""}`;
   }
   async _send(entity, service, data = {}, haptic = true) {
     let [domain, action] = service.split(".");
     const state = this._state(domain === "media_player" ? mediaPolicy(entity, this._config.media_options).state_entity || entity : entity);
     if (!validEntity(entity) || !state || state.state === "unavailable") return false;
-    const allowed = { light: ["turn_on", "turn_off"], cover: ["open_cover", "close_cover", "stop_cover", "set_cover_position"], switch: ["turn_on", "turn_off"], media_player: ["turn_on", "turn_off"], climate: ["set_temperature", "set_preset_mode", "set_hvac_mode"] };
+    if (domain === "script") {
+      if (!["extend", "cancel"].includes(data.variables?.operation) || !this._config.markers.some((m3) => m3.schedule?.script_entity === entity && this._state(m3.entity) && !this._lightMarkers.get(m3.entity)?.hidden)) return false;
+      data = { variables: { operation: data.variables.operation } };
+    }
+    const allowed = { script: ["turn_on"], light: ["turn_on", "turn_off"], cover: ["open_cover", "close_cover", "stop_cover", "set_cover_position"], switch: ["turn_on", "turn_off"], media_player: ["turn_on", "turn_off"], climate: ["set_temperature", "set_preset_mode", "set_hvac_mode"] };
     if (!allowed[domain]?.includes(action) || entity.split(".")[0] !== domain) throw Error("Commande non autorisée.");
     let media;
     if (domain === "media_player") {
@@ -3272,11 +4259,11 @@ var HomePlanCard = class extends i4 {
     } finally {
       if (epoch === this._epoch && generation === this._commandEpoch && this.isConnected) {
         if (domain === "switch") {
-          const timer = setTimeout(() => {
-            this._pulseTimers.delete(timer);
+          const timer2 = setTimeout(() => {
+            this._pulseTimers.delete(timer2);
             if (epoch === this._epoch && generation === this._commandEpoch && this.isConnected) this._busy = new Set([...this._busy].filter((id) => id !== entity));
           }, 2e3);
-          this._pulseTimers.add(timer);
+          this._pulseTimers.add(timer2);
         } else this._busy = new Set([...this._busy].filter((id) => id !== entity));
         this._feedbackTimer = setTimeout(() => {
           this._feedback = "";
@@ -3286,7 +4273,7 @@ var HomePlanCard = class extends i4 {
   }
   _cover(entity, name) {
     const s5 = this._state(entity), p4 = this._coverValue(entity), f3 = s5?.attributes?.supported_features || 0, policy = this._policy(entity), screen = policy.kind === "screen", max = policy.max_position || 100, disabled = !s5 || s5.state === "unavailable" || this._busy.has(entity);
-    return b2`<div class="hpf-cover" data-entity=${entity}><div class="hpf-cover-caption">${this._entityIcon(entity, screen ? "mdi:projector-screen-outline" : void 0)}<span>${name || this._name(entity)}</span><output>${this._coverLabel(entity)}</output><button class="hpf-cover-info" aria-label=${"Détails de " + this._name(entity)} @click=${() => this._more(entity)}>${icon("settings")}</button></div><div class="hpf-position-control"><span class=${"hpf-cover-preview " + (screen ? "is-screen" : "")} style=${`--closed:${p4 === null ? 50 : 100 - p4}%`} aria-hidden="true"></span><div><input aria-label=${(screen ? "Déploiement de " : "Fermeture de ") + (name || this._name(entity))} type="range" min="0" max=${screen ? max : 100} aria-valuetext=${this._coverLabel(entity)} .value=${String(p4 === null ? 50 : screen ? p4 : 100 - p4)} ?disabled=${disabled || p4 === null || !(f3 & 4)} @change=${(e6) => this._send(entity, "cover.set_cover_position", { position: screen ? Number(e6.target.value) : 100 - Number(e6.target.value) })}><div class="hpf-range-labels"><span>${screen ? "Rentré" : "Ouvert"}</span><span>${screen ? `Course limitée à ${max} %` : "Fermé"}</span></div></div></div><div class="hpf-cover-actions"><button ?disabled=${disabled || !(f3 & (max < 100 || policy.invert_position ? 4 : 1))} @click=${() => this._send(entity, "cover.open_cover")}>${icon(screen ? "chevron-down" : "chevron-up")}${screen ? "Déployer" : "Ouvrir"}</button><button ?disabled=${disabled || !(f3 & 8)} @click=${() => this._send(entity, "cover.stop_cover")}>${icon("square")}Arrêter</button><button ?disabled=${disabled || !(f3 & (policy.invert_position ? 4 : 2))} @click=${() => this._send(entity, "cover.close_cover")}>${icon(screen ? "chevron-up" : "chevron-down")}${screen ? "Rentrer" : "Fermer"}</button></div>${this._coverPresets([entity])}</div>`;
+    return b2`<div class="hpf-cover" data-entity=${entity}><div class="hpf-cover-caption">${this._entityIcon(entity, screen ? "mdi:projector-screen-outline" : void 0)}<span>${name || this._name(entity)}</span><output>${this._coverLabel(entity)}</output><button class="hpf-cover-info" aria-label=${"Détails de " + this._name(entity)} @click=${() => this._more(entity)}>${icon2("settings")}</button></div><div class="hpf-position-control"><span class=${"hpf-cover-preview " + (screen ? "is-screen" : "")} style=${`--closed:${p4 === null ? 50 : 100 - p4}%`} aria-hidden="true"></span><div><input aria-label=${(screen ? "Déploiement de " : "Fermeture de ") + (name || this._name(entity))} type="range" min="0" max=${screen ? max : 100} aria-valuetext=${this._coverLabel(entity)} .value=${String(p4 === null ? 50 : screen ? p4 : 100 - p4)} ?disabled=${disabled || p4 === null || !(f3 & 4)} @change=${(e6) => this._send(entity, "cover.set_cover_position", { position: screen ? Number(e6.target.value) : 100 - Number(e6.target.value) })}><div class="hpf-range-labels"><span>${screen ? "Rentré" : "Ouvert"}</span><span>${screen ? `Course limitée à ${max} %` : "Fermé"}</span></div></div></div><div class="hpf-cover-actions"><button ?disabled=${disabled || !(f3 & (max < 100 || policy.invert_position ? 4 : 1))} @click=${() => this._send(entity, "cover.open_cover")}>${icon2(screen ? "chevron-down" : "chevron-up")}${screen ? "Déployer" : "Ouvrir"}</button><button ?disabled=${disabled || !(f3 & 8)} @click=${() => this._send(entity, "cover.stop_cover")}>${icon2("square")}Arrêter</button><button ?disabled=${disabled || !(f3 & (policy.invert_position ? 4 : 2))} @click=${() => this._send(entity, "cover.close_cover")}>${icon2(screen ? "chevron-up" : "chevron-down")}${screen ? "Rentrer" : "Fermer"}</button></div>${this._coverPresets([entity])}</div>`;
   }
   async _groupAction(ids, entity, action, data = {}) {
     if (entity && this._busy.has(entity)) return;
@@ -3307,10 +4294,10 @@ var HomePlanCard = class extends i4 {
     if (ids.length < 2 && !entity) return A;
     if (!ids.length) return A;
     const actions = domain === "light" ? [["turn_on", "Tout allumer", "lightbulb"], ["turn_off", "Tout éteindre", "lightbulb"]] : [["open_cover", "Tout ouvrir", "chevron-up"], ["stop_cover", "Tout arrêter", "square"], ["close_cover", "Tout fermer", "chevron-down"]];
-    return b2`<div class="hpf-group" data-group=${domain} data-room-group=${domain === "light" ? "lights" : "covers"}><div class="hpf-group-caption"><strong>${label}</strong><span>${ids.length} ${domain === "light" ? "lumières" : "volets"}</span>${entity ? b2`<button class="hpf-group-info" data-group-info=${domain} aria-label=${"Détails du groupe " + label} @click=${() => this._more(entity)}>${icon("settings")}</button>` : A}</div><div class=${"hpf-group-actions " + (domain === "light" ? "two" : "")}>${actions.map(([action, label2, i7]) => b2`<button ?disabled=${entity && this._busy.has(entity) || ids.every((id) => {
+    return b2`<div class="hpf-group" data-group=${domain} data-room-group=${domain === "light" ? "lights" : "covers"}><div class="hpf-group-caption"><strong>${label}</strong><span>${ids.length} ${domain === "light" ? "lumières" : "volets"}</span>${entity ? b2`<button class="hpf-group-info" data-group-info=${domain} aria-label=${"Détails du groupe " + label} @click=${() => this._more(entity)}>${icon2("settings")}</button>` : A}</div><div class=${"hpf-group-actions " + (domain === "light" ? "two" : "")}>${actions.map(([action, label2, i7]) => b2`<button ?disabled=${entity && this._busy.has(entity) || ids.every((id) => {
       const s5 = this._state(id);
       return !known3(s5) || this._busy.has(id);
-    })} @click=${() => this._groupAction(ids, entity, action)}>${icon(i7)}${label2}</button>`)}</div>${domain === "cover" ? this._coverPresets(ids, entity) : A}</div>`;
+    })} @click=${() => this._groupAction(ids, entity, action)}>${icon2(i7)}${label2}</button>`)}</div>${domain === "cover" ? this._coverPresets(ids, entity) : A}</div>`;
   }
   _opening(entity, name) {
     const s5 = this._state(entity);
@@ -3330,12 +4317,12 @@ var HomePlanCard = class extends i4 {
         </span>
       </button>
       <button class="hpf-light-info hpf-cover-info" data-light-info=${id}
-        aria-label=${"Détails de " + name} @click=${() => this._more(id)}>${icon("settings")}</button>
+        aria-label=${"Détails de " + name} @click=${() => this._more(id)}>${icon2("settings")}</button>
     </div>`;
   }
   _mediaControl(id) {
     const v3 = this._media(id), action = v3.active ? "turn_off" : "turn_on", command = mediaCommand(id, action, (e6) => this._state(e6), this._config.media_options);
-    return b2`<div class="hpf-media-control" data-media=${id}>${this._entityIcon(id)}<span><strong>${this._name(id)}</strong><small>${v3.label}</small></span><button data-media-power=${id} ?disabled=${!command || this._busy.has(command.entity)} @click=${() => this._send(id, "media_player." + action)} aria-label=${(v3.active ? v3.policy.off_service ? "Passer en mode Art : " : "Éteindre : " : "Allumer : ") + this._name(id)}>${icon("mdi:power")}${v3.active ? v3.policy.off_service ? "Mode Art" : "Éteindre" : "Allumer"}</button><button class="hpf-cover-info" aria-label=${"Détails de " + this._name(id)} @click=${() => this._more(v3.policy.command_entity || id)}>${icon("settings")}</button></div>`;
+    return b2`<div class="hpf-media-control" data-media=${id}>${this._entityIcon(id)}<span><strong>${this._name(id)}</strong><small>${v3.label}</small></span><button data-media-power=${id} ?disabled=${!command || this._busy.has(command.entity)} @click=${() => this._send(id, "media_player." + action)} aria-label=${(v3.active ? v3.policy.off_service ? "Passer en mode Art : " : "Éteindre : " : "Allumer : ") + this._name(id)}>${icon2("mdi:power")}${v3.active ? v3.policy.off_service ? "Mode Art" : "Éteindre" : "Allumer"}</button><button class="hpf-cover-info" aria-label=${"Détails de " + this._name(id)} @click=${() => this._more(v3.policy.command_entity || id)}>${icon2("settings")}</button></div>`;
   }
   _equipment(id) {
     if (id.startsWith("media_player.")) return this._mediaControl(id);
@@ -3353,11 +4340,11 @@ var HomePlanCard = class extends i4 {
       if (!groups.has(key)) groups.set(key, { key, name, ids: [] });
       groups.get(key).ids.push(id);
     }
-    return b2`<div class="hpf-equipment-groups">${[...groups.values()].sort((a3, b3) => a3.name.localeCompare(b3.name)).map((g2) => b2`<details class="hpf-equipment-group"><summary>${this._entityIcon(g2.ids[0])}<span><strong>${g2.name}</strong><small>${g2.ids.length} information${g2.ids.length > 1 ? "s" : ""}</small></span>${icon("chevron-down")}</summary>${g2.ids.map((id) => this._equipment(id))}</details>`)}</div>`;
+    return b2`<div class="hpf-equipment-groups">${[...groups.values()].sort((a3, b3) => a3.name.localeCompare(b3.name)).map((g2) => b2`<details class="hpf-equipment-group"><summary>${this._entityIcon(g2.ids[0])}<span><strong>${g2.name}</strong><small>${g2.ids.length} information${g2.ids.length > 1 ? "s" : ""}</small></span>${icon2("chevron-down")}</summary>${g2.ids.map((id) => this._equipment(id))}</details>`)}</div>`;
   }
   _sheet(rooms) {
     const r4 = rooms.find((r5) => r5.id === this._selected), a3 = this._apertures().find((a4) => a4.id === this._quick);
-    const close = () => b2`<button class="hpf-close" data-close aria-label="Revenir au plan" @click=${this._close}>${icon("x")}</button>`;
+    const close = () => b2`<button class="hpf-close" data-close aria-label="Revenir au plan" @click=${this._close}>${icon2("x")}</button>`;
     if (this._floorClimate) return this._climateFloorSheet(rooms, close);
     if (this._floorCovers || this._floorLights) {
       const lights2 = this._floorLights, groups = lights2 ? this._lightGroups(rooms) : this._coverGroups(rooms), group = groups.find((g2) => g2.id === this._floorGroup) || groups[0], ids = group.ids;
@@ -3387,16 +4374,16 @@ var HomePlanCard = class extends i4 {
         ${!a3 && this._climates(r4).length ? b2`<button class="hpf-climate-shortcut" data-room-climate @click=${() => {
       this._roomPanel = "climate";
       this._equipmentTab = false;
-    }}>${icon("mdi:thermostat")}<span>Chauffage<strong>${this._climates(r4).map((id) => {
+    }}>${icon2("mdi:thermostat")}<span>Chauffage<strong>${this._climates(r4).map((id) => {
       const i7 = climateInfo(this._state(id));
       return i7.target === null ? i7.label : this._degree(i7.target) + " · " + i7.label;
-    }).join(" · ")}</strong></span>${icon("chevron-right")}</button>` : A}
+    }).join(" · ")}</strong></span>${icon2("chevron-right")}</button>` : A}
         ${!a3 ? this._groupControls(lights, "Éclairages", "light", this._roomGroupEntity(r4, "lights")) : A}
         ${!a3 && lights.length ? b2`<div class="hpf-device-grid">${c4(lights, (id) => id, (id) => this._light(id))}</div>` : A}
         ${!a3 ? this._groupControls(shutters, "Volets de la pièce", "cover", this._roomGroupEntity(r4, "covers")) : A}
         ${c4(covered, (id) => id, (id) => this._cover(id))}${opening.map((id) => this._opening(id))}
-        ${a3?.command_entity ? b2`<div class="hpf-cover"><div class="hpf-cover-caption">${this._entityIcon(a3.command_entity)}<span>Porte motorisée</span></div><p class="hpf-sheet-sub">État physique non suivi · commande par impulsion</p><button class="hpf-device" data-command=${a3.command_entity} ?disabled=${!this._state(a3.command_entity) || this._state(a3.command_entity)?.state === "unavailable" || this._busy.has(a3.command_entity)} @click=${() => this._send(a3.command_entity, "switch.turn_on")}>${icon("door-open")}Actionner la porte</button><button class="hpf-more" @click=${() => this._more(a3.command_entity)}>${icon("settings")}Détails de l’équipement${icon("chevron-right")}</button></div>` : A}
-        ${!a3 ? b2`<div class="hpf-favorites">${favorite.map((id) => this._equipment(id))}</div>` : b2`<button class="hpf-quick-room" @click=${(e6) => this._select(r4, e6.currentTarget)}>${icon(r4.icon)}Voir la pièce${icon("chevron-right")}</button>`}
+        ${a3?.command_entity ? b2`<div class="hpf-cover"><div class="hpf-cover-caption">${this._entityIcon(a3.command_entity)}<span>Porte motorisée</span></div><p class="hpf-sheet-sub">État physique non suivi · commande par impulsion</p><button class="hpf-device" data-command=${a3.command_entity} ?disabled=${!this._state(a3.command_entity) || this._state(a3.command_entity)?.state === "unavailable" || this._busy.has(a3.command_entity)} @click=${() => this._send(a3.command_entity, "switch.turn_on")}>${icon2("door-open")}Actionner la porte</button><button class="hpf-more" @click=${() => this._more(a3.command_entity)}>${icon2("settings")}Détails de l’équipement${icon2("chevron-right")}</button></div>` : A}
+        ${!a3 ? b2`<div class="hpf-favorites">${favorite.map((id) => this._equipment(id))}</div>` : b2`<button class="hpf-quick-room" @click=${(e6) => this._select(r4, e6.currentTarget)}>${icon2(r4.icon)}Voir la pièce${icon2("chevron-right")}</button>`}
       `}
       ${!this._entities(r4).length ? b2`<p class="hpf-empty">Aucun équipement associé. Ajoutez-les dans l’éditeur de la carte.</p>` : A}
     </section>`;
@@ -3452,24 +4439,24 @@ var HomePlanCard = class extends i4 {
       return [key, this._state(id)];
     }));
   }
-  _sceneControl(r4) {
+  _sceneControl(r4, renderCover = (id) => this._cover(id)) {
     const key = this._activeHotspot, id = r4.scene_entities?.[key];
     if (!key) return A;
     if (!id) return b2`<section class="hpf-scene-control"><strong>${this._roomScene?.hotspots.find((h4) => h4.key === key)?.label || "Composant"}</strong><p>Associer un équipement dans Modifier la carte → Pièce 2D / 3D.</p></section>`;
     if (this._lightMarkers.get(id)?.hidden) return A;
     const s5 = this._state(id), domain = id.split(".")[0], label = this._roomScene?.hotspots.find((h4) => h4.key === key)?.label || this._name(id);
-    return b2`<section class="hpf-scene-control" aria-label=${label} data-focused-equipment=${key}><div class="hpf-scene-control-title"><strong>${label}</strong><button aria-label="Fermer la commande sélectionnée" @click=${() => this._activeHotspot = null}>${icon("x")}</button></div>
-      ${domain === "light" ? b2`${this._light(id)}${known3(s5) && s5.attributes?.supported_color_modes?.some((m3) => !["onoff", "unknown"].includes(m3)) ? b2`<label class="hpf-brightness">Luminosité<output>${s5.state === "on" && Number.isFinite(s5.attributes.brightness) ? Math.round(s5.attributes.brightness / 255 * 100) + " %" : "Éteint"}</output><input type="range" min="1" max="100" .value=${String(Math.round((s5.attributes.brightness || 128) / 255 * 100))} aria-label=${"Luminosité " + label} ?disabled=${this._busy.has(id)} @change=${(e6) => this._send(id, "light.turn_on", { brightness_pct: Number(e6.target.value) })}></label>` : A}<button class="hpf-more" @click=${() => this._more(id)}>${icon("settings")}Couleurs et détails${icon("chevron-right")}</button>` : domain === "cover" ? this._cover(id) : domain === "climate" ? this._thermostat(id) : domain === "binary_sensor" ? this._opening(id) : domain === "device_tracker" ? b2`<p class="hpf-sheet-sub">${known3(s5) ? s5.state === "home" ? "Équipement détecté sur le réseau" : "Équipement non détecté sur le réseau" : "Détection réseau indisponible"}</p>${this._equipment(id)}` : domain === "media_player" ? this._mediaControl(id) : this._equipment(id)}
+    return b2`<section class="hpf-scene-control" aria-label=${label} data-focused-equipment=${key}><div class="hpf-scene-control-title"><strong>${label}</strong><button aria-label="Fermer la commande sélectionnée" @click=${() => this._activeHotspot = null}>${icon2("x")}</button></div>
+      ${domain === "light" ? b2`${this._light(id)}${known3(s5) && s5.attributes?.supported_color_modes?.some((m3) => !["onoff", "unknown"].includes(m3)) ? b2`<label class="hpf-brightness">Luminosité<output>${s5.state === "on" && Number.isFinite(s5.attributes.brightness) ? Math.round(s5.attributes.brightness / 255 * 100) + " %" : "Éteint"}</output><input type="range" min="1" max="100" .value=${String(Math.round((s5.attributes.brightness || 128) / 255 * 100))} aria-label=${"Luminosité " + label} ?disabled=${this._busy.has(id)} @change=${(e6) => this._send(id, "light.turn_on", { brightness_pct: Number(e6.target.value) })}></label>` : A}<button class="hpf-more" @click=${() => this._more(id)}>${icon2("settings")}Couleurs et détails${icon2("chevron-right")}</button>` : domain === "cover" ? renderCover(id) : domain === "climate" ? this._thermostat(id) : domain === "binary_sensor" ? this._opening(id) : domain === "device_tracker" ? b2`<p class="hpf-sheet-sub">${known3(s5) ? s5.state === "home" ? "Équipement détecté sur le réseau" : "Équipement non détecté sur le réseau" : "Détection réseau indisponible"}</p>${this._equipment(id)}` : domain === "media_player" ? this._mediaControl(id) : this._equipment(id)}
     </section>`;
   }
-  _roomPlan(r4) {
-    const margin = 10, box = [r4.x - margin, r4.y - margin, r4.w + margin * 2, r4.h + margin * 2];
-    return b2`<div class="hpf-room-flat"><svg viewBox=${box.join(" ")} role="img" aria-label=${"Plan de " + r4.name}>${w`<defs><clipPath id="room-crop"><path d=${r4.path}/></clipPath></defs><path class="hpf-room-floor" d=${r4.path}/><g clip-path="url(#room-crop)">${o6(this._model.artwork)}</g><path class="hpf-room-outline" d=${r4.path}/>`}</svg><span>${r4.name} · vue du plan</span></div>`;
+  _roomPlan(r4, mode = "inline") {
+    const crop = "room-crop-" + this._instance + "-" + mode, margin = 10, box = [r4.x - margin, r4.y - margin, r4.w + margin * 2, r4.h + margin * 2];
+    return b2`<div class="hpf-room-flat"><svg viewBox=${box.join(" ")} role="img" aria-label=${"Plan de " + r4.name}>${w`<defs><clipPath id=${crop}><path d=${r4.path}/></clipPath></defs><path class="hpf-room-floor" d=${r4.path}/><g clip-path=${"url(#" + crop + ")"}>${o6(this._model.artwork)}</g><path class="hpf-room-outline" d=${r4.path}/>`}</svg><span>${r4.name} · vue du plan</span></div>`;
   }
   _sceneEquipment(r4) {
     const category = (id) => ({ light: 0, media_player: 1, device_tracker: 1, cover: 2, binary_sensor: 2 })[id?.split(".")[0]] ?? 3;
     const items = this._roomScene.hotspots.filter((h4) => r4.scene_entities?.[h4.key] && !this._lightMarkers.get(r4.scene_entities[h4.key])?.hidden).sort((a3, b3) => category(r4.scene_entities[a3.key]) - category(r4.scene_entities[b3.key]) || (a3.label || this._name(r4.scene_entities[a3.key])).localeCompare(b3.label || this._name(r4.scene_entities[b3.key]), "fr"));
-    return b2`<div class="hpf-scene-equipment" role="group" aria-label="Équipements représentés">${items.map((h4) => b2`<button data-scene-equipment=${h4.key} aria-pressed=${this._activeHotspot === h4.key} @click=${() => this._activeHotspot = h4.key}>${icon(h4.icon)}<span>${h4.label || this._name(r4.scene_entities[h4.key])}</span></button>`)}</div>`;
+    return b2`<div class="hpf-scene-equipment" role="group" aria-label="Équipements représentés">${items.map((h4) => b2`<button data-scene-equipment=${h4.key} aria-pressed=${this._activeHotspot === h4.key} @click=${() => this._activeHotspot = h4.key}>${icon2(h4.icon)}<span>${h4.label || this._name(r4.scene_entities[h4.key])}</span></button>`)}</div>`;
   }
   _cyclePreview(rooms, delta) {
     const candidates = rooms.filter((r4) => this._photo(r4));
@@ -3480,14 +4467,15 @@ var HomePlanCard = class extends i4 {
   _roomWorkspace(rooms) {
     const r4 = rooms.find((r5) => r5.id === this._selected);
     if (!r4) return A;
-    const hasScene = !!(r4.scene_url || r4.scene), view = this._roomView, photo = safeImage(r4.photos?.[this._photos[r4.id] || 0]), illustration = safeImage(r4.illustration) || photo, tabs = [...illustration ? [["illustration", "Illustration"]] : [], ["2d", "2D"], ...hasScene ? [["3d", "3D"]] : [], ...photo ? [["photos", "Photos"]] : []];
+    const hasScene = !!(r4.scene_url || r4.scene), view2 = this._roomView, photo = safeImage(r4.photos?.[this._photos[r4.id] || 0]), illustration = safeImage(r4.illustration) || photo, tabs = [...illustration ? [["illustration", "Illustration"]] : [], ["2d", "2D"], ...hasScene ? [["3d", "3D"]] : [], ...photo ? [["photos", "Photos"]] : []];
+    if (r4.compact_controls) return compactRoom(this, r4, { illustration, photo });
     return b2`<ha-card><section class="hpf-home hpf-room-workspace" aria-label=${"Explorer " + r4.name} @keydown=${(e6) => {
       if (e6.key === "Escape") this._close();
-    }}><header class="hpf-explorer-head">${this._config.room_only ? A : b2`<button data-room-back @click=${this._close} aria-label="Revenir au plan">${icon("mdi:arrow-left")}</button>`}<div><span class="hpf-explorer-level">${this._config.floor || this._model.floor}</span><h2>${r4.name}</h2></div><span class="hpf-explorer-temp">${this._temperature(r4) ? this._temperatureText(r4) : ""}</span>${this._roomSummary(r4)}</header>
-      <div class="hpf-explorer-layout"><div class="hpf-room-visual"><div class="hpf-visual-tabs" role="group" aria-label="Vue de la pièce">${tabs.map(([mode, label]) => b2`<button aria-pressed=${view === mode} data-room-view=${mode} @click=${() => this._roomView = mode}>${mode === "3d" ? icon("mdi:cube-outline") : A}${label}</button>`)}</div>
-        ${["3d", "2d"].includes(view) && this._roomScene ? b2`<home-plan-room-scene .scene=${this._roomScene} .signals=${this._sceneSignals(r4)} .environment=${this._sceneEnvironment(r4)} .mode=${view} .activeKey=${this._activeHotspot} @room-equipment-selected=${(e6) => {
+    }}><header class="hpf-explorer-head">${this._config.room_only ? A : b2`<button data-room-back @click=${this._close} aria-label="Revenir au plan">${icon2("mdi:arrow-left")}</button>`}<div><span class="hpf-explorer-level">${this._config.floor || this._model.floor}</span><h2>${r4.name}</h2></div><span class="hpf-explorer-temp">${this._temperature(r4) ? this._temperatureText(r4) : ""}</span>${this._roomSummary(r4)}</header>
+      <div class="hpf-explorer-layout"><div class="hpf-room-visual"><div class="hpf-visual-tabs" role="group" aria-label="Vue de la pièce">${tabs.map(([mode, label]) => b2`<button aria-pressed=${view2 === mode} data-room-view=${mode} @click=${() => this._roomView = mode}>${mode === "3d" ? icon2("mdi:cube-outline") : A}${label}</button>`)}</div>
+        ${["3d", "2d"].includes(view2) && this._roomScene ? b2`<home-plan-room-scene .scene=${this._roomScene} .signals=${this._sceneSignals(r4)} .environment=${this._sceneEnvironment(r4)} .mode=${view2} .activeKey=${this._activeHotspot} @room-equipment-selected=${(e6) => {
       this._activeHotspot = e6.detail.key;
-    }}></home-plan-room-scene>` : view === "3d" ? b2`<div class="hpf-room-flat" role="status">${this._sceneError || "Préparation de la pièce…"}${this._sceneError ? b2`<button @click=${() => this._roomView = "2d"}>Afficher le plan 2D</button>` : A}</div>` : view === "2d" ? this._roomPlan(r4) : b2`<div class="hpf-explorer-photo"><img src=${view === "photos" ? photo : illustration} alt=${(view === "photos" ? "Photo de " : "Illustration de ") + r4.name}>${view === "photos" && r4.photos?.length > 1 ? b2`<div class="hpf-gallery-controls"><button aria-label="Photo précédente" @click=${() => this._photos = { ...this._photos, [r4.id]: ((this._photos[r4.id] || 0) + r4.photos.length - 1) % r4.photos.length }}>‹</button><span>${(this._photos[r4.id] || 0) + 1} / ${r4.photos.length}</span><button aria-label="Photo suivante" @click=${() => this._photos = { ...this._photos, [r4.id]: ((this._photos[r4.id] || 0) + 1) % r4.photos.length }}>›</button></div>` : A}</div>`}
+    }}></home-plan-room-scene>` : view2 === "3d" ? b2`<div class="hpf-room-flat" role="status">${this._sceneError || "Préparation de la pièce…"}${this._sceneError ? b2`<button @click=${() => this._roomView = "2d"}>Afficher le plan 2D</button>` : A}</div>` : view2 === "2d" ? this._roomPlan(r4) : b2`<div class="hpf-explorer-photo"><img src=${view2 === "photos" ? photo : illustration} alt=${(view2 === "photos" ? "Photo de " : "Illustration de ") + r4.name}>${view2 === "photos" && r4.photos?.length > 1 ? b2`<div class="hpf-gallery-controls"><button aria-label="Photo précédente" @click=${() => this._photos = { ...this._photos, [r4.id]: ((this._photos[r4.id] || 0) + r4.photos.length - 1) % r4.photos.length }}>‹</button><span>${(this._photos[r4.id] || 0) + 1} / ${r4.photos.length}</span><button aria-label="Photo suivante" @click=${() => this._photos = { ...this._photos, [r4.id]: ((this._photos[r4.id] || 0) + 1) % r4.photos.length }}>›</button></div>` : A}</div>`}
         <div class="hpf-scene-caption">${hasScene ? "Toucher un objet pour le sélectionner et afficher ses commandes." : "La pièce et ses commandes, réunies dans une seule vue."}</div>
         ${hasScene && this._roomScene ? this._sceneEquipment(r4) : A}
       </div><div class="hpf-room-commands">${this._sceneControl(r4)}${this._sheet(rooms)}</div></div>
@@ -3537,7 +4525,7 @@ var HomePlanCard = class extends i4 {
     if (cancel || this._zoom > 1) return;
     const dx = e6.clientX - g2.x, dy = e6.clientY - g2.y;
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && performance.now() - g2.time < 900) {
-      const levels = planLevels(this._rootConfig), i7 = levels.findIndex((l3) => l3.id === this._level), next = levels[i7 + (dx < 0 ? 1 : -1)];
+      const levels2 = planLevels(this._rootConfig), i7 = levels2.findIndex((l3) => l3.id === this._level), next = levels2[i7 + (dx < 0 ? 1 : -1)];
       if (next) this._switchLevel(next.id);
     }
   }
@@ -3615,7 +4603,7 @@ var HomePlanCard = class extends i4 {
     })}</svg>
       ${apertures.filter((a3) => a3.cover_entity || a3.command_entity || a3.opening_entity).map((a3) => {
       const p4 = a3.control || [(a3.segment[0] + a3.segment[2]) / 2, (a3.segment[1] + a3.segment[3]) / 2], o7 = this._state(a3.opening_entity), c5 = this._state(a3.cover_entity), r4 = rooms.find((r5) => r5.id === a3.room);
-      return b2`<button data-aperture=${a3.id} class=${`hpf-aperture ${a3.cover_entity ? "has-cover" : ""} ${this._mode === "covers" ? "show-value" : ""} ${o7?.state === "on" ? "is-open" : ""} ${r4 && this._matches(r4) ? "" : "is-muted"}`} style=${pointStyle(p4)} aria-label=${a3.name + (a3.cover_entity ? ", " + this._coverLabel(a3.cover_entity) : "")} @pointerdown=${(e6) => this._dragStart(e6, "aperture", a3)} @pointermove=${this._dragMove} @pointerup=${(e6) => this._dragEnd(e6)} @pointercancel=${(e6) => this._dragEnd(e6, true)} @keydown=${(e6) => this._editKey(e6, "aperture", a3)} @click=${(e6) => this._aperture(a3, e6.currentTarget)} data-edit-selected=${this._editSelection === "aperture:" + a3.id}><span class="hpf-aperture-mark">${icon(a3.cover_entity ? "blinds" : o7?.state === "off" ? "door-closed" : "door-open")}${a3.cover_entity ? b2`<span>${this._coverValue(a3.cover_entity) === 0 ? "Fermé" : this._coverValue(a3.cover_entity) === 100 ? "Ouvert" : this._coverValue(a3.cover_entity) !== null ? this._coverValue(a3.cover_entity) + " %" : "?"}</span>` : A}</span></button>`;
+      return b2`<button data-aperture=${a3.id} class=${`hpf-aperture ${a3.cover_entity ? "has-cover" : ""} ${this._mode === "covers" ? "show-value" : ""} ${o7?.state === "on" ? "is-open" : ""} ${r4 && this._matches(r4) ? "" : "is-muted"}`} style=${pointStyle(p4)} aria-label=${a3.name + (a3.cover_entity ? ", " + this._coverLabel(a3.cover_entity) : "")} @pointerdown=${(e6) => this._dragStart(e6, "aperture", a3)} @pointermove=${this._dragMove} @pointerup=${(e6) => this._dragEnd(e6)} @pointercancel=${(e6) => this._dragEnd(e6, true)} @keydown=${(e6) => this._editKey(e6, "aperture", a3)} @click=${(e6) => this._aperture(a3, e6.currentTarget)} data-edit-selected=${this._editSelection === "aperture:" + a3.id}><span class="hpf-aperture-mark">${icon2(a3.cover_entity ? "blinds" : o7?.state === "off" ? "door-closed" : "door-open")}${a3.cover_entity ? b2`<span>${this._coverValue(a3.cover_entity) === 0 ? "Fermé" : this._coverValue(a3.cover_entity) === 100 ? "Ouvert" : this._coverValue(a3.cover_entity) !== null ? this._coverValue(a3.cover_entity) + " %" : "?"}</span>` : A}</span></button>`;
     })}
       ${markers.filter((m3) => this._markerVisible(m3)).map((m3) => {
       const state = this._state(m3.entity), light = m3.entity.startsWith("light."), group = m3.noticeGroup, level = group?.level, alert = level === "priority";
@@ -3623,7 +4611,7 @@ var HomePlanCard = class extends i4 {
     })}
 
     </div>
-      ${!this.editMode && selected && this._model.preview ? b2`<div class="hpf-photo-shortcut hpf-scene-entry" style=${`left:${pct(this._model.preview.x, 0)}%;top:${pct(this._model.preview.y, 1)}%;width:${this._model.preview.w / b3[2] * 100}%;height:${this._model.preview.h / b3[3] * 100}%`}><button class="hpf-preview-image" data-preview-open @click=${(e6) => this._select(selected, e6.currentTarget)} aria-label=${"Explorer " + selected.name}><img src=${this._photo(selected)} alt=""><span class="hpf-entry-label">Explorer la pièce ${icon("mdi:arrow-expand-all")}</span></button><div class="hpf-preview-navigation">${previews.length > 1 ? b2`<button data-preview-prev aria-label="Pièce précédente" @click=${() => this._cyclePreview(rooms, -1)}>‹</button>` : A}<button data-preview-name @click=${(e6) => this._select(selected, e6.currentTarget)} aria-label=${"Explorer " + selected.name}>${selected.short || selected.name}</button>${previews.length > 1 ? b2`<button data-preview-next aria-label="Pièce suivante" @click=${() => this._cyclePreview(rooms, 1)}>›</button>` : A}</div></div>` : A}
+      ${!this.editMode && selected && this._model.preview ? b2`<div class="hpf-photo-shortcut hpf-scene-entry" style=${`left:${pct(this._model.preview.x, 0)}%;top:${pct(this._model.preview.y, 1)}%;width:${this._model.preview.w / b3[2] * 100}%;height:${this._model.preview.h / b3[3] * 100}%`}><button class="hpf-preview-image" data-preview-open @click=${(e6) => this._select(selected, e6.currentTarget)} aria-label=${"Explorer " + selected.name}><img src=${this._photo(selected)} alt=""><span class="hpf-entry-label">Explorer la pièce ${icon2("mdi:arrow-expand-all")}</span></button><div class="hpf-preview-navigation">${previews.length > 1 ? b2`<button data-preview-prev aria-label="Pièce précédente" @click=${() => this._cyclePreview(rooms, -1)}>‹</button>` : A}<button data-preview-name @click=${(e6) => this._select(selected, e6.currentTarget)} aria-label=${"Explorer " + selected.name}>${selected.short || selected.name}</button>${previews.length > 1 ? b2`<button data-preview-next aria-label="Pièce suivante" @click=${() => this._cyclePreview(rooms, 1)}>›</button>` : A}</div></div>` : A}
       ${!this.editMode ? b2`<div class="hpf-plan-camera" role="group" aria-label="Zoom du plan"><button data-plan-zoom="out" aria-label="Réduire le plan" ?disabled=${this._zoom <= 1} @click=${() => this._planZoom(-0.3)}>−</button><button data-plan-zoom="reset" aria-label="Recentrer le plan" @click=${() => {
       this._zoom = 1;
       this._pan = [0, 0];
@@ -3640,11 +4628,11 @@ var HomePlanCard = class extends i4 {
     if (this.editMode) return b2`<ha-card><section class="hpf-home hpf-placement">${this._map(rooms)}<div class="hpf-placement-caption">Glisser un repère · flèches du clavier pour ajuster</div></section></ha-card>`;
     if (this._isRoomWorkspace()) return this._roomWorkspace(rooms);
     const climateRows = this._climateRows(rooms), hasClimate = climateRows.length > 0, heatConflicts = climateRows.filter((r4) => r4.info.status === "conflict").length;
-    return b2`<ha-card><section class="hpf-home" aria-label="Plan et commandes de la maison"><header class="hpf-head"><div class="hpf-heading"><span class="hpf-home-mark">${icon("house")}</span><div><h2>${this._config.name || "Maison"}</h2><span class="hpf-floor-name">${this._config.floor || this._model.floor}</span></div></div>${this._levelSelector()}</header>
-      <div class="hpf-tools"><div class="hpf-glance"><button data-light-count aria-pressed=${this._mode === "lights"} @click=${() => this._mode = this._mode === "lights" ? "" : "lights"}>${icon("lightbulb")}${lights.length} lumière${lights.length > 1 ? "s" : ""}</button><button data-open-count aria-pressed=${this._mode === "openings"} @click=${() => this._mode = this._mode === "openings" ? "" : "openings"}>${icon("door-open")}${open.length} ouverture${open.length > 1 ? "s" : ""}${unknown.length ? " · " + unknown.length + " ?" : ""}</button></div><div class="hpf-view" role="group" aria-label="Présentation"><button aria-pressed=${this._view === "plan"} @click=${() => this._view = "plan"}>Plan</button><button aria-pressed=${this._view === "rooms"} @click=${() => this._view = "rooms"}>Pièces</button></div></div>
+    return b2`<ha-card><section class="hpf-home" aria-label="Plan et commandes de la maison"><header class="hpf-head"><div class="hpf-heading"><span class="hpf-home-mark">${icon2("house")}</span><div><h2>${this._config.name || "Maison"}</h2><span class="hpf-floor-name">${this._config.floor || this._model.floor}</span></div></div>${this._levelSelector()}</header>
+      <div class="hpf-tools"><div class="hpf-glance"><button data-light-count aria-pressed=${this._mode === "lights"} @click=${() => this._mode = this._mode === "lights" ? "" : "lights"}>${icon2("lightbulb")}${lights.length} lumière${lights.length > 1 ? "s" : ""}</button><button data-open-count aria-pressed=${this._mode === "openings"} @click=${() => this._mode = this._mode === "openings" ? "" : "openings"}>${icon2("door-open")}${open.length} ouverture${open.length > 1 ? "s" : ""}${unknown.length ? " · " + unknown.length + " ?" : ""}</button></div><div class="hpf-view" role="group" aria-label="Présentation"><button aria-pressed=${this._view === "plan"} @click=${() => this._view = "plan"}>Plan</button><button aria-pressed=${this._view === "rooms"} @click=${() => this._view = "rooms"}>Pièces</button></div></div>
       <div class="hpf-modebar" role="group" aria-label="Informations sur le plan">${MODES.map(([mode, i7, rawLabel]) => {
       const climate = mode === "temperature" && hasClimate, label = climate ? "Chauffage" : rawLabel;
-      return b2`<button data-mode=${mode} aria-pressed=${this._mode === mode} aria-label=${label} @click=${() => this._mode = mode}>${icon(climate ? "mdi:thermostat" : i7)}${mode === "openings" || climate ? b2`<span class="hpf-mode-long">${label}</span><span class="hpf-mode-short">${climate ? "Chauff." : "Ouv."}</span>` : label}</button>`;
+      return b2`<button data-mode=${mode} aria-pressed=${this._mode === mode} aria-label=${label} @click=${() => this._mode = mode}>${icon2(climate ? "mdi:thermostat" : i7)}${mode === "openings" || climate ? b2`<span class="hpf-mode-long">${label}</span><span class="hpf-mode-short">${climate ? "Chauff." : "Ouv."}</span>` : label}</button>`;
     })}</div>
       ${this._mode === "lights" ? b2`<button class="hpf-floor-covers" data-floor-lights @click=${(e6) => {
       this._opener = e6.currentTarget;
@@ -3656,8 +4644,8 @@ var HomePlanCard = class extends i4 {
       this._floorGroup = "current";
       this._showAlerts = false;
       this._focusSheet();
-    }}>${icon("lightbulb")}Toutes les lumières du niveau · ${this._lightGroups(rooms)[0].ids.length}${icon("chevron-right")}</button>` : A}
-      ${this._mode === "temperature" && hasClimate ? b2`<button class="hpf-floor-covers" data-floor-climate @click=${(e6) => this._openFloorClimate(e6.currentTarget)}>${icon("mdi:thermostat")}Chauffage du niveau · ${this._climateRows(rooms).length} zones${icon("chevron-right")}</button>` : A}
+    }}>${icon2("lightbulb")}Toutes les lumières du niveau · ${this._lightGroups(rooms)[0].ids.length}${icon2("chevron-right")}</button>` : A}
+      ${this._mode === "temperature" && hasClimate ? b2`<button class="hpf-floor-covers" data-floor-climate @click=${(e6) => this._openFloorClimate(e6.currentTarget)}>${icon2("mdi:thermostat")}Chauffage du niveau · ${this._climateRows(rooms).length} zones${icon2("chevron-right")}</button>` : A}
       ${this._mode === "covers" ? b2`<button class="hpf-floor-covers" data-floor-covers @click=${(e6) => {
       this._opener = e6.currentTarget;
       this._selected = null;
@@ -3668,12 +4656,12 @@ var HomePlanCard = class extends i4 {
       this._floorGroup = "current";
       this._showAlerts = false;
       this._focusSheet();
-    }}>${icon("blinds")}Tous les volets du niveau · ${this._windowCovers(rooms).length}${icon("chevron-right")}</button>` : A}
-      ${!rooms.length ? b2`<div class="hpf-empty">Ajoutez un plan local et ses pièces dans l’éditeur de la carte.</div>` : this._view === "plan" ? this._map(rooms) : b2`<div class="hpf-room-grid">${rooms.filter((r4) => this._matches(r4)).map((r4) => b2`<button class=${"hpf-room-tile " + (this._problems(r4).length ? "has-opening" : "")} data-room=${r4.id} @click=${(e6) => this._select(r4, e6.currentTarget)}>${icon(r4.icon)}<strong>${r4.name}</strong><small>${this._status(r4)}</small></button>`)}</div>`}
-      ${this._view === "plan" ? b2`<div class="hpf-map-legend"><span class="opening-key">${icon("door-open")}Ouverture physique</span><span class="cover-key">${icon("blinds")}${this._mode === "covers" ? "Volet · % d’ouverture" : "Toucher pour commander"}</span></div>` : A}
+    }}>${icon2("blinds")}Tous les volets du niveau · ${this._windowCovers(rooms).length}${icon2("chevron-right")}</button>` : A}
+      ${!rooms.length ? b2`<div class="hpf-empty">Ajoutez un plan local et ses pièces dans l’éditeur de la carte.</div>` : this._view === "plan" ? this._map(rooms) : b2`<div class="hpf-room-grid">${rooms.filter((r4) => this._matches(r4)).map((r4) => b2`<button class=${"hpf-room-tile " + (this._problems(r4).length ? "has-opening" : "")} data-room=${r4.id} @click=${(e6) => this._select(r4, e6.currentTarget)}>${icon2(r4.icon)}<strong>${r4.name}</strong><small>${this._status(r4)}</small></button>`)}</div>`}
+      ${this._view === "plan" ? b2`<div class="hpf-map-legend"><span class="opening-key">${icon2("door-open")}Ouverture physique</span><span class="cover-key">${icon2("blinds")}${this._mode === "covers" ? "Volet · % d’ouverture" : "Toucher pour commander"}</span></div>` : A}
       <footer class="hpf-notice-footer" aria-label="Résumé des signalements"><span class="hpf-footer-copy" aria-live="polite">${!this._notices(rooms).length ? heatConflicts ? `${heatConflicts} retour${heatConflicts > 1 ? "s" : ""} de chauffage à vérifier` : unknown.length ? `${unknown.length} état${unknown.length > 1 ? "s" : ""} d’ouverture inconnu${unknown.length > 1 ? "s" : ""}` : "Rien à signaler" : A}</span>${NOTICE_LEVELS.map((level) => {
       const rows = this._notices(rooms).filter((n5) => n5.level === level);
-      return rows.length ? b2`<button data-alerts=${level === "priority" ? "" : A} data-notice-summary=${level} class=${"hpf-notice-chip " + level + (rows.some((n5) => n5.critical) ? " is-critical" : "")} @click=${(e6) => this._openNotices(level, e6.currentTarget)}>${icon(level === "priority" ? "circle-alert" : level === "ready" ? "mdi:check-circle-outline" : level === "battery" ? "mdi:battery-alert-variant-outline" : level === "maintenance" ? "mdi:wrench-outline" : "mdi:information-outline")}<span>${{ priority: "Alertes", ready: "À récupérer", battery: "Piles", maintenance: "Entretien", info: "Actifs" }[level]}</span><strong>${rows.length}</strong></button>` : A;
+      return rows.length ? b2`<button data-alerts=${level === "priority" ? "" : A} data-notice-summary=${level} class=${"hpf-notice-chip " + level + (rows.some((n5) => n5.critical) ? " is-critical" : "")} @click=${(e6) => this._openNotices(level, e6.currentTarget)}>${icon2(level === "priority" ? "circle-alert" : level === "ready" ? "mdi:check-circle-outline" : level === "battery" ? "mdi:battery-alert-variant-outline" : level === "maintenance" ? "mdi:wrench-outline" : "mdi:information-outline")}<span>${{ priority: "Alertes", ready: "À récupérer", battery: "Piles", maintenance: "Entretien", info: "Actifs" }[level]}</span><strong>${rows.length}</strong></button>` : A;
     })}</footer>
       ${this._sheet(rooms)}${this._feedback ? b2`<div class="hpf-state" role="status" aria-live="polite">${this._feedback}</div>` : A}${this._registryError ? b2`<div class="hpf-state">${this._registryError}</div>` : A}${this._error ? b2`<div class="hpf-state is-error" role="alert">${this._error}</div>` : A}
     </section></ha-card>`;
@@ -3681,7 +4669,14 @@ var HomePlanCard = class extends i4 {
 };
 var HomePlanCardEditor = class extends i4 {
   static properties = { hass: {}, _config: { state: true }, _room: { state: true }, _marker: { state: true }, _formReady: { state: true }, _formError: { state: true }, _baseModel: { state: true }, _apertureId: { state: true }, _coverEdit: { state: true }, _noticeDraft: { state: true }, _editorTab: { state: true } };
-  static styles = i`:host{display:block} .fields{display:grid;gap:14px}.fields>[hidden]{display:none!important}.fields>home-plan-card{width:100%;min-width:0}.fields details{border-top:1px solid var(--divider-color);padding:8px 0}.fields summary{padding:8px 0;cursor:pointer}select,input{box-sizing:border-box;font:inherit;width:100%;min-height:44px;color:var(--primary-text-color);background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:8px;padding:8px}label{display:grid;gap:8px}h3{font-size:16px;margin:8px 0}p{font-size:13px;color:var(--secondary-text-color)}.row{display:flex;gap:8px}.row>*{flex:1}button{font:inherit;min-height:44px;border:0;border-radius:8px;padding:8px 12px;background:var(--secondary-background-color);color:var(--primary-text-color);cursor:pointer}a{color:var(--primary-color)}`;
+  static styles = i`:host{display:block} .fields{display:grid;gap:14px}.fields>[hidden]{display:none!important}.fields>home-plan-card{width:100%;min-width:0}.fields details{border-top:1px solid var(--divider-color);padding:8px 0}.fields summary{padding:8px 0;cursor:pointer}select,input{box-sizing:border-box;font:inherit;width:100%;min-height:44px;color:var(--primary-text-color);background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:8px;padding:8px}label{display:grid;gap:8px}h3{font-size:16px;margin:8px 0}p{font-size:13px;color:var(--secondary-text-color)}.row{display:flex;gap:8px}.row>*{flex:1}button{font:inherit;min-height:44px;border:0;border-radius:8px;padding:8px 12px;background:var(--secondary-background-color);color:var(--primary-text-color);cursor:pointer}a{color:var(--primary-color)}
+    .section-order ol{margin:0 0 8px;padding:0;list-style:none}
+    .section-order li{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:center;gap:6px;padding:4px 0}
+    .section-order li span{overflow-wrap:anywhere}
+    .section-order li button{display:grid;place-items:center;padding:0}
+    .section-order button:disabled{opacity:.38;cursor:default}
+    .section-order button:focus-visible{outline:2px solid var(--primary-color);outline-offset:2px}
+  `;
   constructor() {
     super();
     this._instance = ++cardInstance;
@@ -3753,6 +4748,41 @@ var HomePlanCardEditor = class extends i4 {
   _roomChange(patch) {
     this._change({ rooms: this._config.rooms.map((r4) => r4.id === this._room ? { ...r4, ...patch } : r4) });
   }
+  _sectionEditor(room) {
+    const order = sectionOrder(room.section_order);
+    const move = async (key, step) => {
+      const i7 = order.indexOf(key), next = i7 + step;
+      if (i7 < 0 || next < 0 || next >= order.length) return;
+      [order[i7], order[next]] = [order[next], order[i7]];
+      this._roomChange({ section_order: order });
+      await this.updateComplete;
+      const row = this.renderRoot.querySelector('[data-section-key="' + key + '"]');
+      const button = row?.querySelector('[data-step="' + step + '"]:enabled') || row?.querySelector("button:enabled");
+      button?.focus();
+    };
+    const reset = () => this._change({ rooms: this._config.rooms.map((r4) => {
+      if (r4.id !== this._room) return r4;
+      const next = { ...r4 };
+      delete next.section_order;
+      return next;
+    }) });
+    return b2`<details class="section-order">
+      <summary>Ordre des blocs de commande</summary>
+      <p>Les blocs sans équipement restent masqués. En première position, le chauffage s’ouvre automatiquement.</p>
+      <ol aria-label="Ordre des blocs" aria-live="polite">
+        ${c4(order, (key) => key, (key, i7) => b2`<li data-section-key=${key}>
+          <span>${i7 + 1}. ${sectionLabels[key]}</span>
+          ${[-1, 1].map((step) => b2`<button type="button" data-step=${step}
+            aria-label=${(step < 0 ? "Monter · " : "Descendre · ") + sectionLabels[key]}
+            ?disabled=${i7 + step < 0 || i7 + step >= order.length} @click=${() => move(key, step)}>
+            ${icon2(step < 0 ? "chevron-up" : "chevron-down")}
+          </button>`)}
+        </li>`)}
+      </ol>
+      <button type="button" data-order-reset ?disabled=${!room.section_order?.length}
+        @click=${reset}>Rétablir l’ordre par défaut</button>
+    </details>`;
+  }
   _noticeChange(id, patch) {
     if ("entity" in patch && !validEntity(patch.entity)) return;
     this._change({ notification_rules: this._config.notification_rules.map((r4) => {
@@ -3798,9 +4828,14 @@ var HomePlanCardEditor = class extends i4 {
     return [...map.values()];
   }
   _markerChange(patch) {
-    const merged = this._allMarkers().find((m3) => m3.id === this._marker);
-    if (!merged) return;
-    this._change({ markers: [...this._config.markers.filter((m3) => m3.id !== this._marker), { ...merged, ...patch }] });
+    const current = this._allMarkers().find((m3) => m3.id === this._marker);
+    if (!current) return;
+    const next = { ...current, ...patch };
+    if (next.schedule && (current.entity !== next.entity || !next.status_entity?.startsWith("sensor."))) next.schedule = null;
+    const markers = [...this._config.markers], index = markers.findIndex((m3) => m3.id === next.id);
+    if (index < 0) markers.push(next);
+    else markers[index] = next;
+    this._change({ markers });
   }
   _apertureChange(id, patch) {
     const merged = this._allApertures().find((m3) => m3.id === id);
@@ -3857,6 +4892,8 @@ var HomePlanCardEditor = class extends i4 {
       this._marker = "";
       this._apertureId = "";
     }}><option value="">Choisir une pièce</option>${this._config.rooms.map((r5) => b2`<option value=${r5.id}>${r5.name || r5.id}</option>`)}</select></label>
+      ${r4 ? b2`<label><input type="checkbox" .checked=${!!r4.compact_controls} @change=${(e6) => this._roomChange({ compact_controls: e6.target.checked })}> Commandes compactes de la pièce</label>` : A}
+      ${r4?.compact_controls ? this._sectionEditor(r4) : A}
       ${r4 ? b2`<label>Vue par défaut de cette pièce<select data-room-default-view .value=${r4.default_view || (r4.scene_url || r4.scene ? "3d" : "illustration")} @change=${(e6) => this._roomChange({ default_view: e6.target.value })}><option value="illustration">Illustration</option><option value="2d">Plan 2D</option><option value="3d" ?disabled=${!(r4.scene_url || r4.scene)}>Vue 3D</option></select></label>` : A}
       ${r4 && (r4.scene_url || r4.scene) ? b2`<div class="row" role="group" aria-label="Écrans de configuration"><button data-editor-tab="plan" aria-pressed=${this._editorTab === "plan"} @click=${() => this._editorTab = "plan"}>Plan et repères</button><button data-editor-tab="scene" aria-pressed=${this._editorTab === "scene"} @click=${() => this._editorTab = "scene"}>Pièce 2D / 3D</button></div>` : A}
       ${this._editorTab === "scene" && r4 && (r4.scene_url || r4.scene) ? b2`<home-plan-room-editor .room=${r4} .hass=${this.hass} @room-scene-changed=${(e6) => {
@@ -3899,11 +4936,28 @@ var HomePlanCardEditor = class extends i4 {
       notification_only: "Afficher seulement si un signalement est actif",
       status_entity: "Entité de suivi (facultative)",
       hide_when_unavailable: "Masquer si la lumière ou le suivi est indisponible"
-    }, (value) => this._markerChange(m3.status_entity && !value.status_entity ? { ...value, status_entity: null } : value))}<div class="row"><label>Position X<input type="number" .value=${String(m3.point?.[0] ?? 0)} @change=${(e6) => this._markerChange({ point: [Number(e6.target.value), m3.point?.[1] || 0] })}></label><label>Position Y<input type="number" .value=${String(m3.point?.[1] ?? 0)} @change=${(e6) => this._markerChange({ point: [m3.point?.[0] || 0, Number(e6.target.value)] })}></label></div><button @click=${() => {
-      this._change({ markers: this._config.markers.filter((x2) => x2.id !== m3.id), ...this._baseModel?.markers?.some((x2) => x2.id === m3.id) ? { markers: [...this._config.markers.filter((x2) => x2.id !== m3.id), { ...m3, entity: null }] } : {} });
+    }, (value) => this._markerChange(m3.status_entity && !value.status_entity ? { ...value, status_entity: null } : value))}
+        ${m3.schedule ? b2`<details><summary>Horaires et prolongation</summary>
+          ${form(m3.schedule, ["weekday_entity", "weekend_entity", "off_entity", "extension_entity", "script_entity"].map((name) => ({
+      name,
+      required: true,
+      selector: { entity: { filter: { domain: name === "script_entity" ? "script" : "input_datetime" } } }
+    })), {
+      weekday_entity: "Allumage en semaine",
+      weekend_entity: "Allumage le week-end",
+      off_entity: "Extinction",
+      extension_entity: "Extinction exceptionnelle (date et heure)",
+      script_entity: "Script de prolongation"
+    }, (value) => {
+      if (Object.keys(m3.schedule).every((key) => validEntity(value[key]))) this._markerChange({ schedule: value });
+    })}
+          <button @click=${() => this._markerChange({ schedule: null })}>Retirer la prolongation du repère</button>
+        </details>` : A}
+        <div class="row"><label>Position X<input type="number" .value=${String(m3.point?.[0] ?? 0)} @change=${(e6) => this._markerChange({ point: [Number(e6.target.value), m3.point?.[1] || 0] })}></label><label>Position Y<input type="number" .value=${String(m3.point?.[1] ?? 0)} @change=${(e6) => this._markerChange({ point: [m3.point?.[0] || 0, Number(e6.target.value)] })}></label></div><button @click=${() => {
+      this._change({ markers: this._config.markers.filter((x2) => x2.id !== m3.id), ...this._baseModel?.markers?.some((x2) => x2.id === m3.id) ? { markers: [...this._config.markers.filter((x2) => x2.id !== m3.id), { ...m3, entity: null, schedule: null }] } : {} });
       this._marker = "";
     }}>Retirer ce repère</button>` : A}
-        <details><summary>Équipements et zone de la pièce</summary>${form(r4, [{ name: "name", selector: { text: {} } }, { name: "area_id", selector: { area: {} } }, { name: "auto_area", selector: { boolean: {} } }, { name: "entities", selector: { entity: { multiple: true } } }, { name: "favorite_entities", selector: { entity: { multiple: true } } }, { name: "excluded_entities", selector: { entity: { multiple: true } } }, { name: "temperature_entity", selector: { entity: { filter: { domain: ["sensor", "climate"] } } } }, { name: "temperature_attribute", selector: { select: { options: [{ value: "", label: "État du capteur" }, { value: "current_temperature", label: "Température ambiante du chauffage" }] } } }, { name: "climate_entities", selector: { entity: { multiple: true, filter: { domain: "climate" } } } }, { name: "light_entity", selector: { entity: { filter: { domain: "light" } } } }, { name: "light_group", selector: { entity: { filter: { domain: "light" } } } }, { name: "cover_group", selector: { entity: { filter: { domain: "cover" } } } }, { name: "opening_group", selector: { entity: { filter: { domain: "binary_sensor" } } } }], { name: "Nom de la pièce", area_id: "Zone Home Assistant", auto_area: "Suivre les équipements de cette zone", entities: "Équipements ajoutés à cette pièce", favorite_entities: "Accès rapides dans la fiche", excluded_entities: "Équipements automatiques à masquer", temperature_entity: "Température ambiante (facultative)", temperature_attribute: "Valeur à afficher", climate_entities: "Thermostats ajoutés (facultatif)", light_entity: "Éclairage principal", light_group: "Groupe natif des lumières", cover_group: "Groupe natif des volets", opening_group: "Groupe natif des fenêtres" }, (value) => this._roomChange(value))}<p>La température ambiante est explicitement choisie. Les mesures du four, du réfrigérateur et autres appareils restent dans leurs fiches.</p></details>
+        <details><summary>Équipements et zone de la pièce</summary>${form(r4, [{ name: "name", selector: { text: {} } }, { name: "area_id", selector: { area: {} } }, { name: "auto_area", selector: { boolean: {} } }, { name: "entities", selector: { entity: { multiple: true } } }, { name: "favorite_entities", selector: { entity: { multiple: true } } }, { name: "excluded_entities", selector: { entity: { multiple: true } } }, { name: "temperature_entity", selector: { entity: { filter: { domain: ["sensor", "climate"] } } } }, { name: "presence_entity", selector: { entity: { filter: { domain: "binary_sensor" } } } }, { name: "temperature_attribute", selector: { select: { options: [{ value: "", label: "État du capteur" }, { value: "current_temperature", label: "Température ambiante du chauffage" }] } } }, { name: "climate_entities", selector: { entity: { multiple: true, filter: { domain: "climate" } } } }, { name: "light_entity", selector: { entity: { filter: { domain: "light" } } } }, { name: "light_group", selector: { entity: { filter: { domain: "light" } } } }, { name: "cover_group", selector: { entity: { filter: { domain: "cover" } } } }, { name: "opening_group", selector: { entity: { filter: { domain: "binary_sensor" } } } }], { name: "Nom de la pièce", area_id: "Zone Home Assistant", auto_area: "Suivre les équipements de cette zone", entities: "Équipements ajoutés à cette pièce", favorite_entities: "Accès rapides dans la fiche", excluded_entities: "Équipements automatiques à masquer", temperature_entity: "Température ambiante (facultative)", presence_entity: "Capteur de présence de la pièce", temperature_attribute: "Valeur à afficher", climate_entities: "Thermostats ajoutés (facultatif)", light_entity: "Éclairage principal", light_group: "Groupe natif des lumières", cover_group: "Groupe natif des volets", opening_group: "Groupe natif des fenêtres" }, (value) => this._roomChange(value))}<p>La température ambiante est explicitement choisie. Les mesures du four, du réfrigérateur et autres appareils restent dans leurs fiches.</p></details>
         <details ?open=${!!a3}><summary>Fenêtres et portes</summary><label>Ouverture<select .value=${this._apertureId || ""} @change=${(e6) => {
       this._apertureId = e6.target.value;
       this._marker = "";
