@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-13",
+  "version": "0.18.0-rc.5",
+  "bundle_sha256": "9e808790b6ef47d3876688586431030b7e58f299cc9f4433e4ac007a6b600809",
+  "revision": "e8624d98f9a85a34d9e94b648da8170ff6418f53",
+  "ci_runs": [
+    49154356469,
+    49154356447
+  ],
+  "tested_merge": "c334f788ce5d83ce82d174aeb23ee6ef09ef1307",
+  "tested_tree": "1ad331e3f9034c4ac987412454c51a490e7d38e0",
+  "local": {
+    "home_plan_suites_passed": 22,
+    "scheduled_light_tests_passed": 13,
+    "observer_tests_passed": 13,
+    "widths_px": [
+      320,
+      350,
+      390,
+      540,
+      768,
+      860,
+      861,
+      1024,
+      1366
+    ],
+    "compact_tile_height_px": 96,
+    "micro_bar_height_px": 3,
+    "simulated": [
+      "four styles, valid and missing deadlines, extension and cancellation",
+      "draft, cancel, storage unavailable and corrupted, precedence, shared and isolated cards, concurrent edits",
+      "account changes, export, reset, navigation, levels, keyboard and small screens"
+    ]
+  },
+  "installed": {
+    "environment": "Home Assistant Core 2026.12.2",
+    "previous_ui": "0.18.0-rc.4",
+    "active_ui": "0.18.0-rc.5",
+    "resource_entries": 1,
+    "other_resources_unchanged": 42,
+    "bundle_readback_matches": true,
+    "dashboard_matches_intended_patch": true,
+    "inverse_patch_verified_offline": true,
+    "schedule_automation_unchanged": true,
+    "observer_config_unchanged": true,
+    "core_restart": false,
+    "live_control_actions": 0,
+    "live_preferences_saved": false,
+    "browser_checks": [
+      "room header, detailed light timeline, target, countdown, extension button",
+      "drawer, inherited house default, light override and matching YAML preview",
+      "room-level micro bar selected, no invented times on unscheduled devices, unavailable states retained"
+    ],
+    "verification_method": "Chrome on direct room views. Dashboard screenshot service returned HTTP 500."
+  },
+  "hacs_release": false
+}

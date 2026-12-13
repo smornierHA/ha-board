@@ -1,6 +1,6 @@
 ## Plan · préférences du 13 décembre 2026
 
-Candidat **0.18.0-rc.5** préparé sur la base `062d25a`. Les contrôles locaux couvrent quatre modes, les trois portées, le stockage, l’export et la restauration du YAML. Validation GitHub et bascule en attente.
+Le module autonome **0.18.0-rc.5** de la révision `e8624d9` est installé et vérifié sur Home Assistant Core 2026.12.2. Les deux contrôles GitHub ont réussi sur la combinaison `c334f78`. Le fichier relu est identique au module testé. La vérification des vues directes dans Chrome a confirmé les priorités, le style détaillé, le choix micro-barre et l’aperçu YAML. Les essais d’écriture locale et de prolongation ont utilisé des données fictives. Les deux automatisations suivies sont inchangées. [Relevé de contrôle](../evidence/home-plan-preferences-2026-12-13.json).
 
 ## Plan · frise et essai à blanc du 13 décembre 2026
 
