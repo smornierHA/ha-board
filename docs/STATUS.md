@@ -1,3 +1,9 @@
+## Plan · frise et essai à blanc du 13 décembre 2026
+
+Le candidat **0.18.0-rc.4** de la révision `2ee4988` est installé en production. Le fichier relu est identique au module testé. La fiche de la pièce affiche la courbe solaire, la plage prévue, le curseur, la fin et le bouton de prolongation. L’échéance correspond à celle de l’en-tête. La prolongation et l’annulation ont été testées en simulation. La vérification en conditions réelles de la prochaine extinction reste à faire.
+
+Un observateur natif séparé a démarré. Configuration validée, première écriture et contrôle de reprise relus dans l’historique. La comparaison complète nécessite sept jours de données. [Relevé de contrôle](../evidence/home-plan-light-observer-2026-12-13.json).
+
 ## Plan · ordre par pièce du 13 décembre 2026
 
 Le candidat autonome **0.18.0-rc.3** est installé. La relecture confirme les préférences sur trois accès à une même pièce. La fiche directe et le carrousel du plan affichent le chauffage déplié, les volets avec leurs raccourcis et les éclairages dans cet ordre. Les 20 suites du plan et les 13 tests de programmation passent localement. [Vérifications](../evidence/home-plan-section-order-2026-12-13.json).

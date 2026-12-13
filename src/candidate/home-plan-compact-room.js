@@ -2,7 +2,9 @@ import {html, nothing, svg} from 'lit-html';
 import {repeat} from 'lit-html/directives/repeat.js';
 import {roomStatus} from './home-plan-compact-status.js';
 import {compactDevices} from './home-plan-compact-extras.js';
-import {scheduledLight} from './home-plan-compact-schedule.js';
+import {ref} from 'lit-html/directives/ref.js';
+import {offDeadline,scheduledLight} from './home-plan-compact-schedule.js';
+import {timeline,timelineClock} from './home-plan-compact-timeline.js';
 
 export const sectionLabels = Object.freeze({
   lights:'Éclairages', covers:'Volets et écrans', openings:'Ouvertures',
@@ -45,13 +47,15 @@ const usable = state => !!state && !['unknown', 'unavailable'].includes(state.st
 const available = (card,id) => usable(card._state(id)) && !card._busy.has(id);
 const primary = (card,room,kind) => card._roomGroupEntity(room,kind);
 
-function lightState(card,id,marker) {
+function lightState(card,id,marker,now) {
   const state = card._state(id), lit = state?.state === 'on';
   const name = marker?.name || card._name(id), schedule = marker?.schedule;
+  const timeZone=card.hass?.config?.time_zone;
+  const deadline=lit && marker?.off_deadline_entity && card._state(marker.off_deadline_entity);
   const event = schedule ? scheduledLight({
     lit, schedule, status:card._state(marker.status_entity)?.state,
-    getState:key=>card._state(key), timeZone:card.hass?.config?.time_zone,
-  }) : null;
+    getState:key=>card._state(key), timeZone, now,
+  }) : deadline ? offDeadline(deadline,timeZone,now) : null;
   const custom = marker?.icon || state?.attributes?.icon;
   const symbol = custom === 'mdi:pine-tree' ? icon('pine') :
     custom === 'mdi:desk-lamp' ? icon('desk') : custom === 'mdi:lamp' || !custom ? icon('lamp') :
@@ -180,9 +184,10 @@ function timer(card,light) {
     ${event.failed && retry ? html`<button class="pill" ?disabled=${!available(card,id)}
       @click=${()=>card._send(id,retry)}>${icon('resetIcon')}Réessayer</button>`:nothing}
   </div>`;
+  if(event.timeline) return timeline(card,light,scheduleControl(card,light),icon('clock'));
   return html`<div class="timer">
     <div class="legend"><span class="inline">${icon('clock')}${event.title}</span><strong>${event.countdown}</strong></div>
-    ${event.countdown?html`<div class="track" role="progressbar" aria-label="Temps restant"
+    ${event.countdown && Number.isFinite(event.progress)?html`<div class="track" role="progressbar" aria-label="Temps restant"
       aria-valuenow=${Math.round(event.progress)} aria-valuetext=${event.countdown}>
       <span class="fill" style=${'width:'+event.progress+'%'}></span>
     </div>`:nothing}
@@ -207,7 +212,7 @@ function lightTile(card,light) {
     @click=${()=>card._send(id,lit?'light.turn_off':'light.turn_on')}></button>`:nothing;
   const style = !known?'warn':event?.failed?'lit failed':lit?'lit':'';
   return event ? html`<article class=${'tile scheduled '+style}>
-    <div class="line">${info}<div class="quick">${known?scheduleControl(card,light):nothing}${toggle}</div></div>
+    <div class="line">${info}<div class="quick">${known&&!event.timeline?scheduleControl(card,light):nothing}${toggle}</div></div>
     ${known?timer(card,light):nothing}
   </article>` : html`<article class=${'tile compact device '+style}>${info}${toggle}</article>`;
 }
@@ -216,7 +221,8 @@ function lightControls(card,room,lights) {
   if(!lights.length) return nothing;
   const ids = lights.map(l=>l.id).filter(id=>available(card,id));
   const group = primary(card,room,'lights');
-  return html`<section data-room-group="lights" aria-label="Éclairages">
+  const watch = lights.some(l=>l.known && (l.event?.timeline || l.event?.countdown && !l.schedule));
+  return html`<section data-room-group="lights" aria-label="Éclairages" ${watch?ref(timelineClock):nothing}>
     <div class="line"><h3>Éclairages</h3>
       ${lights.length>1 ? html`<div class="group" data-group="light">
         ${[['turn_on','Tout allumer','bulb'],['turn_off','Tout éteindre','power']].map(([action,label,symbol])=>html`<button
@@ -352,7 +358,8 @@ export function compactRoom(card,room,{illustration,photo}) {
     .map(m=>[m.entity,m]));
   const ids = new Set(card._lights(room));
   const ordered = [...new Set([...markers.keys(),...ids])].filter(id=>ids.has(id));
-  const lights = ordered.map(id=>lightState(card,id,markers.get(id)))
+  const now=new Date();
+  const lights = ordered.map(id=>lightState(card,id,markers.get(id),now))
     .sort((a,b)=>Number(!!b.event)-Number(!!a.event));
   const shutters = card._windowCovers([room]);
   const screens = card._covers(room).filter(id=>card._policy(id).kind==='screen');

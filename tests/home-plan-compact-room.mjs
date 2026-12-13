@@ -5,7 +5,8 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright-core';
 
-const bundle = fileURLToPath(new URL('../candidates/home-plan/home-plan-card.js', import.meta.url));
+const bundle = process.env.HOME_PLAN_BUILD_OUTPUT ||
+  fileURLToPath(new URL('../candidates/home-plan/home-plan-card.js', import.meta.url));
 const schedule = {
   weekday_entity: 'input_datetime.workday',
   weekend_entity: 'input_datetime.weekend',

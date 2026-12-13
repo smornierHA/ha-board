@@ -17,7 +17,7 @@ import {exactGroup,roomGroupSummary} from './home-plan-room-groups.js';
 import './home-plan-room-editor.js';
 import './home-plan-pc-setup.js';
 
-export const VERSION = '0.18.0-rc.3';
+export const VERSION = '0.18.0-rc.4';
 const ENTITY = /^[a-z_]+\.[a-z0-9_]+$/;
 const BAD = new Set(['unknown', 'unavailable']);
 const ALERT_CLASSES = new Set(['smoke','gas','moisture','problem','tamper','battery','safety']);
@@ -85,6 +85,10 @@ export function validateConfig(config) {
         item.section_order=[...new Set(item.section_order)];
       }
       if(key==='rooms' && item.presence_entity && !item.presence_entity.startsWith('binary_sensor.'))throw Error('Le capteur de présence doit être binaire.');
+      if(key==='markers' && item.off_deadline_entity && (!item.entity?.startsWith('light.') ||
+        item.schedule || !/^(sensor|input_datetime)\./.test(item.off_deadline_entity))){
+        throw Error('Une échéance datée nécessite une lumière sans programme et un capteur ou un assistant de date et heure.');
+      }
       if(key==='markers' && item.schedule!=null){
         if(!item.entity?.startsWith('light.') || !item.status_entity?.startsWith('sensor.'))throw Error('Le repère programmé nécessite une lumière et son capteur de suivi.');
         const schedule=item.schedule;
@@ -168,7 +172,7 @@ export class HomePlanCard extends LitElement {
   connectedCallback(){super.connectedCallback();this._epoch++;this._loadModel();this._startRegistry();}
   disconnectedCallback(){this._cancelScene();this._gesture=null;this._resetHeatPending();this._drag=null;this._epoch++;this._modelRequest?.abort();this._modelRequest=null;this._modelLoading=false;this._registryLoading=false;this._unsubs.splice(0).forEach(fn=>fn());clearTimeout(this._feedbackTimer);this._pulseTimers.forEach(clearTimeout);this._pulseTimers.clear();this._busy=new Set();super.disconnectedCallback();}
   updated(changed){if(changed.has('hass')){this._reconcileHeatPending();this.toggleAttribute('dark',!!this.hass?.themes?.darkMode);if(!this._registryLoaded&&!this._registryLoading)this._startRegistry();}}
-  shouldUpdate(changed){if(changed.size===1&&changed.has('hass')){const old=changed.get('hass');if(old&&old.entities===this.hass?.entities&&old.devices===this.hass?.devices&&old.themes===this.hass?.themes&&old.locale===this.hass?.locale&&[...this._observed].every(id=>old.states?.[id]===this.hass?.states?.[id]))return false;}return true;}
+  shouldUpdate(changed){if(changed.size===1&&changed.has('hass')){const old=changed.get('hass');if(old&&old.config===this.hass?.config&&old.entities===this.hass?.entities&&old.devices===this.hass?.devices&&old.themes===this.hass?.themes&&old.locale===this.hass?.locale&&[...this._observed].every(id=>old.states?.[id]===this.hass?.states?.[id]))return false;}return true;}
   _startRoom(){
     if(!this._config.start_room)return;
     const r=this._rooms().find(r=>r.id===this._config.start_room);
@@ -698,6 +702,7 @@ export class HomePlanCardEditor extends LitElement {
     if(!current)return;
     const next={...current,...patch};
     if(next.schedule && (current.entity!==next.entity || !next.status_entity?.startsWith('sensor.')))next.schedule=null;
+    if(next.off_deadline_entity && current.entity!==next.entity)next.off_deadline_entity=null;
     const markers=[...this._config.markers],index=markers.findIndex(m=>m.id===next.id);
     if(index<0)markers.push(next);
     else markers[index]=next;
@@ -726,11 +731,15 @@ export class HomePlanCardEditor extends LitElement {
         ${m?html`${form(m,[{name:'name',selector:{text:{}}},{name:'entity',selector:{entity:{}}},{name:'icon',selector:{icon:{}}},{name:'notification_only',selector:{boolean:{}}},
           ...(m.entity?.startsWith('light.') ? [
             {name:'status_entity',selector:{entity:{}}},
+            ...(!m.schedule?[{name:'off_deadline_entity',selector:{entity:{filter:{domain:['sensor','input_datetime']}}}}]:[]),
             {name:'hide_when_unavailable',selector:{boolean:{}}},
           ] : [])],{name:'Libellé',entity:'Équipement',icon:'Icône personnalisée (facultative)',notification_only:'Afficher seulement si un signalement est actif',
           status_entity:'Entité de suivi (facultative)',
+          off_deadline_entity:'Extinction prévue (capteur horodaté ou date et heure)',
           hide_when_unavailable:'Masquer si la lumière ou le suivi est indisponible',
-        },value=>this._markerChange(m.status_entity && !value.status_entity ? {...value,status_entity:null} : value))}
+        },value=>this._markerChange({...value,
+          ...(m.status_entity && !value.status_entity?{status_entity:null}:{}),
+          ...(m.off_deadline_entity && !value.off_deadline_entity?{off_deadline_entity:null}:{})}))}
         ${m.schedule ? html`<details><summary>Horaires et prolongation</summary>
           ${form(m.schedule,['weekday_entity','weekend_entity','off_entity','extension_entity','script_entity'].map(name=>({
             name,required:true,selector:{entity:{filter:{domain:name==='script_entity'?'script':'input_datetime'}}}
@@ -740,7 +749,7 @@ export class HomePlanCardEditor extends LitElement {
           })}
           <button @click=${()=>this._markerChange({schedule:null})}>Retirer la prolongation du repère</button>
         </details>`:nothing}
-        <div class="row"><label>Position X<input type="number" .value=${String(m.point?.[0]??0)} @change=${e=>this._markerChange({point:[Number(e.target.value),m.point?.[1]||0]})}></label><label>Position Y<input type="number" .value=${String(m.point?.[1]??0)} @change=${e=>this._markerChange({point:[m.point?.[0]||0,Number(e.target.value)]})}></label></div><button @click=${()=>{this._change({markers:this._config.markers.filter(x=>x.id!==m.id),...(this._baseModel?.markers?.some(x=>x.id===m.id)?{markers:[...this._config.markers.filter(x=>x.id!==m.id),{...m,entity:null,schedule:null}]}:{})});this._marker='';}}>Retirer ce repère</button>`:nothing}
+        <div class="row"><label>Position X<input type="number" .value=${String(m.point?.[0]??0)} @change=${e=>this._markerChange({point:[Number(e.target.value),m.point?.[1]||0]})}></label><label>Position Y<input type="number" .value=${String(m.point?.[1]??0)} @change=${e=>this._markerChange({point:[m.point?.[0]||0,Number(e.target.value)]})}></label></div><button @click=${()=>{this._change({markers:this._config.markers.filter(x=>x.id!==m.id),...(this._baseModel?.markers?.some(x=>x.id===m.id)?{markers:[...this._config.markers.filter(x=>x.id!==m.id),{...m,entity:null,schedule:null,off_deadline_entity:null}]}:{})});this._marker='';}}>Retirer ce repère</button>`:nothing}
         <details><summary>Équipements et zone de la pièce</summary>${form(r,[{name:'name',selector:{text:{}}},{name:'area_id',selector:{area:{}}},{name:'auto_area',selector:{boolean:{}}},{name:'entities',selector:{entity:{multiple:true}}},{name:'favorite_entities',selector:{entity:{multiple:true}}},{name:'excluded_entities',selector:{entity:{multiple:true}}},{name:'temperature_entity',selector:{entity:{filter:{domain:['sensor','climate']}}}},{name:'presence_entity',selector:{entity:{filter:{domain:'binary_sensor'}}}},{name:'temperature_attribute',selector:{select:{options:[{value:'',label:'État du capteur'},{value:'current_temperature',label:'Température ambiante du chauffage'}]}}},{name:'climate_entities',selector:{entity:{multiple:true,filter:{domain:'climate'}}}},{name:'light_entity',selector:{entity:{filter:{domain:'light'}}}},{name:'light_group',selector:{entity:{filter:{domain:'light'}}}},{name:'cover_group',selector:{entity:{filter:{domain:'cover'}}}},{name:'opening_group',selector:{entity:{filter:{domain:'binary_sensor'}}}}],{name:'Nom de la pièce',area_id:'Zone Home Assistant',auto_area:'Suivre les équipements de cette zone',entities:'Équipements ajoutés à cette pièce',favorite_entities:'Accès rapides dans la fiche',excluded_entities:'Équipements automatiques à masquer',temperature_entity:'Température ambiante (facultative)',presence_entity:'Capteur de présence de la pièce',temperature_attribute:'Valeur à afficher',climate_entities:'Thermostats ajoutés (facultatif)',light_entity:'Éclairage principal',light_group:'Groupe natif des lumières',cover_group:'Groupe natif des volets',opening_group:'Groupe natif des fenêtres'},value=>this._roomChange(value))}<p>La température ambiante est explicitement choisie. Les mesures du four, du réfrigérateur et autres appareils restent dans leurs fiches.</p></details>
         <details ?open=${!!a}><summary>Fenêtres et portes</summary><label>Ouverture<select .value=${this._apertureId||''} @change=${e=>{this._apertureId=e.target.value;this._marker='';}}><option value="">Choisir une ouverture</option>${this._allApertures().filter(a=>a.room===r.id).map(a=>html`<option value=${a.id}>${a.name||a.id}</option>`)}</select></label>${a?html`${form(a,[{name:'opening_entity',selector:{entity:{filter:{domain:'binary_sensor'}}}},{name:'cover_entity',selector:{entity:{filter:{domain:'cover'}}}},{name:'command_entity',selector:{entity:{filter:{domain:'switch'}}}}],{opening_entity:'Contact physique',cover_entity:'Volet associé',command_entity:'Commande motorisée'},value=>this._apertureChange(a.id,value))}<div class="row">${[0,1].map((i)=>html`<label>${i?'Position Y':'Position X'}<input type="number" .value=${String(a.control?.[i]??0)} @change=${e=>{const p=copy(a.control||[0,0]);p[i]=Number(e.target.value);this._apertureChange(a.id,{control:p});}}></label>`)}</div>`:nothing}</details>
         <details><summary>Course et type d’un volet / écran</summary>${form({entity:cover},[{name:'entity',selector:{entity:{filter:{domain:'cover'}}}}],{entity:'Volet ou écran'},value=>this._coverEdit=value.entity)}${cover?form(policy,[{name:'kind',selector:{select:{options:[{value:'shutter',label:'Volet'},{value:'screen',label:'Écran de projection'}]}}},{name:'max_position',selector:{number:{min:1,max:100,mode:'box',unit_of_measurement:'%'}}},{name:'invert_position',selector:{boolean:{}}}],{kind:'Type',max_position:'Course maximale depuis cette carte',invert_position:'Inverser le sens de la position'},value=>this._change({cover_options:[...this._config.cover_options.filter(p=>p.entity!==cover),{...policy,...value}]})):nothing}<p>Les écrans sont exclus des commandes de volets groupées. La limite s’applique aux commandes de cette carte.</p></details>

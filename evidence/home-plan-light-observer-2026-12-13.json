@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-13",
+  "version": "0.18.0-rc.4",
+  "bundle_sha256": "c4adab3177cbfd4a932597d106fd1063af8849029c8e28e23ba05b1d039d71f8",
+  "local": {
+    "home_plan_suites_passed": 21,
+    "scheduled_light_tests_passed": 13,
+    "observer_tests_passed": 13,
+    "timeline_widths_px": [
+      320,
+      350,
+      390,
+      540,
+      768,
+      860,
+      861,
+      1024,
+      1366
+    ],
+    "simulated": [
+      "timezone and DST",
+      "shading only for the current date",
+      "temporary extension and cancellation",
+      "expiry with a single date",
+      "solar pair statistics",
+      "independent deadlines, unavailable device, restart, duplicate triggers and expiry"
+    ]
+  },
+  "installed": {
+    "candidate_installed": true,
+    "previous_ui": "0.18.0-rc.3",
+    "active_ui": "0.18.0-rc.4",
+    "resource_entries": 1,
+    "other_resources_unchanged": 42,
+    "bundle_readback_matches": true,
+    "dashboard_unchanged": true,
+    "schedule_automation_unchanged": true,
+    "observer_config_unchanged": true,
+    "room_view_verified": [
+      "solar arc",
+      "schedule interval",
+      "current time marker",
+      "end marker",
+      "deadline matches header",
+      "extension button"
+    ],
+    "live_control_actions": 0,
+    "physical_shutdown_check": "pending",
+    "observer": {
+      "dedicated_helpers": 7,
+      "window_hours": 168,
+      "configuration_valid": true,
+      "config_readback_matches": true,
+      "history_write_verified": true,
+      "reload_observation_verified": true,
+      "existing_rules_unchanged": true,
+      "allowed_services": [
+        "input_text.set_value",
+        "input_datetime.set_datetime",
+        "logbook.log"
+      ],
+      "physical_control_targets": 0,
+      "trial_complete": false
+    }
+  },
+  "hacs_release": false
+}

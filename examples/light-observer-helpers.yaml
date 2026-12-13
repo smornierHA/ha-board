@@ -1,0 +1,11 @@
+# Définitions de référence. Créer une seule fois les sept assistants dédiés.
+# Pas de champ initial, afin de conserver les relevés après un redémarrage.
+input_text:
+  demo_essai_journal: {name: Démo essai journal, max: 255}
+  demo_essai_soleil_angle: {name: Démo essai soleil angle, max: 255}
+  demo_essai_soleil_retard: {name: Démo essai soleil retard, max: 255}
+  demo_essai_bilan_solaire: {name: Démo essai bilan solaire, max: 255}
+  demo_essai_effets: {name: Démo essai effets, max: 255}
+input_datetime:
+  demo_essai_fin_galaxie: {name: Démo essai fin galaxie, has_date: true, has_time: true}
+  demo_essai_fin_pixels: {name: Démo essai fin pixels, has_date: true, has_time: true}

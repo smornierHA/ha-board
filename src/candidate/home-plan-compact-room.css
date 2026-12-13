@@ -359,3 +359,49 @@
 .hp-compact aside[data-ordered]{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:18px}
 .hp-compact aside[data-ordered]>:is(.room-extras,.shades){margin-top:0}
 .hp-compact aside[data-ordered]>.room-extras+.room-extras{margin-top:-8px}
+
+/* Only lights with a dated event or valid schedule get a 24-hour rail. */
+.hp-compact .scheduled:has(.day-timer){--bleed:18px;isolation:isolate;overflow:hidden}
+.hp-compact .scheduled.lit:has(.day-timer){background:linear-gradient(115deg,#493c2d,#352f2d)}
+.hp-compact .day-timer{margin-top:7px}
+.hp-compact .timeline{position:relative;isolation:isolate;user-select:none;touch-action:pan-y;margin-bottom:10px}
+.hp-compact .day-band{height:66px;position:relative}
+.hp-compact .sky-haze{position:absolute;inset:-20px calc(-1 * var(--bleed)) -17px;z-index:-1;pointer-events:none;mask-image:linear-gradient(transparent,black 30%,black 70%,transparent);opacity:.83;background:linear-gradient(to right,#303245,#414369 calc(var(--rise) - 3%),#765462 var(--rise),#806043 calc(var(--rise) + 5%),#806840 calc((var(--rise) + var(--set))/2),#806043 calc(var(--set) - 5%),#765462 var(--set),#414369 calc(var(--set) + 3%),#303245)}
+.hp-compact .sky-arc{width:100%;height:100%;position:absolute;inset:0;fill:none;stroke:#ffdda88a;stroke-width:1.25;stroke-dasharray:2 4}
+.hp-compact :is(.sky-moon,.sky-sun){position:absolute;top:24%;width:18px;height:18px;transform:translate(-50%,-50%);fill:none;stroke:#ffdb97;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
+.hp-compact .sky-moon{top:34%;width:15px;height:15px;stroke:#c3c4fb}
+.hp-compact .sky-star{position:absolute;width:2.5px;height:2.5px;border-radius:50%;background:#e2dcfd;opacity:.5}
+.hp-compact .sky-edge{position:absolute;top:35%;bottom:16%;border-left:1px dashed #ffdcab80}
+.hp-compact .day-band:after{content:'';position:absolute;inset:auto 0 11%;height:3px;background:linear-gradient(to right,#ffffff4a 1px, transparent 1px) left/4.166667% 100%}
+.hp-compact .time-rail{position:absolute;top:68%;left:0;right:0;height:7px;background:#1f1c2a99;border-radius:20px;box-shadow:0 1px #ffffff20}
+.hp-compact .time-period{position:absolute;top:0;bottom:0;background:var(--gold);border-radius:30px;box-shadow:0 0 18px #ffb4533b}
+.hp-compact .time-stop{position:absolute;z-index:1;width:13px;height:13px;border:3px solid var(--gold);border-radius:50%;background:#322b34;transform:translate(50%,-50%);right:0;top:50%;box-shadow:0 0 0 1.5px #3e35449c}
+.hp-compact .time-cursor{position:absolute;top:13%;height:80%;background:#fff;width:2px;box-shadow:0 0 4px #1612298c;border-radius:3px;transform:translateX(-1px)}
+.hp-compact .time-cursor:before{content:'';width:8px;height:8px;border-radius:50%;background:white;position:absolute;left:50%;top:0;transform:translate(-50%,-50%);box-shadow:0 1px 5px #14102188}
+.hp-compact .day-hours{display:flex;justify-content:space-between;font-size:11px;color:#e0dce6;text-shadow:0 0 4px #19151e;letter-spacing:0}
+.hp-compact .day-hours span{width:0;display:flex;justify-content:center;white-space:nowrap}
+.hp-compact .day-hours span:first-child{justify-content:flex-start}
+.hp-compact .day-hours span:last-child{justify-content:flex-end}
+.hp-compact .time-info{min-width:0}
+.hp-compact .time-info b{gap:7px;color:var(--text);font-size:15px}
+.hp-compact .time-info svg{width:16px;height:16px;color:var(--blue)}
+.hp-compact .lit .time-info svg,.hp-compact .lit .time-info b{color:#fff4d9}
+.hp-compact .time-info small{display:block;color:#c9c4d2;font-size:12.5px;line-height:1.35;margin-top:3px;letter-spacing:0}
+.hp-compact .lit .time-info small{color:#e5dac7}
+.hp-compact .time-info small span{white-space:nowrap}
+.hp-compact .day-timer .pill{min-height:44px;color:var(--gold);border-color:#ffda8b50;background:#ffda8b0e;flex-shrink:0}
+@container compact (max-width:540px){
+ .hp-compact .scheduled:has(.day-timer){--bleed:15px}
+ .hp-compact .day-band{height:59px}
+ .hp-compact .time-info b{font-size:14px}
+ .hp-compact .time-info small{font-size:12px}
+ .hp-compact .day-timer .pill{padding:0 10px}
+}
+@container compact (max-width:390px){
+ .hp-compact .scheduled:has(.day-timer){--bleed:12px}
+ .hp-compact .time-info b{font-size:13px;gap:4px}
+ .hp-compact .day-timer .pill{font-size:12px;gap:4px;padding:0 8px}
+ .hp-compact .time-info small{font-size:11.5px}
+ .hp-compact .day-timer .line{gap:6px}
+ .hp-compact .scheduled:has(.day-timer) .well.pine{display:grid}
+}
