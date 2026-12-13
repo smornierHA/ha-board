@@ -1,3 +1,15 @@
+## Suivi d’une prise à horaires fixes
+
+Le [modèle d’automatisation](../examples/scheduled-light.yaml) et les [champs du capteur](../examples/scheduled-light-status.yaml) illustrent `status_entity`. Les horaires, les commandes et les alertes restent gérés par Home Assistant. La carte ne déclenche aucune action horaire.
+
+1. Associer une prise, sa lumière, un indicateur de présence réseau et trois horaires de type `input_datetime` sans date. Les deux heures d’allumage précèdent l’heure d’extinction du même jour. Les identifiants sont fictifs.
+2. Conserver la configuration précédente, puis adapter le modèle dans l’éditeur YAML d’une seule automatisation. Le contrôle trois minutes après l’extinction protège contre un échec de la séquence principale. Il s’applique si la prise est restée allumée depuis l’échéance. Un rallumage manuel postérieur est respecté.
+3. Créer ou modifier un capteur de modèle en reportant les champs `state` et `availability` séparément. Vérifier l’identifiant effectif de l’automatisation dans `state_attr`. Associer le capteur à `status_entity` avec `hide_when_unavailable: true`.
+4. Chaque cycle effectue au plus quatre demandes explicites. Le retour de la prise est attendu jusqu’à 10, 20, 30 puis 30 secondes. Une absence de confirmation déclenche une notification locale. Le délai des appels au fournisseur s’ajoute à ces attentes. Une panne durable peut empêcher toute commande.
+5. Pour revenir en arrière, restaurer le capteur et l’automatisation enregistrés avant la modification. Ne pas exécuter deux programmations en parallèle.
+
+La suite locale couvre le rendu des modèles et la structure des séquences. Elle ne simule ni le moteur de Home Assistant ni le fournisseur distant.
+
 ## Repères lumineux avec suivi — 0.17.0-rc.3
 
 Dans l’éditeur, choisissez un repère associé à une entité `light`. **Entité de suivi** ajoute son état sous celui de la lumière dans la fiche de la pièce, dans les onglets **Commandes** et **Équipements**. Le nom et l’icône du repère identifient la lumière. Pour un compte à rebours, le capteur Home Assistant fournit un texte tel que « Allumage dans 35 min » ou « Extinction dans 1 h 05 ». La carte suit les changements du capteur sans créer de minuterie ni recalculer les horaires.

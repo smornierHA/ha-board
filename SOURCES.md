@@ -1,3 +1,7 @@
+## Éclairage programmé · 13 décembre 2026
+
+Les exemples utilisent des entités fictives. Les tests de rendu et de structure sont dans `tests/scheduled_light_test.py`. Les fonctions natives sont documentées dans les [déclencheurs](https://www.home-assistant.io/docs/automation/trigger/), les [actions](https://www.home-assistant.io/docs/automation/building-blocks/) et les [traces](https://www.home-assistant.io/docs/automation/testing/) de Home Assistant.
+
 ## Plan — suivi des lumières du 12 décembre 2026
 
 La version **0.17.0-rc.3** lit les états fournis par `hass.states`. Les horaires et les associations réelles restent dans la configuration privée. L’exemple de `docs/HOME-PLAN.md` et les cas de `tests/home-plan-room-groups.mjs` sont fictifs.

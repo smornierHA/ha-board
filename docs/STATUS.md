@@ -1,3 +1,7 @@
+## Éclairage programmé · 13 décembre 2026
+
+Les exemples `scheduled-light.yaml` et `scheduled-light-status.yaml` contrôlent le retour de la prise, réessaient une commande refusée et distinguent un échec d’un changement manuel. Six tests hors ligne passent. Les valeurs privées équivalentes ont été relues après application et la configuration Home Assistant a été validée. La prochaine commande physique programmée reste à observer. Le module graphique et la distribution HACS restent inchangés.
+
 ## Plan — suivi des lumières du 12 décembre 2026
 
 Le candidat autonome **0.17.0-rc.3** affiche le prochain événement d’une lumière dans sa pièce et peut masquer un équipement débranché. Les tests locaux sous Chromium vérifient le retour du repère, la conservation du focus, les commandes groupées et l’éditeur avec des entités fictives.

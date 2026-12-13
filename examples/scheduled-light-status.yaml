@@ -1,0 +1,30 @@
+# Champs du capteur de modèle existant. Utiliser chaque valeur dans le champ correspondant.
+# Pour un nouveau capteur YAML, ajouter un nom sous template > sensor. Ne pas créer de doublon.
+state: |-
+  {% set clock = now() %}
+  {% set weekday = states('input_datetime.demo_semaine') %}
+  {% set weekend = states('input_datetime.demo_weekend') %}
+  {% set end_time = states('input_datetime.demo_extinction') %}
+  {% if has_value('input_datetime.demo_semaine') and has_value('input_datetime.demo_weekend') and has_value('input_datetime.demo_extinction') and has_value('switch.demo_guirlande') %}
+    {% set start = today_at(weekday if clock.weekday() < 5 else weekend) %}
+    {% set finish = today_at(end_time) %}
+    {% set tomorrow = today_at(weekday if (clock + timedelta(days=1)).weekday() < 5 else weekend) + timedelta(days=1) %}
+    {% set lit = is_state('switch.demo_guirlande', 'on') %}
+    {% set due = finish if clock >= finish else (finish - timedelta(days=1) if clock < start else start) %}
+    {% set change = as_timestamp(states.switch.demo_guirlande.last_changed) %}
+    {% set last = as_timestamp(state_attr('automation.demo_guirlande', 'last_triggered'), 0) %}
+    {% set pending = (lit != (start <= clock < finish)) and change <= [last, as_timestamp(due)] | max %}
+    {% set label = 'Extinction' if lit else 'Allumage' %}
+    {% if pending %}
+      {% set active = state_attr('automation.demo_guirlande', 'current') | int(0) > 0 %}
+      {% set delay = as_timestamp(clock) - as_timestamp(due) %}
+      {{ label }} {{ 'en cours' if active or delay < 5 else ('non confirmée' if lit else 'non confirmé') }} · {{ due.strftime('%H:%M') }}
+    {% else %}
+      {% set goal = (finish if clock < finish else finish + timedelta(days=1)) if lit else (start if clock < start else tomorrow) %}
+      {% set mins = ((as_timestamp(goal) - as_timestamp(clock)) / 60) | round(0, 'ceil') | int %}
+      {{ label }} à {{ goal.strftime('%H:%M') }} · dans {{ '%d h %02d' | format(mins // 60, mins % 60) if mins >= 60 else '%d min' | format(mins) }}
+    {% endif %}
+  {% endif %}
+availability: '{{ states(''switch.demo_guirlande'') in [''on'',''off''] and states(''light.demo_guirlande'') in [''on'',''off'']
+  and not is_state(''device_tracker.demo_guirlande'', ''not_home'') and has_value(''input_datetime.demo_semaine'')
+  and has_value(''input_datetime.demo_weekend'') and has_value(''input_datetime.demo_extinction'') }}'

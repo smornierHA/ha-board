@@ -1,3 +1,7 @@
+## Éclairage programmé · 13 décembre 2026
+
+Après chaque évolution des automatismes ou de la plateforme, exécuter `python3 tests/scheduled_light_test.py` avec PyYAML et Jinja2. Vérifier ensuite une échéance réelle dans les traces et l’historique de la prise. Le résumé des futures cartes distinguera le nombre d’états inconnus et l’heure de la prochaine action.
+
 ## Plan — suivi des lumières du 12 décembre 2026
 
 La suite `tests/home-plan-room-groups.mjs` rejoint les contrôles de la carte sur les demandes de fusion. À chaque mise à jour du frontend Home Assistant, vérifier aussi dans l’application mobile que le panneau reste ouvert au changement de minute et qu’un équipement absent réapparaît sans recharger le plan.
