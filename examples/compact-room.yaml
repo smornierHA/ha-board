@@ -6,6 +6,9 @@ views:
   cards:
   - type: custom:home-plan-card
     name: Pièce témoin
+    preferences_id: demo-plan
+    compact_controls: true
+    timeline_mode: arriere-plan
     floor: Niveau principal
     start_room: sample
     room_only: true
@@ -29,7 +32,7 @@ views:
       artwork: <path d="M10 10H170V110H10Z" fill="#40394b" stroke="#887e94"/>
     rooms:
     - id: sample
-      compact_controls: true
+      timeline_mode: micro-barre
       default_view: 2d
       temperature_entity: sensor.demo_temperature
       entities:
@@ -38,6 +41,7 @@ views:
       - binary_sensor.demo_door
     markers:
     - id: garland
+      timeline_mode: detaille
       room: sample
       name: Guirlande
       entity: light.demo_guirlande

@@ -4,7 +4,7 @@ import {roomStatus} from './home-plan-compact-status.js';
 import {compactDevices} from './home-plan-compact-extras.js';
 import {ref} from 'lit-html/directives/ref.js';
 import {offDeadline,scheduledLight} from './home-plan-compact-schedule.js';
-import {timeline,timelineClock} from './home-plan-compact-timeline.js';
+import {timeline,timelineClock,timeRail} from './home-plan-compact-timeline.js';
 
 export const sectionLabels = Object.freeze({
   lights:'Éclairages', covers:'Volets et écrans', openings:'Ouvertures',
@@ -47,7 +47,7 @@ const usable = state => !!state && !['unknown', 'unavailable'].includes(state.st
 const available = (card,id) => usable(card._state(id)) && !card._busy.has(id);
 const primary = (card,room,kind) => card._roomGroupEntity(room,kind);
 
-function lightState(card,id,marker,now) {
+function lightState(card,room,id,marker,now) {
   const state = card._state(id), lit = state?.state === 'on';
   const name = marker?.name || card._name(id), schedule = marker?.schedule;
   const timeZone=card.hass?.config?.time_zone;
@@ -60,7 +60,9 @@ function lightState(card,id,marker,now) {
   const symbol = custom === 'mdi:pine-tree' ? icon('pine') :
     custom === 'mdi:desk-lamp' ? icon('desk') : custom === 'mdi:lamp' || !custom ? icon('lamp') :
       card._entityIcon(id,custom);
-  return {id,lit,name,event,symbol,schedule,known:usable(state),status:card._lightMarkers.get(id)?.status};
+  const known=usable(state);
+  const mode=known && event?.timeline ? card._timelineMode(room,id,marker) : 'desactive';
+  return {id,lit,name,event,symbol,schedule,known,mode,status:card._lightMarkers.get(id)?.status};
 }
 
 function summary(card,room,lights,shutters,openings) {
@@ -195,26 +197,40 @@ function timer(card,light) {
 }
 
 function lightTile(card,light) {
-  const {id,known,lit,event,name,symbol,status}=light;
+  const {id,known,lit,event,name,symbol,status,mode,schedule}=light;
+  const short=known && !!event?.timeline && mode!=='detaille';
+  // Recurring schedules keep room for extension/cancel. Dated deadlines can
+  // share a row with an ordinary light unless the detailed view is selected.
+  const wide=event && (schedule || !short);
+  const target=short && event.targetTime ? event.targetTime.replace(' h ',':') : '';
+  const verb=/^Allumage /i.test(event?.title)?'Dès ':/^Extinction /i.test(event?.title)?'Fin ':'';
+  const hint=short?[event.title,event.countdown].filter(Boolean).join(' · '):'';
   const labels = event?.failed && event.targetTime?
     `${lit?'Allumé':'Éteint'} · ${/^Extinction /i.test(event.title)?'arrêt':'allumage'} prévu à ${event.targetTime}` :
     known ? (lit?'Allumé':'Éteint') : 'Indisponible';
-  const info = html`<button class="device light-info" data-light-info=${id} title=${'Détails de '+name}
+  const info = html`<button class="device light-info" data-light-info=${id}
+     title=${'Détails de '+name+(hint?' · '+hint:'')}
+     aria-label=${short?[name,labels,hint].join(' · '):nothing}
      @click=${()=>card._more(id)}>
-    <span class=${'well'+(event?' pine':'')}>${symbol}</span>
+    <span class=${'well'+(wide?' pine':'')}>${symbol}</span>
     <span class="device-title"><b>${name}</b>
-      <span class="state">${known?nothing:icon('warn')}${labels}</span>
+      <span class="state">${known?nothing:icon('warn')}${labels}
+        ${target?html`<span class="until">· <span>${verb}</span>${target}${/demain/i.test(event.title)?' (+1 j)':''}</span>`:nothing}
+      </span>
       ${status && !event ? html`<span class="state">${status}</span>`:nothing}
     </span>
   </button>`;
   const toggle = known ? html`<button class="switch" role="switch" data-light=${id}
     aria-label=${name} aria-checked=${lit} ?disabled=${card._busy.has(id)}
     @click=${()=>card._send(id,lit?'light.turn_off':'light.turn_on')}></button>`:nothing;
-  const style = !known?'warn':event?.failed?'lit failed':lit?'lit':'';
-  return event ? html`<article class=${'tile scheduled '+style}>
-    <div class="line">${info}<div class="quick">${known&&!event.timeline?scheduleControl(card,light):nothing}${toggle}</div></div>
-    ${known?timer(card,light):nothing}
-  </article>` : html`<article class=${'tile compact device '+style}>${info}${toggle}</article>`;
+  const style = (!known?'warn':event?.failed?'lit failed':lit?'lit':'')+(short?' brief':'');
+  const rail=short && mode!=='desactive'?timeRail(card,light):nothing;
+  if(!wide) return html`<article class=${'tile compact device '+style} data-timeline-mode=${mode}>${info}${toggle}${rail}</article>`;
+  const action=known && mode!=='detaille'?scheduleControl(card,light):nothing;
+  return html`<article class=${'tile scheduled '+style} data-timeline-mode=${mode}>
+    <div class="line">${info}<div class="quick">${action}${toggle}</div></div>
+    ${known && !short?timer(card,light):rail}
+  </article>`;
 }
 
 function lightControls(card,room,lights) {
@@ -359,7 +375,7 @@ export function compactRoom(card,room,{illustration,photo}) {
   const ids = new Set(card._lights(room));
   const ordered = [...new Set([...markers.keys(),...ids])].filter(id=>ids.has(id));
   const now=new Date();
-  const lights = ordered.map(id=>lightState(card,id,markers.get(id),now))
+  const lights = ordered.map(id=>lightState(card,room,id,markers.get(id),now))
     .sort((a,b)=>Number(!!b.event)-Number(!!a.event));
   const shutters = card._windowCovers([room]);
   const screens = card._covers(room).filter(id=>card._policy(id).kind==='screen');
@@ -369,13 +385,14 @@ export function compactRoom(card,room,{illustration,photo}) {
     id.startsWith('binary_sensor.') && ['door','window','opening','garage_door'].includes(card._state(id)?.attributes?.device_class) &&
     !room.excluded_entities?.includes(id));
   const temperature = card._temperature(room);
-  return html`<ha-card><section class="hpf-home hp-compact" aria-label=${'Explorer '+room.name}
+  return html`<ha-card><section class=${'hpf-home hp-compact'+(room._spacious?' hp-spacious':'')} aria-label=${'Explorer '+room.name}
     @keydown=${e=>{if(e.key==='Escape')card._close();}}>
     <div class="frame"><header>
       <div class="title-group">
         <div class="location inline">${card._config.room_only ? icon('layers') : html`<button data-room-back
            aria-label="Revenir au plan" @click=${()=>card._close()}>${icon('back')}</button>`}
           ${card._config.floor||card._config.level_name||card._model.floor}
+          ${card._preferencesButton(room)}
         </div>
         <div class="room-title"><h2>${room.name}</h2>${temperature?html`<button class="temp" @click=${()=>card._more(temperature)}>
           ${icon('thermo')}${usable(card._state(temperature))?card._temperatureText(room):'—'}

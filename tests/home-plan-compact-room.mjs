@@ -34,7 +34,7 @@ const base = {
   markers: [
     {id: 'second', room: 'test', point: [5, 25], entity: 'light.b', name: 'Liseuse test'},
     {
-      id: 'season', room: 'test', point: [10, 15], entity: 'light.scheduled', name: 'Guirlande test', icon: 'mdi:pine-tree',
+      id: 'season', room: 'test', timeline_mode: 'detaille', point: [10, 15], entity: 'light.scheduled', name: 'Guirlande test', icon: 'mdi:pine-tree',
       status_entity: 'sensor.next', hide_when_unavailable: true, schedule,
     },
     {id: 'first', room: 'test', point: [80, 10], entity: 'light.a', name: 'Lampe de bureau'},

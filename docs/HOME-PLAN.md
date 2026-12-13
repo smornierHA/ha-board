@@ -1,3 +1,48 @@
+## Préférences d’affichage · 0.18.0-rc.5
+
+Ouvrir une pièce puis l’engrenage près de l’étage. Choisir **Maison**, **Pièce** ou **Lumière**. L’exemple du tiroir illustre le style choisi. **Enregistrer** applique le brouillon aux cartes du même plan, pour le compte et le navigateur courants. **Annuler**, la croix, un clic extérieur ou Échap abandonnent le brouillon. Aucune de ces opérations ne pilote d’appareil.
+
+| Style | Tuile avec programme ou échéance |
+| --- | --- |
+| `detaille` | Grande tuile avec axe horaire, courbe solaire, cible et temps restant |
+| `arriere-plan` | Courbe en filigrane et plage lumineuse dans la tuile. Valeur par défaut |
+| `micro-barre` | Jauge de 3 px en bas, plage prévue et curseur |
+| `desactive` | Aucun graphique. Les commandes et les alertes restent disponibles |
+
+En mode compact, les formats courts visent 96 px de hauteur aux largeurs testées. Un éclairage sans programme et sans échéance exploitable garde sa tuile classique. Un style préparé pour cette lumière prendra effet quand une source valide deviendra disponible. Le calendrier, le bouton de prolongation et son annulation restent indépendants du choix graphique. L’exemple de la lampe dans le tiroir est fictif.
+
+### Configuration et priorité
+
+Extrait à fusionner par identifiant dans les cartes existantes. Voir aussi la [vue de démonstration complète](../examples/compact-room.yaml).
+
+```yaml
+preferences_id: demo-plan
+timeline_mode: arriere-plan
+compact_controls: true
+rooms:
+  - id: bureau
+    timeline_mode: micro-barre
+    section_order: [climate, covers]
+markers:
+  - id: guirlande
+    timeline_mode: detaille
+```
+
+La valeur la plus précise l’emporte pour chaque option. La lumière a priorité sur la pièce qui a priorité sur la maison. À portée égale, le réglage local passe avant le YAML. Le tiroir affiche la source de chaque réglage. Pour une lumière sans repère, le fragment peut utiliser le dictionnaire `rooms[].light_timeline_modes` indexé par entité. Un choix explicite sur un repère est prioritaire sur ce dictionnaire.
+
+Pour le plan et ses fiches directes, reprendre le même `preferences_id` et le même libellé d’étage (`floor`, sinon `level_name`). À défaut de libellé, la clé utilise l’identifiant du niveau. Les pièces utilisent leur `id` et les lumières leur identifiant d’entité. Donner des identifiants de préférences distincts aux plans indépendants. La valeur implicite est `default`. Les étages secondaires placent leurs dérogations dans `levels[].rooms` et `levels[].markers`.
+
+**Maison** et **Pièce** permettent de choisir la densité et de déplacer un bloc avec les flèches. Les sections absentes du YAML suivent dans l’ordre habituel, les sections vides restent masquées. Déclarer `compact_controls` à la racine pour activer la nouvelle interface sur toutes les pièces. Retirer les répétitions au niveau des pièces pour qu’elles héritent de la densité choisie pour la maison. Sur cette interface, désactiver le mode compact espace les commandes. Les anciennes cartes sans activation gardent leur présentation.
+
+### Enregistrement et retour au YAML
+
+- **YAML → Copier le YAML** exporte les réglages d’affichage du niveau ouvert et des pièces accessibles dans cette carte. Ce fragment inclut le brouillon. Conserver les horaires, entités, positions et autres propriétés lors de la fusion. L’export ne remplace jamais le tableau de bord.
+- **Style initial** ou **Rétablir** enlève une seule surcharge. **Réinitialiser au YAML → Enregistrer** efface toutes les surcharges du plan pour ce compte sur ce navigateur.
+- Les valeurs validées sont enregistrées dans `localStorage` par origine, compte et plan. Les cartes et onglets ouverts se synchronisent. Si une autre fenêtre a modifié les préférences entre-temps, rouvrir le tiroir pour repartir des dernières valeurs. Si le stockage est bloqué, les préférences restent temporaires sur la page.
+- Pour revenir à la version précédente, rétablir les anciennes propriétés des cartes depuis la copie préalable, remettre la ressource unique à son ancienne URL et recharger. Les options locales n’affectent ni le serveur ni l’ancienne carte.
+
+Contrôles reproductibles avec `node scripts/build_home_plan.mjs`, puis `node tests/home-plan-compact-timeline.mjs` et `node tests/home-plan-preferences.mjs` en définissant `CHROME_BIN` pour Chromium. Les jeux de données sont fictifs.
+
 ## Frise jour et nuit · 0.18.0-rc.4
 
 Le [modèle de pièce](../examples/compact-room.yaml) comporte un éclairage programmé. Avec `compact_controls`, le repère `schedule` et le capteur `status_entity` suffisent. Le calendrier du jour reste visible en cas de changement manuel. La tuile distingue la plage prévue, l’état reçu et le temps restant. Le décalage d’un soir prolonge le trait de trente minutes. Les états en cours ou en échec conservent leur texte. Le masquage hors saison reste prioritaire.

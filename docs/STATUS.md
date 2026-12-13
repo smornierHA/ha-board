@@ -1,3 +1,7 @@
+## Plan · préférences du 13 décembre 2026
+
+Candidat **0.18.0-rc.5** préparé sur la base `062d25a`. Les contrôles locaux couvrent quatre modes, les trois portées, le stockage, l’export et la restauration du YAML. Validation GitHub et bascule en attente.
+
 ## Plan · frise et essai à blanc du 13 décembre 2026
 
 Le candidat **0.18.0-rc.4** de la révision `2ee4988` est installé en production. Le fichier relu est identique au module testé. La fiche de la pièce affiche la courbe solaire, la plage prévue, le curseur, la fin et le bouton de prolongation. L’échéance correspond à celle de l’en-tête. La prolongation et l’annulation ont été testées en simulation. La vérification en conditions réelles de la prochaine extinction reste à faire.
