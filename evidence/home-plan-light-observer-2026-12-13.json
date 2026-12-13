@@ -27,9 +27,25 @@
     ]
   },
   "installed": {
-    "candidate_installed": false,
-    "unchanged_ui": "0.18.0-rc.3",
+    "candidate_installed": true,
+    "previous_ui": "0.18.0-rc.3",
+    "active_ui": "0.18.0-rc.4",
+    "resource_entries": 1,
+    "other_resources_unchanged": 42,
+    "bundle_readback_matches": true,
     "dashboard_unchanged": true,
+    "schedule_automation_unchanged": true,
+    "observer_config_unchanged": true,
+    "room_view_verified": [
+      "solar arc",
+      "schedule interval",
+      "current time marker",
+      "end marker",
+      "deadline matches header",
+      "extension button"
+    ],
+    "live_control_actions": 0,
+    "physical_shutdown_check": "pending",
     "observer": {
       "dedicated_helpers": 7,
       "window_hours": 168,

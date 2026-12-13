@@ -1,6 +1,6 @@
 ## Plan · lumière et horaires du 13 décembre 2026
 
-Le [guide du plan](docs/HOME-PLAN.md) présente la frise des lumières. Le [protocole de comparaison](docs/LIGHT-OBSERVER.md) renvoie aux assistants, aux tests et aux références Home Assistant. Le [relevé de contrôle](evidence/home-plan-light-observer-2026-12-13.json) sépare la version testée hors ligne de l’observateur en service.
+Le [guide du plan](docs/HOME-PLAN.md) présente la frise des lumières. Le [protocole de comparaison](docs/LIGHT-OBSERVER.md) renvoie aux assistants, aux tests et aux références Home Assistant. Le [relevé de contrôle](evidence/home-plan-light-observer-2026-12-13.json) distingue les tests en simulation, la vérification visuelle de **0.18.0-rc.4** en production et l’observation en cours.
 
 ## Plan · ordre des commandes du 13 décembre 2026
 

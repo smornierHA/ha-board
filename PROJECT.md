@@ -1,6 +1,6 @@
 ## Plan · lumière et horaires du 13 décembre 2026
 
-La version autonome **0.18.0-rc.4** prépare une frise jour et nuit à partir du programme ou d’une échéance datée. L’essai comparatif natif reste indépendant de la carte. Le dépôt public reçoit un modèle fictif et les tests. Les identifiants domestiques, la configuration géographique, les heures d’observation et les journaux réels restent privés.
+La version autonome **0.18.0-rc.4** installée en production affiche une frise jour et nuit à partir du programme ou d’une échéance datée. L’essai comparatif natif reste indépendant de la carte. Le dépôt public reçoit un modèle fictif et les tests. Les identifiants domestiques, la configuration géographique, les heures d’observation et les journaux réels restent privés.
 
 ## Plan · ordre des commandes du 13 décembre 2026
 

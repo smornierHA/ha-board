@@ -1,6 +1,6 @@
 ## Plan · frise et observation du 13 décembre 2026
 
-Après sept jours, comparer les paires solaires complètes, les transitions du matin, les rappels de scène et les échéances indépendantes. Qualifier les périodes sans mesure. Décider séparément de la publication de la frise puis, après validation explicite, d’une éventuelle migration des automatismes. Aucun changement de pilote à la fin de l’essai.
+Après sept jours, comparer les paires solaires complètes, les transitions du matin, les rappels de scène et les échéances indépendantes. Qualifier les périodes sans mesure. La frise est en production. Vérifier le retour d’état à la prochaine extinction programmée. Toute migration des automatismes nécessite une validation explicite après le bilan. Aucun changement de pilote à la fin de l’essai.
 
 ## Plan · personnalisation du 13 décembre 2026
 

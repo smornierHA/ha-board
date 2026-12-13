@@ -1,6 +1,8 @@
 ## Plan · frise et essai à blanc du 13 décembre 2026
 
-Le candidat **0.18.0-rc.4** est construit et testé hors ligne. La ressource servie reste **0.18.0-rc.3**. Un observateur natif séparé a démarré. Configuration validée, première écriture et contrôle de reprise relus dans l’historique. La comparaison complète nécessite sept jours de données. [Relevé de contrôle](../evidence/home-plan-light-observer-2026-12-13.json).
+Le candidat **0.18.0-rc.4** de la révision `2ee4988` est installé en production. Le fichier relu est identique au module testé. La fiche de la pièce affiche la courbe solaire, la plage prévue, le curseur, la fin et le bouton de prolongation. L’échéance correspond à celle de l’en-tête. La prolongation et l’annulation ont été testées en simulation. La vérification en conditions réelles de la prochaine extinction reste à faire.
+
+Un observateur natif séparé a démarré. Configuration validée, première écriture et contrôle de reprise relus dans l’historique. La comparaison complète nécessite sept jours de données. [Relevé de contrôle](../evidence/home-plan-light-observer-2026-12-13.json).
 
 ## Plan · ordre par pièce du 13 décembre 2026
 

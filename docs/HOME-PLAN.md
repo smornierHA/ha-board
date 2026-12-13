@@ -17,7 +17,7 @@ Le champ accepte aussi un capteur ISO avec décalage horaire. Il exclut `schedul
 
 Le cadran couvre le jour civil dans le fuseau de Home Assistant. Il se recale à chaque minute et au retour au premier plan. Les événements de `sun.sun` priment s’ils concernent ce jour. Pour un événement déjà passé, le composant peut calculer une estimation locale d’après la configuration géographique de HA. L’infobulle et le libellé accessible signalent l’estimation. Sans référence solaire exploitable, le rail horaire reste seul. Le composant ne transmet aucune coordonnée à un service externe.
 
-Cette version est préparée pour validation. Pour l’installer, remplacer la ressource autonome existante par le nouveau fichier versionné après contrôle de son empreinte. Pour revenir en arrière, restaurer l’URL précédente et recharger la page. Aucun changement de programme n’est requis. Les assistants de l’[observation à blanc](LIGHT-OBSERVER.md) sont indépendants et ne doivent pas apparaître comme échéances réelles.
+La version 0.18.0-rc.4 a été installée et contrôlée en production le 13 décembre 2026. Pour l’installer, vérifier l’empreinte du fichier, puis remplacer l’URL de la ressource autonome existante en gardant son identifiant et son type module. Pour revenir à 0.18.0-rc.3, restaurer l’URL versionnée précédente et recharger la page. Garder une seule ressource active. Aucun changement de programme n’est requis. Les assistants de l’[observation à blanc](LIGHT-OBSERVER.md) sont indépendants et ne doivent pas apparaître comme échéances réelles.
 
 ## Ordre des blocs par pièce · 0.18.0-rc.3
 
