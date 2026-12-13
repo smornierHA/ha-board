@@ -8,7 +8,7 @@ import compactStyles from './home-plan-compact-room.css';
 import compactMotors from './home-plan-compact-motors.css';
 import compactScene from './home-plan-compact-scene.css';
 import compactExtras from './home-plan-compact-extras.css';
-import {compactRoom} from './home-plan-compact-room.js';
+import {compactRoom,sectionLabels,sectionOrder} from './home-plan-compact-room.js';
 import { buildNotices, conditionMatches, NOTICE_LEVELS, groupEquipmentNotices } from './home-plan-notices.js';
 import { climateInfo, climateCommand, climateIncrement, presetLabel, modeLabel } from './home-plan-climate.js';
 import {mediaPolicy,mediaPresentation,mediaCommand} from './home-plan-media.js';
@@ -17,7 +17,7 @@ import {exactGroup,roomGroupSummary} from './home-plan-room-groups.js';
 import './home-plan-room-editor.js';
 import './home-plan-pc-setup.js';
 
-export const VERSION = '0.18.0-rc.2';
+export const VERSION = '0.18.0-rc.3';
 const ENTITY = /^[a-z_]+\.[a-z0-9_]+$/;
 const BAD = new Set(['unknown', 'unavailable']);
 const ALERT_CLASSES = new Set(['smoke','gas','moisture','problem','tamper','battery','safety']);
@@ -78,6 +78,12 @@ export function validateConfig(config) {
       if(item.entity&&!validEntity(item.entity))throw Error('Équipement de repère invalide.');
       if(key==='markers' && item.hide_when_unavailable!==undefined && typeof item.hide_when_unavailable!=='boolean')throw Error('Visibilité de repère invalide.');
       if(key==='rooms' && item.compact_controls!==undefined && typeof item.compact_controls!=='boolean')throw Error('Mode compact invalide.');
+      if(key==='rooms' && item.section_order!==undefined){
+        if(!Array.isArray(item.section_order)||item.section_order.some(k=>typeof k!=='string'||!Object.hasOwn(sectionLabels,k))){
+          throw Error('section_order doit être une liste de blocs parmi '+Object.keys(sectionLabels).join(', ')+'.');
+        }
+        item.section_order=[...new Set(item.section_order)];
+      }
       if(key==='rooms' && item.presence_entity && !item.presence_entity.startsWith('binary_sensor.'))throw Error('Le capteur de présence doit être binaire.');
       if(key==='markers' && item.schedule!=null){
         if(!item.entity?.startsWith('light.') || !item.status_entity?.startsWith('sensor.'))throw Error('Le repère programmé nécessite une lumière et son capteur de suivi.');
@@ -621,7 +627,14 @@ export class HomePlanCard extends LitElement {
 
 export class HomePlanCardEditor extends LitElement {
   static properties={hass:{},_config:{state:true},_room:{state:true},_marker:{state:true},_formReady:{state:true},_formError:{state:true},_baseModel:{state:true},_apertureId:{state:true},_coverEdit:{state:true},_noticeDraft:{state:true},_editorTab:{state:true}};
-  static styles=css`:host{display:block} .fields{display:grid;gap:14px}.fields>[hidden]{display:none!important}.fields>home-plan-card{width:100%;min-width:0}.fields details{border-top:1px solid var(--divider-color);padding:8px 0}.fields summary{padding:8px 0;cursor:pointer}select,input{box-sizing:border-box;font:inherit;width:100%;min-height:44px;color:var(--primary-text-color);background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:8px;padding:8px}label{display:grid;gap:8px}h3{font-size:16px;margin:8px 0}p{font-size:13px;color:var(--secondary-text-color)}.row{display:flex;gap:8px}.row>*{flex:1}button{font:inherit;min-height:44px;border:0;border-radius:8px;padding:8px 12px;background:var(--secondary-background-color);color:var(--primary-text-color);cursor:pointer}a{color:var(--primary-color)}`;
+  static styles=css`:host{display:block} .fields{display:grid;gap:14px}.fields>[hidden]{display:none!important}.fields>home-plan-card{width:100%;min-width:0}.fields details{border-top:1px solid var(--divider-color);padding:8px 0}.fields summary{padding:8px 0;cursor:pointer}select,input{box-sizing:border-box;font:inherit;width:100%;min-height:44px;color:var(--primary-text-color);background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:8px;padding:8px}label{display:grid;gap:8px}h3{font-size:16px;margin:8px 0}p{font-size:13px;color:var(--secondary-text-color)}.row{display:flex;gap:8px}.row>*{flex:1}button{font:inherit;min-height:44px;border:0;border-radius:8px;padding:8px 12px;background:var(--secondary-background-color);color:var(--primary-text-color);cursor:pointer}a{color:var(--primary-color)}
+    .section-order ol{margin:0 0 8px;padding:0;list-style:none}
+    .section-order li{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:center;gap:6px;padding:4px 0}
+    .section-order li span{overflow-wrap:anywhere}
+    .section-order li button{display:grid;place-items:center;padding:0}
+    .section-order button:disabled{opacity:.38;cursor:default}
+    .section-order button:focus-visible{outline:2px solid var(--primary-color);outline-offset:2px}
+  `;
   constructor(){super();this._instance=++cardInstance;this._roomPanel='';this._config={rooms:[],apertures:[],markers:[]};this._room='';this._marker='';this._formReady=!!customElements.get('ha-form');this._formError='';this._editorEpoch=0;this._editorTab='plan';}
   connectedCallback(){super.connectedCallback();const epoch=++this._editorEpoch;this._prepareForm(epoch);}
   disconnectedCallback(){this._editorEpoch++;clearTimeout(this._editorWait);super.disconnectedCallback();}
@@ -636,6 +649,41 @@ export class HomePlanCardEditor extends LitElement {
   _switchLevel(id){this._level=id;this._baseModel=null;this._marker='';this._apertureId='';this._coverEdit=null;this.setConfig(this._rootConfig);this.requestUpdate();}
   _change(patch){const local={},shared={};for(const [k,v]of Object.entries(patch))(LEVEL_FIELDS.includes(k)?local:shared)[k]=v;let root={...this._rootConfig,...shared};if(this._level==='primary')root={...root,...local};else root={...root,levels:root.levels.map(l=>l.id===this._level?{...l,...local}:l)};this._rootConfig=root;this._config=levelConfig(root,this._level);this.dispatchEvent(new CustomEvent('config-changed',{detail:{config:copy(root)},bubbles:true,composed:true}));}
   _roomChange(patch){this._change({rooms:this._config.rooms.map(r=>r.id===this._room?{...r,...patch}:r)});}
+  _sectionEditor(room){
+    const order=sectionOrder(room.section_order);
+    const move=async (key,step)=>{
+      const i=order.indexOf(key), next=i+step;
+      if(i<0||next<0||next>=order.length)return;
+      [order[i],order[next]]=[order[next],order[i]];
+      this._roomChange({section_order:order});
+      await this.updateComplete;
+      const row=this.renderRoot.querySelector('[data-section-key="'+key+'"]');
+      const button=row?.querySelector('[data-step="'+step+'"]:enabled')||row?.querySelector('button:enabled');
+      button?.focus();
+    };
+    const reset=()=>this._change({rooms:this._config.rooms.map(r=>{
+      if(r.id!==this._room)return r;
+      const next={...r};
+      delete next.section_order;
+      return next;
+    })});
+    return html`<details class="section-order">
+      <summary>Ordre des blocs de commande</summary>
+      <p>Les blocs sans équipement restent masqués. En première position, le chauffage s’ouvre automatiquement.</p>
+      <ol aria-label="Ordre des blocs" aria-live="polite">
+        ${repeat(order,key=>key,(key,i)=>html`<li data-section-key=${key}>
+          <span>${i+1}. ${sectionLabels[key]}</span>
+          ${[-1,1].map(step=>html`<button type="button" data-step=${step}
+            aria-label=${(step<0?'Monter · ':'Descendre · ')+sectionLabels[key]}
+            ?disabled=${i+step<0||i+step>=order.length} @click=${()=>move(key,step)}>
+            ${icon(step<0?'chevron-up':'chevron-down')}
+          </button>`)}
+        </li>`)}
+      </ol>
+      <button type="button" data-order-reset ?disabled=${!room.section_order?.length}
+        @click=${reset}>Rétablir l’ordre par défaut</button>
+    </details>`;
+  }
   _noticeChange(id,patch){if('entity' in patch&&!validEntity(patch.entity))return;this._change({notification_rules:this._config.notification_rules.map(r=>{if(r.id!==id)return r;const next={...r,...patch};if(next.states===null)next.states=[];for(const k of ['below','above'])if(next[k]===null||next[k]==='')delete next[k];return next;})});}
   _noticeEditor(form){
     const draft=this._noticeDraft||{entity:'',level:'maintenance',label:''};
@@ -668,6 +716,7 @@ export class HomePlanCardEditor extends LitElement {
       ${planLevels(this._rootConfig||this._config).length>1?html`<label>Niveau<select data-editor-level .value=${this._level} @change=${e=>this._switchLevel(e.target.value)}>${planLevels(this._rootConfig).map(l=>html`<option value=${l.id}>${l.name}</option>`)}</select></label>`:nothing}
       <label>Pièce<select .value=${this._room} @change=${e=>{this._room=e.target.value;this._marker='';this._apertureId='';}}><option value="">Choisir une pièce</option>${this._config.rooms.map(r=>html`<option value=${r.id}>${r.name||r.id}</option>`)}</select></label>
       ${r ? html`<label><input type="checkbox" .checked=${!!r.compact_controls} @change=${e=>this._roomChange({compact_controls:e.target.checked})}> Commandes compactes de la pièce</label>`:nothing}
+      ${r?.compact_controls ? this._sectionEditor(r) : nothing}
       ${r?html`<label>Vue par défaut de cette pièce<select data-room-default-view .value=${r.default_view||((r.scene_url||r.scene)?'3d':'illustration')} @change=${e=>this._roomChange({default_view:e.target.value})}><option value="illustration">Illustration</option><option value="2d">Plan 2D</option><option value="3d" ?disabled=${!(r.scene_url||r.scene)}>Vue 3D</option></select></label>`:nothing}
       ${r&&(r.scene_url||r.scene)?html`<div class="row" role="group" aria-label="Écrans de configuration"><button data-editor-tab="plan" aria-pressed=${this._editorTab==='plan'} @click=${()=>this._editorTab='plan'}>Plan et repères</button><button data-editor-tab="scene" aria-pressed=${this._editorTab==='scene'} @click=${()=>this._editorTab='scene'}>Pièce 2D / 3D</button></div>`:nothing}
       ${this._editorTab==='scene'&&r&&(r.scene_url||r.scene)?html`<home-plan-room-editor .room=${r} .hass=${this.hass} @room-scene-changed=${e=>{e.stopPropagation();this._roomChange({scene:e.detail.scene});}} @room-binding-changed=${e=>{e.stopPropagation();this._roomChange({scene_entities:e.detail.entities});}} @room-scene-reset=${e=>{e.stopPropagation();this._change({rooms:this._config.rooms.map(x=>{if(x.id!==r.id)return x;const next={...x};delete next.scene;return next;})});}}></home-plan-room-editor>`:nothing}

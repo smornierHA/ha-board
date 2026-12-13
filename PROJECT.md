@@ -1,3 +1,7 @@
+## Plan · ordre des commandes du 13 décembre 2026
+
+La version autonome **0.18.0-rc.3** permet de choisir l’ordre des blocs par pièce en YAML et dans l’éditeur Lovelace. Les cartes sans préférence conservent leur présentation. Le dépôt public contient les sources de la carte et des exemples fictifs. L’inventaire réel et les historiques restent privés.
+
 ## Plan · commandes par pièce du 13 décembre 2026
 
 La version autonome **0.18.0-rc.2** harmonise l’affichage des pièces du plan et des vues dédiées, y compris les scènes interactives. Les règles de visibilité des cartes personnelles sont conservées. Les équipements réels et les données de présence restent dans Home Assistant.

@@ -1,3 +1,7 @@
+## Plan · ordre par pièce du 13 décembre 2026
+
+Le candidat autonome **0.18.0-rc.3** est installé. La relecture confirme les préférences sur trois accès à une même pièce. La fiche directe et le carrousel du plan affichent le chauffage déplié, les volets avec leurs raccourcis et les éclairages dans cet ordre. Les 20 suites du plan et les 13 tests de programmation passent localement. [Vérifications](../evidence/home-plan-section-order-2026-12-13.json).
+
 ## Plan · commandes par pièce du 13 décembre 2026
 
 Le candidat autonome **0.18.0-rc.2** est installé. Les deux niveaux du plan et les accès dédiés ont été relus. Onze vues ont été contrôlées dans le navigateur, notamment les commandes individuelles et collectives, les scènes, les états indisponibles, les alertes et la présence. Les essais de mouvement et d’alimentation utilisent des appareils fictifs. [Contrôles du candidat](../evidence/home-plan-multiroom-2026-12-13.json).

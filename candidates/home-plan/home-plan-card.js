@@ -1,4 +1,4 @@
-/* HA-BOARD Home Plan 0.18.0-rc.2 | Lit incorporated | see THIRD-PARTY-NOTICES.md
+/* HA-BOARD Home Plan 0.18.0-rc.3 | Lit incorporated | see THIRD-PARTY-NOTICES.md
 BSD 3-Clause License
 
 Copyright (c) 2017 Google LLC. All rights reserved.
@@ -1071,6 +1071,11 @@ var home_plan_compact_room_default = `/* Scoped to the opt-in room layout. Break
  .hp-compact .summary .s-stat[data-room-summary=lights]:not(:has(.schedule))>span{grid-column:1/3}
  .hp-compact .summary .s-stat[data-room-summary=lights]:not(:has(.schedule)) .narrow-fault{display:block!important}
 }
+
+/* Explicitly ranked sections share one rhythm, including a light block below the motors. */
+.hp-compact aside[data-ordered]{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:18px}
+.hp-compact aside[data-ordered]>:is(.room-extras,.shades){margin-top:0}
+.hp-compact aside[data-ordered]>.room-extras+.room-extras{margin-top:-8px}
 `;
 
 // src/candidate/home-plan-compact-motors.css
@@ -1080,7 +1085,7 @@ var home_plan_compact_motors_default = "/* Keep the collective presets above the
 var home_plan_compact_scene_default = "/* Keep the scene camera clear of the view selector and device controls. */\n.hp-compact .scene-column {\n  container:scene / inline-size;\n  display:grid;\n  grid-template-columns:minmax(0,1fr);\n  gap:12px;\n  align-content:start;\n  min-width:0;\n  --hp-soft:var(--tile);\n  --hp-line:var(--line);\n  --hp-secondary:var(--muted);\n  --hp-ink:var(--text);\n  --hp-paper:#393641;\n  --hp-amber:var(--gold);\n  --hp-warm:#493e30;\n  --hp-blue:var(--blue);\n  --hp-blue-soft:#384158;\n}\n.hp-compact .scene-column .view-switch {gap:3px;box-shadow:none;background:#ffffff0b}\n.hp-compact .scene-column .view-switch button {\n  flex:1;\n  min-height:40px;\n  padding:0 6px;\n  white-space:nowrap;\n  font-size:clamp(12px,1.3cqw,14px);\n}\n.hp-compact .scene-column .view-switch ha-icon {--mdc-icon-size:18px}\n.hp-compact .scene-column :is(.visual,.scene-loading) {\n  width:100%;\n  height:auto;\n  min-height:280px;\n  max-height:600px;\n  aspect-ratio:1.15;\n}\n.hp-compact .scene-column .view-buttons {justify-content:flex-end}\n.hp-compact .scene-column .view-buttons .expand {position:static}\n.hp-compact .scene-column .scene-loading {\n  display:grid;\n  place-content:center;\n  gap:14px;\n  padding:18px;\n  text-align:center;\n  border-radius:20px;\n  color:var(--muted);\n  background:var(--tile);\n}\n.hp-compact .scene-column .hpf-scene-equipment {\n  margin:0;\n  grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));\n  gap:7px;\n}\n.hp-compact .scene-column .hpf-scene-equipment:empty {display:none}\n.hp-compact .scene-column .hpf-scene-equipment button {\n  display:grid;\n  padding:7px 10px;\n  text-align:left;\n  border:1px solid var(--line);\n  border-radius:13px;\n  background:var(--tile);\n  font-size:12px;\n}\n.hp-compact .scene-column .hpf-scene-equipment button[aria-pressed=true] {\n  background:var(--hp-blue-soft);\n  color:var(--blue);\n  border-color:var(--blue);\n}\n.hp-compact .scene-column .hpf-scene-control {margin:0;border-color:#b5c7ff70}\n.hp-compact .scene-column .hpf-scene-control-title strong {overflow-wrap:anywhere}\n.hp-compact .scene-column .hpf-scene-control-title button {flex:none;background:var(--hp-paper)}\n.hp-compact .scene-column .hpf-scene-control :is(.hpf-more,.hpf-media-control button) {\n  font-size:12px;\n  padding:6px;\n}\n.hp-compact .scene-column .hpf-scene-control .hpf-media-control button {\n  background:var(--hp-paper);\n  border-radius:10px;\n  flex-wrap:wrap;\n}\n.hp-compact .scene-column .hpf-scene-control .motor {padding:0}\n.hp-compact .scene-column .hpf-scene-control .hpf-media-control strong {overflow-wrap:anywhere}\n.hp-compact .scene-column .hpf-scene-control .hpf-device {text-align:left;background:var(--hp-paper)}\n.hp-compact .scene-column .hpf-scene-control .hpf-device.is-lit {background:var(--hp-warm)}\n.hp-compact .scene-column .hpf-scene-control .hpf-device:disabled {background:#3c2b33;color:var(--rose);opacity:1}\n.hp-compact .scene-column .hpf-scene-control .hpf-brightness input {color:var(--gold);--rail:#ffffff40}\n@container scene (max-width:420px) {\n  .hp-compact .scene-column .view-switch button :is(svg,ha-icon) {display:none}\n  .hp-compact .scene-column .view-switch button {font-size:12px;padding:0 3px}\n}\n";
 
 // src/candidate/home-plan-compact-extras.css
-var home_plan_compact_extras_default = "/* Supplemental controls for opt-in compact rooms. */\n.hp-compact .room-extras{\n  --hp-paper:#25232c;--hp-ink:var(--text);--hp-secondary:var(--muted);\n  --hp-soft:var(--tile);--hp-line:var(--line);--hp-blue:var(--blue);\n  display:grid;grid-template-columns:minmax(0,1fr);gap:10px;font-size:14px;\n}\n.hp-compact .room-extras:not(:first-child){margin-top:16px}\n.hp-compact .room-extras :is(b,strong,span,small){overflow-wrap:anywhere;min-width:0}\n.hp-compact .room-extras small{display:block;color:var(--muted);font-size:12px;margin-top:3px}\n.hp-compact .room-extras ha-state-icon{width:21px;height:21px;--mdc-icon-size:21px;color:var(--muted);flex:none}\n.hp-compact .extra-openings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:8px}\n.hp-compact .room-extras :is(.extra-contact,.extra-devices,.hpf-media-control,.extra-heating){\n  background:var(--tile);border:1px solid #ffffff10;border-radius:17px;\n}\n.hp-compact .room-extras .extra-contact{\n  padding:10px 12px;text-align:left;justify-content:start;gap:9px;font-size:13px;min-height:58px;\n}\n.hp-compact .extra-contact.closed :is(ha-state-icon,small){color:var(--mint)}\n.hp-compact .extra-contact.open :is(ha-state-icon,small){color:var(--gold)}\n.hp-compact .extra-contact.missing :is(ha-state-icon,small){color:var(--rose)}\n.hp-compact .extra-devices{padding:0 12px}\n.hp-compact .extra-devices .hpf-more{font-size:14px;min-height:50px;gap:10px}\n.hp-compact .extra-devices .hpf-more:last-child{border-bottom:0}\n.hp-compact .extra-devices .hpf-more ha-state-icon{color:var(--blue)}\n.hp-compact .extra-devices .hpf-more span:last-child{font-size:13px}\n.hp-compact .extra-media{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}\n.hp-compact .extra-media .hpf-media-control{padding:9px 10px 9px 13px;gap:10px;margin:0}\n.hp-compact .extra-media .hpf-media-control>ha-state-icon{color:#d8bfff}\n.hp-compact .extra-media .hpf-media-control>span{font-size:14px;gap:0}\n.hp-compact .extra-media .hpf-media-control>button{\n  border:1px solid var(--line);font-size:12px;border-radius:14px;background:#ffffff09;\n}\n.hp-compact .extra-media [data-media-power]{padding:0 12px}\n.hp-compact .room-extras :is(.extra-contact,.extra-devices button,.extra-media button:not(:disabled)):hover{background:#ffffff13}\n.hp-compact .extra-heating>summary{\n  display:flex;align-items:center;gap:10px;cursor:pointer;min-height:60px;padding:10px 14px;list-style:none;\n}\n.hp-compact .extra-heating>summary::-webkit-details-marker{display:none}\n.hp-compact .extra-heating>summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:16px}\n.hp-compact .extra-heating>summary ha-icon:first-child{color:var(--gold)}\n.hp-compact .extra-heating>summary ha-icon:last-child{margin-left:auto}\n.hp-compact .extra-heating[open]>summary ha-icon:last-child{transform:rotate(180deg)}\n.hp-compact .extra-heating .hpf-thermostat{margin:0;border-top:1px solid var(--line);border-radius:0;background:transparent}\n.hp-compact .extra-heating .hpf-thermostat-dial output{text-align:center;font-size:31px}\n.hp-compact .extra-heating .hpf-thermostat-dial{grid-template-columns:44px minmax(0,1fr) 44px}\n.hp-compact .extra-heating .hpf-thermostat-dial button{width:44px;height:44px}\n.hp-compact .extra-heating :is(.hpf-heat-modes,.hpf-heat-presets) button{white-space:normal;overflow-wrap:anywhere}\n.hp-compact .extra-heating [data-floor-climate]{margin:4px 12px 12px}\n@container compact (max-width:540px){\n  .hp-compact .room-extras{gap:8px}\n  .hp-compact .room-extras .extra-contact{padding:9px;gap:7px}\n  .hp-compact .extra-media .hpf-media-control{gap:7px;padding:8px 9px}\n  .hp-compact .extra-media [data-media-power]{padding:0 9px}\n  .hp-compact .extra-media [data-media-power] ha-icon{display:none}\n}\n@container compact (max-width:425px){\n  .hp-compact .extra-contact:last-child:nth-child(odd){grid-column:1/-1}\n  .hp-compact .extra-contact:last-child:nth-child(odd)>span{display:flex;flex:1;align-items:center;justify-content:space-between;gap:6px}\n}\n@container compact (max-width:370px){\n  .hp-compact .extra-media .hpf-media-control>ha-state-icon{display:none}\n  .hp-compact .extra-media .hpf-media-control>span,.hp-compact .extra-devices .hpf-more{font-size:13px}\n}\n";
+var home_plan_compact_extras_default = "/* Supplemental controls for opt-in compact rooms. */\n.hp-compact .room-extras{\n  --hp-paper:#25232c;--hp-ink:var(--text);--hp-secondary:var(--muted);\n  --hp-soft:var(--tile);--hp-line:var(--line);--hp-blue:var(--blue);\n  display:grid;grid-template-columns:minmax(0,1fr);gap:10px;font-size:14px;\n}\n.hp-compact .room-extras:not(:first-child){margin-top:16px}\n.hp-compact .room-extras :is(b,strong,span,small){overflow-wrap:anywhere;min-width:0}\n.hp-compact .room-extras small{display:block;color:var(--muted);font-size:12px;margin-top:3px}\n.hp-compact .room-extras ha-state-icon{width:21px;height:21px;--mdc-icon-size:21px;color:var(--muted);flex:none}\n.hp-compact .extra-openings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:8px}\n.hp-compact .room-extras :is(.extra-contact,.extra-devices,.hpf-media-control,.extra-heating){\n  background:var(--tile);border:1px solid #ffffff10;border-radius:17px;\n}\n.hp-compact .room-extras .extra-contact{\n  padding:10px 12px;text-align:left;justify-content:start;gap:9px;font-size:13px;min-height:58px;\n}\n.hp-compact .extra-contact.closed :is(ha-state-icon,small){color:var(--mint)}\n.hp-compact .extra-contact.open :is(ha-state-icon,small){color:var(--gold)}\n.hp-compact .extra-contact.missing :is(ha-state-icon,small){color:var(--rose)}\n.hp-compact .extra-devices{padding:0 12px}\n.hp-compact .extra-devices .hpf-more{font-size:14px;min-height:50px;gap:10px}\n.hp-compact .extra-devices .hpf-more:last-child{border-bottom:0}\n.hp-compact .extra-devices .hpf-more ha-state-icon{color:var(--blue)}\n.hp-compact .extra-devices .hpf-more span:last-child{font-size:13px}\n.hp-compact .extra-media{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}\n.hp-compact .extra-media .hpf-media-control{padding:9px 10px 9px 13px;gap:10px;margin:0}\n.hp-compact .extra-media .hpf-media-control>ha-state-icon{color:#d8bfff}\n.hp-compact .extra-media .hpf-media-control>span{font-size:14px;gap:0}\n.hp-compact .extra-media .hpf-media-control>button{\n  border:1px solid var(--line);font-size:12px;border-radius:14px;background:#ffffff09;\n}\n.hp-compact .extra-media [data-media-power]{padding:0 12px}\n.hp-compact .room-extras :is(.extra-contact,.extra-devices button,.extra-media button:not(:disabled)):hover{background:#ffffff13}\n.hp-compact .extra-heating>summary{\n  display:flex;align-items:center;gap:10px;cursor:pointer;min-height:60px;padding:10px 14px;list-style:none;\n}\n.hp-compact .extra-heating>summary::-webkit-details-marker{display:none}\n.hp-compact .extra-heating>summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:16px}\n.hp-compact .extra-heating>summary ha-icon:first-child{color:var(--gold)}\n.hp-compact .extra-heating>summary ha-icon:last-child{margin-left:auto}\n.hp-compact .extra-heating[open]>summary ha-icon:last-child{transform:rotate(180deg)}\n.hp-compact .extra-heating .hpf-thermostat{margin:0;border-top:1px solid var(--line);border-radius:0;background:transparent}\n.hp-compact .extra-heating .hpf-thermostat-dial output{text-align:center;font-size:31px}\n.hp-compact .extra-heating .hpf-thermostat-dial{grid-template-columns:44px minmax(0,1fr) 44px}\n.hp-compact .extra-heating .hpf-thermostat-dial button{width:44px;height:44px}\n.hp-compact .extra-heating :is(.hpf-heat-modes,.hpf-heat-presets) button{white-space:normal;overflow-wrap:anywhere}\n.hp-compact .extra-heating [data-floor-climate]{margin:4px 12px 12px}\n/* When expanded, the dial already shows the setpoint and equipment status. */\n.hp-compact aside[data-ordered] .extra-heating[open]>summary{min-height:48px}\n.hp-compact aside[data-ordered] .extra-heating[open]>summary small{display:none}\n.hp-compact aside[data-ordered] .hpf-thermostat{padding:6px 12px 10px}\n.hp-compact aside[data-ordered] .hpf-thermostat-dial button{\n  background:#ffffff0b;border:1px solid var(--line);color:var(--blue);\n}\n.hp-compact aside[data-ordered] .hpf-heat-profiles{margin-top:8px;padding-top:4px}\n.hp-compact aside[data-ordered] .hpf-heat-profiles summary{min-height:44px;font-size:12px}\n.hp-compact aside[data-ordered] .hpf-heat-presets{grid-template-columns:repeat(auto-fit,minmax(min(88px,100%),1fr))}\n.hp-compact aside[data-ordered] .hpf-heat-presets button{font-size:12px}\n@container compact (max-width:540px){\n  .hp-compact .room-extras{gap:8px}\n  .hp-compact .room-extras .extra-contact{padding:9px;gap:7px}\n  .hp-compact .extra-media .hpf-media-control{gap:7px;padding:8px 9px}\n  .hp-compact .extra-media [data-media-power]{padding:0 9px}\n  .hp-compact .extra-media [data-media-power] ha-icon{display:none}\n}\n@container compact (max-width:425px){\n  .hp-compact .extra-contact:last-child:nth-child(odd){grid-column:1/-1}\n  .hp-compact .extra-contact:last-child:nth-child(odd)>span{display:flex;flex:1;align-items:center;justify-content:space-between;gap:6px}\n}\n@container compact (max-width:370px){\n  .hp-compact .extra-media .hpf-media-control>ha-state-icon{display:none}\n  .hp-compact .extra-media .hpf-media-control>span,.hp-compact .extra-devices .hpf-more{font-size:13px}\n}\n";
 
 // src/candidate/home-plan-compact-status.js
 var levels = [
@@ -1207,12 +1212,12 @@ function contact(card, id) {
     <span><b>${card._name(id)}</b><small>${label}</small></span>
   </button>`;
 }
-function heating(card, ids) {
+function heating(card, ids, first) {
   const labels = ids.map((id) => {
     const info = climateInfo(card._state(id));
     return info.target === null ? info.label : "Consigne " + card._degree(info.target) + " · " + info.label;
   });
-  return b2`<details class="extra-heating" ?open=${card._mode === "temperature"}>
+  return b2`<details class="extra-heating" data-room-group="climate" ?open=${first || card._mode === "temperature"}>
     <summary data-room-climate>
       <ha-icon icon="mdi:thermostat" aria-hidden="true"></ha-icon>
       <span><b>Chauffage</b><small>${labels.join(" / ")}</small></span>
@@ -1240,26 +1245,25 @@ function compactDevices(card, room, openings) {
   const devices = shortcuts.filter((id) => !id.startsWith("media_player."));
   const fallback = !openings.length && !climates.length && !shortcuts.length && !card._lights(room).length && !card._covers(room).length;
   const other = fallback ? readings(card, remaining) : devices;
-  if (!openings.length && !climates.length && !players.length && !other.length && !fallback) return A;
-  return b2`<div class="room-extras">
-    ${openings.length ? b2`<section class="extra-openings" aria-label="Ouvertures" data-room-group="openings">
+  const sections = {};
+  if (openings.length) sections.openings = b2`<section class="extra-openings" aria-label="Ouvertures" data-room-group="openings">
       ${c4(openings, (id) => id, (id) => contact(card, id))}
-    </section>` : A}
-    ${other.length ? b2`<section class="extra-devices" aria-label=${fallback ? "Données de la pièce" : "Accès rapides"}>
+    </section>`;
+  if (other.length) sections.favorites = b2`<section class="extra-devices" data-room-group="favorites" aria-label=${fallback ? "Données de la pièce" : "Accès rapides"}>
       ${c4(other, (id) => id, (id) => card._equipment(id))}
-    </section>` : A}
-    ${players.length ? b2`<section class="extra-media" aria-label="Multimédia">
+    </section>`;
+  if (players.length) sections.media = b2`<section class="extra-media" data-room-group="media" aria-label="Multimédia">
       ${c4(players, (id) => id, (id) => card._mediaControl(id))}
-    </section>` : A}
-    ${climates.length ? heating(card, climates) : A}
-    ${fallback && !other.length ? ids.length ? b2`<button class="pill" @click=${() => {
+    </section>`;
+  if (climates.length) sections.climate = heating(card, climates, room.section_order?.[0] === "climate");
+  if (fallback && !other.length) sections.favorites = ids.length ? b2`<button class="pill" @click=${() => {
     const list = card.renderRoot.querySelector(".equipment");
     if (!list) return;
     list.open = true;
     list.querySelector("summary")?.focus();
     list.scrollIntoView({ block: "nearest" });
-  }}>Consulter les équipements</button>` : b2`<p>Aucun équipement associé à cette pièce.</p>` : A}
-  </div>`;
+  }}>Consulter les équipements</button>` : b2`<p>Aucun équipement associé à cette pièce.</p>`;
+  return sections;
 }
 
 // src/candidate/home-plan-compact-schedule.js
@@ -1342,6 +1346,18 @@ function scheduledLight({ lit, status, schedule = {}, getState, timeZone, now = 
 }
 
 // src/candidate/home-plan-compact-room.js
+var sectionLabels = Object.freeze({
+  lights: "Éclairages",
+  covers: "Volets et écrans",
+  openings: "Ouvertures",
+  favorites: "Accès rapides",
+  media: "Multimédia",
+  climate: "Chauffage"
+});
+function sectionOrder(preferences = []) {
+  const keys = Array.isArray(preferences) ? preferences : [];
+  return [.../* @__PURE__ */ new Set([...keys, ...Object.keys(sectionLabels)])].filter((key) => typeof key === "string" && Object.hasOwn(sectionLabels, key));
+}
 var glyphs = {
   layers: w`<path d="M2 7.5 12 2l10 5.5L12 13zM2 12l10 5.5L22 12M2 16.5 12 22l10-5.5"/>`,
   thermo: w`<path d="M9 13.2V5a3 3 0 0 1 6 0v8.2a5 5 0 1 1-6 0ZM12 9v8"/><circle cx="12" cy="17" r="1" fill="currentColor"/>`,
@@ -1595,7 +1611,7 @@ function coverControls(card, room, shutters, screens) {
   const group = grouped ? primary(card, room, "covers") : null;
   const offline = shutters.filter((id) => !usable(card._state(id))).length;
   const targets = (bit) => card.editMode || card._busy.has(group) ? [] : shutters.filter((id) => available(card, id) && card._state(id).attributes?.supported_features & bit);
-  const commands = [
+  const commands2 = [
     ["open_cover", 1, "Tout ouvrir", "up"],
     ["stop_cover", 8, "Tout arrêter", "stop"],
     ["close_cover", 2, "Tout fermer", "down"]
@@ -1605,7 +1621,7 @@ function coverControls(card, room, shutters, screens) {
       ${grouped && offline ? b2`<span class="shutter-alert inline">${icon("warn")}${offline} indisponible${offline > 1 ? "s" : ""}</span>` : A}
     </div>
     ${grouped ? b2`<div class="shutter-group" data-group="cover" role="group" aria-label="Commandes groupées des volets">
-      ${commands.map(([action, bit, label, symbol]) => b2`<button class=${"pill " + symbol}
+      ${commands2.map(([action, bit, label, symbol]) => b2`<button class=${"pill " + symbol}
         ?disabled=${!targets(bit).length} @click=${() => card._groupAction(targets(bit), group, action)}>
         ${icon(symbol)}${label}</button>`)}
       ${[25, 50, 75].map((position) => b2`<button data-cover-preset=${position}
@@ -1628,6 +1644,21 @@ function equipment(card, room, lights) {
     </div>` : A}
     ${card._equipmentGroups(room)}
   </details>`;
+}
+function commands(card, room, lights, shutters, screens, openings) {
+  const extras = compactDevices(card, room, openings);
+  const sections = {
+    lights: lightControls(card, room, lights),
+    covers: coverControls(card, room, shutters, screens),
+    ...extras
+  };
+  if (!room.section_order?.length) {
+    const keys = Object.keys(extras);
+    return b2`${sections.lights}${sections.covers}
+      ${keys.length ? b2`<div class="room-extras">${c4(keys, (key) => key, (key) => extras[key])}</div>` : A}`;
+  }
+  const visible = sectionOrder(room.section_order).filter((key) => sections[key] && sections[key] !== A);
+  return c4(visible, (key) => room.id + "/" + key, (key) => extras[key] ? b2`<div class="room-extras">${sections[key]}</div>` : sections[key]);
 }
 function compactRoom(card, room, { illustration, photo }) {
   const markers = new Map(card._markers().filter((m3) => m3.room === room.id && !m3.notification_only).map((m3) => [m3.entity, m3]));
@@ -1658,8 +1689,9 @@ function compactRoom(card, room, { illustration, photo }) {
     ${roomStatus(card, room)}
     <div class="layout">
       ${view(card, room, photo, illustration)}
-      <aside>${lightControls(card, room, lights)}${coverControls(card, room, shutters, screens)}
-        ${compactDevices(card, room, openings)}</aside>
+      <aside ?data-ordered=${!!room.section_order?.length}>
+        ${commands(card, room, lights, shutters, screens, openings)}
+      </aside>
     </div>
     ${equipment(card, room, lights)}
     ${card._feedback ? b2`<div class="compact-feedback" role="status" aria-live="polite">${card._feedback}</div>` : A}
@@ -3263,7 +3295,7 @@ var HomePlanPCSetupEditor = class extends i4 {
 if (!customElements.get("home-plan-pc-setup-editor")) customElements.define("home-plan-pc-setup-editor", HomePlanPCSetupEditor);
 
 // src/candidate/home-plan-card.js
-var VERSION = "0.18.0-rc.2";
+var VERSION = "0.18.0-rc.3";
 var ENTITY2 = /^[a-z_]+\.[a-z0-9_]+$/;
 var BAD2 = /* @__PURE__ */ new Set(["unknown", "unavailable"]);
 var OPEN_CLASSES = /* @__PURE__ */ new Set(["door", "window", "opening", "garage_door"]);
@@ -3332,6 +3364,12 @@ function validateConfig(config) {
       if (item.entity && !validEntity(item.entity)) throw Error("Équipement de repère invalide.");
       if (key === "markers" && item.hide_when_unavailable !== void 0 && typeof item.hide_when_unavailable !== "boolean") throw Error("Visibilité de repère invalide.");
       if (key === "rooms" && item.compact_controls !== void 0 && typeof item.compact_controls !== "boolean") throw Error("Mode compact invalide.");
+      if (key === "rooms" && item.section_order !== void 0) {
+        if (!Array.isArray(item.section_order) || item.section_order.some((k2) => typeof k2 !== "string" || !Object.hasOwn(sectionLabels, k2))) {
+          throw Error("section_order doit être une liste de blocs parmi " + Object.keys(sectionLabels).join(", ") + ".");
+        }
+        item.section_order = [...new Set(item.section_order)];
+      }
       if (key === "rooms" && item.presence_entity && !item.presence_entity.startsWith("binary_sensor.")) throw Error("Le capteur de présence doit être binaire.");
       if (key === "markers" && item.schedule != null) {
         if (!item.entity?.startsWith("light.") || !item.status_entity?.startsWith("sensor.")) throw Error("Le repère programmé nécessite une lumière et son capteur de suivi.");
@@ -4631,7 +4669,14 @@ var HomePlanCard = class extends i4 {
 };
 var HomePlanCardEditor = class extends i4 {
   static properties = { hass: {}, _config: { state: true }, _room: { state: true }, _marker: { state: true }, _formReady: { state: true }, _formError: { state: true }, _baseModel: { state: true }, _apertureId: { state: true }, _coverEdit: { state: true }, _noticeDraft: { state: true }, _editorTab: { state: true } };
-  static styles = i`:host{display:block} .fields{display:grid;gap:14px}.fields>[hidden]{display:none!important}.fields>home-plan-card{width:100%;min-width:0}.fields details{border-top:1px solid var(--divider-color);padding:8px 0}.fields summary{padding:8px 0;cursor:pointer}select,input{box-sizing:border-box;font:inherit;width:100%;min-height:44px;color:var(--primary-text-color);background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:8px;padding:8px}label{display:grid;gap:8px}h3{font-size:16px;margin:8px 0}p{font-size:13px;color:var(--secondary-text-color)}.row{display:flex;gap:8px}.row>*{flex:1}button{font:inherit;min-height:44px;border:0;border-radius:8px;padding:8px 12px;background:var(--secondary-background-color);color:var(--primary-text-color);cursor:pointer}a{color:var(--primary-color)}`;
+  static styles = i`:host{display:block} .fields{display:grid;gap:14px}.fields>[hidden]{display:none!important}.fields>home-plan-card{width:100%;min-width:0}.fields details{border-top:1px solid var(--divider-color);padding:8px 0}.fields summary{padding:8px 0;cursor:pointer}select,input{box-sizing:border-box;font:inherit;width:100%;min-height:44px;color:var(--primary-text-color);background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:8px;padding:8px}label{display:grid;gap:8px}h3{font-size:16px;margin:8px 0}p{font-size:13px;color:var(--secondary-text-color)}.row{display:flex;gap:8px}.row>*{flex:1}button{font:inherit;min-height:44px;border:0;border-radius:8px;padding:8px 12px;background:var(--secondary-background-color);color:var(--primary-text-color);cursor:pointer}a{color:var(--primary-color)}
+    .section-order ol{margin:0 0 8px;padding:0;list-style:none}
+    .section-order li{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:center;gap:6px;padding:4px 0}
+    .section-order li span{overflow-wrap:anywhere}
+    .section-order li button{display:grid;place-items:center;padding:0}
+    .section-order button:disabled{opacity:.38;cursor:default}
+    .section-order button:focus-visible{outline:2px solid var(--primary-color);outline-offset:2px}
+  `;
   constructor() {
     super();
     this._instance = ++cardInstance;
@@ -4702,6 +4747,41 @@ var HomePlanCardEditor = class extends i4 {
   }
   _roomChange(patch) {
     this._change({ rooms: this._config.rooms.map((r4) => r4.id === this._room ? { ...r4, ...patch } : r4) });
+  }
+  _sectionEditor(room) {
+    const order = sectionOrder(room.section_order);
+    const move = async (key, step) => {
+      const i7 = order.indexOf(key), next = i7 + step;
+      if (i7 < 0 || next < 0 || next >= order.length) return;
+      [order[i7], order[next]] = [order[next], order[i7]];
+      this._roomChange({ section_order: order });
+      await this.updateComplete;
+      const row = this.renderRoot.querySelector('[data-section-key="' + key + '"]');
+      const button = row?.querySelector('[data-step="' + step + '"]:enabled') || row?.querySelector("button:enabled");
+      button?.focus();
+    };
+    const reset = () => this._change({ rooms: this._config.rooms.map((r4) => {
+      if (r4.id !== this._room) return r4;
+      const next = { ...r4 };
+      delete next.section_order;
+      return next;
+    }) });
+    return b2`<details class="section-order">
+      <summary>Ordre des blocs de commande</summary>
+      <p>Les blocs sans équipement restent masqués. En première position, le chauffage s’ouvre automatiquement.</p>
+      <ol aria-label="Ordre des blocs" aria-live="polite">
+        ${c4(order, (key) => key, (key, i7) => b2`<li data-section-key=${key}>
+          <span>${i7 + 1}. ${sectionLabels[key]}</span>
+          ${[-1, 1].map((step) => b2`<button type="button" data-step=${step}
+            aria-label=${(step < 0 ? "Monter · " : "Descendre · ") + sectionLabels[key]}
+            ?disabled=${i7 + step < 0 || i7 + step >= order.length} @click=${() => move(key, step)}>
+            ${icon2(step < 0 ? "chevron-up" : "chevron-down")}
+          </button>`)}
+        </li>`)}
+      </ol>
+      <button type="button" data-order-reset ?disabled=${!room.section_order?.length}
+        @click=${reset}>Rétablir l’ordre par défaut</button>
+    </details>`;
   }
   _noticeChange(id, patch) {
     if ("entity" in patch && !validEntity(patch.entity)) return;
@@ -4813,6 +4893,7 @@ var HomePlanCardEditor = class extends i4 {
       this._apertureId = "";
     }}><option value="">Choisir une pièce</option>${this._config.rooms.map((r5) => b2`<option value=${r5.id}>${r5.name || r5.id}</option>`)}</select></label>
       ${r4 ? b2`<label><input type="checkbox" .checked=${!!r4.compact_controls} @change=${(e6) => this._roomChange({ compact_controls: e6.target.checked })}> Commandes compactes de la pièce</label>` : A}
+      ${r4?.compact_controls ? this._sectionEditor(r4) : A}
       ${r4 ? b2`<label>Vue par défaut de cette pièce<select data-room-default-view .value=${r4.default_view || (r4.scene_url || r4.scene ? "3d" : "illustration")} @change=${(e6) => this._roomChange({ default_view: e6.target.value })}><option value="illustration">Illustration</option><option value="2d">Plan 2D</option><option value="3d" ?disabled=${!(r4.scene_url || r4.scene)}>Vue 3D</option></select></label>` : A}
       ${r4 && (r4.scene_url || r4.scene) ? b2`<div class="row" role="group" aria-label="Écrans de configuration"><button data-editor-tab="plan" aria-pressed=${this._editorTab === "plan"} @click=${() => this._editorTab = "plan"}>Plan et repères</button><button data-editor-tab="scene" aria-pressed=${this._editorTab === "scene"} @click=${() => this._editorTab = "scene"}>Pièce 2D / 3D</button></div>` : A}
       ${this._editorTab === "scene" && r4 && (r4.scene_url || r4.scene) ? b2`<home-plan-room-editor .room=${r4} .hass=${this.hass} @room-scene-changed=${(e6) => {

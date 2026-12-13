@@ -15,12 +15,13 @@ function contact(card, id) {
   </button>`;
 }
 
-function heating(card, ids) {
+function heating(card, ids, first) {
   const labels = ids.map(id=>{
     const info = climateInfo(card._state(id));
     return info.target===null ? info.label : 'Consigne '+card._degree(info.target)+' · '+info.label;
   });
-  return html`<details class="extra-heating" ?open=${card._mode==='temperature'}>
+  // Set a default, not a forced property. Lit leaves a user's toggle alone on state updates.
+  return html`<details class="extra-heating" data-room-group="climate" ?open=${first || card._mode==='temperature'}>
     <summary data-room-climate>
       <ha-icon icon="mdi:thermostat" aria-hidden="true"></ha-icon>
       <span><b>Chauffage</b><small>${labels.join(' / ')}</small></span>
@@ -55,24 +56,23 @@ export function compactDevices(card, room, openings) {
   const fallback = !openings.length && !climates.length && !shortcuts.length &&
     !card._lights(room).length && !card._covers(room).length;
   const other = fallback ? readings(card,remaining) : devices;
-  if (!openings.length && !climates.length && !players.length && !other.length && !fallback) return nothing;
-  return html`<div class="room-extras">
-    ${openings.length ? html`<section class="extra-openings" aria-label="Ouvertures" data-room-group="openings">
+  const sections = {};
+  if (openings.length) sections.openings = html`<section class="extra-openings" aria-label="Ouvertures" data-room-group="openings">
       ${repeat(openings,id=>id,id=>contact(card,id))}
-    </section>` : nothing}
-    ${other.length ? html`<section class="extra-devices" aria-label=${fallback?'Données de la pièce':'Accès rapides'}>
+    </section>`;
+  if (other.length) sections.favorites = html`<section class="extra-devices" data-room-group="favorites" aria-label=${fallback?'Données de la pièce':'Accès rapides'}>
       ${repeat(other,id=>id,id=>card._equipment(id))}
-    </section>` : nothing}
-    ${players.length ? html`<section class="extra-media" aria-label="Multimédia">
+    </section>`;
+  if (players.length) sections.media = html`<section class="extra-media" data-room-group="media" aria-label="Multimédia">
       ${repeat(players,id=>id,id=>card._mediaControl(id))}
-    </section>` : nothing}
-    ${climates.length ? heating(card,climates) : nothing}
-    ${fallback && !other.length ? ids.length ? html`<button class="pill" @click=${()=>{
+    </section>`;
+  if (climates.length) sections.climate = heating(card,climates,room.section_order?.[0]==='climate');
+  if (fallback && !other.length) sections.favorites = ids.length ? html`<button class="pill" @click=${()=>{
       const list = card.renderRoot.querySelector('.equipment');
       if (!list) return;
       list.open = true;
       list.querySelector('summary')?.focus();
       list.scrollIntoView({block:'nearest'});
-    }}>Consulter les équipements</button>` : html`<p>Aucun équipement associé à cette pièce.</p>` : nothing}
-  </div>`;
+    }}>Consulter les équipements</button>` : html`<p>Aucun équipement associé à cette pièce.</p>`;
+  return sections;
 }

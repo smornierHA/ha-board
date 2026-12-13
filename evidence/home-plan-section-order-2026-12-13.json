@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-13",
+  "version": "0.18.0-rc.3",
+  "bundle_sha256": "a7a38a9390ab553631c0f54660d5a0f45bb67c46182c67d6b67764089a58da5a",
+  "local": {
+    "home_plan_suites_passed": 20,
+    "scheduled_light_tests_passed": 13,
+    "section_order_widths_px": [
+      320,
+      375,
+      390,
+      540,
+      768,
+      860,
+      861,
+      1024,
+      1366
+    ],
+    "simulated": [
+      "3D and multilevel navigation",
+      "partial and duplicate preferences",
+      "invalid key rejection",
+      "keyboard focus on state changes",
+      "single and grouped shutter controls",
+      "per-level editor, reset and config isolation"
+    ]
+  },
+  "installed": {
+    "bundle_readback_matches": true,
+    "dashboard_readback_matches": true,
+    "only_section_order_changes": true,
+    "room_configurations_updated": 3,
+    "other_resource_entries_unchanged": 42,
+    "observed": [
+      "direct view and floor preview entry",
+      "expanded thermostat before the grouped shutters",
+      "two sliders and three presets before the lights"
+    ],
+    "heating_and_motor_commands_tested_live": false
+  },
+  "hacs_release": false
+}

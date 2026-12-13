@@ -1,10 +1,10 @@
 {
-  "version": "0.18.0-rc.2",
+  "version": "0.18.0-rc.3",
   "standalone_candidate": true,
   "files": {
     "src/candidate/home-plan-card.js": {
-      "bytes": 127626,
-      "sha256": "ae929b185e4376a1785b64012fe6a0b4b6c5d61b3d1c86bb24642c6ed54f04a0"
+      "bytes": 130261,
+      "sha256": "b3b6f15d0f3100c14a23f7a6d259fa9f859658aa95c28049a370feb92f25b4da"
     },
     "src/candidate/home-plan-card.css": {
       "bytes": 46189,
@@ -12,15 +12,15 @@
     },
     "scripts/build_home_plan.mjs": {
       "bytes": 666,
-      "sha256": "389f5259fbd83e3fcc17ee214aac5369f776d9666ff1d57c1d044b0124b1129c"
+      "sha256": "45618bae7ce1830afab969877b7e7545c0e04b5464fd7eeca717f31e4020bd3f"
     },
     "tests/home-plan-browser.mjs": {
       "bytes": 55720,
       "sha256": "3dbef6b87932cb3809b253aaa8f6c79dc0dae5d824105f68478aa327d60c8cf5"
     },
     "candidates/home-plan/home-plan-card.js": {
-      "bytes": 403344,
-      "sha256": "929e5c2992484de09560d78cfa7f9a4c2b63319882cf27bd87e8c86bddce292b"
+      "bytes": 408573,
+      "sha256": "a7a38a9390ab553631c0f54660d5a0f45bb67c46182c67d6b67764089a58da5a"
     },
     "src/candidate/home-plan-notices.js": {
       "bytes": 9960,
@@ -47,8 +47,8 @@
       "sha256": "307db15cd68fa81f5ff8e94a4ae196dc456b894ae3e19e1f90acecab412ef9c4"
     },
     ".github/workflows/poc-contracts.yml": {
-      "bytes": 5193,
-      "sha256": "28c1d46014e7c7216a82dbcf67496721db1de54d751d0801adc0824fdcf6c466"
+      "bytes": 5283,
+      "sha256": "0076f5cabbe621f1e0af93df8c9e6e1ec9afda71ec04decba2e48abd3dd2f159"
     },
     "src/candidate/home-plan-climate.js": {
       "bytes": 3048,
@@ -119,12 +119,12 @@
       "sha256": "b0871c862eca233793a9661c4a48aedfa7864cfaf8fd6f539b359306906b0423"
     },
     "src/candidate/home-plan-compact-room.css": {
-      "bytes": 24399,
-      "sha256": "24df78946c488995fc400162e3b179359099838aa8b3586528f82b2eb223316f"
+      "bytes": 24751,
+      "sha256": "f3dff8544ab99465fd8d603ccc011ea75031e6baf9067c7ceb3b53b65b33cb92"
     },
     "src/candidate/home-plan-compact-room.js": {
-      "bytes": 21772,
-      "sha256": "b64873616149e0c2a04c851a299d92383c3da186d09341a5c2dc4cbbcb03b386"
+      "bytes": 23210,
+      "sha256": "8a4fd16a2e7d9ac21dd8419d8346c07c688a7298b642ef9769a4415c4493db43"
     },
     "src/candidate/home-plan-compact-schedule.js": {
       "bytes": 3994,
@@ -159,16 +159,16 @@
       "sha256": "461fc5578637e634594baad83d4a52d518df1a52f687a94474924593fc800434"
     },
     "examples/compact-multiple-rooms.yaml": {
-      "bytes": 1829,
-      "sha256": "1e7bc1f14a19b29394c47201fb1bdbf32bc0778df83c865f479e706ee86cbe83"
+      "bytes": 1930,
+      "sha256": "5466513e0b5073052a7d2fb762379396fc27b8d81ed3138f50a75e6d693634e2"
     },
     "src/candidate/home-plan-compact-extras.css": {
-      "bytes": 4236,
-      "sha256": "0d24c60fc3f9c9d5d1e61c5d96003e1a803576bab4c9ceaa7a17de463373b5dd"
+      "bytes": 5043,
+      "sha256": "36bbcc8da6715d996ce05234b98c4532065c256fe4a452a4f9827973abed724b"
     },
     "src/candidate/home-plan-compact-extras.js": {
-      "bytes": 4234,
-      "sha256": "c949b87b237619e43aa750d3bda1163e32c2db0523ed4b59110dae2416cb6618"
+      "bytes": 4383,
+      "sha256": "7c494137b4e6b3747407ee5032bb5b112862746a22157dce4256395c4362d78f"
     },
     "src/candidate/home-plan-compact-motors.css": {
       "bytes": 1636,
@@ -197,18 +197,22 @@
     "tests/home-plan-compact-status.mjs": {
       "bytes": 6456,
       "sha256": "c2efee31ad6b0398aadddaae56cab6eb3fb4dce7d8c049d4e7315780fa3f349b"
+    },
+    "tests/home-plan-compact-order.mjs": {
+      "bytes": 8971,
+      "sha256": "7d518335625bbe088d22d355c4a5da7a4d9ce354743dfde1f6680a5687c46c25"
     }
   },
   "domestic_assets_in_module": false,
   "runtime": "lit-element 4.2.0 and locked transitive runtime; BSD-3-Clause embedded",
-  "tests": "19 local home-plan suites passed including grouped shutter controls, compact scenes, state changes and equipment shortcuts. 13 scheduled light tests passed. CI status is tracked on the PR.",
+  "tests": "20 local home-plan suites and 13 scheduled light tests passed. Section order tested at nine widths. CI results are tracked on the PR.",
   "ci_run": false,
   "merged": false,
   "hacs_release": false,
   "notices": "docs/HOME-PLAN-NOTICES.md; BSD-3-Clause embedded in the standalone bundle",
   "date": "2026-12-13",
-  "base_commit": "218e9947d284f9b7ad4ffbae08827416ab2aa2eb",
-  "bundle_sha256": "929e5c2992484de09560d78cfa7f9a4c2b63319882cf27bd87e8c86bddce292b",
+  "base_commit": "1cd86fe3070157297683995aaedf907299c6c315",
+  "bundle_sha256": "a7a38a9390ab553631c0f54660d5a0f45bb67c46182c67d6b67764089a58da5a",
   "installed_candidate": true,
   "pc_accounts": "Existing native personal sections and user visibility retained; no account creation in this revision."
 }

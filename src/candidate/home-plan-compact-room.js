@@ -4,6 +4,17 @@ import {roomStatus} from './home-plan-compact-status.js';
 import {compactDevices} from './home-plan-compact-extras.js';
 import {scheduledLight} from './home-plan-compact-schedule.js';
 
+export const sectionLabels = Object.freeze({
+  lights:'Éclairages', covers:'Volets et écrans', openings:'Ouvertures',
+  favorites:'Accès rapides', media:'Multimédia', climate:'Chauffage',
+});
+
+export function sectionOrder(preferences = []) {
+  const keys = Array.isArray(preferences) ? preferences : [];
+  return [...new Set([...keys, ...Object.keys(sectionLabels)])]
+    .filter(key=>typeof key==='string' && Object.hasOwn(sectionLabels,key));
+}
+
 const glyphs = {
   layers: svg`<path d="M2 7.5 12 2l10 5.5L12 13zM2 12l10 5.5L22 12M2 16.5 12 22l10-5.5"/>`,
   thermo: svg`<path d="M9 13.2V5a3 3 0 0 1 6 0v8.2a5 5 0 1 1-6 0ZM12 9v8"/><circle cx="12" cy="17" r="1" fill="currentColor"/>`,
@@ -315,6 +326,27 @@ function equipment(card,room,lights) {
   </details>`;
 }
 
+function commands(card,room,lights,shutters,screens,openings) {
+  const extras=compactDevices(card,room,openings);
+  const sections={
+    lights:lightControls(card,room,lights),
+    covers:coverControls(card,room,shutters,screens),
+    ...extras,
+  };
+  if (!room.section_order?.length) {
+    // Keep the original grouping and spacing for rooms without an override.
+    const keys=Object.keys(extras);
+    return html`${sections.lights}${sections.covers}
+      ${keys.length ? html`<div class="room-extras">${repeat(keys,key=>key,key=>extras[key])}</div>` : nothing}`;
+  }
+  // DOM order is also keyboard order. Key by room and section so adding a device
+  // does not reset a neighboring slider, a pending thermostat change or a disclosure.
+  const visible=sectionOrder(room.section_order).filter(key=>sections[key] && sections[key]!==nothing);
+  return repeat(visible,key=>room.id+'/'+key,key=>extras[key]
+    ? html`<div class="room-extras">${sections[key]}</div>`
+    : sections[key]);
+}
+
 export function compactRoom(card,room,{illustration,photo}) {
   const markers = new Map(card._markers().filter(m=>m.room===room.id && !m.notification_only)
     .map(m=>[m.entity,m]));
@@ -347,8 +379,9 @@ export function compactRoom(card,room,{illustration,photo}) {
     ${roomStatus(card,room)}
     <div class="layout">
       ${view(card,room,photo,illustration)}
-      <aside>${lightControls(card,room,lights)}${coverControls(card,room,shutters,screens)}
-        ${compactDevices(card,room,openings)}</aside>
+      <aside ?data-ordered=${!!room.section_order?.length}>
+        ${commands(card,room,lights,shutters,screens,openings)}
+      </aside>
     </div>
     ${equipment(card,room,lights)}
     ${card._feedback?html`<div class="compact-feedback" role="status" aria-live="polite">${card._feedback}</div>`:nothing}

@@ -1,3 +1,7 @@
+## Plan · ordre des commandes du 13 décembre 2026
+
+Le [guide du plan](docs/HOME-PLAN.md) et l’[exemple multi-pièces](examples/compact-multiple-rooms.yaml) décrivent `section_order`. Le [test de navigation et de l’éditeur](tests/home-plan-compact-order.mjs) emploie des données fictives. Le [relevé de contrôle](evidence/home-plan-section-order-2026-12-13.json) précise le périmètre des vérifications.
+
 ## Plan · commandes par pièce du 13 décembre 2026
 
 L’[exemple Lovelace à deux pièces](examples/compact-multiple-rooms.yaml) et le [guide du plan](docs/HOME-PLAN.md) décrivent la configuration. Les suites de navigateur emploient des données synthétiques. Le [relevé de contrôle](evidence/home-plan-multiroom-2026-12-13.json) distingue les vérifications sur l’installation des commandes simulées.

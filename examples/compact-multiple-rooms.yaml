@@ -29,6 +29,8 @@ views:
           - id: studio
             compact_controls: true
             default_view: 2d
+            section_order: [climate, covers]
+            climate_entities: [climate.demo_thermostat]
             presence_entity: binary_sensor.demo_presence
             entities:
               - cover.demo_unique

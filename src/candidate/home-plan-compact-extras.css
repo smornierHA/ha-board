@@ -46,6 +46,17 @@
 .hp-compact .extra-heating .hpf-thermostat-dial button{width:44px;height:44px}
 .hp-compact .extra-heating :is(.hpf-heat-modes,.hpf-heat-presets) button{white-space:normal;overflow-wrap:anywhere}
 .hp-compact .extra-heating [data-floor-climate]{margin:4px 12px 12px}
+/* When expanded, the dial already shows the setpoint and equipment status. */
+.hp-compact aside[data-ordered] .extra-heating[open]>summary{min-height:48px}
+.hp-compact aside[data-ordered] .extra-heating[open]>summary small{display:none}
+.hp-compact aside[data-ordered] .hpf-thermostat{padding:6px 12px 10px}
+.hp-compact aside[data-ordered] .hpf-thermostat-dial button{
+  background:#ffffff0b;border:1px solid var(--line);color:var(--blue);
+}
+.hp-compact aside[data-ordered] .hpf-heat-profiles{margin-top:8px;padding-top:4px}
+.hp-compact aside[data-ordered] .hpf-heat-profiles summary{min-height:44px;font-size:12px}
+.hp-compact aside[data-ordered] .hpf-heat-presets{grid-template-columns:repeat(auto-fit,minmax(min(88px,100%),1fr))}
+.hp-compact aside[data-ordered] .hpf-heat-presets button{font-size:12px}
 @container compact (max-width:540px){
   .hp-compact .room-extras{gap:8px}
   .hp-compact .room-extras .extra-contact{padding:9px;gap:7px}

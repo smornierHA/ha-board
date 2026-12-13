@@ -59,6 +59,7 @@ jobs:
           node tests/home-plan-object-interaction.mjs
           CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-room-groups.mjs
           CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-compact-room.mjs
+          CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-compact-order.mjs
           CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-compact-status.mjs
           CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-compact-motors.mjs
           CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-compact-extras.mjs

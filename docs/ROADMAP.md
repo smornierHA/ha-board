@@ -1,3 +1,7 @@
+## Plan · personnalisation du 13 décembre 2026
+
+Vérifier la parité entre les accès à une même pièce après duplication d’une carte. Lors des recettes, ouvrir les pièces depuis leur fiche ou le bouton « Explorer la pièce ». Vérifier les zones de clic proches des repères sur des appareils simulés. Préserver la navigation au clavier et les préférences de dépliage pendant les changements d’état.
+
 ## Plan · commandes par pièce du 13 décembre 2026
 
 Pour chaque nouvelle pièce, vérifier les associations de zone, les groupes et les exceptions de visibilité avant de reprendre le modèle. Après une mise à jour, contrôler les pièces sans ouvrant, à volet unique et à plusieurs volets, la reconnexion des groupes, les scènes et les alertes par pièce. Comparer les raccourcis personnels et la vue du plan sur un écran étroit.

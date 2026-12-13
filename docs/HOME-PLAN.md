@@ -1,3 +1,22 @@
+## Ordre des blocs par pièce · 0.18.0-rc.3
+
+Dans l’éditeur, choisir le niveau et la pièce, activer les commandes compactes et ouvrir **Ordre des blocs de commande**. Les flèches déplacent chaque bloc. Le bouton **Rétablir l’ordre par défaut** retire la préférence de la pièce sélectionnée.
+
+```yaml
+rooms:
+  - id: studio
+    compact_controls: true
+    section_order: [climate, covers]
+    climate_entities: [climate.demo_thermostat]
+    entities: [cover.demo_unique, light.demo_liseuse]
+```
+
+Le [tableau de bord de démonstration](../examples/compact-multiple-rooms.yaml) contient le modèle complet. Chaque carte conserve sa configuration. Reprendre la même liste dans les entrées de `rooms` ou `levels[].rooms` des différents accès, y compris les cartes `room_only`.
+
+Une liste partielle suffit. Les sections restantes suivent l’ordre habituel `lights` (éclairages), `covers` (volets et écrans), `openings` (contacts), `favorites` (accès rapides), `media` (multimédia), `climate` (chauffage). Les répétitions ne produisent qu’un bloc. Les clés inconnues déclenchent un message de configuration. Les blocs sans contenu restent masqués. Le chauffage se déplie à l’entrée quand `climate` est explicitement en tête. L’utilisateur peut le replier. Les changements d’état respectent son choix. Les commandes collectives et les limites des moteurs restent inchangées.
+
+Pour annuler la personnalisation, retirer `section_order` des accès concernés. Pour revenir au module précédent, rétablir ensuite son URL versionnée et recharger le navigateur. Les équipements et automatisations restent en place.
+
 ## Commandes de plusieurs pièces · 0.18.0-rc.2
 
 L’[exemple à deux pièces](../examples/compact-multiple-rooms.yaml) utilise uniquement des entités fictives. Activer `compact_controls: true` dans chaque pièce voulue, y compris les entrées de `levels[].rooms` et celles des cartes dédiées. Le même rendu fonctionne avec les vues photo, galerie, 2D et 3D. Garder les associations de scène et les conditions de visibilité existantes. Pour une page directe, préciser `room_only: true` et `start_room` avec le même identifiant que dans le modèle.

@@ -354,3 +354,8 @@
  .hp-compact .summary .s-stat[data-room-summary=lights]:not(:has(.schedule))>span{grid-column:1/3}
  .hp-compact .summary .s-stat[data-room-summary=lights]:not(:has(.schedule)) .narrow-fault{display:block!important}
 }
+
+/* Explicitly ranked sections share one rhythm, including a light block below the motors. */
+.hp-compact aside[data-ordered]{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:18px}
+.hp-compact aside[data-ordered]>:is(.room-extras,.shades){margin-top:0}
+.hp-compact aside[data-ordered]>.room-extras+.room-extras{margin-top:-8px}
