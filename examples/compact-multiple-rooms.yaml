@@ -1,0 +1,60 @@
+# Exemple fictif. Charger le module autonome home-plan-card dans Lovelace.
+views:
+  - title: Pièces témoins
+    path: demopieces
+    type: panel
+    cards:
+      - type: custom:home-plan-card
+        floor: Niveau principal
+        name: Démonstration
+        model:
+          bounds: [0, 0, 220, 100]
+          artwork: '<path d="M5 5H215V95H5ZM110 5V95"/>'
+          rooms:
+            - id: studio
+              name: Studio
+              x: 5
+              y: 5
+              w: 105
+              h: 90
+              path: M5 5H110V95H5Z
+            - id: atelier
+              name: Atelier
+              x: 110
+              y: 5
+              w: 105
+              h: 90
+              path: M110 5H215V95H110Z
+        rooms:
+          - id: studio
+            compact_controls: true
+            default_view: 2d
+            presence_entity: binary_sensor.demo_presence
+            entities:
+              - cover.demo_unique
+              - light.demo_liseuse
+              - binary_sensor.demo_fenetre
+              - sensor.demo_pile
+          - id: atelier
+            compact_controls: true
+            default_view: 2d
+            cover_group: cover.demo_groupe
+            entities:
+              - cover.demo_est
+              - cover.demo_ouest
+              - light.demo_plafonnier
+              - light.demo_lampadaire
+              - binary_sensor.demo_porte
+              - vacuum.demo_robot
+              - media_player.demo_audio
+            favorite_entities:
+              - vacuum.demo_robot
+              - media_player.demo_audio
+        notification_rules:
+          - id: maintenance-filtre
+            entity: binary_sensor.demo_filtre
+            room: atelier
+            label: Filtre du robot
+            level: maintenance
+            message: Entretien nécessaire
+            states: ['on']

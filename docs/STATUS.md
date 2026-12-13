@@ -1,3 +1,7 @@
+## Plan · commandes par pièce du 13 décembre 2026
+
+Le candidat autonome **0.18.0-rc.2** est installé. Les deux niveaux du plan et les accès dédiés ont été relus. Onze vues ont été contrôlées dans le navigateur, notamment les commandes individuelles et collectives, les scènes, les états indisponibles, les alertes et la présence. Les essais de mouvement et d’alimentation utilisent des appareils fictifs. [Contrôles du candidat](../evidence/home-plan-multiroom-2026-12-13.json).
+
 ## Commandes compactes et programmation · 13 décembre 2026
 
 Le candidat autonome **0.18.0-rc.1** a été installé et relu. Les deux accès, le signalement d’une lumière indisponible, la prolongation et le retour à l’heure habituelle ont été vérifiés dans la vue en service. Les 15 suites locales du plan et les 13 tests Python passent. Les mouvements des moteurs sont simulés. L’extinction physique à la prochaine échéance reste à observer. [Preuves de contrôle](../evidence/home-plan-compact-2026-12-13.json).

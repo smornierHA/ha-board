@@ -289,8 +289,6 @@
 .hp-compact .equipment .settings b{font-size:16px;color:var(--text)}
 .hp-compact .equipment .hpf-more{padding:10px;justify-content:start;flex-wrap:wrap;font-size:13px}
 .hp-compact .equipment .hpf-media-control button{padding:8px;border:1px solid var(--line);border-radius:12px}
-.hp-compact .group[data-group=cover] button{width:41px;padding:0}
-.hp-compact .group[data-group=cover] .stop svg{fill:currentColor}
 .hp-compact input[type=range]{touch-action:pan-y}
 @container compact (min-width:861px){
  .hp-compact .visual{min-height:340px}
@@ -319,4 +317,40 @@
  .hp-compact .device-title b{line-height:1.25}
  .hp-compact .motor .line{flex-wrap:nowrap}
  .hp-compact .view-switch button svg{display:none}
+}
+
+/* Context stays visible before the photo or 3D scene, even on a narrow phone. */
+.hp-compact .frame header:has(+.room-status){margin-bottom:13px}
+.hp-compact .room-status{margin:0 0 18px}
+.hp-compact .room-signals{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hp-compact .room-chip{border-radius:24px;padding:7px 13px;min-height:38px;line-height:1.25;font-size:13px;font-weight:600;background:#ffffff0b;border:1px solid #ffffff1a;color:var(--muted)}
+.hp-compact .room-status ha-icon{--mdc-icon-size:18px;width:18px;height:18px;flex-shrink:0;display:grid;place-content:center}
+.hp-compact .room-chip:is(.occupied,.ready){background:#233e39;border-color:#487464;color:var(--mint)}
+.hp-compact .room-chip:is(.maintenance,.battery){background:#483829;border-color:#926d43;color:var(--gold)}
+.hp-compact .room-chip:is(.missing,.priority){background:#482a33;border-color:#9c535c;color:#ffb8b5}
+.hp-compact .room-chip[aria-expanded=true]{outline:1px solid currentColor}
+.hp-compact .signal-panel{border:1px solid var(--line);border-radius:18px;margin-top:12px;padding:12px 16px 6px;background:var(--tile)}
+.hp-compact .signal-panel .line{padding-bottom:10px}
+.hp-compact .signal-item{width:100%;display:flex;justify-content:space-between;text-align:left;border-top:1px solid var(--line);min-height:44px;padding:10px 0;font-size:14px;overflow-wrap:anywhere}
+.hp-compact .signal-item small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.hp-compact .missing-count{color:var(--rose);display:block;font-size:12px}
+.hp-compact .summary:has(>.s-stat:only-child){justify-content:start}
+.hp-compact .s-stat,.hp-compact .title-group,.hp-compact .summary{min-width:0}
+.hp-compact .summary .s-stat{overflow-wrap:anywhere}
+.hp-compact .summary .s-stat[data-room-summary=covers]>svg{color:var(--blue)}
+.hp-compact .lights>.tile:only-child{grid-column:1/-1}
+.hp-compact .lights[data-density=dense]{gap:9px;margin-top:12px}
+.hp-compact .lights[data-density=dense] .tile.compact{min-height:71px;border-radius:17px;padding:11px 12px;gap:7px}
+.hp-compact .lights[data-density=dense] .device b{font-size:14px}
+.hp-compact .lights[data-density=dense] .light-info{gap:9px}
+.hp-compact .lights[data-density=dense] .well{width:33px;height:33px}
+.hp-compact .lights[data-density=dense] .well :is(svg,ha-state-icon){width:20px;height:20px;--mdc-icon-size:20px}
+.hp-compact .lights[data-density=dense] .device .state{font-size:12px}
+.hp-compact .lights[data-density=dense] .compact.warn{border-color:#b35f65;background:#422b35}
+@container compact (max-width:540px){
+ .hp-compact .lights[data-density=dense] .tile.compact{min-height:97px}
+ .hp-compact .room-chip{padding:7px 10px;font-size:12px}
+ .hp-compact .summary .s-stat:not([data-room-summary=lights]):first-child b{grid-column:1/3;grid-row:2}
+ .hp-compact .summary .s-stat[data-room-summary=lights]:not(:has(.schedule))>span{grid-column:1/3}
+ .hp-compact .summary .s-stat[data-room-summary=lights]:not(:has(.schedule)) .narrow-fault{display:block!important}
 }

@@ -1,0 +1,63 @@
+/* Supplemental controls for opt-in compact rooms. */
+.hp-compact .room-extras{
+  --hp-paper:#25232c;--hp-ink:var(--text);--hp-secondary:var(--muted);
+  --hp-soft:var(--tile);--hp-line:var(--line);--hp-blue:var(--blue);
+  display:grid;grid-template-columns:minmax(0,1fr);gap:10px;font-size:14px;
+}
+.hp-compact .room-extras:not(:first-child){margin-top:16px}
+.hp-compact .room-extras :is(b,strong,span,small){overflow-wrap:anywhere;min-width:0}
+.hp-compact .room-extras small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.hp-compact .room-extras ha-state-icon{width:21px;height:21px;--mdc-icon-size:21px;color:var(--muted);flex:none}
+.hp-compact .extra-openings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:8px}
+.hp-compact .room-extras :is(.extra-contact,.extra-devices,.hpf-media-control,.extra-heating){
+  background:var(--tile);border:1px solid #ffffff10;border-radius:17px;
+}
+.hp-compact .room-extras .extra-contact{
+  padding:10px 12px;text-align:left;justify-content:start;gap:9px;font-size:13px;min-height:58px;
+}
+.hp-compact .extra-contact.closed :is(ha-state-icon,small){color:var(--mint)}
+.hp-compact .extra-contact.open :is(ha-state-icon,small){color:var(--gold)}
+.hp-compact .extra-contact.missing :is(ha-state-icon,small){color:var(--rose)}
+.hp-compact .extra-devices{padding:0 12px}
+.hp-compact .extra-devices .hpf-more{font-size:14px;min-height:50px;gap:10px}
+.hp-compact .extra-devices .hpf-more:last-child{border-bottom:0}
+.hp-compact .extra-devices .hpf-more ha-state-icon{color:var(--blue)}
+.hp-compact .extra-devices .hpf-more span:last-child{font-size:13px}
+.hp-compact .extra-media{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.hp-compact .extra-media .hpf-media-control{padding:9px 10px 9px 13px;gap:10px;margin:0}
+.hp-compact .extra-media .hpf-media-control>ha-state-icon{color:#d8bfff}
+.hp-compact .extra-media .hpf-media-control>span{font-size:14px;gap:0}
+.hp-compact .extra-media .hpf-media-control>button{
+  border:1px solid var(--line);font-size:12px;border-radius:14px;background:#ffffff09;
+}
+.hp-compact .extra-media [data-media-power]{padding:0 12px}
+.hp-compact .room-extras :is(.extra-contact,.extra-devices button,.extra-media button:not(:disabled)):hover{background:#ffffff13}
+.hp-compact .extra-heating>summary{
+  display:flex;align-items:center;gap:10px;cursor:pointer;min-height:60px;padding:10px 14px;list-style:none;
+}
+.hp-compact .extra-heating>summary::-webkit-details-marker{display:none}
+.hp-compact .extra-heating>summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:16px}
+.hp-compact .extra-heating>summary ha-icon:first-child{color:var(--gold)}
+.hp-compact .extra-heating>summary ha-icon:last-child{margin-left:auto}
+.hp-compact .extra-heating[open]>summary ha-icon:last-child{transform:rotate(180deg)}
+.hp-compact .extra-heating .hpf-thermostat{margin:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
+.hp-compact .extra-heating .hpf-thermostat-dial output{text-align:center;font-size:31px}
+.hp-compact .extra-heating .hpf-thermostat-dial{grid-template-columns:44px minmax(0,1fr) 44px}
+.hp-compact .extra-heating .hpf-thermostat-dial button{width:44px;height:44px}
+.hp-compact .extra-heating :is(.hpf-heat-modes,.hpf-heat-presets) button{white-space:normal;overflow-wrap:anywhere}
+.hp-compact .extra-heating [data-floor-climate]{margin:4px 12px 12px}
+@container compact (max-width:540px){
+  .hp-compact .room-extras{gap:8px}
+  .hp-compact .room-extras .extra-contact{padding:9px;gap:7px}
+  .hp-compact .extra-media .hpf-media-control{gap:7px;padding:8px 9px}
+  .hp-compact .extra-media [data-media-power]{padding:0 9px}
+  .hp-compact .extra-media [data-media-power] ha-icon{display:none}
+}
+@container compact (max-width:425px){
+  .hp-compact .extra-contact:last-child:nth-child(odd){grid-column:1/-1}
+  .hp-compact .extra-contact:last-child:nth-child(odd)>span{display:flex;flex:1;align-items:center;justify-content:space-between;gap:6px}
+}
+@container compact (max-width:370px){
+  .hp-compact .extra-media .hpf-media-control>ha-state-icon{display:none}
+  .hp-compact .extra-media .hpf-media-control>span,.hp-compact .extra-devices .hpf-more{font-size:13px}
+}

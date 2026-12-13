@@ -1,3 +1,7 @@
+## Plan · commandes par pièce du 13 décembre 2026
+
+L’[exemple Lovelace à deux pièces](examples/compact-multiple-rooms.yaml) et le [guide du plan](docs/HOME-PLAN.md) décrivent la configuration. Les suites de navigateur emploient des données synthétiques. Le [relevé de contrôle](evidence/home-plan-multiroom-2026-12-13.json) distingue les vérifications sur l’installation des commandes simulées.
+
 ## Plan compact · 13 décembre 2026
 
 Les [exemples fictifs](examples/compact-room.yaml), le [script de report](examples/scheduled-light-extension.yaml) et les tests de la carte décrivent le contrat Lovelace. Le [relevé de contrôle](evidence/home-plan-compact-2026-12-13.json) sépare les simulations des vérifications sur l’installation. Le tableau de bord privé et ses visuels restent hors du dépôt.

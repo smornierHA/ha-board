@@ -1,3 +1,7 @@
+## Plan · commandes par pièce du 13 décembre 2026
+
+La version autonome **0.18.0-rc.2** harmonise l’affichage des pièces du plan et des vues dédiées, y compris les scènes interactives. Les règles de visibilité des cartes personnelles sont conservées. Les équipements réels et les données de présence restent dans Home Assistant.
+
 ## Plan · commandes compactes du 13 décembre 2026
 
 Le module autonome **0.18.0-rc.1** est installé. Une pièce peut reprendre les mêmes commandes depuis le plan ou une sous-vue Lovelace. Home Assistant conserve les horaires et applique un report unique de trente minutes. Les exemples du dépôt sont fictifs. La distribution HACS ne change pas.

@@ -53,7 +53,7 @@ try{
  assert.deepEqual(await page.evaluate(()=>details.slice(-2)),['light.room','cover.room']);
  await page.evaluate(()=>{hass.states={...hass.states,'light.a':{...hass.states['light.a'],state:'off'},'binary_sensor.b':{...hass.states['binary_sensor.b'],state:'unavailable'}};card.hass={...hass};});
  await page.waitForFunction(()=>card.shadowRoot.querySelector('[data-room-summary=lights]').textContent.includes('0/2'));
- assert.match(await c.locator('[data-room-summary=openings]').textContent(),/0\/2 ouvertes · 1 \?/);
+ assert.match(await c.locator('[data-room-summary=openings]').textContent(),/0\/2 ouvertes · 1 indispo\./);
  await page.evaluate(()=>{const next=structuredClone(card._rootConfig);next.rooms[0].excluded_entities=['light.b'];card.setConfig(next);});await page.waitForFunction(()=>card._selected==='room');
  await c.locator('[data-group=light]').getByRole('button',{name:'Tout allumer',exact:true}).click();
  assert.deepEqual(await page.evaluate(()=>calls.at(-1)),['light','turn_on',{}, {entity_id:'light.a'}]);

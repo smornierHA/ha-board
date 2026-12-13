@@ -1,6 +1,17 @@
+## Commandes de plusieurs pièces · 0.18.0-rc.2
+
+L’[exemple à deux pièces](../examples/compact-multiple-rooms.yaml) utilise uniquement des entités fictives. Activer `compact_controls: true` dans chaque pièce voulue, y compris les entrées de `levels[].rooms` et celles des cartes dédiées. Le même rendu fonctionne avec les vues photo, galerie, 2D et 3D. Garder les associations de scène et les conditions de visibilité existantes. Pour une page directe, préciser `room_only: true` et `start_room` avec le même identifiant que dans le modèle.
+
+- Le paramètre facultatif `presence_entity` cible le capteur binaire de la pièce. Les états « aucune présence » et « présence indisponible » sont distincts. Les badges ouvrent les signalements de la pièce, puis les fiches des appareils concernés.
+- Une lumière indisponible garde sa fiche et perd son interrupteur. À partir de cinq lumières, la grille réduit les marges. Les groupes ne commandent que les membres disponibles.
+- Un seul volet garde ses boutons individuels et son curseur. Dès deux volets, la barre du groupe propose ouverture, arrêt, fermeture et les positions 25, 50 et 75 %. Un écran de projection est exclu de ces commandes. Le groupe natif sert uniquement si ses membres correspondent aux cibles. En cas de disponibilité partielle, la carte adresse les membres compatibles.
+- Lier les contacts des fenêtres aux ouvertures du modèle et, le cas échéant, au groupe de fenêtres. Cette liste prime sur les portes des appareils ménagers. Les entités dans `favorite_entities` donnent accès au robot, aux médias et aux équipements utiles. Le chauffage se déplie à la demande.
+
+Pour revenir à la version précédente, restaurer uniquement les champs et sous-vues modifiés, puis l’URL antérieure de la ressource. Recharger le navigateur. Les automatisations et les groupes natifs restent en place.
+
 ## Commandes compactes et prolongation du soir · 0.18.0-rc.1
 
-La [vue Lovelace fictive](../examples/compact-room.yaml) illustre la configuration complète. Avec `compact_controls: true`, la pièce affiche un seul titre, sa température, le bilan des lumières, la prochaine échéance et les commandes disponibles. Une lumière momentanément indisponible est signalée en rouge. Le repère saisonnier doté de `hide_when_unavailable` peut disparaître du décompte. Les autres pièces conservent leur affichage. Les scènes 3D conservent leur interface.
+La [vue Lovelace fictive](../examples/compact-room.yaml) illustre la configuration complète. Avec `compact_controls: true`, la pièce affiche un seul titre, sa température, le bilan des lumières, la prochaine échéance et les commandes disponibles. Une lumière momentanément indisponible est signalée en rouge. Le repère saisonnier doté de `hide_when_unavailable` peut disparaître du décompte. Les autres pièces conservent leur affichage. Les scènes 3D prennent en charge ces commandes à partir du candidat suivant.
 
 Pour accéder directement à la pièce, utiliser `start_room` et `room_only: true`. Pour entrer par le plan, ajouter les mêmes options à la pièce et à ses repères dans la carte existante. Un seul volet n’a pas de bandeau collectif. L’écran est indépendant. Sur un moteur inversé, `max_position: 90` limite le déploiement depuis la carte à 90 %, soit 10 % en position native. Ce réglage ne limite pas les autres interfaces du moteur.
 

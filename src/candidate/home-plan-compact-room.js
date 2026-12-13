@@ -1,5 +1,7 @@
 import {html, nothing, svg} from 'lit-html';
 import {repeat} from 'lit-html/directives/repeat.js';
+import {roomStatus} from './home-plan-compact-status.js';
+import {compactDevices} from './home-plan-compact-extras.js';
 import {scheduledLight} from './home-plan-compact-schedule.js';
 
 const glyphs = {
@@ -47,21 +49,26 @@ function lightState(card,id,marker) {
 }
 
 function summary(card,room,lights,shutters,openings) {
+  if(!lights.length && !shutters.length && !openings.length) return nothing;
   const lit = lights.filter(l=>l.lit).length, unavailable = lights.filter(l=>!l.known).length;
   const event = lights.find(l=>l.event?.failed)?.event || lights.find(l=>l.event && l.lit)?.event ||
     lights.find(l=>l.event)?.event;
   const details = kind => {
     const id = primary(card,room,kind) || (kind==='openings' && openings.length===1 && openings[0]);
     if(id) return card._more(id);
-    const target = card.renderRoot.querySelector(kind==='openings'?'.equipment':`[data-room-group="${kind}"]`);
-    if(kind==='openings' && target) target.open = true;
+    const target = card.renderRoot.querySelector(`[data-room-group="${kind}"]`);
     target?.scrollIntoView({block:'nearest'});
   };
-  const contact = openings.length===1 && card._state(openings[0]);
+  const contact = openings.length===1 ? card._state(openings[0]) : null;
   const opened = openings.filter(id=>card._state(id)?.state==='on').length;
-  const door = contact?.attributes.device_class === 'door';
-  const openCount = shutters.filter(id=>card._coverValue(id)>0 || (card._coverValue(id)===null &&
-    card._state(id)?.state==='open')).length;
+  const door = contact?.attributes?.device_class === 'door';
+  const unavailableCount = ids => ids.filter(id=>!usable(card._state(id))).length;
+  const tally = (ids,amount,noun) => {
+    const missing = unavailableCount(ids);
+    return html`${amount}/${ids.length} ${noun}${missing?html`<span class="missing-count"> · ${missing} indispo.</span>`:nothing}`;
+  };
+  const openCount = shutters.filter(id=>usable(card._state(id)) && (card._coverValue(id)>0 ||
+    (card._coverValue(id)===null && ['opening','open','closing'].includes(card._state(id)?.state)))).length;
   return html`<div class="summary" role="group" aria-label="Synthèse de la pièce">
     ${!lights.length?nothing:html`<button data-room-summary="lights" class="s-stat" @click=${()=>details('lights')}>
       ${icon('bulb')}
@@ -70,19 +77,21 @@ function summary(card,room,lights,shutters,openings) {
     </button>`}
     ${!shutters.length?nothing:html`<button data-room-summary="covers" class="s-stat" @click=${()=>details('covers')}>
       ${icon('shadeIcon')}<span>${shutters.length===1?'Volet':'Volets'}</span>
-      <b>${shutters.length===1 ? card._coverLabel(shutters[0]) : `${openCount}/${shutters.length} ouverts`}</b>
+      <b>${shutters.length===1 ? usable(card._state(shutters[0]))?card._coverLabel(shutters[0]):'Indisponible' : tally(shutters,openCount,'ouverts')}</b>
     </button>`}
     ${!openings.length?nothing:html`<button data-room-summary="openings" class="s-stat" @click=${()=>details('openings')}>
       ${icon('door')}<span>${door?'Porte':openings.length===1?'Fenêtre':'Ouvertures'}</span>
-      <b>${openings.length===1 ? !usable(contact)?'Indisponible':opened?'Ouverte':'Fermée' : `${opened}/${openings.length} ouvertes`}</b>
+      <b>${openings.length===1 ? !usable(contact)?'Indisponible':opened?'Ouverte':'Fermée' : tally(openings,opened,'ouvertes')}</b>
     </button>`}
   </div>`;
 }
 
 function view(card,room,photo,illustration) {
   const kind = card._roomView;
+  const furnished = !!(room.scene_url || room.scene);
+  const is3d = furnished && kind==='3d';
   const img = kind==='photos'?photo:illustration;
-  const plan = kind==='2d' || !img;
+  const plan = !is3d && (kind==='2d' || !img);
   const gallery = kind==='photos' && room.photos?.length>1;
   const slide = offset => {
     const i = card._photos[room.id] || 0, n = room.photos.length;
@@ -91,16 +100,20 @@ function view(card,room,photo,illustration) {
   const content = mode => plan ? html`<div class="plan">${card._roomPlan(room,mode)}</div>` :
     html`<div class="photo"><img alt=${'Photo de '+room.name} src=${img}></div>`;
   const show = e => e.currentTarget.closest('.visual').querySelector('dialog').showModal();
-  return html`<div class="visual">
+  const selector = html`<div class="view-switch" role="group" aria-label="Vue de la pièce">
+    ${furnished?html`<button aria-pressed=${is3d} data-room-view="3d" @click=${()=>card._roomView='3d'}>
+      <ha-icon icon="mdi:cube-outline" aria-hidden="true"></ha-icon>3D</button>`:nothing}
+    ${illustration?html`<button aria-pressed=${!plan && !is3d && kind!=='photos'} data-room-view="illustration"
+      @click=${()=>card._roomView='illustration'}>${icon('photoIcon')}Photo</button>`:nothing}
+    <button aria-pressed=${plan} data-room-view="2d" @click=${()=>card._roomView='2d'}>${icon('planIcon')}Plan 2D</button>
+    ${photo && (photo!==illustration||room.photos?.length>1)?html`<button
+      aria-pressed=${kind==='photos'} data-room-view="photos" @click=${()=>card._roomView='photos'}>Galerie</button>`:nothing}
+  </div>`;
+  // Only flat images and floor plans are duplicated in a dialog. Keep one live renderer.
+  const flat = () => html`<div class="visual">
     ${content()}
     <div class="view-buttons">
-      <div class="view-switch" role="group" aria-label="Vue de la pièce">
-        ${illustration?html`<button aria-pressed=${!plan && kind!=='photos'} data-room-view="illustration"
-          @click=${()=>card._roomView='illustration'}>${icon('photoIcon')}Photo</button>`:nothing}
-        <button aria-pressed=${plan} data-room-view="2d" @click=${()=>card._roomView='2d'}>${icon('planIcon')}Plan 2D</button>
-        ${photo && (photo!==illustration||room.photos?.length>1)?html`<button
-          aria-pressed=${kind==='photos'} data-room-view="photos" @click=${()=>card._roomView='photos'}>Galerie</button>`:nothing}
-      </div>
+      ${furnished?nothing:selector}
       <button class="expand" aria-label="Agrandir le visuel" @click=${show}>${icon('full')}</button>
     </div>
     ${gallery?html`<div class="gallery">
@@ -113,6 +126,21 @@ function view(card,room,photo,illustration) {
       ${content('expanded')}
       <button class="expand" aria-label="Refermer le visuel" @click=${e=>e.currentTarget.closest('dialog').close()}>${icon('close')}</button>
     </dialog>
+  </div>`;
+  if (!furnished) return flat();
+  // The scene owns its zoom, rotation and hit testing. Keep tabs clear of those controls.
+  return html`<div class="scene-column">
+    ${selector}
+    ${(is3d || plan) && card._roomScene ? html`<home-plan-room-scene
+      .scene=${card._roomScene} .signals=${card._sceneSignals(room)}
+      .environment=${card._sceneEnvironment(room)} .mode=${is3d?'3d':'2d'}
+      .activeKey=${card._activeHotspot}
+      @room-equipment-selected=${e=>{card._activeHotspot=e.detail.key;}}>
+    </home-plan-room-scene>` : is3d ? html`<div class="scene-loading" role="status">
+      ${card._sceneError || 'Préparation de la pièce…'}
+      ${card._sceneError?html`<button class="pill" @click=${()=>card._roomView='2d'}>Afficher le plan 2D</button>`:nothing}
+    </div>` : flat()}
+    ${card._roomScene?html`${card._sceneControl(room,id=>motor(card,id,false))}${card._sceneEquipment(room)}`:nothing}
   </div>`;
 }
 
@@ -185,7 +213,7 @@ function lightControls(card,room,lights) {
           @click=${()=>card._groupAction(ids,group,action)}>${icon(symbol)}${label}</button>`)}
       </div>`:nothing}
     </div>
-    <div class="lights">${repeat(lights,l=>l.id,l=>lightTile(card,l))}</div>
+    <div class="lights" data-density=${lights.length>=5?"dense":"normal"}>${repeat(lights,l=>l.id,l=>lightTile(card,l))}</div>
   </section>`;
 }
 
@@ -200,7 +228,7 @@ function motor(card,id,single) {
   const state = card._state(id), features = state?.attributes?.supported_features || 0;
   const policy = card._policy(id), screen = policy.kind==='screen', limit = policy.max_position || 100;
   const position = card._coverValue(id);
-  const known = usable(state), active = known && !card._busy.has(id);
+  const known = usable(state), active = known && !card.editMode && !card._busy.has(id);
   const value = known && position!==null ? Math.min(position,limit) : 0;
   const label = screen ? card._name(id) : single ? 'Volet' : card._name(id);
   const moving = ['opening','closing'].includes(state?.state);
@@ -210,18 +238,18 @@ function motor(card,id,single) {
   const actions = [[up,screen?'Rentrer':'Ouvrir','up'],['stop_cover','Arrêter','stop'],[down,screen?'Déployer':'Fermer','down']];
   const atLimit = action => !moving && position!==null &&
     (action==='close_cover' && position===0 || action==='open_cover' && position>=limit);
-  return html`<div class=${'motor'+(screen?' projector':'')} data-entity=${id}>
+  return html`<div class=${'motor'+(screen?' projector':'')+(known?'':' offline')} data-entity=${id}>
     <div class="line"><button class="device" title=${'Détails de '+card._name(id)} @click=${()=>card._more(id)}>
       <span class="well">${icon(screen?'projector':'shadeIcon')}</span>
       <span class="device-title"><b>${label}</b>
-        <span class="state">${known?card._coverLabel(id):'Indisponible'}${limit<100?' · max. '+limit+' %':''}</span>
+        <span class="state">${known?card._coverLabel(id):html`${icon('warn')}Indisponible`}${limit<100?' · max. '+limit+' %':''}</span>
       </span>
     </button>
     <div class="stepper">${actions.map(([action,text,glyph])=>html`<button
       class=${glyph+(moving?' running':'')} data-cover-action=${action}
       aria-label=${text+' · '+label} title=${text}
       ?disabled=${!active || !(features&feature(action)) || atLimit(action)}
-      @click=${()=>card._send(id,'cover.'+action)}>${icon(glyph)}</button>`)}
+      @click=${()=>available(card,id) && card._send(id,'cover.'+action)}>${icon(glyph)}</button>`)}
     </div></div>
     <div class="slider"><input type="range" min="0" max=${limit} step="1" .value=${String(value)}
       aria-label=${(screen?'Déploiement de ':'Ouverture de ')+label} style=${'--pc:'+value/limit*100+'%'}
@@ -232,7 +260,7 @@ function motor(card,id,single) {
         // Keep the measured position on display until Home Assistant reports movement.
         e.target.value = String(value);
         positionFeedback(e.target,value,limit);
-        card._send(id,'cover.set_cover_position',{position:target});
+        if(available(card,id)) card._send(id,'cover.set_cover_position',{position:target});
       }}>
       <output .value=${known && position!==null?position+' %':'—'}></output>
     </div>
@@ -243,16 +271,32 @@ function coverControls(card,room,shutters,screens) {
   if(!shutters.length && !screens.length) return nothing;
   const title = [shutters.length>1?'Volets':shutters.length?'Volet':'',
     screens.length>1?'écrans':screens.length?'écran':''].filter(Boolean).join(' et ');
-  const ids = shutters.filter(id=>available(card,id));
-  const group = primary(card,room,'covers');
+  const grouped = shutters.length>1;
+  const group = grouped ? primary(card,room,'covers') : null;
+  const offline = shutters.filter(id=>!usable(card._state(id))).length;
+  // Keep the shortcuts in place when a motor drops offline. Recheck each target
+  // on click and let _groupAction use the native group only for an exact match.
+  const targets = bit => card.editMode || card._busy.has(group) ? [] :
+    shutters.filter(id=>available(card,id) && (card._state(id).attributes?.supported_features & bit));
+  const commands = [
+    ['open_cover',1,'Tout ouvrir','up'],
+    ['stop_cover',8,'Tout arrêter','stop'],
+    ['close_cover',2,'Tout fermer','down'],
+  ];
   return html`<section class="shades" data-room-group="covers" aria-label=${title}>
     <div class="line"><h3>${title.charAt(0).toUpperCase()+title.slice(1)}</h3>
-      ${ids.length>1 ? html`<div class="group" data-group="cover">
-        ${[['open_cover','Tout ouvrir','up'],['stop_cover','Tout arrêter','stop'],['close_cover','Tout fermer','down']].map(([action,label,symbol])=>html`<button
-          class=${'pill '+symbol} ?disabled=${card._busy.has(group)} aria-label=${label} title=${label}
-          @click=${()=>card._groupAction(ids,group,action)}>${icon(symbol)}</button>`)}
-      </div>`:nothing}
+      ${grouped && offline ? html`<span class="shutter-alert inline">${icon('warn')}${offline} indisponible${offline>1?'s':''}</span>`:nothing}
     </div>
+    ${grouped ? html`<div class="shutter-group" data-group="cover" role="group" aria-label="Commandes groupées des volets">
+      ${commands.map(([action,bit,label,symbol])=>html`<button class=${'pill '+symbol}
+        ?disabled=${!targets(bit).length} @click=${()=>card._groupAction(targets(bit),group,action)}>
+        ${icon(symbol)}${label}</button>`)}
+      ${[25,50,75].map(position=>html`<button data-cover-preset=${position}
+        aria-label=${'Ouvrir à '+position+' %'} title=${'Ouvrir à '+position+' %'}
+        aria-pressed=${shutters.every(id=>usable(card._state(id)) && card._coverValue(id)===position)}
+        ?disabled=${!targets(4).length}
+        @click=${()=>card._groupAction(targets(4),group,'set_cover_position',{position})}>${position} %</button>`)}
+    </div>`:nothing}
     <div class="motions">${repeat([...shutters,...screens],id=>id,id=>motor(card,id,shutters.length===1))}</div>
   </section>`;
 }
@@ -267,7 +311,6 @@ function equipment(card,room,lights) {
         <span>${card._name(id)}</span><b>${card._state(id)?.state?.slice(0,5)||'—'}</b>
       </button>`)}
     </div>`:nothing}
-    ${room.favorite_entities?.filter(id=>card._entities(room).includes(id)).map(id=>card._equipment(id))}
     ${card._equipmentGroups(room)}
   </details>`;
 }
@@ -281,9 +324,11 @@ export function compactRoom(card,room,{illustration,photo}) {
     .sort((a,b)=>Number(!!b.event)-Number(!!a.event));
   const shutters = card._windowCovers([room]);
   const screens = card._covers(room).filter(id=>card._policy(id).kind==='screen');
-  const openings = [...new Set([...card._openings(room),...(room.entities||[]).filter(id=>
+  // A mapped window group takes precedence over appliance doors in the same room.
+  const mapped = card._openings(room);
+  const openings = mapped.length ? mapped : (room.entities||[]).filter(id=>
     id.startsWith('binary_sensor.') && ['door','window','opening','garage_door'].includes(card._state(id)?.attributes?.device_class) &&
-    !room.excluded_entities?.includes(id))])];
+    !room.excluded_entities?.includes(id));
   const temperature = card._temperature(room);
   return html`<ha-card><section class="hpf-home hp-compact" aria-label=${'Explorer '+room.name}
     @keydown=${e=>{if(e.key==='Escape')card._close();}}>
@@ -299,9 +344,11 @@ export function compactRoom(card,room,{illustration,photo}) {
       </div>
       ${summary(card,room,lights,shutters,openings)}
     </header>
+    ${roomStatus(card,room)}
     <div class="layout">
       ${view(card,room,photo,illustration)}
-      <aside>${lightControls(card,room,lights)}${coverControls(card,room,shutters,screens)}</aside>
+      <aside>${lightControls(card,room,lights)}${coverControls(card,room,shutters,screens)}
+        ${compactDevices(card,room,openings)}</aside>
     </div>
     ${equipment(card,room,lights)}
     ${card._feedback?html`<div class="compact-feedback" role="status" aria-live="polite">${card._feedback}</div>`:nothing}

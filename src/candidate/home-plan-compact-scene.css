@@ -1,0 +1,88 @@
+/* Keep the scene camera clear of the view selector and device controls. */
+.hp-compact .scene-column {
+  container:scene / inline-size;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:12px;
+  align-content:start;
+  min-width:0;
+  --hp-soft:var(--tile);
+  --hp-line:var(--line);
+  --hp-secondary:var(--muted);
+  --hp-ink:var(--text);
+  --hp-paper:#393641;
+  --hp-amber:var(--gold);
+  --hp-warm:#493e30;
+  --hp-blue:var(--blue);
+  --hp-blue-soft:#384158;
+}
+.hp-compact .scene-column .view-switch {gap:3px;box-shadow:none;background:#ffffff0b}
+.hp-compact .scene-column .view-switch button {
+  flex:1;
+  min-height:40px;
+  padding:0 6px;
+  white-space:nowrap;
+  font-size:clamp(12px,1.3cqw,14px);
+}
+.hp-compact .scene-column .view-switch ha-icon {--mdc-icon-size:18px}
+.hp-compact .scene-column :is(.visual,.scene-loading) {
+  width:100%;
+  height:auto;
+  min-height:280px;
+  max-height:600px;
+  aspect-ratio:1.15;
+}
+.hp-compact .scene-column .view-buttons {justify-content:flex-end}
+.hp-compact .scene-column .view-buttons .expand {position:static}
+.hp-compact .scene-column .scene-loading {
+  display:grid;
+  place-content:center;
+  gap:14px;
+  padding:18px;
+  text-align:center;
+  border-radius:20px;
+  color:var(--muted);
+  background:var(--tile);
+}
+.hp-compact .scene-column .hpf-scene-equipment {
+  margin:0;
+  grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));
+  gap:7px;
+}
+.hp-compact .scene-column .hpf-scene-equipment:empty {display:none}
+.hp-compact .scene-column .hpf-scene-equipment button {
+  display:grid;
+  padding:7px 10px;
+  text-align:left;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:var(--tile);
+  font-size:12px;
+}
+.hp-compact .scene-column .hpf-scene-equipment button[aria-pressed=true] {
+  background:var(--hp-blue-soft);
+  color:var(--blue);
+  border-color:var(--blue);
+}
+.hp-compact .scene-column .hpf-scene-control {margin:0;border-color:#b5c7ff70}
+.hp-compact .scene-column .hpf-scene-control-title strong {overflow-wrap:anywhere}
+.hp-compact .scene-column .hpf-scene-control-title button {flex:none;background:var(--hp-paper)}
+.hp-compact .scene-column .hpf-scene-control :is(.hpf-more,.hpf-media-control button) {
+  font-size:12px;
+  padding:6px;
+}
+.hp-compact .scene-column .hpf-scene-control .hpf-media-control button {
+  background:var(--hp-paper);
+  border-radius:10px;
+  flex-wrap:wrap;
+}
+.hp-compact .scene-column .hpf-scene-control .motor {padding:0}
+.hp-compact .scene-column .hpf-scene-control .hpf-media-control strong {overflow-wrap:anywhere}
+.hp-compact .scene-column .hpf-scene-control .hpf-device {text-align:left;background:var(--hp-paper)}
+.hp-compact .scene-column .hpf-scene-control .hpf-device.is-lit {background:var(--hp-warm)}
+.hp-compact .scene-column .hpf-scene-control .hpf-device:disabled {background:#3c2b33;color:var(--rose);opacity:1}
+.hp-compact .scene-column .hpf-scene-control .hpf-brightness input {color:var(--gold);--rail:#ffffff40}
+@container scene (max-width:420px) {
+  .hp-compact .scene-column .view-switch button :is(svg,ha-icon) {display:none}
+  .hp-compact .scene-column .view-switch button {font-size:12px;padding:0 3px}
+}

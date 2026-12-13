@@ -1,0 +1,25 @@
+/* Keep the collective presets above the same motors at every card width. */
+.hp-compact .shades:first-child{margin-top:0}
+.hp-compact .shutter-group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 8px;margin-top:12px}
+.hp-compact .shutter-group .pill{padding:0 6px;border-radius:15px;gap:4px}
+.hp-compact .shutter-group .stop svg{fill:currentColor;width:15px;height:15px}
+.hp-compact .shutter-group [data-cover-preset]{min-height:36px;border-radius:14px;color:var(--blue);background:#8aaaff12;font-size:13px;font-weight:600}
+.hp-compact .shutter-group [aria-pressed=true]{color:#25232c;background:var(--blue)}
+.hp-compact .shutter-group button[aria-pressed=false]:enabled:hover{background:#8aaaff26}
+.hp-compact .shutter-group+.motions{margin-top:11px}
+.hp-compact .shutter-group+.motions .motor{padding:11px 0 6px}
+.hp-compact .shutter-group+.motions .slider{margin-top:2px}
+.hp-compact .motor .line{flex-wrap:nowrap}
+.hp-compact .motor .stepper{flex-shrink:0}
+.hp-compact .motor .device{flex:1;justify-content:flex-start}
+.hp-compact .motor.offline .state,.hp-compact .shutter-alert{color:var(--rose);font-weight:600}
+.hp-compact .motor.offline .slider{display:none}
+.hp-compact .motor.offline .state svg,.hp-compact .shutter-alert svg{width:15px;height:15px}
+.hp-compact .shutter-alert{font-size:13px;gap:5px}
+@container compact (max-width:440px){
+  .hp-compact .shutter-group{gap:5px}
+  .hp-compact .shutter-group .pill{font-size:12px;padding:0 2px}
+  .hp-compact .shutter-group .pill svg{display:none}
+  .hp-compact .shutter-group [data-cover-preset]{min-height:39px}
+  .hp-compact .motor .well{display:none}
+}

@@ -1,3 +1,7 @@
+## Plan · commandes par pièce du 13 décembre 2026
+
+Pour chaque nouvelle pièce, vérifier les associations de zone, les groupes et les exceptions de visibilité avant de reprendre le modèle. Après une mise à jour, contrôler les pièces sans ouvrant, à volet unique et à plusieurs volets, la reconnexion des groupes, les scènes et les alertes par pièce. Comparer les raccourcis personnels et la vue du plan sur un écran étroit.
+
 ## Programmation et contrôle des commandes · 13 décembre 2026
 
 Après une mise à jour, rejouer les suites du plan et les tests Python avec les dépendances verrouillées. Vérifier une échéance réelle dans les traces et l’historique de la prise, puis le passage au prochain allumage. Contrôler l’affichage après reconnexion et lors du retrait saisonnier de la prise. La distribution HACS suit son propre calendrier.
