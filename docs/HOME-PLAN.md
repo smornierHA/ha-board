@@ -1,3 +1,19 @@
+## Commandes compactes et prolongation du soir · 0.18.0-rc.1
+
+La [vue Lovelace fictive](../examples/compact-room.yaml) illustre la configuration complète. Avec `compact_controls: true`, la pièce affiche un seul titre, sa température, le bilan des lumières, la prochaine échéance et les commandes disponibles. Une lumière momentanément indisponible est signalée en rouge. Le repère saisonnier doté de `hide_when_unavailable` peut disparaître du décompte. Les autres pièces conservent leur affichage. Les scènes 3D conservent leur interface.
+
+Pour accéder directement à la pièce, utiliser `start_room` et `room_only: true`. Pour entrer par le plan, ajouter les mêmes options à la pièce et à ses repères dans la carte existante. Un seul volet n’a pas de bandeau collectif. L’écran est indépendant. Sur un moteur inversé, `max_position: 90` limite le déploiement depuis la carte à 90 %, soit 10 % en position native. Ce réglage ne limite pas les autres interfaces du moteur.
+
+### Installer la programmation
+
+1. Créer les trois horaires décrits ci-dessous. Ajouter `input_datetime.demo_report` avec date et heure, sans valeur initiale forcée au démarrage. Régler une fois sa valeur sur `2000-01-01 00:00:00` pour signifier « aucune exception ».
+2. Adapter le [script](../examples/scheduled-light-extension.yaml) et les deux modèles ci-dessous. Conserver une seule automatisation. Contrôler les identifiants du script, de l’automatisation et du capteur après enregistrement.
+3. Renseigner les cinq champs de `schedule` sur le repère. La carte appelle `script.turn_on` avec `variables.operation` égal à `extend` ou `cancel`. Seul le script écrit l’exception. Les trois horaires habituels restent inchangés.
+4. Vérifier la durée et les deux heures affichées, prolonger puis annuler avant l’échéance habituelle. La deuxième demande de prolongation ne cumule aucun délai. Une annulation durant les trente minutes supplémentaires demande une extinction immédiate.
+5. Le report vaut uniquement pour la soirée dont l’heure normale plus trente minutes correspond à la date et à l’heure enregistrées. Une valeur périmée est ignorée. L’automatisation décale aussi le contrôle de confirmation à trois minutes après l’heure effective. La date reste valable lors d’un redémarrage ou si le report franchit minuit.
+
+Pour restaurer la version antérieure, annuler le report avant l’heure normale, remettre les anciennes vues et l’URL versionnée précédente, puis restaurer ensemble le capteur et l’automatisation. Vérifier les références avant de retirer le script et l’aide de date. Aucune réinstallation de Home Assistant n’est requise.
+
 ## Suivi d’une prise à horaires fixes
 
 Le [modèle d’automatisation](../examples/scheduled-light.yaml) et les [champs du capteur](../examples/scheduled-light-status.yaml) illustrent `status_entity`. Les horaires, les commandes et les alertes restent gérés par Home Assistant. La carte ne déclenche aucune action horaire.

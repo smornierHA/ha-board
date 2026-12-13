@@ -1,3 +1,7 @@
+## Plan · commandes compactes du 13 décembre 2026
+
+Le module autonome **0.18.0-rc.1** est installé. Une pièce peut reprendre les mêmes commandes depuis le plan ou une sous-vue Lovelace. Home Assistant conserve les horaires et applique un report unique de trente minutes. Les exemples du dépôt sont fictifs. La distribution HACS ne change pas.
+
 ## Plan — suivi des lumières du 12 décembre 2026
 
 Le candidat autonome **0.17.0-rc.3** est installé. Une lumière peut afficher le texte d’un capteur et se retirer du plan lorsque son état ou celui du capteur est indisponible. Le calcul du prochain événement et la commande horaire restent dans Home Assistant. Les associations et la géométrie réelles restent privées. Voir `docs/HOME-PLAN.md` et `docs/STATUS.md`.

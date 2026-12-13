@@ -1,6 +1,6 @@
-## Éclairage programmé · 13 décembre 2026
+## Commandes compactes et programmation · 13 décembre 2026
 
-Les exemples `scheduled-light.yaml` et `scheduled-light-status.yaml` contrôlent le retour de la prise, réessaient une commande refusée et distinguent un échec d’un changement manuel. Six tests hors ligne passent. Les valeurs privées équivalentes ont été relues après application et la configuration Home Assistant a été validée. La prochaine commande physique programmée reste à observer. Le module graphique et la distribution HACS restent inchangés.
+Le candidat autonome **0.18.0-rc.1** a été installé et relu. Les deux accès, le signalement d’une lumière indisponible, la prolongation et le retour à l’heure habituelle ont été vérifiés dans la vue en service. Les 15 suites locales du plan et les 13 tests Python passent. Les mouvements des moteurs sont simulés. L’extinction physique à la prochaine échéance reste à observer. [Preuves de contrôle](../evidence/home-plan-compact-2026-12-13.json).
 
 ## Plan — suivi des lumières du 12 décembre 2026
 

@@ -1,8 +1,7 @@
-# Automatisation unique pour l’éditeur YAML de Home Assistant. Conserver l’identifiant existant.
+# Automatisation existante dans l’éditeur YAML de Home Assistant. Conserver son identifiant.
 alias: Demo guirlande
-description: Horaires du tableau de bord. Vérification du retour de la prise, quatre tentatives au maximum par
-  cycle et contrôle indépendant trois minutes après l’heure d’extinction. Reprise au démarrage et à la reconnexion.
-  Pas de commande si la prise est absente du réseau.
+description: Horaires du tableau de bord et prolongation datée de 30 min. Quatre essais par cycle avec confirmation
+  de la prise, puis contrôle trois minutes après l’échéance effective. Reprise au démarrage et à la reconnexion.
 triggers:
 - trigger: time
   at: input_datetime.demo_semaine
@@ -42,15 +41,27 @@ triggers:
 - trigger: template
   id: controle_extinction
   value_template: |-
-    {% set clock = states('input_datetime.demo_extinction') %}
     {% if has_value('input_datetime.demo_extinction') and is_state('switch.demo_guirlande', 'on') %}
-      {% set limit = today_at(clock) %}
-      {% if limit > now() %}{% set limit = limit - timedelta(days=1) %}{% endif %}
+      {% set base = today_at(states('input_datetime.demo_extinction')) %}
+      {% set saved = states('input_datetime.demo_report') %}
+      {% set extra = base + timedelta(minutes=30) %}
+      {% set match = saved == extra.strftime('%Y-%m-%d %H:%M:%S') %}
+      {% set prior = saved == (extra - timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S') %}
+      {% set finish = extra if match else base %}
+      {% set previous = (extra if prior else base) - timedelta(days=1) %}
+      {% set limit = finish if now() >= finish else previous %}
       {% set age = as_timestamp(now()) - as_timestamp(limit) %}
       {{ 180 <= age < 240 and states.switch.demo_guirlande.last_changed <= limit }}
     {% else %}
       {{ false }}
     {% endif %}
+- trigger: time
+  at: input_datetime.demo_report
+  id: report
+- trigger: state
+  entity_id: input_datetime.demo_report
+  to: '2000-01-01 00:00:00'
+  id: annulation
 conditions:
 - condition: not
   conditions:
@@ -74,6 +85,32 @@ conditions:
     state:
     - unknown
     - unavailable
+- alias: Ignorer une échéance remplacée ou une annulation avant l'heure habituelle
+  condition: template
+  value_template: |-
+    {% set key = trigger.id | default('') if trigger is defined else '' %}
+    {% if key == 'annulation' %}
+      {% set former = trigger.from_state.state if trigger.from_state is not none else '' %}
+      {% set base = today_at(states('input_datetime.demo_extinction')) %}
+      {% set saved = former %}
+      {% set extra = base + timedelta(minutes=30) %}
+      {% set match = saved == extra.strftime('%Y-%m-%d %H:%M:%S') %}
+      {% set prior = saved == (extra - timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S') %}
+      {% set finish = extra if match else base %}
+      {% set previous = (extra if prior else base) - timedelta(days=1) %}
+      {{ (match and base <= now() <= finish) or (prior and base - timedelta(days=1) <= now() <= previous) }}
+    {% elif key in ['extinction', 'report'] %}
+      {% set base = today_at(states('input_datetime.demo_extinction')) %}
+      {% set saved = states('input_datetime.demo_report') %}
+      {% set extra = base + timedelta(minutes=30) %}
+      {% set match = saved == extra.strftime('%Y-%m-%d %H:%M:%S') %}
+      {% set prior = saved == (extra - timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S') %}
+      {% set finish = extra if match else base %}
+      {% set previous = (extra if prior else base) - timedelta(days=1) %}
+      {{ not match if key == 'extinction' else (match or prior) }}
+    {% else %}
+      {{ true }}
+    {% endif %}
 actions:
 - alias: Appliquer le créneau du jour
   if:
@@ -94,6 +131,17 @@ actions:
       weekday:
       - sat
       - sun
+    - alias: Soirée prolongée, y compris au retour de la prise
+      condition: template
+      value_template: |-
+        {% set base = today_at(states('input_datetime.demo_extinction')) %}
+        {% set saved = states('input_datetime.demo_report') %}
+        {% set extra = base + timedelta(minutes=30) %}
+        {% set match = saved == extra.strftime('%Y-%m-%d %H:%M:%S') %}
+        {% set prior = saved == (extra - timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S') %}
+        {% set finish = extra if match else base %}
+        {% set previous = (extra if prior else base) - timedelta(days=1) %}
+        {{ (match and base <= now() < finish) or (prior and now() < previous) }}
   then:
   - if:
     - condition: state

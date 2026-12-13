@@ -1,6 +1,6 @@
-## Éclairage programmé · 13 décembre 2026
+## Programmation et contrôle des commandes · 13 décembre 2026
 
-Après chaque évolution des automatismes ou de la plateforme, exécuter `python3 tests/scheduled_light_test.py` avec PyYAML et Jinja2. Vérifier ensuite une échéance réelle dans les traces et l’historique de la prise. Le résumé des futures cartes distinguera le nombre d’états inconnus et l’heure de la prochaine action.
+Après une mise à jour, rejouer les suites du plan et les tests Python avec les dépendances verrouillées. Vérifier une échéance réelle dans les traces et l’historique de la prise, puis le passage au prochain allumage. Contrôler l’affichage après reconnexion et lors du retrait saisonnier de la prise. La distribution HACS suit son propre calendrier.
 
 ## Plan — suivi des lumières du 12 décembre 2026
 

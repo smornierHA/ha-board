@@ -1,3 +1,7 @@
+## Plan compact · 13 décembre 2026
+
+Les [exemples fictifs](examples/compact-room.yaml), le [script de report](examples/scheduled-light-extension.yaml) et les tests de la carte décrivent le contrat Lovelace. Le [relevé de contrôle](evidence/home-plan-compact-2026-12-13.json) sépare les simulations des vérifications sur l’installation. Le tableau de bord privé et ses visuels restent hors du dépôt.
+
 ## Éclairage programmé · 13 décembre 2026
 
 Les exemples utilisent des entités fictives. Les tests de rendu et de structure sont dans `tests/scheduled_light_test.py`. Les fonctions natives sont documentées dans les [déclencheurs](https://www.home-assistant.io/docs/automation/trigger/), les [actions](https://www.home-assistant.io/docs/automation/building-blocks/) et les [traces](https://www.home-assistant.io/docs/automation/testing/) de Home Assistant.

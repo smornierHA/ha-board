@@ -16,6 +16,11 @@ from jinja2 import Environment, StrictUndefined
 ROOT = Path(__file__).resolve().parents[1] / "examples"
 AUTOMATION = yaml.safe_load((ROOT / "scheduled-light.yaml").read_text())
 STATUS = yaml.safe_load((ROOT / "scheduled-light-status.yaml").read_text())
+SCRIPT = yaml.safe_load((ROOT / "scheduled-light-extension.yaml").read_text())
+REPORT = "input_datetime.demo_report"
+EMPTY = "2000-01-01 00:00:00"
+GATE = AUTOMATION["conditions"][-1]["value_template"]
+RECOVERY = AUTOMATION["actions"][0]["if"][0]["conditions"][-1]["value_template"]
 ZONE = ZoneInfo("Europe/Paris")
 SWITCH = "switch.demo_guirlande"
 TRACKER = "device_tracker.demo_guirlande"
@@ -39,6 +44,7 @@ class TestScheduledLight(unittest.TestCase):
         self.running = 0
         self.device = SimpleNamespace(last_changed=when("08 09:01"))
         self.data = States({
+            REPORT: EMPTY,
             SWITCH: "on", "light.demo_guirlande": "on", TRACKER: "home",
             "input_datetime.demo_semaine": "07:00:00",
             "input_datetime.demo_weekend": "09:00:00",
@@ -55,8 +61,129 @@ class TestScheduledLight(unittest.TestCase):
             as_timestamp=lambda d, default=None: d.timestamp() if d else default,
         )
 
-    def render(self, template):
-        return self.env.from_string(template).render().strip()
+    def render(self, template, **kwargs):
+        return self.env.from_string(template).render(**kwargs).strip()
+
+    def gate(self, key, former=EMPTY):
+        return self.render(GATE, trigger={"id": key, "from_state": {"state": former}}) == "True"
+
+    def extend(self):
+        choice = SCRIPT["sequence"][0]["choose"][1]
+        self.assertEqual(self.render(choice["conditions"][0]["value_template"],
+                                     operation="extend"), "True")
+        allowed = self.render(choice["conditions"][-1]["value_template"])
+        if allowed == "True":
+            action = choice["sequence"][0]
+            self.assertEqual(action["target"]["entity_id"], REPORT)
+            self.data[REPORT] = self.render(action["data"]["datetime"])
+        return allowed == "True"
+
+    def cancel(self):
+        choice = SCRIPT["sequence"][0]["choose"][0]
+        self.assertEqual(self.render(choice["conditions"][0]["value_template"],
+                                     operation="cancel"), "True")
+        former = self.data[REPORT]
+        self.data[REPORT] = choice["sequence"][0]["data"]["datetime"]
+        return self.gate("annulation", former)
+
+    def test_lovelace_schedule_wiring(self):
+        view = yaml.safe_load((ROOT / "compact-room.yaml").read_text())["views"][0]
+        card, = view["cards"]
+        self.assertEqual(card["type"], "custom:home-plan-card")
+        room, = card["rooms"]
+        self.assertEqual(card["start_room"], room["id"])
+        self.assertTrue(room["compact_controls"])
+        scheduled, = [m for m in card["markers"] if "schedule" in m]
+        self.assertEqual(scheduled["room"], room["id"])
+        self.assertIn(scheduled["entity"], self.data)
+        self.assertTrue(scheduled["hide_when_unavailable"])
+        times = {t["id"]: t["at"] for t in AUTOMATION["triggers"] if t["trigger"] == "time"}
+        self.assertEqual(scheduled["schedule"], {
+            "weekday_entity": times["semaine"], "weekend_entity": times["week_end"],
+            "off_entity": times["extinction"], "extension_entity": times["report"],
+            "script_entity": "script.demo_prolongation",
+        })
+        self.assertEqual(times["report"], REPORT)
+        for key in times.values():
+            self.assertIn(key, STATUS["state"])
+        screen, = card["cover_options"]
+        self.assertIn(screen["entity"], room["entities"])
+        self.assertEqual(screen["max_position"], 90)
+        self.assertTrue(screen["invert_position"])
+
+    def test_extend_once_cancel_early(self):
+        self.now = when("08 19:45")
+        self.assertEqual(self.render(STATUS["state"]), "Extinction à 21:00 · dans 1 h 15")
+        self.assertTrue(self.extend())
+        self.assertEqual(self.render(STATUS["state"]), "Extinction à 21:30 · dans 1 h 45")
+        self.assertFalse(self.extend())
+        self.assertFalse(self.cancel())
+        self.assertEqual(self.data[REPORT], EMPTY)
+        self.assertEqual(self.render(STATUS["state"]), "Extinction à 21:00 · dans 1 h 15")
+        self.assertTrue(self.gate("extinction"))
+
+    def test_skip_original_preserve_manual_off_and_resume_at_restart(self):
+        self.now = when("08 19:45")
+        self.extend()
+        self.now = when("08 21:00")
+        self.assertFalse(self.gate("extinction"))
+        self.now += timedelta(minutes=3)
+        self.assertEqual(self.render(WATCH), "False")
+        self.assertTrue(self.gate("demarrage"))
+        self.assertEqual(self.render(RECOVERY), "True")
+        self.assertEqual(self.render(STATUS["state"]), "Extinction à 21:30 · dans 27 min")
+        self.assertTrue(self.cancel())
+        self.assertEqual(self.render(RECOVERY), "False")
+        self.assertFalse(self.cancel())
+
+    def test_late_failure_and_shifted_watch(self):
+        self.now = when("08 20:59")
+        self.extend()
+        self.now = when("08 21:30")
+        self.assertTrue(self.gate("report"))
+        self.assertEqual(self.render(RECOVERY), "False")
+        self.assertIn("en cours", self.render(STATUS["state"]))
+        self.now += timedelta(minutes=3)
+        self.assertIn("Extinction non confirmée · 21:30", self.render(STATUS["state"]))
+        self.assertEqual(self.render(WATCH), "True")
+        self.device.last_changed = when("08 21:32")
+        self.assertEqual(self.render(WATCH), "False")
+
+    def test_one_date_only(self):
+        self.now = when("08 11:15")
+        self.extend()
+        self.now = when("09 11:15")
+        self.assertTrue(self.gate("extinction"))
+        self.assertEqual(self.render(STATUS["state"]), "Extinction à 21:00 · dans 9 h 45")
+        self.assertTrue(self.extend())
+        self.assertEqual(self.data[REPORT], "2025-02-09 21:30:00")
+        self.data["input_datetime.demo_extinction"] = "21:45:00"
+        self.assertFalse(self.gate("report"))
+        self.assertTrue(self.gate("extinction"))
+
+    def test_midnight_and_restart(self):
+        self.data["input_datetime.demo_extinction"] = "23:45:00"
+        self.now = when("08 21:00")
+        self.extend()
+        self.now = when("09 00:05")
+        self.assertEqual(self.render(RECOVERY), "True")
+        self.assertEqual(self.render(STATUS["state"]), "Extinction à 00:15 · dans 10 min")
+        self.now = when("09 00:15")
+        self.assertTrue(self.gate("report"))
+        self.assertEqual(self.render(RECOVERY), "False")
+        self.now += timedelta(minutes=3)
+        self.assertEqual(self.render(WATCH), "True")
+        self.now = when("09 14:30")
+        self.assertIn("23:45", self.render(STATUS["state"]))
+
+    def test_script_never_writes_base_time(self):
+        for choice in SCRIPT["sequence"][0]["choose"]:
+            self.assertEqual(len(choice["sequence"]), 1)
+            self.assertEqual(choice["sequence"][0]["action"], "input_datetime.set_datetime")
+            self.assertEqual(choice["sequence"][0]["target"]["entity_id"], REPORT)
+        by_id = {t["id"]: t for t in AUTOMATION["triggers"]}
+        self.assertEqual(by_id["report"]["at"], REPORT)
+        self.assertEqual(by_id["annulation"]["to"], EMPTY)
 
     def test_deadline_unconfirmed_and_backup(self):
         self.running = 1
