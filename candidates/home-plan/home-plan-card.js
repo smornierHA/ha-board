@@ -1,4 +1,4 @@
-/* HA-BOARD Home Plan 0.18.0-rc.3 | Lit incorporated | see THIRD-PARTY-NOTICES.md
+/* HA-BOARD Home Plan 0.18.0-rc.4 | Lit incorporated | see THIRD-PARTY-NOTICES.md
 BSD 3-Clause License
 
 Copyright (c) 2017 Google LLC. All rights reserved.
@@ -36,16 +36,16 @@ var e = t.ShadowRoot && (void 0 === t.ShadyCSS || t.ShadyCSS.nativeShadow) && "a
 var s = Symbol();
 var o = /* @__PURE__ */ new WeakMap();
 var n = class {
-  constructor(t6, e6, o7) {
-    if (this._$cssResult$ = true, o7 !== s) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
+  constructor(t6, e6, o9) {
+    if (this._$cssResult$ = true, o9 !== s) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
     this.cssText = t6, this.t = e6;
   }
   get styleSheet() {
     let t6 = this.o;
-    const s5 = this.t;
+    const s6 = this.t;
     if (e && void 0 === t6) {
-      const e6 = void 0 !== s5 && 1 === s5.length;
-      e6 && (t6 = o.get(s5)), void 0 === t6 && ((this.o = t6 = new CSSStyleSheet()).replaceSync(this.cssText), e6 && o.set(s5, t6));
+      const e6 = void 0 !== s6 && 1 === s6.length;
+      e6 && (t6 = o.get(s6)), void 0 === t6 && ((this.o = t6 = new CSSStyleSheet()).replaceSync(this.cssText), e6 && o.set(s6, t6));
     }
     return t6;
   }
@@ -55,23 +55,23 @@ var n = class {
 };
 var r = (t6) => new n("string" == typeof t6 ? t6 : t6 + "", void 0, s);
 var i = (t6, ...e6) => {
-  const o7 = 1 === t6.length ? t6[0] : e6.reduce((e7, s5, o8) => e7 + ((t7) => {
+  const o9 = 1 === t6.length ? t6[0] : e6.reduce((e7, s6, o10) => e7 + ((t7) => {
     if (true === t7._$cssResult$) return t7.cssText;
     if ("number" == typeof t7) return t7;
     throw Error("Value passed to 'css' function must be a 'css' function result: " + t7 + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
-  })(s5) + t6[o8 + 1], t6[0]);
-  return new n(o7, t6, s);
+  })(s6) + t6[o10 + 1], t6[0]);
+  return new n(o9, t6, s);
 };
-var S = (s5, o7) => {
-  if (e) s5.adoptedStyleSheets = o7.map((t6) => t6 instanceof CSSStyleSheet ? t6 : t6.styleSheet);
-  else for (const e6 of o7) {
-    const o8 = document.createElement("style"), n5 = t.litNonce;
-    void 0 !== n5 && o8.setAttribute("nonce", n5), o8.textContent = e6.cssText, s5.appendChild(o8);
+var S = (s6, o9) => {
+  if (e) s6.adoptedStyleSheets = o9.map((t6) => t6 instanceof CSSStyleSheet ? t6 : t6.styleSheet);
+  else for (const e6 of o9) {
+    const o10 = document.createElement("style"), n7 = t.litNonce;
+    void 0 !== n7 && o10.setAttribute("nonce", n7), o10.textContent = e6.cssText, s6.appendChild(o10);
   }
 };
 var c = e ? (t6) => t6 : (t6) => t6 instanceof CSSStyleSheet ? ((t7) => {
   let e6 = "";
-  for (const s5 of t7.cssRules) e6 += s5.cssText;
+  for (const s6 of t7.cssRules) e6 += s6.cssText;
   return r(e6);
 })(t6) : t6;
 
@@ -81,9 +81,9 @@ var a = globalThis;
 var c2 = a.trustedTypes;
 var l = c2 ? c2.emptyScript : "";
 var p = a.reactiveElementPolyfillSupport;
-var d = (t6, s5) => t6;
-var u = { toAttribute(t6, s5) {
-  switch (s5) {
+var d = (t6, s6) => t6;
+var u = { toAttribute(t6, s6) {
+  switch (s6) {
     case Boolean:
       t6 = t6 ? l : null;
       break;
@@ -92,9 +92,9 @@ var u = { toAttribute(t6, s5) {
       t6 = null == t6 ? t6 : JSON.stringify(t6);
   }
   return t6;
-}, fromAttribute(t6, s5) {
+}, fromAttribute(t6, s6) {
   let i7 = t6;
-  switch (s5) {
+  switch (s6) {
     case Boolean:
       i7 = null !== t6;
       break;
@@ -111,7 +111,7 @@ var u = { toAttribute(t6, s5) {
   }
   return i7;
 } };
-var f = (t6, s5) => !i2(t6, s5);
+var f = (t6, s6) => !i2(t6, s6);
 var b = { attribute: true, type: String, converter: u, reflect: false, useDefault: false, hasChanged: f };
 Symbol.metadata ??= Symbol("metadata"), a.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
 var y = class extends HTMLElement {
@@ -121,21 +121,21 @@ var y = class extends HTMLElement {
   static get observedAttributes() {
     return this.finalize(), this._$Eh && [...this._$Eh.keys()];
   }
-  static createProperty(t6, s5 = b) {
-    if (s5.state && (s5.attribute = false), this._$Ei(), this.prototype.hasOwnProperty(t6) && ((s5 = Object.create(s5)).wrapped = true), this.elementProperties.set(t6, s5), !s5.noAccessor) {
-      const i7 = Symbol(), h4 = this.getPropertyDescriptor(t6, i7, s5);
-      void 0 !== h4 && e2(this.prototype, t6, h4);
+  static createProperty(t6, s6 = b) {
+    if (s6.state && (s6.attribute = false), this._$Ei(), this.prototype.hasOwnProperty(t6) && ((s6 = Object.create(s6)).wrapped = true), this.elementProperties.set(t6, s6), !s6.noAccessor) {
+      const i7 = Symbol(), h5 = this.getPropertyDescriptor(t6, i7, s6);
+      void 0 !== h5 && e2(this.prototype, t6, h5);
     }
   }
-  static getPropertyDescriptor(t6, s5, i7) {
-    const { get: e6, set: r4 } = h(this.prototype, t6) ?? { get() {
-      return this[s5];
+  static getPropertyDescriptor(t6, s6, i7) {
+    const { get: e6, set: r6 } = h(this.prototype, t6) ?? { get() {
+      return this[s6];
     }, set(t7) {
-      this[s5] = t7;
+      this[s6] = t7;
     } };
-    return { get: e6, set(s6) {
-      const h4 = e6?.call(this);
-      r4?.call(this, s6), this.requestUpdate(t6, h4, i7);
+    return { get: e6, set(s7) {
+      const h5 = e6?.call(this);
+      r6?.call(this, s7), this.requestUpdate(t6, h5, i7);
     }, configurable: true, enumerable: true };
   }
   static getPropertyOptions(t6) {
@@ -149,31 +149,31 @@ var y = class extends HTMLElement {
   static finalize() {
     if (this.hasOwnProperty(d("finalized"))) return;
     if (this.finalized = true, this._$Ei(), this.hasOwnProperty(d("properties"))) {
-      const t7 = this.properties, s5 = [...r2(t7), ...o2(t7)];
-      for (const i7 of s5) this.createProperty(i7, t7[i7]);
+      const t7 = this.properties, s6 = [...r2(t7), ...o2(t7)];
+      for (const i7 of s6) this.createProperty(i7, t7[i7]);
     }
     const t6 = this[Symbol.metadata];
     if (null !== t6) {
-      const s5 = litPropertyMetadata.get(t6);
-      if (void 0 !== s5) for (const [t7, i7] of s5) this.elementProperties.set(t7, i7);
+      const s6 = litPropertyMetadata.get(t6);
+      if (void 0 !== s6) for (const [t7, i7] of s6) this.elementProperties.set(t7, i7);
     }
     this._$Eh = /* @__PURE__ */ new Map();
-    for (const [t7, s5] of this.elementProperties) {
-      const i7 = this._$Eu(t7, s5);
+    for (const [t7, s6] of this.elementProperties) {
+      const i7 = this._$Eu(t7, s6);
       void 0 !== i7 && this._$Eh.set(i7, t7);
     }
     this.elementStyles = this.finalizeStyles(this.styles);
   }
-  static finalizeStyles(s5) {
+  static finalizeStyles(s6) {
     const i7 = [];
-    if (Array.isArray(s5)) {
-      const e6 = new Set(s5.flat(1 / 0).reverse());
-      for (const s6 of e6) i7.unshift(c(s6));
-    } else void 0 !== s5 && i7.push(c(s5));
+    if (Array.isArray(s6)) {
+      const e6 = new Set(s6.flat(1 / 0).reverse());
+      for (const s7 of e6) i7.unshift(c(s7));
+    } else void 0 !== s6 && i7.push(c(s6));
     return i7;
   }
-  static _$Eu(t6, s5) {
-    const i7 = s5.attribute;
+  static _$Eu(t6, s6) {
+    const i7 = s6.attribute;
     return false === i7 ? void 0 : "string" == typeof i7 ? i7 : "string" == typeof t6 ? t6.toLowerCase() : void 0;
   }
   constructor() {
@@ -189,8 +189,8 @@ var y = class extends HTMLElement {
     this._$EO?.delete(t6);
   }
   _$E_() {
-    const t6 = /* @__PURE__ */ new Map(), s5 = this.constructor.elementProperties;
-    for (const i7 of s5.keys()) this.hasOwnProperty(i7) && (t6.set(i7, this[i7]), delete this[i7]);
+    const t6 = /* @__PURE__ */ new Map(), s6 = this.constructor.elementProperties;
+    for (const i7 of s6.keys()) this.hasOwnProperty(i7) && (t6.set(i7, this[i7]), delete this[i7]);
     t6.size > 0 && (this._$Ep = t6);
   }
   createRenderRoot() {
@@ -205,35 +205,35 @@ var y = class extends HTMLElement {
   disconnectedCallback() {
     this._$EO?.forEach((t6) => t6.hostDisconnected?.());
   }
-  attributeChangedCallback(t6, s5, i7) {
+  attributeChangedCallback(t6, s6, i7) {
     this._$AK(t6, i7);
   }
-  _$ET(t6, s5) {
+  _$ET(t6, s6) {
     const i7 = this.constructor.elementProperties.get(t6), e6 = this.constructor._$Eu(t6, i7);
     if (void 0 !== e6 && true === i7.reflect) {
-      const h4 = (void 0 !== i7.converter?.toAttribute ? i7.converter : u).toAttribute(s5, i7.type);
-      this._$Em = t6, null == h4 ? this.removeAttribute(e6) : this.setAttribute(e6, h4), this._$Em = null;
+      const h5 = (void 0 !== i7.converter?.toAttribute ? i7.converter : u).toAttribute(s6, i7.type);
+      this._$Em = t6, null == h5 ? this.removeAttribute(e6) : this.setAttribute(e6, h5), this._$Em = null;
     }
   }
-  _$AK(t6, s5) {
+  _$AK(t6, s6) {
     const i7 = this.constructor, e6 = i7._$Eh.get(t6);
     if (void 0 !== e6 && this._$Em !== e6) {
-      const t7 = i7.getPropertyOptions(e6), h4 = "function" == typeof t7.converter ? { fromAttribute: t7.converter } : void 0 !== t7.converter?.fromAttribute ? t7.converter : u;
+      const t7 = i7.getPropertyOptions(e6), h5 = "function" == typeof t7.converter ? { fromAttribute: t7.converter } : void 0 !== t7.converter?.fromAttribute ? t7.converter : u;
       this._$Em = e6;
-      const r4 = h4.fromAttribute(s5, t7.type);
-      this[e6] = r4 ?? this._$Ej?.get(e6) ?? r4, this._$Em = null;
+      const r6 = h5.fromAttribute(s6, t7.type);
+      this[e6] = r6 ?? this._$Ej?.get(e6) ?? r6, this._$Em = null;
     }
   }
-  requestUpdate(t6, s5, i7, e6 = false, h4) {
+  requestUpdate(t6, s6, i7, e6 = false, h5) {
     if (void 0 !== t6) {
-      const r4 = this.constructor;
-      if (false === e6 && (h4 = this[t6]), i7 ??= r4.getPropertyOptions(t6), !((i7.hasChanged ?? f)(h4, s5) || i7.useDefault && i7.reflect && h4 === this._$Ej?.get(t6) && !this.hasAttribute(r4._$Eu(t6, i7)))) return;
-      this.C(t6, s5, i7);
+      const r6 = this.constructor;
+      if (false === e6 && (h5 = this[t6]), i7 ??= r6.getPropertyOptions(t6), !((i7.hasChanged ?? f)(h5, s6) || i7.useDefault && i7.reflect && h5 === this._$Ej?.get(t6) && !this.hasAttribute(r6._$Eu(t6, i7)))) return;
+      this.C(t6, s6, i7);
     }
     false === this.isUpdatePending && (this._$ES = this._$EP());
   }
-  C(t6, s5, { useDefault: i7, reflect: e6, wrapped: h4 }, r4) {
-    i7 && !(this._$Ej ??= /* @__PURE__ */ new Map()).has(t6) && (this._$Ej.set(t6, r4 ?? s5 ?? this[t6]), true !== h4 || void 0 !== r4) || (this._$AL.has(t6) || (this.hasUpdated || i7 || (s5 = void 0), this._$AL.set(t6, s5)), true === e6 && this._$Em !== t6 && (this._$Eq ??= /* @__PURE__ */ new Set()).add(t6));
+  C(t6, s6, { useDefault: i7, reflect: e6, wrapped: h5 }, r6) {
+    i7 && !(this._$Ej ??= /* @__PURE__ */ new Map()).has(t6) && (this._$Ej.set(t6, r6 ?? s6 ?? this[t6]), true !== h5 || void 0 !== r6) || (this._$AL.has(t6) || (this.hasUpdated || i7 || (s6 = void 0), this._$AL.set(t6, s6)), true === e6 && this._$Em !== t6 && (this._$Eq ??= /* @__PURE__ */ new Set()).add(t6));
   }
   async _$EP() {
     this.isUpdatePending = true;
@@ -252,23 +252,23 @@ var y = class extends HTMLElement {
     if (!this.isUpdatePending) return;
     if (!this.hasUpdated) {
       if (this.renderRoot ??= this.createRenderRoot(), this._$Ep) {
-        for (const [t8, s6] of this._$Ep) this[t8] = s6;
+        for (const [t8, s7] of this._$Ep) this[t8] = s7;
         this._$Ep = void 0;
       }
       const t7 = this.constructor.elementProperties;
-      if (t7.size > 0) for (const [s6, i7] of t7) {
-        const { wrapped: t8 } = i7, e6 = this[s6];
-        true !== t8 || this._$AL.has(s6) || void 0 === e6 || this.C(s6, void 0, i7, e6);
+      if (t7.size > 0) for (const [s7, i7] of t7) {
+        const { wrapped: t8 } = i7, e6 = this[s7];
+        true !== t8 || this._$AL.has(s7) || void 0 === e6 || this.C(s7, void 0, i7, e6);
       }
     }
     let t6 = false;
-    const s5 = this._$AL;
+    const s6 = this._$AL;
     try {
-      t6 = this.shouldUpdate(s5), t6 ? (this.willUpdate(s5), this._$EO?.forEach((t7) => t7.hostUpdate?.()), this.update(s5)) : this._$EM();
-    } catch (s6) {
-      throw t6 = false, this._$EM(), s6;
+      t6 = this.shouldUpdate(s6), t6 ? (this.willUpdate(s6), this._$EO?.forEach((t7) => t7.hostUpdate?.()), this.update(s6)) : this._$EM();
+    } catch (s7) {
+      throw t6 = false, this._$EM(), s7;
     }
-    t6 && this._$AE(s5);
+    t6 && this._$AE(s6);
   }
   willUpdate(t6) {
   }
@@ -320,7 +320,7 @@ var p2 = RegExp(`>|${f2}(?:([^\\s"'>=/]+)(${f2}*=${f2}*(?:[^
 var g = /'/g;
 var $ = /"/g;
 var y2 = /^(?:script|style|textarea|title)$/i;
-var x = (t6) => (i7, ...s5) => ({ _$litType$: t6, strings: i7, values: s5 });
+var x = (t6) => (i7, ...s6) => ({ _$litType$: t6, strings: i7, values: s6 });
 var b2 = x(1);
 var w = x(2);
 var T = x(3);
@@ -333,59 +333,59 @@ function V(t6, i7) {
   return void 0 !== e3 ? e3.createHTML(i7) : i7;
 }
 var N = (t6, i7) => {
-  const s5 = t6.length - 1, e6 = [];
-  let n5, l3 = 2 === i7 ? "<svg>" : 3 === i7 ? "<math>" : "", c5 = v;
-  for (let i8 = 0; i8 < s5; i8++) {
-    const s6 = t6[i8];
-    let a3, u5, d3 = -1, f3 = 0;
-    for (; f3 < s6.length && (c5.lastIndex = f3, u5 = c5.exec(s6), null !== u5); ) f3 = c5.lastIndex, c5 === v ? "!--" === u5[1] ? c5 = _ : void 0 !== u5[1] ? c5 = m : void 0 !== u5[2] ? (y2.test(u5[2]) && (n5 = RegExp("</" + u5[2], "g")), c5 = p2) : void 0 !== u5[3] && (c5 = p2) : c5 === p2 ? ">" === u5[0] ? (c5 = n5 ?? v, d3 = -1) : void 0 === u5[1] ? d3 = -2 : (d3 = c5.lastIndex - u5[2].length, a3 = u5[1], c5 = void 0 === u5[3] ? p2 : '"' === u5[3] ? $ : g) : c5 === $ || c5 === g ? c5 = p2 : c5 === _ || c5 === m ? c5 = v : (c5 = p2, n5 = void 0);
-    const x2 = c5 === p2 && t6[i8 + 1].startsWith("/>") ? " " : "";
-    l3 += c5 === v ? s6 + r3 : d3 >= 0 ? (e6.push(a3), s6.slice(0, d3) + h2 + s6.slice(d3) + o3 + x2) : s6 + o3 + (-2 === d3 ? i8 : x2);
+  const s6 = t6.length - 1, e6 = [];
+  let n7, l3 = 2 === i7 ? "<svg>" : 3 === i7 ? "<math>" : "", c6 = v;
+  for (let i8 = 0; i8 < s6; i8++) {
+    const s7 = t6[i8];
+    let a3, u5, d3 = -1, f4 = 0;
+    for (; f4 < s7.length && (c6.lastIndex = f4, u5 = c6.exec(s7), null !== u5); ) f4 = c6.lastIndex, c6 === v ? "!--" === u5[1] ? c6 = _ : void 0 !== u5[1] ? c6 = m : void 0 !== u5[2] ? (y2.test(u5[2]) && (n7 = RegExp("</" + u5[2], "g")), c6 = p2) : void 0 !== u5[3] && (c6 = p2) : c6 === p2 ? ">" === u5[0] ? (c6 = n7 ?? v, d3 = -1) : void 0 === u5[1] ? d3 = -2 : (d3 = c6.lastIndex - u5[2].length, a3 = u5[1], c6 = void 0 === u5[3] ? p2 : '"' === u5[3] ? $ : g) : c6 === $ || c6 === g ? c6 = p2 : c6 === _ || c6 === m ? c6 = v : (c6 = p2, n7 = void 0);
+    const x2 = c6 === p2 && t6[i8 + 1].startsWith("/>") ? " " : "";
+    l3 += c6 === v ? s7 + r3 : d3 >= 0 ? (e6.push(a3), s7.slice(0, d3) + h2 + s7.slice(d3) + o3 + x2) : s7 + o3 + (-2 === d3 ? i8 : x2);
   }
-  return [V(t6, l3 + (t6[s5] || "<?>") + (2 === i7 ? "</svg>" : 3 === i7 ? "</math>" : "")), e6];
+  return [V(t6, l3 + (t6[s6] || "<?>") + (2 === i7 ? "</svg>" : 3 === i7 ? "</math>" : "")), e6];
 };
 var S2 = class _S {
   constructor({ strings: t6, _$litType$: i7 }, e6) {
-    let r4;
+    let r6;
     this.parts = [];
     let l3 = 0, a3 = 0;
-    const u5 = t6.length - 1, d3 = this.parts, [f3, v3] = N(t6, i7);
-    if (this.el = _S.createElement(f3, e6), P.currentNode = this.el.content, 2 === i7 || 3 === i7) {
+    const u5 = t6.length - 1, d3 = this.parts, [f4, v3] = N(t6, i7);
+    if (this.el = _S.createElement(f4, e6), P.currentNode = this.el.content, 2 === i7 || 3 === i7) {
       const t7 = this.el.content.firstChild;
       t7.replaceWith(...t7.childNodes);
     }
-    for (; null !== (r4 = P.nextNode()) && d3.length < u5; ) {
-      if (1 === r4.nodeType) {
-        if (r4.hasAttributes()) for (const t7 of r4.getAttributeNames()) if (t7.endsWith(h2)) {
-          const i8 = v3[a3++], s5 = r4.getAttribute(t7).split(o3), e7 = /([.?@])?(.*)/.exec(i8);
-          d3.push({ type: 1, index: l3, name: e7[2], strings: s5, ctor: "." === e7[1] ? I : "?" === e7[1] ? L : "@" === e7[1] ? z : H }), r4.removeAttribute(t7);
-        } else t7.startsWith(o3) && (d3.push({ type: 6, index: l3 }), r4.removeAttribute(t7));
-        if (y2.test(r4.tagName)) {
-          const t7 = r4.textContent.split(o3), i8 = t7.length - 1;
+    for (; null !== (r6 = P.nextNode()) && d3.length < u5; ) {
+      if (1 === r6.nodeType) {
+        if (r6.hasAttributes()) for (const t7 of r6.getAttributeNames()) if (t7.endsWith(h2)) {
+          const i8 = v3[a3++], s6 = r6.getAttribute(t7).split(o3), e7 = /([.?@])?(.*)/.exec(i8);
+          d3.push({ type: 1, index: l3, name: e7[2], strings: s6, ctor: "." === e7[1] ? I : "?" === e7[1] ? L : "@" === e7[1] ? z : H }), r6.removeAttribute(t7);
+        } else t7.startsWith(o3) && (d3.push({ type: 6, index: l3 }), r6.removeAttribute(t7));
+        if (y2.test(r6.tagName)) {
+          const t7 = r6.textContent.split(o3), i8 = t7.length - 1;
           if (i8 > 0) {
-            r4.textContent = s2 ? s2.emptyScript : "";
-            for (let s5 = 0; s5 < i8; s5++) r4.append(t7[s5], c3()), P.nextNode(), d3.push({ type: 2, index: ++l3 });
-            r4.append(t7[i8], c3());
+            r6.textContent = s2 ? s2.emptyScript : "";
+            for (let s6 = 0; s6 < i8; s6++) r6.append(t7[s6], c3()), P.nextNode(), d3.push({ type: 2, index: ++l3 });
+            r6.append(t7[i8], c3());
           }
         }
-      } else if (8 === r4.nodeType) if (r4.data === n3) d3.push({ type: 2, index: l3 });
+      } else if (8 === r6.nodeType) if (r6.data === n3) d3.push({ type: 2, index: l3 });
       else {
         let t7 = -1;
-        for (; -1 !== (t7 = r4.data.indexOf(o3, t7 + 1)); ) d3.push({ type: 7, index: l3 }), t7 += o3.length - 1;
+        for (; -1 !== (t7 = r6.data.indexOf(o3, t7 + 1)); ) d3.push({ type: 7, index: l3 }), t7 += o3.length - 1;
       }
       l3++;
     }
   }
   static createElement(t6, i7) {
-    const s5 = l2.createElement("template");
-    return s5.innerHTML = t6, s5;
+    const s6 = l2.createElement("template");
+    return s6.innerHTML = t6, s6;
   }
 };
-function M(t6, i7, s5 = t6, e6) {
+function M(t6, i7, s6 = t6, e6) {
   if (i7 === E) return i7;
-  let h4 = void 0 !== e6 ? s5._$Co?.[e6] : s5._$Cl;
-  const o7 = a2(i7) ? void 0 : i7._$litDirective$;
-  return h4?.constructor !== o7 && (h4?._$AO?.(false), void 0 === o7 ? h4 = void 0 : (h4 = new o7(t6), h4._$AT(t6, s5, e6)), void 0 !== e6 ? (s5._$Co ??= [])[e6] = h4 : s5._$Cl = h4), void 0 !== h4 && (i7 = M(t6, h4._$AS(t6, i7.values), h4, e6)), i7;
+  let h5 = void 0 !== e6 ? s6._$Co?.[e6] : s6._$Cl;
+  const o9 = a2(i7) ? void 0 : i7._$litDirective$;
+  return h5?.constructor !== o9 && (h5?._$AO?.(false), void 0 === o9 ? h5 = void 0 : (h5 = new o9(t6), h5._$AT(t6, s6, e6)), void 0 !== e6 ? (s6._$Co ??= [])[e6] = h5 : s6._$Cl = h5), void 0 !== h5 && (i7 = M(t6, h5._$AS(t6, i7.values), h5, e6)), i7;
 }
 var R = class {
   constructor(t6, i7) {
@@ -398,29 +398,29 @@ var R = class {
     return this._$AM._$AU;
   }
   u(t6) {
-    const { el: { content: i7 }, parts: s5 } = this._$AD, e6 = (t6?.creationScope ?? l2).importNode(i7, true);
+    const { el: { content: i7 }, parts: s6 } = this._$AD, e6 = (t6?.creationScope ?? l2).importNode(i7, true);
     P.currentNode = e6;
-    let h4 = P.nextNode(), o7 = 0, n5 = 0, r4 = s5[0];
-    for (; void 0 !== r4; ) {
-      if (o7 === r4.index) {
+    let h5 = P.nextNode(), o9 = 0, n7 = 0, r6 = s6[0];
+    for (; void 0 !== r6; ) {
+      if (o9 === r6.index) {
         let i8;
-        2 === r4.type ? i8 = new k(h4, h4.nextSibling, this, t6) : 1 === r4.type ? i8 = new r4.ctor(h4, r4.name, r4.strings, this, t6) : 6 === r4.type && (i8 = new Z(h4, this, t6)), this._$AV.push(i8), r4 = s5[++n5];
+        2 === r6.type ? i8 = new k(h5, h5.nextSibling, this, t6) : 1 === r6.type ? i8 = new r6.ctor(h5, r6.name, r6.strings, this, t6) : 6 === r6.type && (i8 = new Z(h5, this, t6)), this._$AV.push(i8), r6 = s6[++n7];
       }
-      o7 !== r4?.index && (h4 = P.nextNode(), o7++);
+      o9 !== r6?.index && (h5 = P.nextNode(), o9++);
     }
     return P.currentNode = l2, e6;
   }
   p(t6) {
     let i7 = 0;
-    for (const s5 of this._$AV) void 0 !== s5 && (void 0 !== s5.strings ? (s5._$AI(t6, s5, i7), i7 += s5.strings.length - 2) : s5._$AI(t6[i7])), i7++;
+    for (const s6 of this._$AV) void 0 !== s6 && (void 0 !== s6.strings ? (s6._$AI(t6, s6, i7), i7 += s6.strings.length - 2) : s6._$AI(t6[i7])), i7++;
   }
 };
 var k = class _k {
   get _$AU() {
     return this._$AM?._$AU ?? this._$Cv;
   }
-  constructor(t6, i7, s5, e6) {
-    this.type = 2, this._$AH = A, this._$AN = void 0, this._$AA = t6, this._$AB = i7, this._$AM = s5, this.options = e6, this._$Cv = e6?.isConnected ?? true;
+  constructor(t6, i7, s6, e6) {
+    this.type = 2, this._$AH = A, this._$AN = void 0, this._$AA = t6, this._$AB = i7, this._$AM = s6, this.options = e6, this._$Cv = e6?.isConnected ?? true;
   }
   get parentNode() {
     let t6 = this._$AA.parentNode;
@@ -446,11 +446,11 @@ var k = class _k {
     this._$AH !== A && a2(this._$AH) ? this._$AA.nextSibling.data = t6 : this.T(l2.createTextNode(t6)), this._$AH = t6;
   }
   $(t6) {
-    const { values: i7, _$litType$: s5 } = t6, e6 = "number" == typeof s5 ? this._$AC(t6) : (void 0 === s5.el && (s5.el = S2.createElement(V(s5.h, s5.h[0]), this.options)), s5);
+    const { values: i7, _$litType$: s6 } = t6, e6 = "number" == typeof s6 ? this._$AC(t6) : (void 0 === s6.el && (s6.el = S2.createElement(V(s6.h, s6.h[0]), this.options)), s6);
     if (this._$AH?._$AD === e6) this._$AH.p(i7);
     else {
-      const t7 = new R(e6, this), s6 = t7.u(this.options);
-      t7.p(i7), this.T(s6), this._$AH = t7;
+      const t7 = new R(e6, this), s7 = t7.u(this.options);
+      t7.p(i7), this.T(s7), this._$AH = t7;
     }
   }
   _$AC(t6) {
@@ -460,14 +460,14 @@ var k = class _k {
   k(t6) {
     u2(this._$AH) || (this._$AH = [], this._$AR());
     const i7 = this._$AH;
-    let s5, e6 = 0;
-    for (const h4 of t6) e6 === i7.length ? i7.push(s5 = new _k(this.O(c3()), this.O(c3()), this, this.options)) : s5 = i7[e6], s5._$AI(h4), e6++;
-    e6 < i7.length && (this._$AR(s5 && s5._$AB.nextSibling, e6), i7.length = e6);
+    let s6, e6 = 0;
+    for (const h5 of t6) e6 === i7.length ? i7.push(s6 = new _k(this.O(c3()), this.O(c3()), this, this.options)) : s6 = i7[e6], s6._$AI(h5), e6++;
+    e6 < i7.length && (this._$AR(s6 && s6._$AB.nextSibling, e6), i7.length = e6);
   }
-  _$AR(t6 = this._$AA.nextSibling, s5) {
-    for (this._$AP?.(false, true, s5); t6 !== this._$AB; ) {
-      const s6 = i3(t6).nextSibling;
-      i3(t6).remove(), t6 = s6;
+  _$AR(t6 = this._$AA.nextSibling, s6) {
+    for (this._$AP?.(false, true, s6); t6 !== this._$AB; ) {
+      const s7 = i3(t6).nextSibling;
+      i3(t6).remove(), t6 = s7;
     }
   }
   setConnected(t6) {
@@ -481,19 +481,19 @@ var H = class {
   get _$AU() {
     return this._$AM._$AU;
   }
-  constructor(t6, i7, s5, e6, h4) {
-    this.type = 1, this._$AH = A, this._$AN = void 0, this.element = t6, this.name = i7, this._$AM = e6, this.options = h4, s5.length > 2 || "" !== s5[0] || "" !== s5[1] ? (this._$AH = Array(s5.length - 1).fill(new String()), this.strings = s5) : this._$AH = A;
+  constructor(t6, i7, s6, e6, h5) {
+    this.type = 1, this._$AH = A, this._$AN = void 0, this.element = t6, this.name = i7, this._$AM = e6, this.options = h5, s6.length > 2 || "" !== s6[0] || "" !== s6[1] ? (this._$AH = Array(s6.length - 1).fill(new String()), this.strings = s6) : this._$AH = A;
   }
-  _$AI(t6, i7 = this, s5, e6) {
-    const h4 = this.strings;
-    let o7 = false;
-    if (void 0 === h4) t6 = M(this, t6, i7, 0), o7 = !a2(t6) || t6 !== this._$AH && t6 !== E, o7 && (this._$AH = t6);
+  _$AI(t6, i7 = this, s6, e6) {
+    const h5 = this.strings;
+    let o9 = false;
+    if (void 0 === h5) t6 = M(this, t6, i7, 0), o9 = !a2(t6) || t6 !== this._$AH && t6 !== E, o9 && (this._$AH = t6);
     else {
       const e7 = t6;
-      let n5, r4;
-      for (t6 = h4[0], n5 = 0; n5 < h4.length - 1; n5++) r4 = M(this, e7[s5 + n5], i7, n5), r4 === E && (r4 = this._$AH[n5]), o7 ||= !a2(r4) || r4 !== this._$AH[n5], r4 === A ? t6 = A : t6 !== A && (t6 += (r4 ?? "") + h4[n5 + 1]), this._$AH[n5] = r4;
+      let n7, r6;
+      for (t6 = h5[0], n7 = 0; n7 < h5.length - 1; n7++) r6 = M(this, e7[s6 + n7], i7, n7), r6 === E && (r6 = this._$AH[n7]), o9 ||= !a2(r6) || r6 !== this._$AH[n7], r6 === A ? t6 = A : t6 !== A && (t6 += (r6 ?? "") + h5[n7 + 1]), this._$AH[n7] = r6;
     }
-    o7 && !e6 && this.j(t6);
+    o9 && !e6 && this.j(t6);
   }
   j(t6) {
     t6 === A ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t6 ?? "");
@@ -516,21 +516,21 @@ var L = class extends H {
   }
 };
 var z = class extends H {
-  constructor(t6, i7, s5, e6, h4) {
-    super(t6, i7, s5, e6, h4), this.type = 5;
+  constructor(t6, i7, s6, e6, h5) {
+    super(t6, i7, s6, e6, h5), this.type = 5;
   }
   _$AI(t6, i7 = this) {
     if ((t6 = M(this, t6, i7, 0) ?? A) === E) return;
-    const s5 = this._$AH, e6 = t6 === A && s5 !== A || t6.capture !== s5.capture || t6.once !== s5.once || t6.passive !== s5.passive, h4 = t6 !== A && (s5 === A || e6);
-    e6 && this.element.removeEventListener(this.name, this, s5), h4 && this.element.addEventListener(this.name, this, t6), this._$AH = t6;
+    const s6 = this._$AH, e6 = t6 === A && s6 !== A || t6.capture !== s6.capture || t6.once !== s6.once || t6.passive !== s6.passive, h5 = t6 !== A && (s6 === A || e6);
+    e6 && this.element.removeEventListener(this.name, this, s6), h5 && this.element.addEventListener(this.name, this, t6), this._$AH = t6;
   }
   handleEvent(t6) {
     "function" == typeof this._$AH ? this._$AH.call(this.options?.host ?? this.element, t6) : this._$AH.handleEvent(t6);
   }
 };
 var Z = class {
-  constructor(t6, i7, s5) {
-    this.element = t6, this.type = 6, this._$AN = void 0, this._$AM = i7, this.options = s5;
+  constructor(t6, i7, s6) {
+    this.element = t6, this.type = 6, this._$AN = void 0, this._$AM = i7, this.options = s6;
   }
   get _$AU() {
     return this._$AM._$AU;
@@ -542,14 +542,14 @@ var Z = class {
 var j = { M: h2, P: o3, A: n3, C: 1, L: N, R, D: d2, V: M, I: k, H, N: L, U: z, B: I, F: Z };
 var B = t2.litHtmlPolyfillSupport;
 B?.(S2, k), (t2.litHtmlVersions ??= []).push("3.3.3");
-var D = (t6, i7, s5) => {
-  const e6 = s5?.renderBefore ?? i7;
-  let h4 = e6._$litPart$;
-  if (void 0 === h4) {
-    const t7 = s5?.renderBefore ?? null;
-    e6._$litPart$ = h4 = new k(i7.insertBefore(c3(), t7), t7, void 0, s5 ?? {});
+var D = (t6, i7, s6) => {
+  const e6 = s6?.renderBefore ?? i7;
+  let h5 = e6._$litPart$;
+  if (void 0 === h5) {
+    const t7 = s6?.renderBefore ?? null;
+    e6._$litPart$ = h5 = new k(i7.insertBefore(c3(), t7), t7, void 0, s6 ?? {});
   }
-  return h4._$AI(t6), h4;
+  return h5._$AI(t6), h5;
 };
 
 // node_modules/lit-element/lit-element.js
@@ -563,8 +563,8 @@ var i4 = class extends y {
     return this.renderOptions.renderBefore ??= t6.firstChild, t6;
   }
   update(t6) {
-    const r4 = this.render();
-    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t6), this._$Do = D(r4, this.renderRoot, this.renderOptions);
+    const r6 = this.render();
+    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t6), this._$Do = D(r6, this.renderRoot, this.renderOptions);
   }
   connectedCallback() {
     super.connectedCallback(), this._$Do?.setConnected(true);
@@ -603,87 +603,88 @@ var i5 = class {
 
 // node_modules/lit-html/directive-helpers.js
 var { I: t4 } = j;
-var i6 = (o7) => o7;
+var i6 = (o9) => o9;
+var r4 = (o9) => void 0 === o9.strings;
 var s4 = () => document.createComment("");
-var v2 = (o7, n5, e6) => {
-  const l3 = o7._$AA.parentNode, d3 = void 0 === n5 ? o7._$AB : n5._$AA;
+var v2 = (o9, n7, e6) => {
+  const l3 = o9._$AA.parentNode, d3 = void 0 === n7 ? o9._$AB : n7._$AA;
   if (void 0 === e6) {
-    const i7 = l3.insertBefore(s4(), d3), n6 = l3.insertBefore(s4(), d3);
-    e6 = new t4(i7, n6, o7, o7.options);
+    const i7 = l3.insertBefore(s4(), d3), n8 = l3.insertBefore(s4(), d3);
+    e6 = new t4(i7, n8, o9, o9.options);
   } else {
-    const t6 = e6._$AB.nextSibling, n6 = e6._$AM, c5 = n6 !== o7;
-    if (c5) {
+    const t6 = e6._$AB.nextSibling, n8 = e6._$AM, c6 = n8 !== o9;
+    if (c6) {
       let t7;
-      e6._$AQ?.(o7), e6._$AM = o7, void 0 !== e6._$AP && (t7 = o7._$AU) !== n6._$AU && e6._$AP(t7);
+      e6._$AQ?.(o9), e6._$AM = o9, void 0 !== e6._$AP && (t7 = o9._$AU) !== n8._$AU && e6._$AP(t7);
     }
-    if (t6 !== d3 || c5) {
-      let o8 = e6._$AA;
-      for (; o8 !== t6; ) {
-        const t7 = i6(o8).nextSibling;
-        i6(l3).insertBefore(o8, d3), o8 = t7;
+    if (t6 !== d3 || c6) {
+      let o10 = e6._$AA;
+      for (; o10 !== t6; ) {
+        const t7 = i6(o10).nextSibling;
+        i6(l3).insertBefore(o10, d3), o10 = t7;
       }
     }
   }
   return e6;
 };
-var u3 = (o7, t6, i7 = o7) => (o7._$AI(t6, i7), o7);
+var u3 = (o9, t6, i7 = o9) => (o9._$AI(t6, i7), o9);
 var m2 = {};
-var p3 = (o7, t6 = m2) => o7._$AH = t6;
-var M2 = (o7) => o7._$AH;
-var h3 = (o7) => {
-  o7._$AR(), o7._$AA.remove();
+var p3 = (o9, t6 = m2) => o9._$AH = t6;
+var M2 = (o9) => o9._$AH;
+var h3 = (o9) => {
+  o9._$AR(), o9._$AA.remove();
 };
 
 // node_modules/lit-html/directives/repeat.js
-var u4 = (e6, s5, t6) => {
-  const r4 = /* @__PURE__ */ new Map();
-  for (let l3 = s5; l3 <= t6; l3++) r4.set(e6[l3], l3);
-  return r4;
+var u4 = (e6, s6, t6) => {
+  const r6 = /* @__PURE__ */ new Map();
+  for (let l3 = s6; l3 <= t6; l3++) r6.set(e6[l3], l3);
+  return r6;
 };
 var c4 = e4(class extends i5 {
   constructor(e6) {
     if (super(e6), e6.type !== t3.CHILD) throw Error("repeat() can only be used in text expressions");
   }
-  dt(e6, s5, t6) {
-    let r4;
-    void 0 === t6 ? t6 = s5 : void 0 !== s5 && (r4 = s5);
-    const l3 = [], o7 = [];
+  dt(e6, s6, t6) {
+    let r6;
+    void 0 === t6 ? t6 = s6 : void 0 !== s6 && (r6 = s6);
+    const l3 = [], o9 = [];
     let i7 = 0;
-    for (const s6 of e6) l3[i7] = r4 ? r4(s6, i7) : i7, o7[i7] = t6(s6, i7), i7++;
-    return { values: o7, keys: l3 };
+    for (const s7 of e6) l3[i7] = r6 ? r6(s7, i7) : i7, o9[i7] = t6(s7, i7), i7++;
+    return { values: o9, keys: l3 };
   }
-  render(e6, s5, t6) {
-    return this.dt(e6, s5, t6).values;
+  render(e6, s6, t6) {
+    return this.dt(e6, s6, t6).values;
   }
-  update(s5, [t6, r4, c5]) {
-    const d3 = M2(s5), { values: p4, keys: a3 } = this.dt(t6, r4, c5);
+  update(s6, [t6, r6, c6]) {
+    const d3 = M2(s6), { values: p4, keys: a3 } = this.dt(t6, r6, c6);
     if (!Array.isArray(d3)) return this.ut = a3, p4;
-    const h4 = this.ut ??= [], v3 = [];
+    const h5 = this.ut ??= [], v3 = [];
     let m3, y3, x2 = 0, j2 = d3.length - 1, k2 = 0, w2 = p4.length - 1;
     for (; x2 <= j2 && k2 <= w2; ) if (null === d3[x2]) x2++;
     else if (null === d3[j2]) j2--;
-    else if (h4[x2] === a3[k2]) v3[k2] = u3(d3[x2], p4[k2]), x2++, k2++;
-    else if (h4[j2] === a3[w2]) v3[w2] = u3(d3[j2], p4[w2]), j2--, w2--;
-    else if (h4[x2] === a3[w2]) v3[w2] = u3(d3[x2], p4[w2]), v2(s5, v3[w2 + 1], d3[x2]), x2++, w2--;
-    else if (h4[j2] === a3[k2]) v3[k2] = u3(d3[j2], p4[k2]), v2(s5, d3[x2], d3[j2]), j2--, k2++;
-    else if (void 0 === m3 && (m3 = u4(a3, k2, w2), y3 = u4(h4, x2, j2)), m3.has(h4[x2])) if (m3.has(h4[j2])) {
+    else if (h5[x2] === a3[k2]) v3[k2] = u3(d3[x2], p4[k2]), x2++, k2++;
+    else if (h5[j2] === a3[w2]) v3[w2] = u3(d3[j2], p4[w2]), j2--, w2--;
+    else if (h5[x2] === a3[w2]) v3[w2] = u3(d3[x2], p4[w2]), v2(s6, v3[w2 + 1], d3[x2]), x2++, w2--;
+    else if (h5[j2] === a3[k2]) v3[k2] = u3(d3[j2], p4[k2]), v2(s6, d3[x2], d3[j2]), j2--, k2++;
+    else if (void 0 === m3 && (m3 = u4(a3, k2, w2), y3 = u4(h5, x2, j2)), m3.has(h5[x2])) if (m3.has(h5[j2])) {
       const e6 = y3.get(a3[k2]), t7 = void 0 !== e6 ? d3[e6] : null;
       if (null === t7) {
-        const e7 = v2(s5, d3[x2]);
+        const e7 = v2(s6, d3[x2]);
         u3(e7, p4[k2]), v3[k2] = e7;
-      } else v3[k2] = u3(t7, p4[k2]), v2(s5, d3[x2], t7), d3[e6] = null;
+      } else v3[k2] = u3(t7, p4[k2]), v2(s6, d3[x2], t7), d3[e6] = null;
       k2++;
     } else h3(d3[j2]), j2--;
     else h3(d3[x2]), x2++;
     for (; k2 <= w2; ) {
-      const e6 = v2(s5, v3[w2 + 1]);
+      const e6 = v2(s6, v3[w2 + 1]);
       u3(e6, p4[k2]), v3[k2++] = e6;
     }
     for (; x2 <= j2; ) {
       const e6 = d3[x2++];
       null !== e6 && h3(e6);
     }
-    return this.ut = a3, p3(s5, v3), E;
+    return this.ut = a3, p3(s6, v3), E;
   }
 });
 
@@ -692,14 +693,14 @@ var e5 = class extends i5 {
   constructor(i7) {
     if (super(i7), this.it = A, i7.type !== t3.CHILD) throw Error(this.constructor.directiveName + "() can only be used in child bindings");
   }
-  render(r4) {
-    if (r4 === A || null == r4) return this._t = void 0, this.it = r4;
-    if (r4 === E) return r4;
-    if ("string" != typeof r4) throw Error(this.constructor.directiveName + "() called with a non-string value");
-    if (r4 === this.it) return this._t;
-    this.it = r4;
-    const s5 = [r4];
-    return s5.raw = s5, this._t = { _$litType$: this.constructor.resultType, strings: s5, values: [] };
+  render(r6) {
+    if (r6 === A || null == r6) return this._t = void 0, this.it = r6;
+    if (r6 === E) return r6;
+    if ("string" != typeof r6) throw Error(this.constructor.directiveName + "() called with a non-string value");
+    if (r6 === this.it) return this._t;
+    this.it = r6;
+    const s6 = [r6];
+    return s6.raw = s6, this._t = { _$litType$: this.constructor.resultType, strings: s6, values: [] };
   }
 };
 e5.directiveName = "unsafeHTML", e5.resultType = 1;
@@ -1076,6 +1077,52 @@ var home_plan_compact_room_default = `/* Scoped to the opt-in room layout. Break
 .hp-compact aside[data-ordered]{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:18px}
 .hp-compact aside[data-ordered]>:is(.room-extras,.shades){margin-top:0}
 .hp-compact aside[data-ordered]>.room-extras+.room-extras{margin-top:-8px}
+
+/* Only lights with a dated event or valid schedule get a 24-hour rail. */
+.hp-compact .scheduled:has(.day-timer){--bleed:18px;isolation:isolate;overflow:hidden}
+.hp-compact .scheduled.lit:has(.day-timer){background:linear-gradient(115deg,#493c2d,#352f2d)}
+.hp-compact .day-timer{margin-top:7px}
+.hp-compact .timeline{position:relative;isolation:isolate;user-select:none;touch-action:pan-y;margin-bottom:10px}
+.hp-compact .day-band{height:66px;position:relative}
+.hp-compact .sky-haze{position:absolute;inset:-20px calc(-1 * var(--bleed)) -17px;z-index:-1;pointer-events:none;mask-image:linear-gradient(transparent,black 30%,black 70%,transparent);opacity:.83;background:linear-gradient(to right,#303245,#414369 calc(var(--rise) - 3%),#765462 var(--rise),#806043 calc(var(--rise) + 5%),#806840 calc((var(--rise) + var(--set))/2),#806043 calc(var(--set) - 5%),#765462 var(--set),#414369 calc(var(--set) + 3%),#303245)}
+.hp-compact .sky-arc{width:100%;height:100%;position:absolute;inset:0;fill:none;stroke:#ffdda88a;stroke-width:1.25;stroke-dasharray:2 4}
+.hp-compact :is(.sky-moon,.sky-sun){position:absolute;top:24%;width:18px;height:18px;transform:translate(-50%,-50%);fill:none;stroke:#ffdb97;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
+.hp-compact .sky-moon{top:34%;width:15px;height:15px;stroke:#c3c4fb}
+.hp-compact .sky-star{position:absolute;width:2.5px;height:2.5px;border-radius:50%;background:#e2dcfd;opacity:.5}
+.hp-compact .sky-edge{position:absolute;top:35%;bottom:16%;border-left:1px dashed #ffdcab80}
+.hp-compact .day-band:after{content:'';position:absolute;inset:auto 0 11%;height:3px;background:linear-gradient(to right,#ffffff4a 1px, transparent 1px) left/4.166667% 100%}
+.hp-compact .time-rail{position:absolute;top:68%;left:0;right:0;height:7px;background:#1f1c2a99;border-radius:20px;box-shadow:0 1px #ffffff20}
+.hp-compact .time-period{position:absolute;top:0;bottom:0;background:var(--gold);border-radius:30px;box-shadow:0 0 18px #ffb4533b}
+.hp-compact .time-stop{position:absolute;z-index:1;width:13px;height:13px;border:3px solid var(--gold);border-radius:50%;background:#322b34;transform:translate(50%,-50%);right:0;top:50%;box-shadow:0 0 0 1.5px #3e35449c}
+.hp-compact .time-cursor{position:absolute;top:13%;height:80%;background:#fff;width:2px;box-shadow:0 0 4px #1612298c;border-radius:3px;transform:translateX(-1px)}
+.hp-compact .time-cursor:before{content:'';width:8px;height:8px;border-radius:50%;background:white;position:absolute;left:50%;top:0;transform:translate(-50%,-50%);box-shadow:0 1px 5px #14102188}
+.hp-compact .day-hours{display:flex;justify-content:space-between;font-size:11px;color:#e0dce6;text-shadow:0 0 4px #19151e;letter-spacing:0}
+.hp-compact .day-hours span{width:0;display:flex;justify-content:center;white-space:nowrap}
+.hp-compact .day-hours span:first-child{justify-content:flex-start}
+.hp-compact .day-hours span:last-child{justify-content:flex-end}
+.hp-compact .time-info{min-width:0}
+.hp-compact .time-info b{gap:7px;color:var(--text);font-size:15px}
+.hp-compact .time-info svg{width:16px;height:16px;color:var(--blue)}
+.hp-compact .lit .time-info svg,.hp-compact .lit .time-info b{color:#fff4d9}
+.hp-compact .time-info small{display:block;color:#c9c4d2;font-size:12.5px;line-height:1.35;margin-top:3px;letter-spacing:0}
+.hp-compact .lit .time-info small{color:#e5dac7}
+.hp-compact .time-info small span{white-space:nowrap}
+.hp-compact .day-timer .pill{min-height:44px;color:var(--gold);border-color:#ffda8b50;background:#ffda8b0e;flex-shrink:0}
+@container compact (max-width:540px){
+ .hp-compact .scheduled:has(.day-timer){--bleed:15px}
+ .hp-compact .day-band{height:59px}
+ .hp-compact .time-info b{font-size:14px}
+ .hp-compact .time-info small{font-size:12px}
+ .hp-compact .day-timer .pill{padding:0 10px}
+}
+@container compact (max-width:390px){
+ .hp-compact .scheduled:has(.day-timer){--bleed:12px}
+ .hp-compact .time-info b{font-size:13px;gap:4px}
+ .hp-compact .day-timer .pill{font-size:12px;gap:4px;padding:0 8px}
+ .hp-compact .time-info small{font-size:11.5px}
+ .hp-compact .day-timer .line{gap:6px}
+ .hp-compact .scheduled:has(.day-timer) .well.pine{display:grid}
+}
 `;
 
 // src/candidate/home-plan-compact-motors.css
@@ -1089,9 +1136,9 @@ var home_plan_compact_extras_default = "/* Supplemental controls for opt-in comp
 
 // src/candidate/home-plan-compact-status.js
 var levels = [
-  ["priority", "alert-circle-outline", (n5) => n5 > 1 ? "alertes" : "alerte"],
-  ["battery", "battery-alert-variant-outline", (n5) => n5 > 1 ? "piles faibles" : "pile faible"],
-  ["maintenance", "wrench-outline", (n5) => n5 > 1 ? "entretiens" : "entretien"],
+  ["priority", "alert-circle-outline", (n7) => n7 > 1 ? "alertes" : "alerte"],
+  ["battery", "battery-alert-variant-outline", (n7) => n7 > 1 ? "piles faibles" : "pile faible"],
+  ["maintenance", "wrench-outline", (n7) => n7 > 1 ? "entretiens" : "entretien"],
   ["ready", "check-circle-outline", () => "à récupérer"],
   ["info", "information-outline", () => "en service"]
 ];
@@ -1113,7 +1160,7 @@ function roomStatus(card, room) {
   if (!notices.length && presence === A) return A;
   const active = card._compactNotice;
   const selected = active?.room === room.id ? active.level : null;
-  const rows = notices.filter((n5) => n5.level === selected);
+  const rows = notices.filter((n7) => n7.level === selected);
   const panel = "signals-" + card._instance;
   const close = () => {
     card._compactNotice = null;
@@ -1123,7 +1170,7 @@ function roomStatus(card, room) {
     <div class="room-signals" role="group" aria-label="Présence et signalements">
       ${presence}
       ${levels.map(([level, icon3, label]) => {
-    const count = notices.filter((n5) => n5.level === level).length;
+    const count = notices.filter((n7) => n7.level === level).length;
     if (!count) return A;
     return b2`<button class=${"room-chip " + level} data-room-notice=${level}
           aria-expanded=${selected === level} aria-controls=${panel}
@@ -1142,8 +1189,8 @@ function roomStatus(card, room) {
     }
   }}>
       <div class="line"><strong>À suivre</strong><button class="pill" @click=${close}>Fermer</button></div>
-      ${rows.map((n5) => b2`<button class="signal-item" data-notice=${n5.key} @click=${() => card._more(n5.entity)}>
-        <span><b>${n5.label}</b><small>${n5.details.join(" · ")}</small></span>${glyph("chevron-right")}
+      ${rows.map((n7) => b2`<button class="signal-item" data-notice=${n7.key} @click=${() => card._more(n7.entity)}>
+        <span><b>${n7.label}</b><small>${n7.details.join(" · ")}</small></span>${glyph("chevron-right")}
       </button>`)}
     </div>
   </div>`;
@@ -1155,14 +1202,14 @@ var presetLabel = (value) => ({ auto: "Auto", comfort: "Confort", eco: "Éco", a
 var modeLabel = (value) => ({ heat: "Chauffage", auto: "Auto", off: "Éteint", cool: "Climatisation" })[value] || value;
 var numeric = (v3) => typeof v3 === "number" && Number.isFinite(v3) ? v3 : null;
 function climateInfo(state) {
-  const a3 = state?.attributes || {}, available2 = !!state && !bad.has(state.state), f3 = a3.supported_features || 0, current = numeric(a3.current_temperature), target = numeric(a3.temperature), min = numeric(a3.min_temp), max = numeric(a3.max_temp), step = numeric(a3.target_temp_step) > 0 ? a3.target_temp_step : 0.5;
+  const a3 = state?.attributes || {}, available2 = !!state && !bad.has(state.state), f4 = a3.supported_features || 0, current = numeric(a3.current_temperature), target = numeric(a3.temperature), min = numeric(a3.min_temp), max = numeric(a3.max_temp), step = numeric(a3.target_temp_step) > 0 ? a3.target_temp_step : 0.5;
   const order = { auto: 0, comfort: 1, eco: 2, anti_frost: 3, frost_protection: 3, stop: 4, off: 4 };
-  const presets = f3 & 16 && Array.isArray(a3.preset_modes) ? [...new Set(a3.preset_modes.filter((x2) => typeof x2 === "string" && x2.toLowerCase() !== "none"))].sort((a4, b3) => (order[a4.toLowerCase()] ?? 9) - (order[b3.toLowerCase()] ?? 9)) : [];
+  const presets = f4 & 16 && Array.isArray(a3.preset_modes) ? [...new Set(a3.preset_modes.filter((x2) => typeof x2 === "string" && x2.toLowerCase() !== "none"))].sort((a4, b3) => (order[a4.toLowerCase()] ?? 9) - (order[b3.toLowerCase()] ?? 9)) : [];
   const modes = Array.isArray(a3.hvac_modes) ? a3.hvac_modes.filter((x2) => ["heat", "auto", "off"].includes(x2)) : [];
   const stopped = state?.state === "off", enabled = available2 ? !stopped : null, action = a3.hvac_action, conflict = available2 && stopped && ["heating", "cooling"].includes(action);
   const status = !available2 ? "unavailable" : conflict ? "conflict" : stopped ? "off" : action === "heating" ? "heating" : action === "cooling" ? "cooling" : ["idle", "off"].includes(action) ? "idle" : "enabled";
   const label = { unavailable: state?.state === "unknown" ? "État inconnu" : "Indisponible", conflict: "Éteint · À vérifier", off: "Éteint", heating: "Activé · En chauffe", cooling: "Activé · Refroidit", idle: "Activé · Au repos", enabled: "Activé · Activité inconnue" }[status];
-  return { available: available2, enabled, current: available2 ? current : null, target: available2 ? target : null, min, max, step, presets, modes, status, label, preset: a3.preset_mode, action, canSet: available2 && !!(f3 & 1) && target !== null && min !== null && max !== null && max > min };
+  return { available: available2, enabled, current: available2 ? current : null, target: available2 ? target : null, min, max, step, presets, modes, status, label, preset: a3.preset_mode, action, canSet: available2 && !!(f4 & 1) && target !== null && min !== null && max !== null && max > min };
 }
 function climateCommand(state, action, data = {}) {
   const info = climateInfo(state);
@@ -1180,18 +1227,18 @@ function climateIncrement(state, direction, base) {
 }
 
 // src/candidate/home-plan-media.js
-var known = (s5) => !!s5 && !["unknown", "unavailable", ""].includes(s5.state);
+var known = (s6) => !!s6 && !["unknown", "unavailable", ""].includes(s6.state);
 var text = (v3) => String(v3 ?? "").toLowerCase().replace(/[ _-]/g, "");
-function isArtMode(s5) {
-  const value = s5?.attributes?.art_mode_status;
-  return value === true || ["on", "true", "art", "artmode"].includes(text(value)) || [s5?.attributes?.app_id, s5?.attributes?.source].some((v3) => ["art", "artmode", "com.samsung.tv.art"].includes(text(v3)));
+function isArtMode(s6) {
+  const value = s6?.attributes?.art_mode_status;
+  return value === true || ["on", "true", "art", "artmode"].includes(text(value)) || [s6?.attributes?.app_id, s6?.attributes?.source].some((v3) => ["art", "artmode", "com.samsung.tv.art"].includes(text(v3)));
 }
 function mediaPolicy(id, options = []) {
   return options.find((p4) => p4.entity === id || p4.aliases?.includes(id)) || {};
 }
 function mediaPresentation(id, getState, options = []) {
-  const policy = mediaPolicy(id, options), source = policy.state_entity || id, s5 = getState(source), available2 = known(s5), art = available2 && isArtMode(s5), active = available2 && !art && ["on", "playing", "paused", "buffering"].includes(s5.state);
-  return { policy, state: s5, available: available2, art, active, label: !available2 ? s5?.state === "unavailable" ? "Indisponible" : "État inconnu" : art ? "Mode Art" : active ? "En service" : "Éteint" };
+  const policy = mediaPolicy(id, options), source = policy.state_entity || id, s6 = getState(source), available2 = known(s6), art = available2 && isArtMode(s6), active = available2 && !art && ["on", "playing", "paused", "buffering"].includes(s6.state);
+  return { policy, state: s6, available: available2, art, active, label: !available2 ? s6?.state === "unavailable" ? "Indisponible" : "État inconnu" : art ? "Mode Art" : active ? "En service" : "Éteint" };
 }
 function mediaCommand(id, action, getState, options = []) {
   if (!["turn_on", "turn_off"].includes(action)) return null;
@@ -1266,11 +1313,96 @@ function compactDevices(card, room, openings) {
   return sections;
 }
 
+// node_modules/lit-html/async-directive.js
+var s5 = (i7, t6) => {
+  const e6 = i7._$AN;
+  if (void 0 === e6) return false;
+  for (const i8 of e6) i8._$AO?.(t6, false), s5(i8, t6);
+  return true;
+};
+var o7 = (i7) => {
+  let t6, e6;
+  do {
+    if (void 0 === (t6 = i7._$AM)) break;
+    e6 = t6._$AN, e6.delete(i7), i7 = t6;
+  } while (0 === e6?.size);
+};
+var r5 = (i7) => {
+  for (let t6; t6 = i7._$AM; i7 = t6) {
+    let e6 = t6._$AN;
+    if (void 0 === e6) t6._$AN = e6 = /* @__PURE__ */ new Set();
+    else if (e6.has(i7)) break;
+    e6.add(i7), c5(t6);
+  }
+};
+function h4(i7) {
+  void 0 !== this._$AN ? (o7(this), this._$AM = i7, r5(this)) : this._$AM = i7;
+}
+function n5(i7, t6 = false, e6 = 0) {
+  const r6 = this._$AH, h5 = this._$AN;
+  if (void 0 !== h5 && 0 !== h5.size) if (t6) if (Array.isArray(r6)) for (let i8 = e6; i8 < r6.length; i8++) s5(r6[i8], false), o7(r6[i8]);
+  else null != r6 && (s5(r6, false), o7(r6));
+  else s5(this, i7);
+}
+var c5 = (i7) => {
+  i7.type == t3.CHILD && (i7._$AP ??= n5, i7._$AQ ??= h4);
+};
+var f3 = class extends i5 {
+  constructor() {
+    super(...arguments), this._$AN = void 0;
+  }
+  _$AT(i7, t6, e6) {
+    super._$AT(i7, t6, e6), r5(this), this.isConnected = i7._$AU;
+  }
+  _$AO(i7, t6 = true) {
+    i7 !== this.isConnected && (this.isConnected = i7, i7 ? this.reconnected?.() : this.disconnected?.()), t6 && (s5(this, i7), o7(this));
+  }
+  setValue(t6) {
+    if (r4(this._$Ct)) this._$Ct._$AI(t6, this);
+    else {
+      const i7 = [...this._$Ct._$AH];
+      i7[this._$Ci] = t6, this._$Ct._$AI(i7, this, 0);
+    }
+  }
+  disconnected() {
+  }
+  reconnected() {
+  }
+};
+
+// node_modules/lit-html/directives/ref.js
+var o8 = /* @__PURE__ */ new WeakMap();
+var n6 = e4(class extends f3 {
+  render(i7) {
+    return A;
+  }
+  update(i7, [s6]) {
+    const e6 = s6 !== this.G;
+    return e6 && this.rt(void 0), (e6 || this.lt !== this.ct) && (this.G = s6, this.ht = i7.options?.host, this.rt(this.ct = i7.element)), A;
+  }
+  rt(t6) {
+    if (void 0 !== this.G) if (this.isConnected || (t6 = void 0), "function" == typeof this.G) {
+      const i7 = this.ht ?? globalThis;
+      let s6 = o8.get(i7);
+      void 0 === s6 && (s6 = /* @__PURE__ */ new WeakMap(), o8.set(i7, s6)), void 0 !== s6.get(this.G) && this.G.call(this.ht, void 0), s6.set(this.G, t6), void 0 !== t6 && this.G.call(this.ht, t6);
+    } else this.G.value = t6;
+  }
+  get lt() {
+    return "function" == typeof this.G ? o8.get(this.ht ?? globalThis)?.get(this.G) : this.G?.value;
+  }
+  disconnected() {
+    this.lt === this.ct && this.rt(void 0);
+  }
+  reconnected() {
+    this.rt(this.ct);
+  }
+});
+
 // src/candidate/home-plan-compact-schedule.js
 var DAY = 86400;
 var EXTRA = 30 * 60;
 var invalid = /* @__PURE__ */ new Set([void 0, null, "", "unknown", "unavailable"]);
-var hourText = (h4, m3) => String(h4).padStart(2, "0") + " h " + m3;
+var hourText = (h5, m3) => String(h5).padStart(2, "0") + " h " + m3;
 var cachedFormatter;
 function wallSeconds(date, timeZone) {
   try {
@@ -1342,7 +1474,173 @@ function scheduledLight({ lit, status, schedule = {}, getState, timeZone, now = 
   const onset = lit ? carry ? today - DAY : today : clock < start(today) ? today : today + DAY;
   const seconds = lit ? finish(onset) - start(onset) : start(onset) - finish(onset - DAY);
   const progress = seconds > 0 && minutes > 0 && !event.failed && !event.pending ? Math.min(100, 100 * minutes * 60 / seconds) : 0;
-  return { ...event, baseTime, progress, extended, canExtend };
+  let timeline2;
+  if (timeZone && Number.isFinite(clock) && !invalid.has(status) && !event.failed && !event.pending && start(today) < today + off && Number.isFinite(exception)) {
+    const periods = [];
+    if (finish(today - DAY) > today) periods.push({ from: 0, to: finish(today - DAY) - today });
+    periods.push({ from: start(today) - today, to: finish(today) - today });
+    timeline2 = { today, cursor: clock - today, periods };
+  }
+  return { ...event, baseTime, progress, extended, canExtend, timeline: timeline2 };
+}
+function offDeadline(state, timeZone, now = /* @__PURE__ */ new Date()) {
+  if (!timeZone || invalid.has(state?.state)) return null;
+  const attr = state.attributes;
+  const stamp = attr?.has_date && attr.has_time && Number.isFinite(attr.timestamp) ? attr.timestamp * 1e3 : /^\d{4}-\d\d-\d\d[T ]\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.test(state.state) ? Date.parse(state.state) : NaN;
+  const clock = wallSeconds(now, timeZone);
+  const today = Math.floor(clock / DAY) * DAY;
+  if (!Number.isFinite(clock) || !Number.isFinite(stamp) || stamp <= now.getTime()) return null;
+  const cursor = clock - today, end = wallSeconds(new Date(stamp), timeZone) - today;
+  if (end >= 2 * DAY) return null;
+  const targetTime = hourText(Math.floor(end % DAY / 3600), String(Math.floor(end % 3600 / 60)).padStart(2, "0"));
+  const title = (end >= DAY ? "Extinction demain à " : "Extinction à ") + targetTime;
+  const minutes = Math.ceil((stamp - now.getTime()) / 6e4);
+  const countdown = "Dans " + (minutes < 60 ? minutes + " min" : Math.floor(minutes / 60) + " h " + String(minutes % 60).padStart(2, "0"));
+  const timeline2 = end > cursor ? { today, cursor, periods: [{ from: cursor, to: end }], remaining: true } : null;
+  return { title, targetTime, countdown, timeline: timeline2 };
+}
+
+// src/candidate/home-plan-solar.js
+var DAY2 = 86400;
+var RAD = Math.PI / 180;
+var { sin, cos, tan, asin, acos } = Math;
+function solarPosition(utc) {
+  const t6 = (utc / DAY2 - 10957.5) / 36525;
+  const mean = (280.46646 + t6 * (36000.76983 + t6 * 3032e-7)) % 360 * RAD;
+  const anomaly = (357.52911 + t6 * (35999.05029 - t6 * 1537e-7)) * RAD;
+  const e6 = 0.016708634 - t6 * (42037e-9 + t6 * 1267e-10);
+  const omega = (125.04 - 1934.136 * t6) * RAD;
+  const center = sin(anomaly) * (1.914602 - t6 * (4817e-6 + t6 * 14e-6)) + sin(2 * anomaly) * (0.019993 - 101e-6 * t6) + sin(3 * anomaly) * 289e-6;
+  const apparent = mean + RAD * (center - 569e-5 - 478e-5 * sin(omega));
+  const tilt = (23.439291 - t6 * 0.0130042 + 256e-5 * cos(omega)) * RAD;
+  const y3 = tan(tilt / 2) ** 2;
+  const equation = y3 * sin(2 * mean) - 2 * e6 * sin(anomaly) + 4 * e6 * y3 * sin(anomaly) * cos(2 * mean) - 0.5 * y3 * y3 * sin(4 * mean) - 1.25 * e6 * e6 * sin(2 * anomaly);
+  return { declination: asin(sin(tilt) * sin(apparent)), correction: equation * 240 / RAD };
+}
+function horizon(elevation) {
+  const angle = -16 / 60 - acos(6356900 / (6356900 + Math.max(0, elevation))) / RAD;
+  const refraction = angle < -0.575 ? -20.772 / tan(angle * RAD) : 1735 + angle * (-518.2 + angle * (103.4 + angle * (-12.79 + angle * 0.711)));
+  return sin((angle - refraction / 3600) * RAD);
+}
+function estimate(today, zone, latitude, longitude, elevation) {
+  if (!Number.isFinite(latitude) || Math.abs(latitude) >= 90 || !Number.isFinite(longitude) || Math.abs(longitude) > 180) return null;
+  const lat = latitude * RAD;
+  const altitude = horizon(Number.isFinite(elevation) ? elevation : 0);
+  const noon = today + DAY2 / 2 - longitude * 240;
+  const localNoon = wallSeconds(new Date(noon * 1e3), zone);
+  const anchor = noon + today - Math.floor(localNoon / DAY2) * DAY2;
+  function crossing(direction) {
+    let utc = anchor;
+    for (let i7 = 0; i7 < 3; i7++) {
+      const { declination: d3, correction } = solarPosition(utc);
+      const hour = acos((altitude - sin(lat) * sin(d3)) / (cos(lat) * cos(d3)));
+      if (!Number.isFinite(hour)) return NaN;
+      utc = anchor - correction + direction * hour * 240 / RAD;
+    }
+    return wallSeconds(new Date(Math.round(utc) * 1e3), zone) - today;
+  }
+  return { rise: crossing(-1), set: crossing(1) };
+}
+var last;
+function daylight(config, sunAttributes, today) {
+  const { latitude, longitude, elevation, time_zone: zone } = config || {};
+  if (!Number.isFinite(today) || today % DAY2 || !zone || typeof zone !== "string") return null;
+  const { next_rising: rising, next_setting: setting } = sunAttributes || {};
+  const key = [today, zone, latitude, longitude, elevation, rising, setting];
+  if (last && key.every((part, i7) => part === last.key[i7])) return last.value;
+  function event(value2) {
+    if (typeof value2 !== "string" || !/(Z|[+-]\d\d:?\d\d)$/i.test(value2)) return null;
+    const seconds = wallSeconds(new Date(value2), zone) - today;
+    return seconds >= 0 && seconds < DAY2 ? seconds : null;
+  }
+  let rise = event(rising), set = event(setting);
+  const estimated = rise === null || set === null;
+  if (estimated) {
+    const fallback = estimate(today, zone, latitude, longitude, elevation);
+    rise ??= fallback?.rise;
+    set ??= fallback?.set;
+  }
+  const value = rise >= 0 && rise < set && set < DAY2 ? Object.freeze({ rise, set, estimated }) : null;
+  last = { key, value };
+  return value;
+}
+
+// src/candidate/home-plan-compact-timeline.js
+var DAY3 = 86400;
+var pc = (seconds) => (seconds / DAY3 * 100).toFixed(4) + "%";
+var pad = (n7) => String(n7).padStart(2, "0");
+var time = (s6) => pad(Math.floor(s6 / 3600) % 24) + ":" + pad(Math.floor(s6 / 60) % 60);
+var shortPeriod = ({ from, to }) => time(from) + " – " + time(to) + (to >= DAY3 ? " (+1 j)" : "");
+var hours = [0, 6, 12, 18, 24];
+var stars = Array.from({ length: 20 }, (_2, i7) => ({ x: (i7 * 31.61 + 2) % 100, y: i7 * 17 % 47 + 9 }));
+var moon = w`<path d="M20 14a9 9 0 0 1-10-11A9 9 0 1 0 20 14Z"/>`;
+var sun = w`<circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>`;
+function timelineClock(element) {
+  this._stopTimeline?.();
+  if (!element) return;
+  let timer2;
+  const refresh = () => {
+    clearTimeout(timer2);
+    if (document.hidden || !this.isConnected) return;
+    this.requestUpdate();
+    tick();
+  };
+  const tick = () => {
+    timer2 = setTimeout(refresh, 6e4 - Date.now() % 6e4 + 5);
+  };
+  this._stopTimeline = () => {
+    clearTimeout(timer2);
+    document.removeEventListener("visibilitychange", refresh);
+    this._stopTimeline = null;
+  };
+  document.addEventListener("visibilitychange", refresh);
+  if (!document.hidden) tick();
+}
+function sky({ rise, set }) {
+  const x2 = rise / DAY3 * 1e3, y3 = set / DAY3 * 1e3;
+  const blend = (t6) => "calc(" + pc(t6) + " + " + (1 - 2 * t6 / DAY3).toFixed(6) + " * var(--bleed))";
+  const body = (position, symbol) => b2`<svg class=${symbol === moon ? "sky-moon" : "sky-sun"}
+    viewBox="0 0 24 24" style=${"left:" + pc(position)}>${symbol}</svg>`;
+  return b2`<div class="sky-haze" style=${"--rise:" + blend(rise) + ";--set:" + blend(set)}></div>
+    <svg class="sky-arc" viewBox="0 0 1000 100" preserveAspectRatio="none">
+      <path d=${`M${x2} 61 Q${(x2 + y3) / 2} -17 ${y3} 61`} vector-effect="non-scaling-stroke"/>
+    </svg>
+    ${stars.map((s6) => s6.x < x2 / 10 - 1 || s6.x > y3 / 10 + 1 ? b2`<i class="sky-star" style=${`left:${s6.x}%;top:${s6.y}%`}></i>` : A)}
+    ${rise > 3600 ? body(rise / 2, moon) : A}${body((rise + set) / 2, sun)}
+    ${set < DAY3 - 3600 ? body((set + DAY3) / 2, moon) : A}
+    ${[rise, set].map((v3) => b2`<i class="sky-edge" style=${"left:" + pc(v3)}></i>`)}`;
+}
+function windowBar({ from, to }) {
+  return b2`<span class="time-period" style=${"left:" + pc(from) + ";right:" + pc(DAY3 - Math.min(to, DAY3))}>
+    ${to <= DAY3 ? b2`<i class="time-stop"></i>` : A}
+  </span>`;
+}
+function timeline(card, light, operation, clockIcon) {
+  const { event, name } = light;
+  const { today, cursor, periods, remaining } = event.timeline;
+  const solar = daylight(card.hass.config, card._state("sun.sun")?.attributes, today);
+  const skyLabel = solar ? (solar.estimated ? "Soleil estimé" : "Soleil") + " · Lever " + time(solar.rise) + " · Coucher " + time(solar.set) : "Horaires solaires indisponibles";
+  const ranges = periods.map(shortPeriod).join(" et ");
+  const scheduled = remaining ? "Extinction prévue à " + time(periods[0].to) + (periods[0].to >= DAY3 ? " demain" : "") : "Programme " + ranges;
+  const label = [name, "Heure locale " + time(cursor), scheduled, skyLabel].join(" · ");
+  return b2`<div class="timer day-timer">
+    <div class="timeline" role="img" aria-label=${label} title=${label}>
+      <div class="day-band" aria-hidden="true">
+        ${solar ? sky(solar) : A}
+        <div class="time-rail">${periods.map(windowBar)}</div>
+        <i class="time-cursor" style=${"left:" + pc(cursor)}></i>
+      </div>
+      <div class="day-hours" aria-hidden="true">${hours.map((h5) => b2`<span>${h5} h</span>`)}</div>
+    </div>
+    <div class="line">
+      <div class="time-info">
+        <b class="inline">${clockIcon}${event.title}</b>
+        <small>${event.countdown && Number.isFinite(event.progress) ? b2`<span role="progressbar" aria-label="Temps restant"
+            aria-valuenow=${Math.round(event.progress)} aria-valuetext=${event.countdown}>${event.countdown}</span>` : event.countdown}${remaining ? A : b2`<span>${event.countdown ? " · " : ""}${ranges}</span>`}</small>
+      </div>
+      ${operation}
+    </div>
+  </div>`;
 }
 
 // src/candidate/home-plan-compact-room.js
@@ -1386,16 +1684,19 @@ var icon = (name) => b2`<svg class="symbol" viewBox="0 0 24 24" aria-hidden="tru
 var usable = (state) => !!state && !["unknown", "unavailable"].includes(state.state);
 var available = (card, id) => usable(card._state(id)) && !card._busy.has(id);
 var primary = (card, room, kind) => card._roomGroupEntity(room, kind);
-function lightState(card, id, marker) {
+function lightState(card, id, marker, now) {
   const state = card._state(id), lit = state?.state === "on";
   const name = marker?.name || card._name(id), schedule = marker?.schedule;
+  const timeZone = card.hass?.config?.time_zone;
+  const deadline = lit && marker?.off_deadline_entity && card._state(marker.off_deadline_entity);
   const event = schedule ? scheduledLight({
     lit,
     schedule,
     status: card._state(marker.status_entity)?.state,
     getState: (key) => card._state(key),
-    timeZone: card.hass?.config?.time_zone
-  }) : null;
+    timeZone,
+    now
+  }) : deadline ? offDeadline(deadline, timeZone, now) : null;
   const custom = marker?.icon || state?.attributes?.icon;
   const symbol = custom === "mdi:pine-tree" ? icon("pine") : custom === "mdi:desk-lamp" ? icon("desk") : custom === "mdi:lamp" || !custom ? icon("lamp") : card._entityIcon(id, custom);
   return { id, lit, name, event, symbol, schedule, known: usable(state), status: card._lightMarkers.get(id)?.status };
@@ -1443,8 +1744,8 @@ function view(card, room, photo, illustration) {
   const plan = !is3d && (kind === "2d" || !img);
   const gallery = kind === "photos" && room.photos?.length > 1;
   const slide = (offset) => {
-    const i7 = card._photos[room.id] || 0, n5 = room.photos.length;
-    card._photos = { ...card._photos, [room.id]: (i7 + offset + n5) % n5 };
+    const i7 = card._photos[room.id] || 0, n7 = room.photos.length;
+    card._photos = { ...card._photos, [room.id]: (i7 + offset + n7) % n7 };
   };
   const content = (mode) => plan ? b2`<div class="plan">${card._roomPlan(room, mode)}</div>` : b2`<div class="photo"><img alt=${"Photo de " + room.name} src=${img}></div>`;
   const show = (e6) => e6.currentTarget.closest(".visual").querySelector("dialog").showModal();
@@ -1514,9 +1815,10 @@ function timer(card, light) {
     ${event.failed && retry ? b2`<button class="pill" ?disabled=${!available(card, id)}
       @click=${() => card._send(id, retry)}>${icon("resetIcon")}Réessayer</button>` : A}
   </div>`;
+  if (event.timeline) return timeline(card, light, scheduleControl(card, light), icon("clock"));
   return b2`<div class="timer">
     <div class="legend"><span class="inline">${icon("clock")}${event.title}</span><strong>${event.countdown}</strong></div>
-    ${event.countdown ? b2`<div class="track" role="progressbar" aria-label="Temps restant"
+    ${event.countdown && Number.isFinite(event.progress) ? b2`<div class="track" role="progressbar" aria-label="Temps restant"
       aria-valuenow=${Math.round(event.progress)} aria-valuetext=${event.countdown}>
       <span class="fill" style=${"width:" + event.progress + "%"}></span>
     </div>` : A}
@@ -1538,7 +1840,7 @@ function lightTile(card, light) {
     @click=${() => card._send(id, lit ? "light.turn_off" : "light.turn_on")}></button>` : A;
   const style = !known4 ? "warn" : event?.failed ? "lit failed" : lit ? "lit" : "";
   return event ? b2`<article class=${"tile scheduled " + style}>
-    <div class="line">${info}<div class="quick">${known4 ? scheduleControl(card, light) : A}${toggle}</div></div>
+    <div class="line">${info}<div class="quick">${known4 && !event.timeline ? scheduleControl(card, light) : A}${toggle}</div></div>
     ${known4 ? timer(card, light) : A}
   </article>` : b2`<article class=${"tile compact device " + style}>${info}${toggle}</article>`;
 }
@@ -1546,7 +1848,8 @@ function lightControls(card, room, lights) {
   if (!lights.length) return A;
   const ids = lights.map((l3) => l3.id).filter((id) => available(card, id));
   const group = primary(card, room, "lights");
-  return b2`<section data-room-group="lights" aria-label="Éclairages">
+  const watch = lights.some((l3) => l3.known && (l3.event?.timeline || l3.event?.countdown && !l3.schedule));
+  return b2`<section data-room-group="lights" aria-label="Éclairages" ${watch ? n6(timelineClock) : A}>
     <div class="line"><h3>Éclairages</h3>
       ${lights.length > 1 ? b2`<div class="group" data-group="light">
         ${[["turn_on", "Tout allumer", "bulb"], ["turn_off", "Tout éteindre", "power"]].map(([action, label, symbol]) => b2`<button
@@ -1664,7 +1967,8 @@ function compactRoom(card, room, { illustration, photo }) {
   const markers = new Map(card._markers().filter((m3) => m3.room === room.id && !m3.notification_only).map((m3) => [m3.entity, m3]));
   const ids = new Set(card._lights(room));
   const ordered = [.../* @__PURE__ */ new Set([...markers.keys(), ...ids])].filter((id) => ids.has(id));
-  const lights = ordered.map((id) => lightState(card, id, markers.get(id))).sort((a3, b3) => Number(!!b3.event) - Number(!!a3.event));
+  const now = /* @__PURE__ */ new Date();
+  const lights = ordered.map((id) => lightState(card, id, markers.get(id), now)).sort((a3, b3) => Number(!!b3.event) - Number(!!a3.event));
   const shutters = card._windowCovers([room]);
   const screens = card._covers(room).filter((id) => card._policy(id).kind === "screen");
   const mapped = card._openings(room);
@@ -1709,43 +2013,43 @@ var BAD = /* @__PURE__ */ new Set(["unknown", "unavailable"]);
 var ACTIVE = /* @__PURE__ */ new Set(["on", "playing", "paused", "buffering", "cleaning", "returning"]);
 var POSITIVE = /* @__PURE__ */ new Set(["on", "true", "low", "empty", "replace", "required", "error", "fault", "problem"]);
 var text2 = (value) => String(value ?? "").toLowerCase();
-var known2 = (s5) => !!s5 && s5.state !== "" && !BAD.has(s5.state);
+var known2 = (s6) => !!s6 && s6.state !== "" && !BAD.has(s6.state);
 var number = (value) => value !== "" && value !== null && value !== void 0 && Number.isFinite(Number(value)) ? Number(value) : null;
 function conditionMatches(condition, getState) {
-  const s5 = getState(condition.entity);
-  if (!known2(s5)) return null;
-  const value = condition.attribute ? s5.attributes?.[condition.attribute] : s5.state;
+  const s6 = getState(condition.entity);
+  if (!known2(s6)) return null;
+  const value = condition.attribute ? s6.attributes?.[condition.attribute] : s6.state;
   if (value === void 0 || value === null || BAD.has(text2(value))) return null;
   if (Array.isArray(condition.states)) return condition.states.some((v3) => text2(v3) === text2(value));
-  const n5 = number(value);
-  if (condition.below !== void 0 || condition.above !== void 0) return n5 !== null && (condition.below === void 0 || n5 <= condition.below) && (condition.above === void 0 || n5 >= condition.above);
+  const n7 = number(value);
+  if (condition.below !== void 0 || condition.above !== void 0) return n7 !== null && (condition.below === void 0 || n7 <= condition.below) && (condition.above === void 0 || n7 >= condition.above);
   return POSITIVE.has(text2(value));
 }
-function isEquipmentActive(s5) {
-  if (!known2(s5)) return false;
-  const domain = s5.entity_id?.split(".")[0];
+function isEquipmentActive(s6) {
+  if (!known2(s6)) return false;
+  const domain = s6.entity_id?.split(".")[0];
   if (domain === "media_player") {
-    if (isArtMode(s5)) return false;
-    return ["on", "playing", "paused", "buffering"].includes(s5.state);
+    if (isArtMode(s6)) return false;
+    return ["on", "playing", "paused", "buffering"].includes(s6.state);
   }
-  if (domain === "fan") return s5.state === "on";
-  if (domain === "vacuum") return s5.attributes?.docked !== true && text2(s5.attributes?.docked) !== "true" && ["cleaning", "returning"].includes(s5.state);
+  if (domain === "fan") return s6.state === "on";
+  if (domain === "vacuum") return s6.attributes?.docked !== true && text2(s6.attributes?.docked) !== "true" && ["cleaning", "returning"].includes(s6.state);
   return false;
 }
-function baseNotice(s5, { opening = false, batteryThreshold = 20 } = {}) {
-  if (!s5) return null;
-  const cls = s5.attributes?.device_class, domain = s5.entity_id?.split(".")[0];
-  if (s5.state === "unavailable" && (CRITICAL.has(cls) || opening)) return { level: "maintenance", kind: "unavailable", detail: "Capteur indisponible", icon: "mdi:connection" };
-  if (!known2(s5)) return null;
-  if (domain === "binary_sensor" && CRITICAL.has(cls) && s5.state === "on") return { level: "priority", kind: cls, critical: true, detail: { smoke: "Fumée détectée", moisture: "Fuite d’eau détectée", gas: "Gaz détecté", carbon_monoxide: "Monoxyde de carbone détecté" }[cls], icon: { smoke: "mdi:smoke-detector-alert", moisture: "mdi:water-alert", gas: "mdi:gas-cylinder", carbon_monoxide: "mdi:molecule-co" }[cls] };
-  if (opening && s5.state === "on") return { level: "priority", kind: "opening", detail: "Ouvrant ouvert", icon: "mdi:door-open" };
+function baseNotice(s6, { opening = false, batteryThreshold = 20 } = {}) {
+  if (!s6) return null;
+  const cls = s6.attributes?.device_class, domain = s6.entity_id?.split(".")[0];
+  if (s6.state === "unavailable" && (CRITICAL.has(cls) || opening)) return { level: "maintenance", kind: "unavailable", detail: "Capteur indisponible", icon: "mdi:connection" };
+  if (!known2(s6)) return null;
+  if (domain === "binary_sensor" && CRITICAL.has(cls) && s6.state === "on") return { level: "priority", kind: cls, critical: true, detail: { smoke: "Fumée détectée", moisture: "Fuite d’eau détectée", gas: "Gaz détecté", carbon_monoxide: "Monoxyde de carbone détecté" }[cls], icon: { smoke: "mdi:smoke-detector-alert", moisture: "mdi:water-alert", gas: "mdi:gas-cylinder", carbon_monoxide: "mdi:molecule-co" }[cls] };
+  if (opening && s6.state === "on") return { level: "priority", kind: "opening", detail: "Ouvrant ouvert", icon: "mdi:door-open" };
   if (cls === "battery") {
-    const n5 = number(s5.state), low = domain === "binary_sensor" ? s5.state === "on" : n5 !== null ? n5 <= batteryThreshold : ["low", "very_low", "critical", "empty", "replace"].includes(text2(s5.state));
-    if (low) return { level: "battery", kind: "battery", detail: n5 !== null ? `Pile faible · ${n5} %` : "Pile faible", icon: "mdi:battery-alert-variant-outline" };
+    const n7 = number(s6.state), low = domain === "binary_sensor" ? s6.state === "on" : n7 !== null ? n7 <= batteryThreshold : ["low", "very_low", "critical", "empty", "replace"].includes(text2(s6.state));
+    if (low) return { level: "battery", kind: "battery", detail: n7 !== null ? `Pile faible · ${n7} %` : "Pile faible", icon: "mdi:battery-alert-variant-outline" };
   }
-  if (domain === "binary_sensor" && ["problem", "tamper", "safety"].includes(cls) && s5.state === "on") return { level: "maintenance", kind: cls === "tamper" ? "tamper" : "fault", detail: cls === "tamper" ? "Autoprotection à vérifier" : "Défaut à vérifier", icon: "mdi:wrench-outline" };
-  if (domain === "sensor" && cls === "enum" && s5.state === "finished" && s5.attributes.options?.includes("finished")) return { level: "ready", kind: "finished", detail: "Cycle terminé · à récupérer", icon: "mdi:check-circle-outline" };
-  if (isEquipmentActive(s5)) return { level: "info", kind: "activity", detail: domain === "vacuum" ? "Nettoyage en cours" : domain === "fan" ? "En fonctionnement" : "En service", icon: domain === "vacuum" ? "mdi:robot-vacuum" : domain === "fan" ? "mdi:fan" : "mdi:television" };
+  if (domain === "binary_sensor" && ["problem", "tamper", "safety"].includes(cls) && s6.state === "on") return { level: "maintenance", kind: cls === "tamper" ? "tamper" : "fault", detail: cls === "tamper" ? "Autoprotection à vérifier" : "Défaut à vérifier", icon: "mdi:wrench-outline" };
+  if (domain === "sensor" && cls === "enum" && s6.state === "finished" && s6.attributes.options?.includes("finished")) return { level: "ready", kind: "finished", detail: "Cycle terminé · à récupérer", icon: "mdi:check-circle-outline" };
+  if (isEquipmentActive(s6)) return { level: "info", kind: "activity", detail: domain === "vacuum" ? "Nettoyage en cours" : domain === "fan" ? "En fonctionnement" : "En service", icon: domain === "vacuum" ? "mdi:robot-vacuum" : domain === "fan" ? "mdi:fan" : "mdi:television" };
   return null;
 }
 function ruleNotice(rule, getState) {
@@ -1769,25 +2073,25 @@ function buildNotices({ states = {}, registry = {}, rooms = [], apertures = [], 
     return e6?.area_id || devices[e6?.device_id]?.area_id || "";
   };
   const directRooms = /* @__PURE__ */ new Map();
-  for (const r4 of rooms) for (const id of r4.entity_ids || []) if (!directRooms.has(id)) directRooms.set(id, r4);
+  for (const r6 of rooms) for (const id of r6.entity_ids || []) if (!directRooms.has(id)) directRooms.set(id, r6);
   const location2 = (id, rule = {}) => {
-    const areaId = areaOf(id), room = rooms.find((r4) => r4.id === rule.room) || rooms.find((r4) => areaId && r4.area_id === areaId) || directRooms.get(id), area = areas[areaId] || areas[room?.area_id], floorId = area?.floor_id || "", floor = floors[floorId];
+    const areaId = areaOf(id), room = rooms.find((r6) => r6.id === rule.room) || rooms.find((r6) => areaId && r6.area_id === areaId) || directRooms.get(id), area = areas[areaId] || areas[room?.area_id], floorId = area?.floor_id || "", floor = floors[floorId];
     return { room: room?.id || areaId || "unassigned", room_name: room?.name || area?.name || "Pièce non renseignée", area_id: areaId || room?.area_id || "", floor_id: floorId || (room ? "plan" : "unassigned"), floor_name: floor?.name || (room ? planFloor : "Niveau non renseigné") };
   };
   const openings = new Set([...apertures.map((a3) => a3.opening_entity), ...openingEntities].filter(Boolean));
-  const overrides = new Set(rules.flatMap((r4) => [r4.entity, ...r4.aliases || []]));
+  const overrides = new Set(rules.flatMap((r6) => [r6.entity, ...r6.aliases || []]));
   const wanted = /* @__PURE__ */ new Set([...directRooms.keys(), ...openings]);
-  const planAreas = new Set(rooms.map((r4) => r4.area_id).filter(Boolean));
+  const planAreas = new Set(rooms.map((r6) => r6.area_id).filter(Boolean));
   for (const e6 of Object.values(entities)) {
     if (e6.disabled_by || e6.hidden_by) continue;
-    const area = areaOf(e6.entity_id), s5 = states[e6.entity_id], cls = s5?.attributes?.device_class, domain = e6.entity_id.split(".")[0];
-    if (!s5 && ["sensor", "binary_sensor"].includes(domain)) {
+    const area = areaOf(e6.entity_id), s6 = states[e6.entity_id], cls = s6?.attributes?.device_class, domain = e6.entity_id.split(".")[0];
+    if (!s6 && ["sensor", "binary_sensor"].includes(domain)) {
       getState(e6.entity_id);
       continue;
     }
     if (scope !== "home" && !planAreas.has(area)) continue;
     if (excludedAreas.includes(area) || !area && !CRITICAL.has(cls)) continue;
-    if (["media_player", "fan", "vacuum"].includes(domain) || domain === "binary_sensor" && (CRITICAL.has(cls) || ["battery", "problem", "tamper", "safety"].includes(cls)) || domain === "sensor" && (cls === "battery" || cls === "enum" && s5?.attributes?.options?.includes("finished"))) wanted.add(e6.entity_id);
+    if (["media_player", "fan", "vacuum"].includes(domain) || domain === "binary_sensor" && (CRITICAL.has(cls) || ["battery", "problem", "tamper", "safety"].includes(cls)) || domain === "sensor" && (cls === "battery" || cls === "enum" && s6?.attributes?.options?.includes("finished"))) wanted.add(e6.entity_id);
   }
   const result = /* @__PURE__ */ new Map();
   const add = (id, notice, rule = {}) => {
@@ -1810,13 +2114,13 @@ function buildNotices({ states = {}, registry = {}, rooms = [], apertures = [], 
   };
   for (const id of wanted) {
     if (overrides.has(id) || excludedEntities.includes(id)) continue;
-    const s5 = getState(id);
-    add(id, baseNotice(s5, { opening: openings.has(id) }));
+    const s6 = getState(id);
+    add(id, baseNotice(s6, { opening: openings.has(id) }));
   }
   const evaluated = rules.map((rule) => ({ rule, item: ruleNotice(rule, getState) }));
   const specificActive = new Set(evaluated.filter(({ rule, item }) => item && !rule.fallback_for?.length).map(({ rule }) => rule.id));
   for (const { rule, item } of evaluated) {
-    if (scope !== "home" && (areaOf(rule.entity) || rule.room) && !wanted.has(rule.entity) && !planAreas.has(areaOf(rule.entity)) && !rooms.some((r4) => r4.id === rule.room)) continue;
+    if (scope !== "home" && (areaOf(rule.entity) || rule.room) && !wanted.has(rule.entity) && !planAreas.has(areaOf(rule.entity)) && !rooms.some((r6) => r6.id === rule.room)) continue;
     if (rule.fallback_for?.some((id) => specificActive.has(id))) continue;
     add(rule.entity, item, rule);
   }
@@ -1824,14 +2128,14 @@ function buildNotices({ states = {}, registry = {}, rooms = [], apertures = [], 
 }
 function groupEquipmentNotices(notices) {
   const groups = /* @__PURE__ */ new Map();
-  for (const n5 of [...notices].sort(noticeOrder)) {
-    const key = n5.equipment_key || n5.device_id || n5.entity;
-    if (!groups.has(key)) groups.set(key, { key, label: n5.label, entity: n5.entity, device_id: n5.device_id, location: n5.location, level: n5.level, critical: n5.critical, icon: n5.icon, equipment_entity: n5.equipment_entity, equipment_icon: n5.equipment_icon, notices: [], entities: [] });
+  for (const n7 of [...notices].sort(noticeOrder)) {
+    const key = n7.equipment_key || n7.device_id || n7.entity;
+    if (!groups.has(key)) groups.set(key, { key, label: n7.label, entity: n7.entity, device_id: n7.device_id, location: n7.location, level: n7.level, critical: n7.critical, icon: n7.icon, equipment_entity: n7.equipment_entity, equipment_icon: n7.equipment_icon, notices: [], entities: [] });
     const g2 = groups.get(key);
-    g2.equipment_entity ||= n5.equipment_entity;
-    g2.equipment_icon ||= n5.equipment_icon;
-    g2.notices.push(n5);
-    g2.entities = [.../* @__PURE__ */ new Set([...g2.entities, ...n5.entities])];
+    g2.equipment_entity ||= n7.equipment_entity;
+    g2.equipment_icon ||= n7.equipment_icon;
+    g2.notices.push(n7);
+    g2.entities = [.../* @__PURE__ */ new Set([...g2.entities, ...n7.entities])];
   }
   return [...groups.values()];
 }
@@ -1852,8 +2156,8 @@ function lightColor(state) {
   if (Array.isArray(a3.rgb_color) && a3.rgb_color.length === 3 && a3.rgb_color.every(finite)) return a3.rgb_color.map((v3) => clamp(v3 / 255));
   if (finite(a3.color_temp_kelvin)) return mix([1, 0.6, 0.31], [0.78, 0.87, 1], clamp((a3.color_temp_kelvin - 2e3) / 4500));
   if (Array.isArray(a3.hs_color) && a3.hs_color.length === 2 && a3.hs_color.every(finite)) {
-    const h4 = (a3.hs_color[0] % 360 + 360) % 360 / 60, s5 = clamp(a3.hs_color[1] / 100), x2 = 1 - Math.abs(h4 % 2 - 1), rgb = h4 < 1 ? [1, x2, 0] : h4 < 2 ? [x2, 1, 0] : h4 < 3 ? [0, 1, x2] : h4 < 4 ? [0, x2, 1] : h4 < 5 ? [x2, 0, 1] : [1, 0, x2];
-    return rgb.map((v3) => 1 - s5 + s5 * v3);
+    const h5 = (a3.hs_color[0] % 360 + 360) % 360 / 60, s6 = clamp(a3.hs_color[1] / 100), x2 = 1 - Math.abs(h5 % 2 - 1), rgb = h5 < 1 ? [1, x2, 0] : h5 < 2 ? [x2, 1, 0] : h5 < 3 ? [0, 1, x2] : h5 < 4 ? [0, x2, 1] : h5 < 5 ? [x2, 0, 1] : [1, 0, x2];
+    return rgb.map((v3) => 1 - s6 + s6 * v3);
   }
   return [1, 0.87, 0.68];
 }
@@ -1863,50 +2167,50 @@ function coverOpening(state) {
   if (finite(p4) && p4 >= 0 && p4 <= 100) return p4 / 100;
   return state.state === "closed" ? 0 : state.state === "open" ? 1 : null;
 }
-function solarDaylight(sun) {
-  if (!sun || !["above_horizon", "below_horizon"].includes(sun.state)) return { known: false, level: 0.55, label: "Ambiance" };
-  const elevation = sun.attributes?.elevation, level = finite(elevation) ? smooth(-6, 12, elevation) : sun.state === "above_horizon" ? 1 : 0;
+function solarDaylight(sun2) {
+  if (!sun2 || !["above_horizon", "below_horizon"].includes(sun2.state)) return { known: false, level: 0.55, label: "Ambiance" };
+  const elevation = sun2.attributes?.elevation, level = finite(elevation) ? smooth(-6, 12, elevation) : sun2.state === "above_horizon" ? 1 : 0;
   return { known: true, level, label: level < 0.08 ? "Nuit" : level < 0.8 ? "Crépuscule" : "Jour" };
 }
-function worldPoint(o7, offset) {
-  const angle = (o7.rotation || 0) * Math.PI / 180;
-  return [o7.at[0] + offset[0] * Math.cos(angle) + offset[2] * Math.sin(angle), o7.at[1] + offset[1], o7.at[2] - offset[0] * Math.sin(angle) + offset[2] * Math.cos(angle)];
+function worldPoint(o9, offset) {
+  const angle = (o9.rotation || 0) * Math.PI / 180;
+  return [o9.at[0] + offset[0] * Math.cos(angle) + offset[2] * Math.sin(angle), o9.at[1] + offset[1], o9.at[2] - offset[0] * Math.sin(angle) + offset[2] * Math.cos(angle)];
 }
 var TYPES = /* @__PURE__ */ new Set(["ring", "lamp", "lines", "blocks", "backlight", "desk", "led-strip"]);
 function roomLighting(scene, signals = {}, environment = {}) {
-  const solar = solarDaylight(environment.sun), windows = scene.objects.filter((o7) => o7.type === "window");
+  const solar = solarDaylight(environment.sun), windows = scene.objects.filter((o9) => o9.type === "window");
   let area = 0, transmission = 0;
-  const daylight = [];
-  for (const o7 of windows) {
-    const weight = o7.size[0] * o7.size[1], opening2 = o7.cover ? coverOpening(signals[o7.cover]) : 1, pass = opening2 ?? 0.55;
+  const daylight2 = [];
+  for (const o9 of windows) {
+    const weight = o9.size[0] * o9.size[1], opening2 = o9.cover ? coverOpening(signals[o9.cover]) : 1, pass = opening2 ?? 0.55;
     area += weight;
     transmission += pass * weight;
-    daylight.push({ key: "window", kind: "daylight", at: worldPoint(o7, [0, 0, 0.2]), rgb: [1, 0.94, 0.81], intensity: solar.level * pass * 0.72, radius: Math.max(...scene.size) * 0.9 });
+    daylight2.push({ key: "window", kind: "daylight", at: worldPoint(o9, [0, 0, 0.2]), rgb: [1, 0.94, 0.81], intensity: solar.level * pass * 0.72, radius: Math.max(...scene.size) * 0.9 });
   }
   const opening = area ? transmission / area : 1, admitted = solar.level * (0.1 + 0.9 * opening), ambientStrength = 0.23 + 0.38 * admitted;
   const ambient = mix([0.61, 0.72, 1], [1, 0.98, 0.94], solar.level).map((v3) => v3 * ambientStrength), direct = 0.065 + 0.32 * solar.level * opening;
   const grouped = /* @__PURE__ */ new Map();
-  for (const o7 of scene.objects) {
-    if (!o7.bind || !TYPES.has(o7.type)) continue;
-    const s5 = signals[o7.bind];
-    if (s5?.entity_id && !s5.entity_id.startsWith("light.")) continue;
-    if (!lightLevel(s5)) continue;
-    const offset = o7.type === "lamp" ? [0, 0.44, -0.05] : o7.type === "desk" ? [0, 0.9, 0] : [0, 0, 0.09], at = worldPoint(o7, offset), profile = o7.type === "ring" ? { radius: 3.2, power: 1.45 } : o7.type === "lamp" || o7.type === "desk" ? { radius: 2.2, power: 1.1 } : { radius: 1.9, power: 1 };
-    const group = grouped.get(o7.bind);
+  for (const o9 of scene.objects) {
+    if (!o9.bind || !TYPES.has(o9.type)) continue;
+    const s6 = signals[o9.bind];
+    if (s6?.entity_id && !s6.entity_id.startsWith("light.")) continue;
+    if (!lightLevel(s6)) continue;
+    const offset = o9.type === "lamp" ? [0, 0.44, -0.05] : o9.type === "desk" ? [0, 0.9, 0] : [0, 0, 0.09], at = worldPoint(o9, offset), profile = o9.type === "ring" ? { radius: 3.2, power: 1.45 } : o9.type === "lamp" || o9.type === "desk" ? { radius: 2.2, power: 1.1 } : { radius: 1.9, power: 1 };
+    const group = grouped.get(o9.bind);
     if (group) {
       group.points.push(at);
       group.radius = Math.max(group.radius, profile.radius);
       group.power = Math.max(group.power, profile.power);
-    } else grouped.set(o7.bind, { points: [at], ...profile });
+    } else grouped.set(o9.bind, { points: [at], ...profile });
   }
-  for (const h4 of scene.hotspots) {
-    const s5 = signals[h4.key];
-    if (grouped.has(h4.key) || !s5?.entity_id?.startsWith("light.") || !lightLevel(s5)) continue;
-    const o7 = h4.object && scene.objects.find((o8) => o8.id === h4.object), at = o7 ? worldPoint(o7, h4.offset || [0, 0, 0]) : h4.at;
-    grouped.set(h4.key, { points: [at], radius: 2.1, power: 0.85 });
+  for (const h5 of scene.hotspots) {
+    const s6 = signals[h5.key];
+    if (grouped.has(h5.key) || !s6?.entity_id?.startsWith("light.") || !lightLevel(s6)) continue;
+    const o9 = h5.object && scene.objects.find((o10) => o10.id === h5.object), at = o9 ? worldPoint(o9, h5.offset || [0, 0, 0]) : h5.at;
+    grouped.set(h5.key, { points: [at], radius: 2.1, power: 0.85 });
   }
   const lamps = [...grouped].map(([key, g2]) => ({ key, kind: "lamp", at: g2.points[0].map((_2, i7) => g2.points.reduce((sum, p4) => sum + p4[i7], 0) / g2.points.length), rgb: lightColor(signals[key]), radius: g2.radius, intensity: g2.power * lightLevel(signals[key]) ** 0.85 * (1 + 0.65 * (1 - admitted)) }));
-  const sources = [...daylight.filter((s5) => s5.intensity > 1e-3).slice(0, 2), ...lamps.sort((a3, b3) => b3.intensity - a3.intensity)].slice(0, 8);
+  const sources = [...daylight2.filter((s6) => s6.intensity > 1e-3).slice(0, 2), ...lamps.sort((a3, b3) => b3.intensity - a3.intensity)].slice(0, 8);
   const background = mix([21, 32, 49], [232, 232, 224], clamp(admitted * 0.88 + lamps.reduce((sum, l3) => sum + l3.intensity, 0) * 0.045));
   return { daylight: solar.level, opening, label: solar.label, solarKnown: solar.known, ambient, direct, sources, background: background.map(Math.round) };
 }
@@ -1917,101 +2221,101 @@ function roomRenderSize(width, height, dpr = 1, fine = false, maxSize = 4096) {
 
 // src/candidate/home-plan-room-scene.js
 var clamp2 = (v3, a3, b3) => Math.max(a3, Math.min(b3, v3));
-var hex = (h4) => /^#[0-9a-f]{6}$/i.test(h4 || "") ? [1, 3, 5].map((i7) => parseInt(h4.slice(i7, i7 + 2), 16) / 255) : [0.8, 0.8, 0.8];
+var hex = (h5) => /^#[0-9a-f]{6}$/i.test(h5 || "") ? [1, 3, 5].map((i7) => parseInt(h5.slice(i7, i7 + 2), 16) / 255) : [0.8, 0.8, 0.8];
 var sub = (a3, b3) => a3.map((v3, i7) => v3 - b3[i7]);
-var dot = (a3, b3) => a3.reduce((s5, v3, i7) => s5 + v3 * b3[i7], 0);
+var dot = (a3, b3) => a3.reduce((s6, v3, i7) => s6 + v3 * b3[i7], 0);
 var cross = (a3, b3) => [a3[1] * b3[2] - a3[2] * b3[1], a3[2] * b3[0] - a3[0] * b3[2], a3[0] * b3[1] - a3[1] * b3[0]];
 var norm = (a3) => {
-  const n5 = Math.hypot(...a3) || 1;
-  return a3.map((v3) => v3 / n5);
+  const n7 = Math.hypot(...a3) || 1;
+  return a3.map((v3) => v3 / n7);
 };
 function multiply(a3, b3) {
-  const r4 = new Float32Array(16);
-  for (let c5 = 0; c5 < 4; c5++) for (let row = 0; row < 4; row++) for (let k2 = 0; k2 < 4; k2++) r4[c5 * 4 + row] += a3[k2 * 4 + row] * b3[c5 * 4 + k2];
-  return r4;
+  const r6 = new Float32Array(16);
+  for (let c6 = 0; c6 < 4; c6++) for (let row = 0; row < 4; row++) for (let k2 = 0; k2 < 4; k2++) r6[c6 * 4 + row] += a3[k2 * 4 + row] * b3[c6 * 4 + k2];
+  return r6;
 }
 function lookAt(eye, target) {
   const z2 = norm(sub(eye, target)), x2 = norm(cross([0, 1, 0], z2)), y3 = cross(z2, x2);
   return new Float32Array([x2[0], y3[0], z2[0], 0, x2[1], y3[1], z2[1], 0, x2[2], y3[2], z2[2], 0, -dot(x2, eye), -dot(y3, eye), -dot(z2, eye), 1]);
 }
-function ortho(w2, h4, near = 0.1, far = 60) {
-  return new Float32Array([2 / w2, 0, 0, 0, 0, 2 / h4, 0, 0, 0, 0, -2 / (far - near), 0, 0, 0, -(far + near) / (far - near), 1]);
+function ortho(w2, h5, near = 0.1, far = 60) {
+  return new Float32Array([2 / w2, 0, 0, 0, 0, 2 / h5, 0, 0, 0, 0, -2 / (far - near), 0, 0, 0, -(far + near) / (far - near), 1]);
 }
 function project(p4, m3) {
   const x2 = p4[0], y3 = p4[1], z2 = p4[2], w2 = m3[3] * x2 + m3[7] * y3 + m3[11] * z2 + m3[15];
   return [(m3[0] * x2 + m3[4] * y3 + m3[8] * z2 + m3[12]) / w2, (m3[1] * x2 + m3[5] * y3 + m3[9] * z2 + m3[13]) / w2];
 }
 function validateRoomScene(scene) {
-  if (!scene || scene.version !== 1 || !Array.isArray(scene.size) || scene.size.length !== 2 || scene.size.some((n5) => !Number.isFinite(n5) || n5 < 1 || n5 > 20)) throw Error("Dimensions de la pièce invalides.");
+  if (!scene || scene.version !== 1 || !Array.isArray(scene.size) || scene.size.length !== 2 || scene.size.some((n7) => !Number.isFinite(n7) || n7 < 1 || n7 > 20)) throw Error("Dimensions de la pièce invalides.");
   if (!Array.isArray(scene.objects) || scene.objects.length > 120 || !Array.isArray(scene.hotspots) || scene.hotspots.length > 30) throw Error("Modèle de pièce trop complexe.");
   const kinds = /* @__PURE__ */ new Set(["box", "bed", "sofa", "desk", "chair", "dresser", "wardrobe", "tv", "pc", "window", "door", "radiator", "lines", "blocks", "ring", "collection", "poster", "slope", "camera", "lamp", "backlight", "floor-heat", "monitor", "wardrobe-inset", "led-strip", "shelf", "tower-fan", "console"]);
-  for (const o7 of scene.objects) {
-    if (!kinds.has(o7.type) || !Array.isArray(o7.at) || o7.at.length !== 3 || o7.at.some((x2) => !Number.isFinite(x2) || Math.abs(x2) > 25) || !Array.isArray(o7.size) || o7.size.length !== 3 || o7.size.some((x2) => !Number.isFinite(x2) || x2 <= 0 || x2 > 20) || o7.rotation !== void 0 && !Number.isFinite(o7.rotation)) throw Error("Objet de pièce invalide.");
+  for (const o9 of scene.objects) {
+    if (!kinds.has(o9.type) || !Array.isArray(o9.at) || o9.at.length !== 3 || o9.at.some((x2) => !Number.isFinite(x2) || Math.abs(x2) > 25) || !Array.isArray(o9.size) || o9.size.length !== 3 || o9.size.some((x2) => !Number.isFinite(x2) || x2 <= 0 || x2 > 20) || o9.rotation !== void 0 && !Number.isFinite(o9.rotation)) throw Error("Objet de pièce invalide.");
   }
-  if (scene.outline && (!Array.isArray(scene.outline) || scene.outline.length < 3 || scene.outline.length > 32 || scene.outline.some((p4) => !Array.isArray(p4) || p4.length !== 2 || p4.some((n5) => !Number.isFinite(n5) || Math.abs(n5) > 20)))) throw Error("Contour de pièce invalide.");
-  for (const o7 of scene.objects) {
-    if (o7.wallNormal && (!Array.isArray(o7.wallNormal) || o7.wallNormal.length !== 2 || o7.wallNormal.some((v3) => !Number.isFinite(v3) || Math.abs(v3) > 1) || Math.hypot(...o7.wallNormal) < 0.5)) throw Error("Orientation de mur invalide.");
-    if (o7.segments && (!Array.isArray(o7.segments) || o7.segments.length > 60 || o7.segments.some((a3) => !Array.isArray(a3) || a3.length !== 2 || a3.some((p4) => !Array.isArray(p4) || p4.length !== 2 || p4.some((v3) => !Number.isFinite(v3) || Math.abs(v3) > 10))))) throw Error("Segments lumineux invalides.");
-    if (o7.panels && (!Array.isArray(o7.panels) || o7.panels.length > 40 || o7.panels.some((a3) => !Array.isArray(a3) || a3.length !== 4 || a3.some((v3) => !Number.isFinite(v3) || Math.abs(v3) > 10) || a3[2] <= 0 || a3[3] <= 0))) throw Error("Panneaux lumineux invalides.");
-    if (o7.openRight !== void 0 && typeof o7.openRight !== "boolean") throw Error("Piètement de bureau invalide.");
-    if (o7.screen !== void 0 && typeof o7.screen !== "boolean") throw Error("Option écran invalide.");
+  if (scene.outline && (!Array.isArray(scene.outline) || scene.outline.length < 3 || scene.outline.length > 32 || scene.outline.some((p4) => !Array.isArray(p4) || p4.length !== 2 || p4.some((n7) => !Number.isFinite(n7) || Math.abs(n7) > 20)))) throw Error("Contour de pièce invalide.");
+  for (const o9 of scene.objects) {
+    if (o9.wallNormal && (!Array.isArray(o9.wallNormal) || o9.wallNormal.length !== 2 || o9.wallNormal.some((v3) => !Number.isFinite(v3) || Math.abs(v3) > 1) || Math.hypot(...o9.wallNormal) < 0.5)) throw Error("Orientation de mur invalide.");
+    if (o9.segments && (!Array.isArray(o9.segments) || o9.segments.length > 60 || o9.segments.some((a3) => !Array.isArray(a3) || a3.length !== 2 || a3.some((p4) => !Array.isArray(p4) || p4.length !== 2 || p4.some((v3) => !Number.isFinite(v3) || Math.abs(v3) > 10))))) throw Error("Segments lumineux invalides.");
+    if (o9.panels && (!Array.isArray(o9.panels) || o9.panels.length > 40 || o9.panels.some((a3) => !Array.isArray(a3) || a3.length !== 4 || a3.some((v3) => !Number.isFinite(v3) || Math.abs(v3) > 10) || a3[2] <= 0 || a3[3] <= 0))) throw Error("Panneaux lumineux invalides.");
+    if (o9.openRight !== void 0 && typeof o9.openRight !== "boolean") throw Error("Piètement de bureau invalide.");
+    if (o9.screen !== void 0 && typeof o9.screen !== "boolean") throw Error("Option écran invalide.");
   }
-  for (const o7 of scene.objects) {
-    if (o7.lamp_style !== void 0 && !["standard", "photography", "clip"].includes(o7.lamp_style)) throw Error("Style de lampe invalide.");
-    if (o7.joycon_colors !== void 0 && (!Array.isArray(o7.joycon_colors) || o7.joycon_colors.length !== 2 || o7.joycon_colors.some((c5) => !/^#[0-9a-f]{6}$/i.test(c5)))) throw Error("Couleurs de console invalides.");
-    for (const key of ["columns", "rows"]) if (o7[key] !== void 0 && (!Number.isInteger(o7[key]) || o7[key] < 1 || o7[key] > 6)) throw Error("Compartiments de meuble invalides.");
-    if (o7.variant !== void 0 && !["ps5", "switch"].includes(o7.variant)) throw Error("Console invalide.");
-    if (o7.backed_columns !== void 0 && (!Array.isArray(o7.backed_columns) || o7.backed_columns.length > 6 || o7.backed_columns.some((v3) => !Number.isInteger(v3) || v3 < 0 || v3 >= (o7.columns || 3)))) throw Error("Colonnes de fond invalides.");
-    if (o7.backed !== void 0 && typeof o7.backed !== "boolean") throw Error("Fond de meuble invalide.");
-    if (o7.empty_cells !== void 0 && (!Array.isArray(o7.empty_cells) || o7.empty_cells.length > 36 || o7.empty_cells.some((p4) => !Array.isArray(p4) || p4.length !== 2 || p4.some((v3, i7) => !Number.isInteger(v3) || v3 < 0 || v3 >= (i7 === 0 ? o7.columns || 3 : o7.rows || 4))))) throw Error("Case de meuble invalide.");
-    if (o7.headboard !== void 0 && typeof o7.headboard !== "boolean") throw Error("Tête de lit invalide.");
-    if (o7.design !== void 0 && !["wanted", "manga"].includes(o7.design)) throw Error("Décor invalide.");
+  for (const o9 of scene.objects) {
+    if (o9.lamp_style !== void 0 && !["standard", "photography", "clip"].includes(o9.lamp_style)) throw Error("Style de lampe invalide.");
+    if (o9.joycon_colors !== void 0 && (!Array.isArray(o9.joycon_colors) || o9.joycon_colors.length !== 2 || o9.joycon_colors.some((c6) => !/^#[0-9a-f]{6}$/i.test(c6)))) throw Error("Couleurs de console invalides.");
+    for (const key of ["columns", "rows"]) if (o9[key] !== void 0 && (!Number.isInteger(o9[key]) || o9[key] < 1 || o9[key] > 6)) throw Error("Compartiments de meuble invalides.");
+    if (o9.variant !== void 0 && !["ps5", "switch"].includes(o9.variant)) throw Error("Console invalide.");
+    if (o9.backed_columns !== void 0 && (!Array.isArray(o9.backed_columns) || o9.backed_columns.length > 6 || o9.backed_columns.some((v3) => !Number.isInteger(v3) || v3 < 0 || v3 >= (o9.columns || 3)))) throw Error("Colonnes de fond invalides.");
+    if (o9.backed !== void 0 && typeof o9.backed !== "boolean") throw Error("Fond de meuble invalide.");
+    if (o9.empty_cells !== void 0 && (!Array.isArray(o9.empty_cells) || o9.empty_cells.length > 36 || o9.empty_cells.some((p4) => !Array.isArray(p4) || p4.length !== 2 || p4.some((v3, i7) => !Number.isInteger(v3) || v3 < 0 || v3 >= (i7 === 0 ? o9.columns || 3 : o9.rows || 4))))) throw Error("Case de meuble invalide.");
+    if (o9.headboard !== void 0 && typeof o9.headboard !== "boolean") throw Error("Tête de lit invalide.");
+    if (o9.design !== void 0 && !["wanted", "manga"].includes(o9.design)) throw Error("Décor invalide.");
   }
   if (scene.camera?.zoom !== void 0 && (!Number.isFinite(scene.camera.zoom) || scene.camera.zoom < 0.7 || scene.camera.zoom > 2.6)) throw Error("Zoom initial invalide.");
   if (scene.camera?.fit !== void 0 && typeof scene.camera.fit !== "boolean") throw Error("Adaptation du cadrage invalide.");
   const objectIds = /* @__PURE__ */ new Set();
-  for (const o7 of scene.objects) {
-    if (o7.id && (typeof o7.id !== "string" || objectIds.has(o7.id))) throw Error("Identifiant d’objet invalide.");
-    if (o7.id) objectIds.add(o7.id);
+  for (const o9 of scene.objects) {
+    if (o9.id && (typeof o9.id !== "string" || objectIds.has(o9.id))) throw Error("Identifiant d’objet invalide.");
+    if (o9.id) objectIds.add(o9.id);
   }
   const seen = /* @__PURE__ */ new Set();
-  for (const h4 of scene.hotspots) {
-    if (typeof h4.key !== "string" || seen.has(h4.key) || !Array.isArray(h4.at) || h4.at.length !== 3 || h4.at.some((n5) => !Number.isFinite(n5) || Math.abs(n5) > 25)) throw Error("Repère de pièce invalide.");
-    if (h4.states && (!Array.isArray(h4.states) || h4.states.length > 20 || h4.states.some((v3) => typeof v3 !== "string" || v3.length > 80))) throw Error("États actifs invalides.");
-    if (h4.plan !== void 0 && (!Array.isArray(h4.plan) || h4.plan.length !== 2 || h4.plan.some((v3) => !Number.isFinite(v3) || Math.abs(v3) > 25))) throw Error("Position 2D de repère invalide.");
-    seen.add(h4.key);
+  for (const h5 of scene.hotspots) {
+    if (typeof h5.key !== "string" || seen.has(h5.key) || !Array.isArray(h5.at) || h5.at.length !== 3 || h5.at.some((n7) => !Number.isFinite(n7) || Math.abs(n7) > 25)) throw Error("Repère de pièce invalide.");
+    if (h5.states && (!Array.isArray(h5.states) || h5.states.length > 20 || h5.states.some((v3) => typeof v3 !== "string" || v3.length > 80))) throw Error("États actifs invalides.");
+    if (h5.plan !== void 0 && (!Array.isArray(h5.plan) || h5.plan.length !== 2 || h5.plan.some((v3) => !Number.isFinite(v3) || Math.abs(v3) > 25))) throw Error("Position 2D de repère invalide.");
+    seen.add(h5.key);
   }
   return scene;
 }
 function sceneActive(scene, signals, key) {
-  const states = scene?.hotspots?.find((h4) => h4.key === key)?.states || ["on", "playing", "paused", "buffering"];
+  const states = scene?.hotspots?.find((h5) => h5.key === key)?.states || ["on", "playing", "paused", "buffering"];
   return states.includes(signals?.[key]?.state);
 }
-function roomAnchor(scene, h4) {
-  const o7 = h4.object && scene.objects.find((o8) => o8.id === h4.object);
-  if (!o7) return h4.at;
-  const a3 = (o7.rotation || 0) * Math.PI / 180, p4 = h4.offset || [0, 0, 0];
-  return [o7.at[0] + p4[0] * Math.cos(a3) + p4[2] * Math.sin(a3), o7.at[1] + p4[1], o7.at[2] - p4[0] * Math.sin(a3) + p4[2] * Math.cos(a3)];
+function roomAnchor(scene, h5) {
+  const o9 = h5.object && scene.objects.find((o10) => o10.id === h5.object);
+  if (!o9) return h5.at;
+  const a3 = (o9.rotation || 0) * Math.PI / 180, p4 = h5.offset || [0, 0, 0];
+  return [o9.at[0] + p4[0] * Math.cos(a3) + p4[2] * Math.sin(a3), o9.at[1] + p4[1], o9.at[2] - p4[0] * Math.sin(a3) + p4[2] * Math.cos(a3)];
 }
-function roomPlanAnchor(scene, h4) {
-  const p4 = roomAnchor(scene, h4);
-  return h4.plan || [p4[0], p4[2]];
+function roomPlanAnchor(scene, h5) {
+  const p4 = roomAnchor(scene, h5);
+  return h5.plan || [p4[0], p4[2]];
 }
 function triangulate(points) {
-  const ids = points.map((_2, i7) => i7), tri = [], area = points.reduce((s5, a3, i7) => {
+  const ids = points.map((_2, i7) => i7), tri = [], area = points.reduce((s6, a3, i7) => {
     const b3 = points[(i7 + 1) % points.length];
-    return s5 + a3[0] * b3[1] - b3[0] * a3[1];
+    return s6 + a3[0] * b3[1] - b3[0] * a3[1];
   }, 0), sign = area >= 0 ? 1 : -1;
-  const cross2 = (a3, b3, c5) => (b3[0] - a3[0]) * (c5[1] - a3[1]) - (b3[1] - a3[1]) * (c5[0] - a3[0]);
+  const cross2 = (a3, b3, c6) => (b3[0] - a3[0]) * (c6[1] - a3[1]) - (b3[1] - a3[1]) * (c6[0] - a3[0]);
   let guard = points.length ** 2;
   while (ids.length > 3 && guard-- > 0) {
     let cut = false;
     for (let j2 = 0; j2 < ids.length; j2++) {
-      const a3 = ids[(j2 + ids.length - 1) % ids.length], b3 = ids[j2], c5 = ids[(j2 + 1) % ids.length];
-      if (sign * cross2(points[a3], points[b3], points[c5]) <= 0) continue;
-      const inside = ids.some((k2) => k2 !== a3 && k2 !== b3 && k2 !== c5 && [cross2(points[a3], points[b3], points[k2]), cross2(points[b3], points[c5], points[k2]), cross2(points[c5], points[a3], points[k2])].every((v3) => v3 * sign >= 0));
+      const a3 = ids[(j2 + ids.length - 1) % ids.length], b3 = ids[j2], c6 = ids[(j2 + 1) % ids.length];
+      if (sign * cross2(points[a3], points[b3], points[c6]) <= 0) continue;
+      const inside = ids.some((k2) => k2 !== a3 && k2 !== b3 && k2 !== c6 && [cross2(points[a3], points[b3], points[k2]), cross2(points[b3], points[c6], points[k2]), cross2(points[c6], points[a3], points[k2])].every((v3) => v3 * sign >= 0));
       if (inside) continue;
-      tri.push([a3, b3, c5]);
+      tri.push([a3, b3, c6]);
       ids.splice(j2, 1);
       cut = true;
       break;
@@ -2029,9 +2333,9 @@ var Mesh = class {
     this.objectId = 0;
     this.wall = [0, 0];
   }
-  vertex(p4, n5, c5, material = 0, uv = [0, 0]) {
-    const co = Math.cos(this.angle), si = Math.sin(this.angle), q = [p4[0] * co + p4[2] * si, p4[1], -p4[0] * si + p4[2] * co], nn = [n5[0] * co + n5[2] * si, n5[1], -n5[0] * si + n5[2] * co];
-    this.vertices.push(...q.map((v3, i7) => v3 + this.origin[i7]), ...nn, ...hex(c5), material, this.objectId, ...uv, ...this.wall);
+  vertex(p4, n7, c6, material = 0, uv = [0, 0]) {
+    const co = Math.cos(this.angle), si = Math.sin(this.angle), q = [p4[0] * co + p4[2] * si, p4[1], -p4[0] * si + p4[2] * co], nn = [n7[0] * co + n7[2] * si, n7[1], -n7[0] * si + n7[2] * co];
+    this.vertices.push(...q.map((v3, i7) => v3 + this.origin[i7]), ...nn, ...hex(c6), material, this.objectId, ...uv, ...this.wall);
   }
   beam(a3, b3, width, depth, color, mat = 0) {
     const dx = b3[0] - a3[0], dy = b3[1] - a3[1], length = Math.hypot(dx, dy);
@@ -2042,27 +2346,27 @@ var Mesh = class {
     this.face(...[...back].reverse(), color, mat);
     for (let i7 = 0; i7 < 4; i7++) this.face(p4[i7], back[i7], back[(i7 + 1) % 4], p4[(i7 + 1) % 4], color, mat);
   }
-  panel(x2, y3, z2, w2, h4, color, mat = 0, back = false) {
-    const p4 = [[x2 - w2 / 2, y3 - h4 / 2, z2], [x2 + w2 / 2, y3 - h4 / 2, z2], [x2 + w2 / 2, y3 + h4 / 2, z2], [x2 - w2 / 2, y3 + h4 / 2, z2]], uv = back ? [[1, 0], [0, 0], [0, 1], [1, 1]] : [[0, 0], [1, 0], [1, 1], [0, 1]];
+  panel(x2, y3, z2, w2, h5, color, mat = 0, back = false) {
+    const p4 = [[x2 - w2 / 2, y3 - h5 / 2, z2], [x2 + w2 / 2, y3 - h5 / 2, z2], [x2 + w2 / 2, y3 + h5 / 2, z2], [x2 - w2 / 2, y3 + h5 / 2, z2]], uv = back ? [[1, 0], [0, 0], [0, 1], [1, 1]] : [[0, 0], [1, 0], [1, 1], [0, 1]];
     for (const k2 of [0, 1, 2, 0, 2, 3]) this.vertex(p4[k2], [0, 0, back ? -1 : 1], color, mat, uv[k2]);
   }
-  face(a3, b3, c5, d3, color, mat = 0) {
-    const n5 = norm(cross(sub(b3, a3), sub(c5, a3)));
-    for (const p4 of [a3, b3, c5, a3, c5, d3]) this.vertex(p4, n5, color, mat);
+  face(a3, b3, c6, d3, color, mat = 0) {
+    const n7 = norm(cross(sub(b3, a3), sub(c6, a3)));
+    for (const p4 of [a3, b3, c6, a3, c6, d3]) this.vertex(p4, n7, color, mat);
   }
-  box(x2, y3, z2, w2, h4, d3, c5, r4 = 0, mat = 0) {
-    const half = [w2 / 2, h4 / 2, d3 / 2], center = [x2, y3, z2];
-    if (!r4) {
-      const p4 = (a3, b3, c6) => [x2 + a3 * w2 / 2, y3 + b3 * h4 / 2, z2 + c6 * d3 / 2];
-      this.face(p4(-1, -1, 1), p4(1, -1, 1), p4(1, 1, 1), p4(-1, 1, 1), c5, mat);
-      this.face(p4(1, -1, -1), p4(-1, -1, -1), p4(-1, 1, -1), p4(1, 1, -1), c5, mat);
-      this.face(p4(-1, -1, -1), p4(-1, -1, 1), p4(-1, 1, 1), p4(-1, 1, -1), c5, mat);
-      this.face(p4(1, -1, 1), p4(1, -1, -1), p4(1, 1, -1), p4(1, 1, 1), c5, mat);
-      this.face(p4(-1, 1, 1), p4(1, 1, 1), p4(1, 1, -1), p4(-1, 1, -1), c5, mat);
-      this.face(p4(-1, -1, -1), p4(1, -1, -1), p4(1, -1, 1), p4(-1, -1, 1), c5, mat);
+  box(x2, y3, z2, w2, h5, d3, c6, r6 = 0, mat = 0) {
+    const half = [w2 / 2, h5 / 2, d3 / 2], center = [x2, y3, z2];
+    if (!r6) {
+      const p4 = (a3, b3, c7) => [x2 + a3 * w2 / 2, y3 + b3 * h5 / 2, z2 + c7 * d3 / 2];
+      this.face(p4(-1, -1, 1), p4(1, -1, 1), p4(1, 1, 1), p4(-1, 1, 1), c6, mat);
+      this.face(p4(1, -1, -1), p4(-1, -1, -1), p4(-1, 1, -1), p4(1, 1, -1), c6, mat);
+      this.face(p4(-1, -1, -1), p4(-1, -1, 1), p4(-1, 1, 1), p4(-1, 1, -1), c6, mat);
+      this.face(p4(1, -1, 1), p4(1, -1, -1), p4(1, 1, -1), p4(1, 1, 1), c6, mat);
+      this.face(p4(-1, 1, 1), p4(1, 1, 1), p4(1, 1, -1), p4(-1, 1, -1), c6, mat);
+      this.face(p4(-1, -1, -1), p4(1, -1, -1), p4(1, -1, 1), p4(-1, -1, 1), c6, mat);
       return;
     }
-    r4 = Math.min(r4, ...half);
+    r6 = Math.min(r6, ...half);
     const steps = 5;
     for (let axis = 0; axis < 3; axis++) for (const sign of [-1, 1]) for (let i7 = 0; i7 < steps; i7++) for (let j2 = 0; j2 < steps; j2++) {
       const point = (u5, v3) => {
@@ -2070,62 +2374,62 @@ var Mesh = class {
         raw[axis] = sign * half[axis];
         raw[a3] = (u5 * 2 - 1) * half[a3];
         raw[b3] = (v3 * 2 - 1) * half[b3];
-        const inner = raw.map((x3, k2) => clamp2(x3, -half[k2] + r4, half[k2] - r4)), n5 = norm(sub(raw, inner));
-        return { p: inner.map((x3, k2) => x3 + n5[k2] * r4 + center[k2]), n: n5 };
+        const inner = raw.map((x3, k2) => clamp2(x3, -half[k2] + r6, half[k2] - r6)), n7 = norm(sub(raw, inner));
+        return { p: inner.map((x3, k2) => x3 + n7[k2] * r6 + center[k2]), n: n7 };
       };
       const p4 = [point(i7 / steps, j2 / steps), point((i7 + 1) / steps, j2 / steps), point((i7 + 1) / steps, (j2 + 1) / steps), point(i7 / steps, (j2 + 1) / steps)];
-      for (const k2 of sign === 1 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) this.vertex(p4[k2].p, p4[k2].n, c5, mat);
+      for (const k2 of sign === 1 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) this.vertex(p4[k2].p, p4[k2].n, c6, mat);
     }
   }
-  cylinder(x2, y3, z2, r4, h4, color, segments = 24) {
+  cylinder(x2, y3, z2, r6, h5, color, segments = 24) {
     for (let i7 = 0; i7 < segments; i7++) {
-      const a3 = i7 / segments * Math.PI * 2, b3 = (i7 + 1) / segments * Math.PI * 2, pa = [x2 + Math.cos(a3) * r4, y3 - h4 / 2, z2 + Math.sin(a3) * r4], pb = [x2 + Math.cos(b3) * r4, y3 - h4 / 2, z2 + Math.sin(b3) * r4], pc = [pb[0], y3 + h4 / 2, pb[2]], pd = [pa[0], y3 + h4 / 2, pa[2]];
-      this.face(pa, pb, pc, pd, color);
-      this.face([x2, y3 + h4 / 2, z2], pd, pc, [x2, y3 + h4 / 2, z2], color);
-      this.face([x2, y3 - h4 / 2, z2], pb, pa, [x2, y3 - h4 / 2, z2], color);
+      const a3 = i7 / segments * Math.PI * 2, b3 = (i7 + 1) / segments * Math.PI * 2, pa = [x2 + Math.cos(a3) * r6, y3 - h5 / 2, z2 + Math.sin(a3) * r6], pb = [x2 + Math.cos(b3) * r6, y3 - h5 / 2, z2 + Math.sin(b3) * r6], pc2 = [pb[0], y3 + h5 / 2, pb[2]], pd = [pa[0], y3 + h5 / 2, pa[2]];
+      this.face(pa, pb, pc2, pd, color);
+      this.face([x2, y3 + h5 / 2, z2], pd, pc2, [x2, y3 + h5 / 2, z2], color);
+      this.face([x2, y3 - h5 / 2, z2], pb, pa, [x2, y3 - h5 / 2, z2], color);
     }
   }
-  ring(x2, y3, z2, r4, t6, color, material = 0) {
+  ring(x2, y3, z2, r6, t6, color, material = 0) {
     for (let i7 = 0; i7 < 48; i7++) {
       const a3 = i7 / 48 * Math.PI * 2, b3 = (i7 + 1) / 48 * Math.PI * 2;
-      this.face([x2 + Math.cos(a3) * (r4 - t6), y3, z2 + Math.sin(a3) * (r4 - t6)], [x2 + Math.cos(a3) * r4, y3, z2 + Math.sin(a3) * r4], [x2 + Math.cos(b3) * r4, y3, z2 + Math.sin(b3) * r4], [x2 + Math.cos(b3) * (r4 - t6), y3, z2 + Math.sin(b3) * (r4 - t6)], color, material);
+      this.face([x2 + Math.cos(a3) * (r6 - t6), y3, z2 + Math.sin(a3) * (r6 - t6)], [x2 + Math.cos(a3) * r6, y3, z2 + Math.sin(a3) * r6], [x2 + Math.cos(b3) * r6, y3, z2 + Math.sin(b3) * r6], [x2 + Math.cos(b3) * (r6 - t6), y3, z2 + Math.sin(b3) * (r6 - t6)], color, material);
     }
   }
 };
-function furnish(mesh, o7, signals, scene) {
-  const [w2, h4, d3] = o7.size, c5 = o7.color || "#ddd9d1", s5 = signals[o7.bind], on = sceneActive(scene, signals, o7.bind), glow = on ? "#" + lightColor(s5).map((v3) => Math.round(clamp2(v3 * (0.35 + 0.65 * lightLevel(s5)), 0, 1) * 255).toString(16).padStart(2, "0")).join("") : "#9da4a3";
-  mesh.origin = o7.at;
-  mesh.angle = (o7.rotation || 0) * Math.PI / 180;
-  const box = (x2, y3, z2, ww, hh, dd, cc = c5, r4 = 0, mat = 0) => mesh.box(x2, y3, z2, ww, hh, dd, cc, r4, mat);
-  if (o7.type === "bed") {
+function furnish(mesh, o9, signals, scene) {
+  const [w2, h5, d3] = o9.size, c6 = o9.color || "#ddd9d1", s6 = signals[o9.bind], on = sceneActive(scene, signals, o9.bind), glow = on ? "#" + lightColor(s6).map((v3) => Math.round(clamp2(v3 * (0.35 + 0.65 * lightLevel(s6)), 0, 1) * 255).toString(16).padStart(2, "0")).join("") : "#9da4a3";
+  mesh.origin = o9.at;
+  mesh.angle = (o9.rotation || 0) * Math.PI / 180;
+  const box = (x2, y3, z2, ww, hh, dd, cc = c6, r6 = 0, mat = 0) => mesh.box(x2, y3, z2, ww, hh, dd, cc, r6, mat);
+  if (o9.type === "bed") {
     box(0, 0.24, 0, w2, 0.33, d3, "#30383d", 0.05);
     for (const x2 of [-w2 * 0.38, w2 * 0.38]) for (const z2 of [-d3 * 0.38, d3 * 0.38]) mesh.cylinder(x2, 0.1, z2, 0.035, 0.18, "#afb4b3");
-    if (o7.headboard !== false) box(0, 0.86, -d3 / 2 + 0.02, w2 + 0.06, 1.05, 0.13, "#30383d", 0.04);
+    if (o9.headboard !== false) box(0, 0.86, -d3 / 2 + 0.02, w2 + 0.06, 1.05, 0.13, "#30383d", 0.04);
     box(0, 0.48, 0, w2 * 0.98, 0.22, d3 * 0.96, "#e5e2d9", 0.08);
-    box(0, 0.64, 0.23, w2 * 0.99, 0.23, d3 * 0.72, o7.color || "#eeeade", 0.11, 3);
+    box(0, 0.64, 0.23, w2 * 0.99, 0.23, d3 * 0.72, o9.color || "#eeeade", 0.11, 3);
     box(-w2 * 0.25, 0.72, -d3 * 0.31, w2 * 0.45, 0.19, 0.52, "#faf7ed", 0.08, 3);
     box(w2 * 0.25, 0.72, -d3 * 0.31, w2 * 0.45, 0.19, 0.52, "#e7e4db", 0.08, 3);
     box(0, 0.78, -d3 * 0.13, 0.52, 0.2, 0.36, "#c5cccb", 0.09, 3);
     box(0, 0.77, 0.67, w2 * 0.98, 0.07, 0.31, "#c6c1b5", 0.03);
     box(0, 0.42, d3 / 2 - 0.02, w2 * 0.9, 0.014, 0.025, glow, 5e-3, on ? 1 : 0);
-  } else if (o7.type === "sofa") {
-    box(0, 0.23, 0, w2, 0.28, d3, c5, 0.06);
-    box(0, 0.46, 0.04, w2 * 0.88, 0.22, d3 * 0.85, c5, 0.08);
-    box(0, 0.73, -d3 * 0.4, w2, 0.64, 0.17, c5, 0.08);
-    for (const x2 of [-w2 * 0.46, w2 * 0.46]) box(x2, 0.53, 0, 0.14, 0.48, d3, c5, 0.06);
-    for (const x2 of [-w2 * 0.25, w2 * 0.25]) box(x2, 0.82, -d3 * 0.24, w2 * 0.4, 0.34, 0.19, o7.color || "#8e9693", 0.07);
+  } else if (o9.type === "sofa") {
+    box(0, 0.23, 0, w2, 0.28, d3, c6, 0.06);
+    box(0, 0.46, 0.04, w2 * 0.88, 0.22, d3 * 0.85, c6, 0.08);
+    box(0, 0.73, -d3 * 0.4, w2, 0.64, 0.17, c6, 0.08);
+    for (const x2 of [-w2 * 0.46, w2 * 0.46]) box(x2, 0.53, 0, 0.14, 0.48, d3, c6, 0.06);
+    for (const x2 of [-w2 * 0.25, w2 * 0.25]) box(x2, 0.82, -d3 * 0.24, w2 * 0.4, 0.34, 0.19, o9.color || "#8e9693", 0.07);
     for (const x2 of [-w2 * 0.38, w2 * 0.38]) for (const z2 of [-d3 * 0.32, d3 * 0.32]) box(x2, 0.08, z2, 0.04, 0.16, 0.04, "#394346");
-  } else if (o7.type === "desk") {
+  } else if (o9.type === "desk") {
     box(0, 0.75, 0, w2, 0.05, d3, "#c4b298", 0.018);
-    for (const x2 of o7.openRight ? [-w2 / 2 + 0.18] : [-w2 / 2 + 0.18, w2 / 2 - 0.18]) {
+    for (const x2 of o9.openRight ? [-w2 / 2 + 0.18] : [-w2 / 2 + 0.18, w2 / 2 - 0.18]) {
       box(x2, 0.36, 0, 0.36, 0.7, d3 * 0.88, "#eeeae1", 0.012);
       for (const y3 of [0.2, 0.4, 0.6]) box(x2, y3, -d3 * 0.451, 0.22, 0.018, 0.012, "#b8b6ae");
     }
-    if (o7.openRight) {
+    if (o9.openRight) {
       for (const z2 of [-d3 * 0.36, d3 * 0.36]) box(w2 / 2 - 0.05, 0.37, z2, 0.045, 0.71, 0.045, "#eeece3");
       box(w2 / 2 - 0.05, 0.05, 0, 0.045, 0.045, d3 * 0.78, "#eeece3");
     }
-    if (o7.screen !== false) {
+    if (o9.screen !== false) {
       box(-0.15, 1.13, -d3 * 0.26, 0.87, 0.47, 0.043, "#222c32", 0.018);
       mesh.panel(-0.15, 1.13, -d3 * 0.26 + 0.029, 0.79, 0.39, on ? "#538f91" : "#182329", on ? 5 : 0);
       if (on) mesh.panel(-0.15, 1.13, -d3 * 0.26 - 0.029, 0.79, 0.39, "#538f91", 5, true);
@@ -2134,38 +2438,38 @@ function furnish(mesh, o7, signals, scene) {
     }
     box(-0.15, 0.79, d3 * 0.11, 0.56, 0.024, 0.2, "#333b41", 0.01);
     box(0.35, 0.79, d3 * 0.13, 0.075, 0.025, 0.11, "#686c6b", 0.024);
-  } else if (o7.type === "monitor") {
-    box(0, 0, 0, w2, h4, d3, "#222c32", 0.018);
-    mesh.panel(0, 0, d3 / 2 + 9e-3, w2 - 0.035, h4 - 0.035, on ? "#538f91" : "#182329", on ? 5 : 0);
-    if (on) mesh.panel(0, 0, -d3 / 2 - 9e-3, w2 - 0.035, h4 - 0.035, "#538f91", 5, true);
-    box(0, -h4 / 2 - 0.09, -0.01, 0.04, 0.18, 0.035, "#4c5357");
-    box(0, -h4 / 2 - 0.19, 0.015, w2 * 0.45, 0.025, 0.2, "#434b50", 0.012);
-  } else if (o7.type === "pc") {
-    box(0, h4 / 2, 0, w2, h4, d3, "#25323a", 0.025);
-    box(w2 / 2 + 2e-3, h4 * 0.52, 0, 7e-3, h4 * 0.8, d3 * 0.84, "#334952");
-    box(w2 * 0.2, h4 * 0.53, d3 / 2 + 0.012, 0.018, h4 * 0.81, 0.013, on ? glow : "#43535a", 6e-3, on ? 1 : 0);
-    for (const y3 of [h4 * 0.28, h4 * 0.64]) mesh.cylinder(0, y3, 0, 0.09, 0.035, "#73939a");
-  } else if (o7.type === "console") {
-    if (o7.variant === "switch") {
-      box(0, h4 * 0.65, 0, w2 * 0.72, h4 * 0.7, d3 * 0.4, "#202a30", 0.018);
-      box(-w2 * 0.43, h4 * 0.65, 0, w2 * 0.14, h4 * 0.7, d3 * 0.5, o7.joycon_colors?.[0] || "#f3f3ef", 0.02);
-      box(w2 * 0.43, h4 * 0.65, 0, w2 * 0.14, h4 * 0.7, d3 * 0.5, o7.joycon_colors?.[1] || "#f3f3ef", 0.02);
-      box(0, h4 * 0.28, d3 * 0.2, w2 * 0.76, h4 * 0.56, d3 * 0.65, "#eeefeb", 0.012);
-      for (const x2 of [-w2 * 0.43, w2 * 0.43]) mesh.cylinder(x2, h4 * 0.75, d3 * 0.3, w2 * 0.027, d3 * 0.08, "#313b40", 12);
-      box(w2 * 0.29, h4 * 0.1, d3 * 0.54, w2 * 0.035, h4 * 0.035, 5e-3, on ? "#75c9a5" : "#9ba9a3", 0, on ? 1 : 0);
+  } else if (o9.type === "monitor") {
+    box(0, 0, 0, w2, h5, d3, "#222c32", 0.018);
+    mesh.panel(0, 0, d3 / 2 + 9e-3, w2 - 0.035, h5 - 0.035, on ? "#538f91" : "#182329", on ? 5 : 0);
+    if (on) mesh.panel(0, 0, -d3 / 2 - 9e-3, w2 - 0.035, h5 - 0.035, "#538f91", 5, true);
+    box(0, -h5 / 2 - 0.09, -0.01, 0.04, 0.18, 0.035, "#4c5357");
+    box(0, -h5 / 2 - 0.19, 0.015, w2 * 0.45, 0.025, 0.2, "#434b50", 0.012);
+  } else if (o9.type === "pc") {
+    box(0, h5 / 2, 0, w2, h5, d3, "#25323a", 0.025);
+    box(w2 / 2 + 2e-3, h5 * 0.52, 0, 7e-3, h5 * 0.8, d3 * 0.84, "#334952");
+    box(w2 * 0.2, h5 * 0.53, d3 / 2 + 0.012, 0.018, h5 * 0.81, 0.013, on ? glow : "#43535a", 6e-3, on ? 1 : 0);
+    for (const y3 of [h5 * 0.28, h5 * 0.64]) mesh.cylinder(0, y3, 0, 0.09, 0.035, "#73939a");
+  } else if (o9.type === "console") {
+    if (o9.variant === "switch") {
+      box(0, h5 * 0.65, 0, w2 * 0.72, h5 * 0.7, d3 * 0.4, "#202a30", 0.018);
+      box(-w2 * 0.43, h5 * 0.65, 0, w2 * 0.14, h5 * 0.7, d3 * 0.5, o9.joycon_colors?.[0] || "#f3f3ef", 0.02);
+      box(w2 * 0.43, h5 * 0.65, 0, w2 * 0.14, h5 * 0.7, d3 * 0.5, o9.joycon_colors?.[1] || "#f3f3ef", 0.02);
+      box(0, h5 * 0.28, d3 * 0.2, w2 * 0.76, h5 * 0.56, d3 * 0.65, "#eeefeb", 0.012);
+      for (const x2 of [-w2 * 0.43, w2 * 0.43]) mesh.cylinder(x2, h5 * 0.75, d3 * 0.3, w2 * 0.027, d3 * 0.08, "#313b40", 12);
+      box(w2 * 0.29, h5 * 0.1, d3 * 0.54, w2 * 0.035, h5 * 0.035, 5e-3, on ? "#75c9a5" : "#9ba9a3", 0, on ? 1 : 0);
     } else {
-      box(0, h4 * 0.5, 0, w2 * 0.6, h4 * 0.94, d3 * 0.88, "#202a30", 0.018);
-      box(-w2 * 0.4, h4 * 0.51, 0, w2 * 0.18, h4, d3, "#f2f2ec", 0.018);
-      box(w2 * 0.4, h4 * 0.51, 0, w2 * 0.18, h4, d3, "#eeefed", 0.018);
+      box(0, h5 * 0.5, 0, w2 * 0.6, h5 * 0.94, d3 * 0.88, "#202a30", 0.018);
+      box(-w2 * 0.4, h5 * 0.51, 0, w2 * 0.18, h5, d3, "#f2f2ec", 0.018);
+      box(w2 * 0.4, h5 * 0.51, 0, w2 * 0.18, h5, d3, "#eeefed", 0.018);
       box(0, 8e-3, 0, w2 * 1.15, 0.016, d3 * 0.8, "#283237", 8e-3);
-      for (const x2 of [-w2 * 0.27, w2 * 0.27]) box(x2, h4 * 0.53, d3 * 0.45, w2 * 0.035, h4 * 0.82, 6e-3, on ? "#63a8ed" : "#485f70", 2e-3, on ? 1 : 0);
-      box(w2 * 0.35, h4 * 0.25, d3 * 0.5, 5e-3, h4 * 0.29, 8e-3, "#535c63");
+      for (const x2 of [-w2 * 0.27, w2 * 0.27]) box(x2, h5 * 0.53, d3 * 0.45, w2 * 0.035, h5 * 0.82, 6e-3, on ? "#63a8ed" : "#485f70", 2e-3, on ? 1 : 0);
+      box(w2 * 0.35, h5 * 0.25, d3 * 0.5, 5e-3, h5 * 0.29, 8e-3, "#535c63");
     }
-  } else if (o7.type === "chair") {
-    box(0, 0.48, 0, w2, 0.09, d3 * 0.8, c5, 0.065);
-    box(0, 0.85, -d3 * 0.32, w2 * 0.86, 0.6, 0.065, c5, 0.04);
+  } else if (o9.type === "chair") {
+    box(0, 0.48, 0, w2, 0.09, d3 * 0.8, c6, 0.065);
+    box(0, 0.85, -d3 * 0.32, w2 * 0.86, 0.6, 0.065, c6, 0.04);
     for (let j2 = 0; j2 < 9; j2++) box(0, 0.6 + j2 * 0.057, -d3 * 0.32 + 0.037, w2 * 0.74, 8e-3, 8e-3, "#a2acaa");
-    box(0, 1.21, -d3 * 0.35, w2 * 0.64, 0.16, 0.1, c5, 0.04);
+    box(0, 1.21, -d3 * 0.35, w2 * 0.64, 0.16, 0.1, c6, 0.04);
     mesh.cylinder(0, 0.25, 0, 0.035, 0.4, "#aeb3b2");
     for (let j2 = 0; j2 < 5; j2++) {
       const a3 = j2 * Math.PI * 2 / 5;
@@ -2176,87 +2480,87 @@ function furnish(mesh, o7, signals, scene) {
       mesh.angle = save;
     }
     for (const x2 of [-0.24, 0.24]) box(x2, 0.69, 0, 0.04, 0.04, 0.29, "#838d90", 0.01);
-  } else if (o7.type === "led-strip") {
-    box(0, 0, 0, w2, Math.min(h4, 0.025), Math.min(d3, 0.025), on ? glow : "#d6dbd5", 4e-3, on ? 1 : 0);
-  } else if (o7.type === "shelf") {
-    const cols = clamp2(Math.round(o7.columns || 3), 1, 6), rows = clamp2(Math.round(o7.rows || 4), 1, 6), t6 = 0.035;
-    if (o7.backed) box(0, h4 / 2, -d3 / 2 + 0.012, w2, h4, 0.024, c5);
-    else for (const col of o7.backed_columns || []) box(-w2 / 2 + (col + 0.5) * w2 / cols, h4 / 2, -d3 / 2 + 0.012, w2 / cols, h4, 0.024, c5);
-    for (let i7 = 0; i7 <= cols; i7++) box(-w2 / 2 + i7 * w2 / cols, h4 / 2, 0, t6, h4, d3, c5);
-    for (let j2 = 0; j2 <= rows; j2++) box(0, j2 * h4 / rows, 0, w2, t6, d3, c5);
+  } else if (o9.type === "led-strip") {
+    box(0, 0, 0, w2, Math.min(h5, 0.025), Math.min(d3, 0.025), on ? glow : "#d6dbd5", 4e-3, on ? 1 : 0);
+  } else if (o9.type === "shelf") {
+    const cols = clamp2(Math.round(o9.columns || 3), 1, 6), rows = clamp2(Math.round(o9.rows || 4), 1, 6), t6 = 0.035;
+    if (o9.backed) box(0, h5 / 2, -d3 / 2 + 0.012, w2, h5, 0.024, c6);
+    else for (const col of o9.backed_columns || []) box(-w2 / 2 + (col + 0.5) * w2 / cols, h5 / 2, -d3 / 2 + 0.012, w2 / cols, h5, 0.024, c6);
+    for (let i7 = 0; i7 <= cols; i7++) box(-w2 / 2 + i7 * w2 / cols, h5 / 2, 0, t6, h5, d3, c6);
+    for (let j2 = 0; j2 <= rows; j2++) box(0, j2 * h5 / rows, 0, w2, t6, d3, c6);
     for (let i7 = 0; i7 < cols; i7++) for (let j2 = 0; j2 < rows; j2++) {
-      if (o7.empty_cells?.some((p4) => p4[0] === i7 && p4[1] === j2)) continue;
-      const x2 = -w2 / 2 + (i7 + 0.5) * w2 / cols, y3 = j2 * h4 / rows + 0.035;
-      for (let k2 = 0; k2 < 3; k2++) box(x2 + (k2 - 1) * w2 / cols * 0.17, y3 + h4 / rows * 0.3, 0, w2 / cols * 0.13, h4 / rows * 0.58, d3 * 0.64, (o7.design === "manga" ? ["#e4dfd2", "#333a3d", "#b8bab3"] : ["#788f91", "#aa785d", "#c3b89c"])[(i7 + j2 + k2) % 3]);
+      if (o9.empty_cells?.some((p4) => p4[0] === i7 && p4[1] === j2)) continue;
+      const x2 = -w2 / 2 + (i7 + 0.5) * w2 / cols, y3 = j2 * h5 / rows + 0.035;
+      for (let k2 = 0; k2 < 3; k2++) box(x2 + (k2 - 1) * w2 / cols * 0.17, y3 + h5 / rows * 0.3, 0, w2 / cols * 0.13, h5 / rows * 0.58, d3 * 0.64, (o9.design === "manga" ? ["#e4dfd2", "#333a3d", "#b8bab3"] : ["#788f91", "#aa785d", "#c3b89c"])[(i7 + j2 + k2) % 3]);
     }
-  } else if (o7.type === "tower-fan") {
-    mesh.cylinder(0, 0.07, 0, w2 * 0.44, 0.14, c5);
-    box(0, h4 * 0.27, 0, w2 * 0.55, h4 * 0.42, d3 * 0.58, c5, 0.06);
-    const r4 = w2 * 0.36, cy = h4 * 0.69, hh = h4 * 0.5;
-    for (const x2 of [-r4, r4]) box(x2, cy, 0, w2 * 0.14, hh, d3 * 0.45, c5, 0.05);
-    for (const y3 of [cy - hh / 2, cy + hh / 2]) box(0, y3, 0, w2 * 0.8, w2 * 0.14, d3 * 0.45, c5, 0.05);
-    box(0, h4 * 0.21, d3 * 0.31, w2 * 0.18, 0.025, 0.012, on ? "#73c6dd" : "#8a969b", 6e-3, on ? 1 : 0);
-  } else if (o7.type === "wardrobe-inset") {
-    box(0, h4 / 2, -0.035, w2, h4, 0.045, c5);
-    for (const x2 of [-w2 / 2 - 0.045, w2 / 2 + 0.045]) box(x2, h4 / 2, 0.015, 0.09, h4 + 0.12, 0.11, "#ece9e1");
-    box(0, h4 + 0.045, 0.015, w2 + 0.18, 0.09, 0.11, "#ece9e1");
-    box(0, h4 / 2, 5e-3, 0.018, h4, 0.016, "#6c7477");
-    for (const x2 of [-0.055, 0.055]) box(x2, h4 * 0.4, 0.025, 0.012, 0.1, 0.028, "#8f999b", 4e-3);
-  } else if (o7.type === "dresser" || o7.type === "wardrobe") {
-    box(0, h4 / 2, 0, w2, h4, d3, c5, 0.018);
-    const leaves = o7.leaves || 2;
-    for (let i7 = 1; i7 < leaves; i7++) box(-w2 / 2 + w2 * i7 / leaves, h4 / 2, d3 / 2 + 3e-3, 0.012, h4 * 0.96, 8e-3, "#8e9595");
-    for (let i7 = 0; i7 < leaves; i7++) box(-w2 / 2 + w2 * (i7 + 0.5) / leaves, h4 * 0.63, d3 / 2 + 0.016, 0.015, 0.15, 0.02, o7.type === "dresser" ? "#7b2c31" : "#90989a", 5e-3);
-  } else if (o7.type === "tv") {
-    box(0, 0, 0, w2, h4, d3, "#20292f", 0.035);
-    mesh.panel(0, 0, d3 / 2 + 0.012, w2 - 0.045, h4 - 0.045, on ? "#40647b" : "#182329", on ? 4 : 0);
-    if (on) mesh.panel(0, 0, -d3 / 2 - 0.012, w2 - 0.045, h4 - 0.045, "#40647b", 4, true);
-    box(0, -h4 / 2 + 0.012, d3 / 2 + 0.018, 0.06, 8e-3, 0.01, "#bac2c2");
-  } else if (o7.type === "window") {
-    box(-w2 / 2, 0, 0, 0.065, h4, 0.16, "#f9f7ee");
-    box(w2 / 2, 0, 0, 0.065, h4, 0.16, "#f9f7ee");
-    box(0, h4 / 2, 0, w2, 0.065, 0.16, "#f9f7ee");
-    box(0, -h4 / 2, 0, w2 + 0.15, 0.07, 0.31, "#f9f7ee");
-    box(0, 0, 0, 0.045, h4, 0.12, "#f9f7ee");
-    for (const x2 of [-w2 * 0.36, w2 * 0.36]) box(x2, 0, -0.025, 0.02, h4 - 0.12, 0.012, "#bad6d4");
-    mesh.panel(0, 0, 0.055, w2 - 0.08, h4 - 0.09, "#adcace", 6);
+  } else if (o9.type === "tower-fan") {
+    mesh.cylinder(0, 0.07, 0, w2 * 0.44, 0.14, c6);
+    box(0, h5 * 0.27, 0, w2 * 0.55, h5 * 0.42, d3 * 0.58, c6, 0.06);
+    const r6 = w2 * 0.36, cy = h5 * 0.69, hh = h5 * 0.5;
+    for (const x2 of [-r6, r6]) box(x2, cy, 0, w2 * 0.14, hh, d3 * 0.45, c6, 0.05);
+    for (const y3 of [cy - hh / 2, cy + hh / 2]) box(0, y3, 0, w2 * 0.8, w2 * 0.14, d3 * 0.45, c6, 0.05);
+    box(0, h5 * 0.21, d3 * 0.31, w2 * 0.18, 0.025, 0.012, on ? "#73c6dd" : "#8a969b", 6e-3, on ? 1 : 0);
+  } else if (o9.type === "wardrobe-inset") {
+    box(0, h5 / 2, -0.035, w2, h5, 0.045, c6);
+    for (const x2 of [-w2 / 2 - 0.045, w2 / 2 + 0.045]) box(x2, h5 / 2, 0.015, 0.09, h5 + 0.12, 0.11, "#ece9e1");
+    box(0, h5 + 0.045, 0.015, w2 + 0.18, 0.09, 0.11, "#ece9e1");
+    box(0, h5 / 2, 5e-3, 0.018, h5, 0.016, "#6c7477");
+    for (const x2 of [-0.055, 0.055]) box(x2, h5 * 0.4, 0.025, 0.012, 0.1, 0.028, "#8f999b", 4e-3);
+  } else if (o9.type === "dresser" || o9.type === "wardrobe") {
+    box(0, h5 / 2, 0, w2, h5, d3, c6, 0.018);
+    const leaves = o9.leaves || 2;
+    for (let i7 = 1; i7 < leaves; i7++) box(-w2 / 2 + w2 * i7 / leaves, h5 / 2, d3 / 2 + 3e-3, 0.012, h5 * 0.96, 8e-3, "#8e9595");
+    for (let i7 = 0; i7 < leaves; i7++) box(-w2 / 2 + w2 * (i7 + 0.5) / leaves, h5 * 0.63, d3 / 2 + 0.016, 0.015, 0.15, 0.02, o9.type === "dresser" ? "#7b2c31" : "#90989a", 5e-3);
+  } else if (o9.type === "tv") {
+    box(0, 0, 0, w2, h5, d3, "#20292f", 0.035);
+    mesh.panel(0, 0, d3 / 2 + 0.012, w2 - 0.045, h5 - 0.045, on ? "#40647b" : "#182329", on ? 4 : 0);
+    if (on) mesh.panel(0, 0, -d3 / 2 - 0.012, w2 - 0.045, h5 - 0.045, "#40647b", 4, true);
+    box(0, -h5 / 2 + 0.012, d3 / 2 + 0.018, 0.06, 8e-3, 0.01, "#bac2c2");
+  } else if (o9.type === "window") {
+    box(-w2 / 2, 0, 0, 0.065, h5, 0.16, "#f9f7ee");
+    box(w2 / 2, 0, 0, 0.065, h5, 0.16, "#f9f7ee");
+    box(0, h5 / 2, 0, w2, 0.065, 0.16, "#f9f7ee");
+    box(0, -h5 / 2, 0, w2 + 0.15, 0.07, 0.31, "#f9f7ee");
+    box(0, 0, 0, 0.045, h5, 0.12, "#f9f7ee");
+    for (const x2 of [-w2 * 0.36, w2 * 0.36]) box(x2, 0, -0.025, 0.02, h5 - 0.12, 0.012, "#bad6d4");
+    mesh.panel(0, 0, 0.055, w2 - 0.08, h5 - 0.09, "#adcace", 6);
     const frameId = mesh.objectId;
-    if (!mesh.editMode) mesh.objectId = scene.hotspots.findIndex((h5) => h5.key === o7.cover) + 1;
-    box(0, h4 / 2 + 0.055, 0.04, w2 + 0.13, 0.11, 0.18, "#eae9e0", 0.016);
-    const pos = signals[o7.cover]?.attributes?.current_position, closed = typeof pos === "number" ? (100 - clamp2(pos, 0, 100)) / 100 : 0;
+    if (!mesh.editMode) mesh.objectId = scene.hotspots.findIndex((h6) => h6.key === o9.cover) + 1;
+    box(0, h5 / 2 + 0.055, 0.04, w2 + 0.13, 0.11, 0.18, "#eae9e0", 0.016);
+    const pos = signals[o9.cover]?.attributes?.current_position, closed = typeof pos === "number" ? (100 - clamp2(pos, 0, 100)) / 100 : 0;
     if (closed > 0) {
-      box(0, h4 / 2 - h4 * closed / 2, 0.072, w2 - 0.09, h4 * closed, 0.025, "#b0b4ae");
-      for (let j2 = 0; j2 < Math.floor(h4 * closed / 0.065); j2++) box(0, h4 / 2 - j2 * 0.065, 0.089, w2 - 0.1, 8e-3, 8e-3, "#909995");
+      box(0, h5 / 2 - h5 * closed / 2, 0.072, w2 - 0.09, h5 * closed, 0.025, "#b0b4ae");
+      for (let j2 = 0; j2 < Math.floor(h5 * closed / 0.065); j2++) box(0, h5 / 2 - j2 * 0.065, 0.089, w2 - 0.1, 8e-3, 8e-3, "#909995");
     }
     mesh.objectId = frameId;
-  } else if (o7.type === "door") {
-    box(-w2 / 2, 0, 0, 0.055, h4, 0.14, "#f7f4ed");
-    box(w2 / 2, 0, 0, 0.055, h4, 0.14, "#f7f4ed");
-    box(0, h4 / 2, 0, w2, 0.055, 0.14, "#f7f4ed");
-    box(0, 0, 0, w2 - 0.06, h4 - 0.025, 0.035, "#e7e5dd", 8e-3);
+  } else if (o9.type === "door") {
+    box(-w2 / 2, 0, 0, 0.055, h5, 0.14, "#f7f4ed");
+    box(w2 / 2, 0, 0, 0.055, h5, 0.14, "#f7f4ed");
+    box(0, h5 / 2, 0, w2, 0.055, 0.14, "#f7f4ed");
+    box(0, 0, 0, w2 - 0.06, h5 - 0.025, 0.035, "#e7e5dd", 8e-3);
     box(w2 * 0.32, -0.05, 0.04, 0.11, 0.018, 0.028, "#939e9f", 8e-3);
-  } else if (o7.type === "radiator") {
-    box(0, 0, 0, w2, h4, d3, "#f6f2e8", 0.025);
-    for (let i7 = 0; i7 < 12; i7++) box(-w2 * 0.44 + i7 * w2 * 0.08, 0, d3 / 2 + 5e-3, 0.012, h4 * 0.84, 0.012, "#d2d1c8");
-  } else if (o7.type === "lines") {
-    const mat = on ? 1 : 0, lineColor = on ? glow : o7.bind ? "#f2f1eb" : c5;
-    if (o7.segments) {
-      for (const [a3, b3] of o7.segments) mesh.beam(a3, b3, 0.025, 0.025, lineColor, mat);
+  } else if (o9.type === "radiator") {
+    box(0, 0, 0, w2, h5, d3, "#f6f2e8", 0.025);
+    for (let i7 = 0; i7 < 12; i7++) box(-w2 * 0.44 + i7 * w2 * 0.08, 0, d3 / 2 + 5e-3, 0.012, h5 * 0.84, 0.012, "#d2d1c8");
+  } else if (o9.type === "lines") {
+    const mat = on ? 1 : 0, lineColor = on ? glow : o9.bind ? "#f2f1eb" : c6;
+    if (o9.segments) {
+      for (const [a3, b3] of o9.segments) mesh.beam(a3, b3, 0.025, 0.025, lineColor, mat);
     } else {
-      box(0, 0, 0.02, 0.045, h4, 0.035, glow, 0.015, mat);
+      box(0, 0, 0.02, 0.045, h5, 0.035, glow, 0.015, mat);
       for (const sign of [-1, 1]) {
-        const start = [0, 0, 0.022], end = [sign * h4 * 0.4, h4 * 0.28, 0.022], dx = end[0], dy = end[1], len = Math.hypot(dx, dy), nx = -dy / len * 0.02, ny = dx / len * 0.02;
+        const start = [0, 0, 0.022], end = [sign * h5 * 0.4, h5 * 0.28, 0.022], dx = end[0], dy = end[1], len = Math.hypot(dx, dy), nx = -dy / len * 0.02, ny = dx / len * 0.02;
         mesh.face([nx, ny, 0.04], [dx + nx, dy + ny, 0.04], [dx - nx, dy - ny, 0.04], [-nx, -ny, 0.04], glow, mat);
       }
     }
-  } else if (o7.type === "blocks") {
-    if (o7.panels) {
-      for (const [x2, y3, pw, ph] of o7.panels) box(x2, y3, 0.025, pw, ph, 0.045, on ? glow : "#eeede7", 0.015, on ? 1 : 0);
-    } else for (let i7 = 0; i7 < 4; i7++) box((i7 % 2 - 0.5) * w2 * 0.48, (Math.floor(i7 / 2) - 0.5) * h4 * 0.48, 0.03, w2 * 0.45, h4 * 0.45, 0.05, glow, 0.018, on ? 1 : 0);
-  } else if (o7.type === "ring") {
+  } else if (o9.type === "blocks") {
+    if (o9.panels) {
+      for (const [x2, y3, pw, ph] of o9.panels) box(x2, y3, 0.025, pw, ph, 0.045, on ? glow : "#eeede7", 0.015, on ? 1 : 0);
+    } else for (let i7 = 0; i7 < 4; i7++) box((i7 % 2 - 0.5) * w2 * 0.48, (Math.floor(i7 / 2) - 0.5) * h5 * 0.48, 0.03, w2 * 0.45, h5 * 0.45, 0.05, glow, 0.018, on ? 1 : 0);
+  } else if (o9.type === "ring") {
     mesh.ring(0, 0, 0, w2 / 2, 0.025, on ? glow : "#dedacb", on ? 1 : 0);
     mesh.cylinder(0, 0.23, 0, 9e-3, 0.46, "#626b6a");
-  } else if (o7.type === "collection") {
+  } else if (o9.type === "collection") {
     for (let level = 0; level < 2; level++) for (let i7 = 0; i7 < 8; i7++) {
       const x2 = -w2 / 2 + 0.1 + i7 * (w2 - 0.2) / 7, y3 = level * 0.24;
       box(x2, y3 + 0.115, 0, 0.17, 0.23, 0.16, "#d8d5c8", 8e-3);
@@ -2264,68 +2568,68 @@ function furnish(mesh, o7, signals, scene) {
       box(x2, y3 + 0.125, d3 / 2 + 0.013, 0.07, 0.07, 0.016, ["#a6b6ad", "#cba48d", "#af9d77"][i7 % 3], 0.018);
       box(x2, y3 + 0.2, d3 / 2 + 0.014, 0.1, 0.025, 8e-3, "#e8e6db");
     }
-  } else if (o7.type === "camera") {
-    box(0, 0, 0, w2, h4, d3, "#283138", 0.045);
-    box(0, 0, d3 / 2 + 5e-3, w2 * 0.42, h4 * 0.48, 0.012, "#101e29", 0.03);
-    box(0, -h4 * 0.65, -0.02, 0.045, h4 * 0.4, 0.05, "#485357");
-  } else if (o7.type === "lamp" && o7.lamp_style === "photography") {
-    mesh.cylinder(0, h4 * 0.4, 0, 0.014, h4 * 0.77, "#30393c", 12);
+  } else if (o9.type === "camera") {
+    box(0, 0, 0, w2, h5, d3, "#283138", 0.045);
+    box(0, 0, d3 / 2 + 5e-3, w2 * 0.42, h5 * 0.48, 0.012, "#101e29", 0.03);
+    box(0, -h5 * 0.65, -0.02, 0.045, h5 * 0.4, 0.05, "#485357");
+  } else if (o9.type === "lamp" && o9.lamp_style === "photography") {
+    mesh.cylinder(0, h5 * 0.4, 0, 0.014, h5 * 0.77, "#30393c", 12);
     const save = mesh.angle;
     for (let i7 = 0; i7 < 3; i7++) {
       mesh.angle = save + i7 * Math.PI * 2 / 3;
       mesh.beam([0, 0.34], [w2 * 0.49, 0.025], 0.023, 0.023, "#30393c");
     }
     mesh.angle = save;
-    box(0, h4 * 0.8, 0, w2, h4 * 0.34, d3 * 0.27, "#30383b", 0.022);
-    mesh.panel(0, h4 * 0.8, d3 * 0.15, w2 * 0.91, h4 * 0.29, on ? glow : "#eeeee7", on ? 1 : 0);
-    box(0, h4 * 0.57, 0, 0.05, 0.13, 0.07, "#3a4549");
-  } else if (o7.type === "lamp" && o7.lamp_style === "clip") {
+    box(0, h5 * 0.8, 0, w2, h5 * 0.34, d3 * 0.27, "#30383b", 0.022);
+    mesh.panel(0, h5 * 0.8, d3 * 0.15, w2 * 0.91, h5 * 0.29, on ? glow : "#eeeee7", on ? 1 : 0);
+    box(0, h5 * 0.57, 0, 0.05, 0.13, 0.07, "#3a4549");
+  } else if (o9.type === "lamp" && o9.lamp_style === "clip") {
     box(0, 0, 0, 0.065, 0.065, 0.08, "#454e53", 8e-3);
     for (const y3 of [-0.04, 0.04]) box(0, y3, 0.035, 0.08, 0.018, 0.11, "#454e53", 6e-3);
-    mesh.beam([0, 0.03], [w2 * 0.36, h4 * 0.7], 0.024, 0.025, "#637074");
-    box(w2 * 0.36, h4 * 0.7, d3 * 0.25, w2 * 0.62, 0.07, d3 * 0.6, "#525d62", 0.025);
-    box(w2 * 0.36, h4 * 0.68, d3 * 0.49, w2 * 0.54, 0.045, 0.012, on ? glow : "#e1e2da", 0.01, on ? 1 : 0);
-  } else if (o7.type === "lamp") {
+    mesh.beam([0, 0.03], [w2 * 0.36, h5 * 0.7], 0.024, 0.025, "#637074");
+    box(w2 * 0.36, h5 * 0.7, d3 * 0.25, w2 * 0.62, 0.07, d3 * 0.6, "#525d62", 0.025);
+    box(w2 * 0.36, h5 * 0.68, d3 * 0.49, w2 * 0.54, 0.045, 0.012, on ? glow : "#e1e2da", 0.01, on ? 1 : 0);
+  } else if (o9.type === "lamp") {
     mesh.cylinder(0, 0.02, 0, 0.11, 0.035, "#d7dcda");
-    box(0, 0.23, 0, 0.025, 0.42, 0.025, c5, 0.01);
-    box(0, 0.44, -0.05, 0.29, 0.045, 0.13, on ? glow : c5, 0.02, on ? 1 : 0);
-  } else if (o7.type === "backlight") {
-    for (const x2 of [-w2 / 2, w2 / 2]) box(x2, 0, 0.015, 0.035, h4, 0.03, glow, 0.01, on ? 1 : 0);
-    for (const y3 of [-h4 / 2, h4 / 2]) box(0, y3, 0.015, w2, 0.035, 0.03, glow, 0.01, on ? 1 : 0);
-  } else if (o7.type === "floor-heat") {
+    box(0, 0.23, 0, 0.025, 0.42, 0.025, c6, 0.01);
+    box(0, 0.44, -0.05, 0.29, 0.045, 0.13, on ? glow : c6, 0.02, on ? 1 : 0);
+  } else if (o9.type === "backlight") {
+    for (const x2 of [-w2 / 2, w2 / 2]) box(x2, 0, 0.015, 0.035, h5, 0.03, glow, 0.01, on ? 1 : 0);
+    for (const y3 of [-h5 / 2, h5 / 2]) box(0, y3, 0.015, w2, 0.035, 0.03, glow, 0.01, on ? 1 : 0);
+  } else if (o9.type === "floor-heat") {
     for (let j2 = 0; j2 < 6; j2++) box(0, 0.03, -d3 / 2 + (j2 + 0.5) * d3 / 6, w2, 0.015, 0.018, glow, 8e-3, on ? 1 : 0);
-  } else if (o7.type === "poster") {
-    box(0, 0, 0, w2, h4, 0.018, "#bbb3a0");
-    box(0, 0, 0.014, w2 * 0.96, h4 * 0.97, 0.012, o7.design === "manga" ? "#eae8df" : o7.design === "wanted" ? "#cdbd95" : c5);
-    if (o7.design === "wanted") {
+  } else if (o9.type === "poster") {
+    box(0, 0, 0, w2, h5, 0.018, "#bbb3a0");
+    box(0, 0, 0.014, w2 * 0.96, h5 * 0.97, 0.012, o9.design === "manga" ? "#eae8df" : o9.design === "wanted" ? "#cdbd95" : c6);
+    if (o9.design === "wanted") {
       const letters = ["10001100011010110101101011010101010", "01110100011000111111100011000110001", "10001110011010110011100011000110001", "11111001000010000100001000010000100", "11111100001000011110100001000011111", "11110100011000110001100011000111110"], u5 = w2 * 0.82 / 36;
       letters.forEach((bits, j2) => {
-        for (let k2 = 0; k2 < 35; k2++) if (bits[k2] === "1") box(-w2 * 0.4 + (j2 * 6 + k2 % 5) * u5, h4 * 0.3 + (3 - Math.floor(k2 / 5)) * u5, 0.028, u5 * 0.85, u5 * 0.85, 4e-3, "#39382f");
+        for (let k2 = 0; k2 < 35; k2++) if (bits[k2] === "1") box(-w2 * 0.4 + (j2 * 6 + k2 % 5) * u5, h5 * 0.3 + (3 - Math.floor(k2 / 5)) * u5, 0.028, u5 * 0.85, u5 * 0.85, 4e-3, "#39382f");
       });
-      box(0, -h4 * 0.02, 0.028, w2 * 0.75, h4 * 0.4, 3e-3, "#b0a687");
-      box(0, -h4 * 0.06, 0.033, w2 * 0.29, h4 * 0.28, 4e-3, "#d4b890", 0.01);
-      box(0, h4 * 0.07, 0.038, w2 * 0.42, h4 * 0.055, 4e-3, "#786645");
-      box(0, h4 * 0.115, 0.036, w2 * 0.25, h4 * 0.065, 4e-3, "#a58e58");
-      box(0, h4 * 0.073, 0.041, w2 * 0.26, h4 * 0.018, 3e-3, "#9d5043");
-      for (const x2 of [-w2 * 0.065, w2 * 0.065]) box(x2, -h4 * 0.035, 0.04, w2 * 0.025, h4 * 0.025, 3e-3, "#363b36");
-      box(0, -h4 * 0.12, 0.04, w2 * 0.15, h4 * 0.012, 3e-3, "#4c4940");
-      for (let i7 = 0; i7 < 3; i7++) box(0, -h4 * (0.3 + i7 * 0.045), 0.028, w2 * (0.65 - i7 * 0.12), h4 * 0.012, 3e-3, "#615a48");
-    } else if (o7.design === "manga") {
+      box(0, -h5 * 0.02, 0.028, w2 * 0.75, h5 * 0.4, 3e-3, "#b0a687");
+      box(0, -h5 * 0.06, 0.033, w2 * 0.29, h5 * 0.28, 4e-3, "#d4b890", 0.01);
+      box(0, h5 * 0.07, 0.038, w2 * 0.42, h5 * 0.055, 4e-3, "#786645");
+      box(0, h5 * 0.115, 0.036, w2 * 0.25, h5 * 0.065, 4e-3, "#a58e58");
+      box(0, h5 * 0.073, 0.041, w2 * 0.26, h5 * 0.018, 3e-3, "#9d5043");
+      for (const x2 of [-w2 * 0.065, w2 * 0.065]) box(x2, -h5 * 0.035, 0.04, w2 * 0.025, h5 * 0.025, 3e-3, "#363b36");
+      box(0, -h5 * 0.12, 0.04, w2 * 0.15, h5 * 0.012, 3e-3, "#4c4940");
+      for (let i7 = 0; i7 < 3; i7++) box(0, -h5 * (0.3 + i7 * 0.045), 0.028, w2 * (0.65 - i7 * 0.12), h5 * 0.012, 3e-3, "#615a48");
+    } else if (o9.design === "manga") {
       for (let j2 = 0; j2 < 3; j2++) {
-        const yy = h4 * (0.3 - j2 * 0.29);
-        box(0, yy, 0.027, w2 * 0.83, h4 * 0.24, 3e-3, "#42474a");
-        box(0, yy, 0.03, w2 * 0.78, h4 * 0.21, 3e-3, "#d7d7cd");
-        box(-w2 * 0.14, yy - 0.015, 0.033, w2 * 0.15, h4 * 0.12, 3e-3, "#6c7370", 0.01);
-        box(w2 * 0.18, yy + 0.025, 0.034, w2 * 0.24, h4 * 0.055, 3e-3, "#f4f0e4", 0.01);
+        const yy = h5 * (0.3 - j2 * 0.29);
+        box(0, yy, 0.027, w2 * 0.83, h5 * 0.24, 3e-3, "#42474a");
+        box(0, yy, 0.03, w2 * 0.78, h5 * 0.21, 3e-3, "#d7d7cd");
+        box(-w2 * 0.14, yy - 0.015, 0.033, w2 * 0.15, h5 * 0.12, 3e-3, "#6c7370", 0.01);
+        box(w2 * 0.18, yy + 0.025, 0.034, w2 * 0.24, h5 * 0.055, 3e-3, "#f4f0e4", 0.01);
       }
     } else {
-      box(-w2 * 0.15, h4 * 0.1, 0.025, w2 * 0.3, h4 * 0.58, 6e-3, "#c4aa79");
-      box(w2 * 0.18, -h4 * 0.1, 0.027, w2 * 0.25, h4 * 0.3, 6e-3, "#52676d");
+      box(-w2 * 0.15, h5 * 0.1, 0.025, w2 * 0.3, h5 * 0.58, 6e-3, "#c4aa79");
+      box(w2 * 0.18, -h5 * 0.1, 0.027, w2 * 0.25, h5 * 0.3, 6e-3, "#52676d");
     }
-  } else if (o7.type === "slope") {
-    mesh.face([-w2 / 2, 0, -d3 / 2], [w2 / 2, h4, -d3 / 2], [w2 / 2, h4, d3 / 2], [-w2 / 2, 0, d3 / 2], c5);
-    mesh.face([-w2 / 2, 0, -d3 / 2], [-w2 / 2, -0.04, -d3 / 2], [w2 / 2, h4 - 0.04, -d3 / 2], [w2 / 2, h4, -d3 / 2], c5);
-  } else box(0, 0, 0, w2, h4, d3, c5, o7.radius || 0, o7.material || 0);
+  } else if (o9.type === "slope") {
+    mesh.face([-w2 / 2, 0, -d3 / 2], [w2 / 2, h5, -d3 / 2], [w2 / 2, h5, d3 / 2], [-w2 / 2, 0, d3 / 2], c6);
+    mesh.face([-w2 / 2, 0, -d3 / 2], [-w2 / 2, -0.04, -d3 / 2], [w2 / 2, h5 - 0.04, -d3 / 2], [w2 / 2, h5, -d3 / 2], c6);
+  } else box(0, 0, 0, w2, h5, d3, c6, o9.radius || 0, o9.material || 0);
 }
 var VERT = `#version 300 es
 in vec3 aPosition;in vec3 aNormal;in vec3 aColor;in float aMaterial;in float aObject;in vec2 aUv;in vec2 aWall;uniform mat4 uVP;uniform mat4 uLight;out vec3 vNormal;out vec3 vColor;out vec3 vWorld;out vec4 vShadow;out float vMaterial;flat out float vObject;out vec2 vUv;flat out vec2 vWall;void main(){vWorld=aPosition;vNormal=aNormal;vColor=aColor;vMaterial=aMaterial;vObject=aObject;vUv=aUv;vWall=aWall;vShadow=uLight*vec4(aPosition,1.);gl_Position=uVP*vec4(aPosition,1.);}`;
@@ -2427,22 +2731,22 @@ var HomePlanRoomScene = class extends i4 {
   _program(vs, fs) {
     const gl = this._gl;
     const shader = (type, text3) => {
-      const s5 = gl.createShader(type);
-      gl.shaderSource(s5, text3);
-      gl.compileShader(s5);
-      if (!gl.getShaderParameter(s5, gl.COMPILE_STATUS)) {
-        const error = gl.getShaderInfoLog(s5);
-        gl.deleteShader(s5);
+      const s6 = gl.createShader(type);
+      gl.shaderSource(s6, text3);
+      gl.compileShader(s6);
+      if (!gl.getShaderParameter(s6, gl.COMPILE_STATUS)) {
+        const error = gl.getShaderInfoLog(s6);
+        gl.deleteShader(s6);
         throw Error(error);
       }
-      return s5;
+      return s6;
     };
-    const v3 = shader(gl.VERTEX_SHADER, vs), f3 = shader(gl.FRAGMENT_SHADER, fs), p4 = gl.createProgram();
+    const v3 = shader(gl.VERTEX_SHADER, vs), f4 = shader(gl.FRAGMENT_SHADER, fs), p4 = gl.createProgram();
     gl.attachShader(p4, v3);
-    gl.attachShader(p4, f3);
+    gl.attachShader(p4, f4);
     gl.linkProgram(p4);
     gl.deleteShader(v3);
-    gl.deleteShader(f3);
+    gl.deleteShader(f4);
     if (!gl.getProgramParameter(p4, gl.LINK_STATUS)) throw Error("Initialisation graphique impossible");
     return p4;
   }
@@ -2546,11 +2850,11 @@ var HomePlanRoomScene = class extends i4 {
       mesh.box(0, -0.1, 0, w2 + 0.16, 0.2, d3 + 0.16, "#f0eee8", 0.025);
       mesh.box(0, 8e-3, 0, w2, 0.035, d3, "#a7aaa5", 0, 2);
     }
-    this._keys = this.scene.hotspots.map((h4) => h4.key);
-    for (const [i7, o7] of this.scene.objects.entries()) {
-      mesh.wall = o7.type === "window" ? [0, 0] : o7.wallNormal || [0, 0];
-      mesh.objectId = this.editMode ? i7 + 1 : this._keys.indexOf(o7.select || o7.bind) + 1;
-      furnish(mesh, o7, this.signals || {}, this.scene);
+    this._keys = this.scene.hotspots.map((h5) => h5.key);
+    for (const [i7, o9] of this.scene.objects.entries()) {
+      mesh.wall = o9.type === "window" ? [0, 0] : o9.wallNormal || [0, 0];
+      mesh.objectId = this.editMode ? i7 + 1 : this._keys.indexOf(o9.select || o9.bind) + 1;
+      furnish(mesh, o9, this.signals || {}, this.scene);
     }
     return new Float32Array(mesh.vertices);
   }
@@ -2569,9 +2873,9 @@ var HomePlanRoomScene = class extends i4 {
     if (this.mode === "2d" || this._failed) {
       const top = this.renderRoot.querySelector("svg.top"), matrix = top?.getScreenCTM(), rect = this.renderRoot.querySelector(".stage")?.getBoundingClientRect();
       if (!matrix || !rect) return;
-      const positions2 = this.scene.hotspots.map((h4) => {
-        const anchor = roomPlanAnchor(this.scene, h4), p4 = new DOMPoint(...anchor).matrixTransform(matrix);
-        return { ...h4, x: (p4.x - rect.left) / rect.width * 100, y: (p4.y - rect.top) / rect.height * 100 };
+      const positions2 = this.scene.hotspots.map((h5) => {
+        const anchor = roomPlanAnchor(this.scene, h5), p4 = new DOMPoint(...anchor).matrixTransform(matrix);
+        return { ...h5, x: (p4.x - rect.left) / rect.width * 100, y: (p4.y - rect.top) / rect.height * 100 };
       });
       if (JSON.stringify(positions2) !== JSON.stringify(this._positions)) this._positions = positions2;
       return;
@@ -2635,9 +2939,9 @@ var HomePlanRoomScene = class extends i4 {
     gl.uniform1f(gl.getUniformLocation(this._main, "uDirect"), lighting.direct);
     gl.uniform1i(gl.getUniformLocation(this._main, "uLampCount"), lighting.sources.length);
     const lampPositions = new Float32Array(32), lampColors = new Float32Array(32);
-    lighting.sources.forEach((s5, i7) => {
-      lampPositions.set([...s5.at, s5.radius], i7 * 4);
-      lampColors.set([...s5.rgb, s5.intensity], i7 * 4);
+    lighting.sources.forEach((s6, i7) => {
+      lampPositions.set([...s6.at, s6.radius], i7 * 4);
+      lampColors.set([...s6.rgb, s6.intensity], i7 * 4);
     });
     gl.uniform4fv(gl.getUniformLocation(this._main, "uLampPosition[0]"), lampPositions);
     gl.uniform4fv(gl.getUniformLocation(this._main, "uLampColor[0]"), lampColors);
@@ -2647,9 +2951,9 @@ var HomePlanRoomScene = class extends i4 {
     gl.uniform3fv(gl.getUniformLocation(this._main, "uEye"), eye);
     gl.uniform1f(gl.getUniformLocation(this._main, "uWallFade"), fade);
     gl.drawArrays(gl.TRIANGLES, 0, this._count);
-    const positions = this.scene.hotspots.map((h4) => {
-      const p4 = project(roomAnchor(this.scene, h4), vp);
-      return { ...h4, x: (p4[0] + 1) * 50, y: (1 - p4[1]) * 50 };
+    const positions = this.scene.hotspots.map((h5) => {
+      const p4 = project(roomAnchor(this.scene, h5), vp);
+      return { ...h5, x: (p4[0] + 1) * 50, y: (1 - p4[1]) * 50 };
     });
     if (JSON.stringify(positions) !== JSON.stringify(this._positions)) this._positions = positions;
     this._animate();
@@ -2658,7 +2962,7 @@ var HomePlanRoomScene = class extends i4 {
     clearTimeout(this._animationTimer);
     this._animationTimer = 0;
     if (!this.isConnected || this.mode !== "3d" || this._failed || this.editMode || !this._visible || document.visibilityState === "hidden" || this._reduced?.matches) return;
-    if (this.scene.objects.some((o7) => (o7.type === "tv" || o7.type === "monitor" || o7.type === "desk" && o7.screen !== false) && sceneActive(this.scene, this.signals, o7.bind))) this._animationTimer = setTimeout(() => {
+    if (this.scene.objects.some((o9) => (o9.type === "tv" || o9.type === "monitor" || o9.type === "desk" && o9.screen !== false) && sceneActive(this.scene, this.signals, o9.bind))) this._animationTimer = setTimeout(() => {
       this._animationTimer = 0;
       this._requestDraw();
     }, 100);
@@ -2712,13 +3016,13 @@ var HomePlanRoomScene = class extends i4 {
     if (e6.currentTarget.hasPointerCapture(e6.pointerId)) e6.currentTarget.releasePointerCapture(e6.pointerId);
   }
   _cameraZoom(box) {
-    const c5 = this.scene.camera;
-    if (!c5?.fit) return this.zoom;
-    const key = [box.width, box.height, c5.yaw, c5.pitch, c5.zoom].join(":");
+    const c6 = this.scene.camera;
+    if (!c6?.fit) return this.zoom;
+    const key = [box.width, box.height, c6.yaw, c6.pitch, c6.zoom].join(":");
     if (this._fitScene !== this.scene || this._fitKey !== key) {
-      const [w2, d3] = this.scene.size, yaw = c5.yaw ?? -0.57, pitch = c5.pitch ?? 0.83, span = Math.max(w2, d3) * 1.48, eye = [Math.sin(yaw) * 12 * Math.cos(pitch), 12 * Math.sin(pitch), Math.cos(yaw) * 12 * Math.cos(pitch)], vp = multiply(ortho(span * box.width / box.height, span), lookAt(eye, [0, 0.65, 0]));
-      const points = [...(this.scene.outline || [[-w2 / 2, -d3 / 2], [w2 / 2, -d3 / 2], [w2 / 2, d3 / 2], [-w2 / 2, d3 / 2]]).map(([x2, z2]) => [x2, 0, z2]), ...this.scene.hotspots.map((h4) => roomAnchor(this.scene, h4))].map((p4) => project(p4, vp)), extent = Math.max(...points.flatMap(([x2, y3]) => [Math.abs(x2) / 0.94, Math.abs(y3) / 0.92]));
-      this._fitScale = extent > 0 ? Math.min(1, 1 / (extent * (c5.zoom ?? 1.12))) : 1;
+      const [w2, d3] = this.scene.size, yaw = c6.yaw ?? -0.57, pitch = c6.pitch ?? 0.83, span = Math.max(w2, d3) * 1.48, eye = [Math.sin(yaw) * 12 * Math.cos(pitch), 12 * Math.sin(pitch), Math.cos(yaw) * 12 * Math.cos(pitch)], vp = multiply(ortho(span * box.width / box.height, span), lookAt(eye, [0, 0.65, 0]));
+      const points = [...(this.scene.outline || [[-w2 / 2, -d3 / 2], [w2 / 2, -d3 / 2], [w2 / 2, d3 / 2], [-w2 / 2, d3 / 2]]).map(([x2, z2]) => [x2, 0, z2]), ...this.scene.hotspots.map((h5) => roomAnchor(this.scene, h5))].map((p4) => project(p4, vp)), extent = Math.max(...points.flatMap(([x2, y3]) => [Math.abs(x2) / 0.94, Math.abs(y3) / 0.92]));
+      this._fitScale = extent > 0 ? Math.min(1, 1 / (extent * (c6.zoom ?? 1.12))) : 1;
       this._fitScene = this.scene;
       this._fitKey = key;
     }
@@ -2735,12 +3039,12 @@ var HomePlanRoomScene = class extends i4 {
   _select(key) {
     this.dispatchEvent(new CustomEvent("room-equipment-selected", { detail: { key }, bubbles: true, composed: true }));
   }
-  _objectDown(e6, o7) {
+  _objectDown(e6, o9) {
     if (!this.editMode || this.editMarkers || e6.button > 0) return;
     e6.stopPropagation();
     e6.preventDefault();
     const svg = e6.currentTarget.ownerSVGElement;
-    this._objectDrag = { index: this.scene.objects.indexOf(o7), o: o7, el: e6.currentTarget, matrix: svg.getScreenCTM().inverse(), start: new DOMPoint(e6.clientX, e6.clientY), point: [...o7.at] };
+    this._objectDrag = { index: this.scene.objects.indexOf(o9), o: o9, el: e6.currentTarget, matrix: svg.getScreenCTM().inverse(), start: new DOMPoint(e6.clientX, e6.clientY), point: [...o9.at] };
     e6.currentTarget.setPointerCapture(e6.pointerId);
     this.dispatchEvent(new CustomEvent("room-object-selected", { detail: { index: this._objectDrag.index }, bubbles: true, composed: true }));
   }
@@ -2759,25 +3063,25 @@ var HomePlanRoomScene = class extends i4 {
     d3.el.setAttribute("transform", `translate(${d3.o.at[0]} ${d3.o.at[2]}) rotate(${-(d3.o.rotation || 0)})`);
     if (!cancel) this.dispatchEvent(new CustomEvent("room-object-moved", { detail: { index: d3.index, at: d3.point }, bubbles: true, composed: true }));
   }
-  _objectKey(e6, o7) {
+  _objectKey(e6, o9) {
     if (!this.editMode || this.editMarkers) return;
     const d3 = { ArrowLeft: [-0.05, 0], ArrowRight: [0.05, 0], ArrowUp: [0, -0.05], ArrowDown: [0, 0.05] }[e6.key];
     if (!d3) return;
     e6.preventDefault();
-    this.dispatchEvent(new CustomEvent("room-object-moved", { detail: { index: this.scene.objects.indexOf(o7), at: [o7.at[0] + d3[0], o7.at[1], o7.at[2] + d3[1]] }, bubbles: true, composed: true }));
+    this.dispatchEvent(new CustomEvent("room-object-moved", { detail: { index: this.scene.objects.indexOf(o9), at: [o9.at[0] + d3[0], o9.at[1], o9.at[2] + d3[1]] }, bubbles: true, composed: true }));
   }
   _markerSelected(key) {
     this.dispatchEvent(new CustomEvent("room-marker-selected", { detail: { key }, bubbles: true, composed: true }));
   }
-  _markerDown(e6, h4) {
+  _markerDown(e6, h5) {
     if (!this.editMode || !this.editMarkers || this.mode !== "2d" || e6.button > 0 || this._markerDrag) return;
     e6.preventDefault();
     e6.stopPropagation();
     const svg = this.renderRoot.querySelector("svg.top"), matrix = svg?.getScreenCTM();
     if (!matrix) return;
-    this._markerDrag = { pointerId: e6.pointerId, key: h4.key, el: e6.currentTarget, matrix: matrix.inverse(), screen: matrix, start: new DOMPoint(e6.clientX, e6.clientY), origin: roomPlanAnchor(this.scene, this.scene.hotspots.find((x2) => x2.key === h4.key) || h4), style: e6.currentTarget.style.cssText, moved: false };
+    this._markerDrag = { pointerId: e6.pointerId, key: h5.key, el: e6.currentTarget, matrix: matrix.inverse(), screen: matrix, start: new DOMPoint(e6.clientX, e6.clientY), origin: roomPlanAnchor(this.scene, this.scene.hotspots.find((x2) => x2.key === h5.key) || h5), style: e6.currentTarget.style.cssText, moved: false };
     e6.currentTarget.setPointerCapture(e6.pointerId);
-    this._markerSelected(h4.key);
+    this._markerSelected(h5.key);
   }
   _markerMove(e6) {
     const d3 = this._markerDrag;
@@ -2787,9 +3091,9 @@ var HomePlanRoomScene = class extends i4 {
     d3.moved = true;
     const a3 = d3.start.matrixTransform(d3.matrix), b3 = new DOMPoint(e6.clientX, e6.clientY).matrixTransform(d3.matrix);
     d3.plan = [clamp2(d3.origin[0] + b3.x - a3.x, -this.scene.size[0] / 2 - 0.15, this.scene.size[0] / 2 + 0.15), clamp2(d3.origin[1] + b3.y - a3.y, -this.scene.size[1] / 2 - 0.15, this.scene.size[1] / 2 + 0.15)].map((v3) => Math.round(v3 * 100) / 100);
-    const p4 = new DOMPoint(...d3.plan).matrixTransform(d3.screen), r4 = this.renderRoot.querySelector(".stage").getBoundingClientRect();
-    d3.el.style.left = clamp2((p4.x - r4.x) / r4.width * 100, 5, 95) + "%";
-    d3.el.style.top = clamp2((p4.y - r4.y) / r4.height * 100, 8, 87) + "%";
+    const p4 = new DOMPoint(...d3.plan).matrixTransform(d3.screen), r6 = this.renderRoot.querySelector(".stage").getBoundingClientRect();
+    d3.el.style.left = clamp2((p4.x - r6.x) / r6.width * 100, 5, 95) + "%";
+    d3.el.style.top = clamp2((p4.y - r6.y) / r6.height * 100, 8, 87) + "%";
   }
   _markerUp(e6, cancel = false) {
     const d3 = this._markerDrag;
@@ -2800,22 +3104,22 @@ var HomePlanRoomScene = class extends i4 {
     d3.el.style.cssText = d3.style;
     if (!cancel && d3.moved) this.dispatchEvent(new CustomEvent("room-marker-moved", { detail: { key: d3.key, plan: d3.plan }, bubbles: true, composed: true }));
   }
-  _markerKey(e6, h4) {
+  _markerKey(e6, h5) {
     if (!this.editMode || !this.editMarkers) return;
     const step = e6.shiftKey ? 0.01 : 0.05, delta = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e6.key];
     if (!delta) return;
     e6.preventDefault();
     e6.stopPropagation();
-    const current = this.scene.hotspots.find((x2) => x2.key === h4.key) || h4, plan = roomPlanAnchor(this.scene, current).map((v3, i7) => Math.round((v3 + delta[i7]) * 100) / 100);
-    this._markerSelected(h4.key);
-    this.dispatchEvent(new CustomEvent("room-marker-moved", { detail: { key: h4.key, plan }, bubbles: true, composed: true }));
+    const current = this.scene.hotspots.find((x2) => x2.key === h5.key) || h5, plan = roomPlanAnchor(this.scene, current).map((v3, i7) => Math.round((v3 + delta[i7]) * 100) / 100);
+    this._markerSelected(h5.key);
+    this.dispatchEvent(new CustomEvent("room-marker-moved", { detail: { key: h5.key, plan }, bubbles: true, composed: true }));
   }
   _top() {
     const [w2, d3] = this.scene.size;
-    return w`<svg class="top" viewBox=${`${(-w2 / 2 - 0.2) / this.zoom} ${(-d3 / 2 - 0.2) / this.zoom} ${(w2 + 0.4) / this.zoom} ${(d3 + 0.4) / this.zoom}`} role="img" aria-label="Plan 2D meublé de la pièce">${this.scene.outline ? w`<polygon points=${this.scene.outline.map((p4) => p4.join(",")).join(" ")} fill="#e4e3da"/>` : w`<rect x=${-w2 / 2} y=${-d3 / 2} width=${w2} height=${d3} fill="#e4e3da" rx=".04"/>`}${this.scene.objects.filter((o7) => this.editMode && !this.editMarkers ? !o7.locked : !["ring", "poster", "lines", "blocks", "tv", "window", "door", "slope", "camera", "lamp", "backlight", "floor-heat", "monitor"].includes(o7.type)).map((o7) => w`<g data-room-object=${this.scene.objects.indexOf(o7)} class=${!this.editMarkers && this.selectedObject === this.scene.objects.indexOf(o7) ? "chosen" : ""} @pointerdown=${(e6) => this._objectDown(e6, o7)} @pointermove=${this._objectMove} @pointerup=${this._objectUp} @pointercancel=${(e6) => this._objectUp(e6, true)} @keydown=${(e6) => this._objectKey(e6, o7)} @click=${() => {
-      if (this.editMode && !this.editMarkers) this.dispatchEvent(new CustomEvent("room-object-selected", { detail: { index: this.scene.objects.indexOf(o7) }, bubbles: true, composed: true }));
-      else if (!this.editMode && (o7.select || o7.bind)) this._select(o7.select || o7.bind);
-    }} role=${!this.editMarkers && (this.editMode || o7.bind) ? "button" : A} tabindex=${!this.editMarkers && (this.editMode || o7.bind) ? 0 : A} aria-label=${o7.label || o7.type} transform=${`translate(${o7.at[0]} ${o7.at[2]}) rotate(${-(o7.rotation || 0)})`}>${o7.type === "chair" ? w`<g transform=${`scale(${o7.size[0] / 0.65} ${o7.size[2] / 0.65})`}><circle r=".24" fill="#c1c9c7"/><path d="M-.23 -.13Q0 -.30 .23 -.13" fill="none" stroke="#8d9b9b" stroke-width=".065"/><path d="M-.30 -.04V.17M.30 -.04V.17M0 .25V.34M-.28 .28L-.19 .20M.28 .28L.19 .20" stroke="#889695" stroke-width=".035" stroke-linecap="round"/></g>` : w`<rect class="object" x=${-o7.size[0] / 2} y=${o7.type === "wardrobe-inset" ? -0.035 : -o7.size[2] / 2} width=${o7.size[0]} height=${o7.type === "wardrobe-inset" ? 0.07 : o7.size[2]} fill=${o7.type === "bed" ? "#f7f5eb" : o7.color || "#a9b6b6"} rx=${o7.type === "bed" ? ".08" : ".025"}/>`}${o7.type === "bed" ? w`<rect x=${-o7.size[0] * 0.44} y=${-o7.size[2] * 0.43} width=${o7.size[0] * 0.4} height=".4" rx=".06" fill="#d0d5d2"/><rect x=".05" y=${-o7.size[2] * 0.43} width=${o7.size[0] * 0.4} height=".4" rx=".06" fill="#d0d5d2"/>` : A}</g>`)}<path class="wall" d=${this.scene.outline ? "M" + this.scene.outline.map((p4) => p4.join(" ")).join("L") + "Z" : `M${-w2 / 2} ${d3 / 2}V${-d3 / 2}H${w2 / 2}V${d3 / 2}Z`}/>${this.scene.objects.filter((o7) => o7.type === "window" || o7.type === "door").map((o7) => w`<g transform=${`translate(${o7.at[0]} ${o7.at[2]}) rotate(${-(o7.rotation || 0)})`}><rect x=${-o7.size[0] / 2} y="-.04" width=${o7.size[0]} height=".08" fill=${o7.type === "window" ? "#6fb1c6" : "#b7a787"}/></g>`)}</svg>`;
+    return w`<svg class="top" viewBox=${`${(-w2 / 2 - 0.2) / this.zoom} ${(-d3 / 2 - 0.2) / this.zoom} ${(w2 + 0.4) / this.zoom} ${(d3 + 0.4) / this.zoom}`} role="img" aria-label="Plan 2D meublé de la pièce">${this.scene.outline ? w`<polygon points=${this.scene.outline.map((p4) => p4.join(",")).join(" ")} fill="#e4e3da"/>` : w`<rect x=${-w2 / 2} y=${-d3 / 2} width=${w2} height=${d3} fill="#e4e3da" rx=".04"/>`}${this.scene.objects.filter((o9) => this.editMode && !this.editMarkers ? !o9.locked : !["ring", "poster", "lines", "blocks", "tv", "window", "door", "slope", "camera", "lamp", "backlight", "floor-heat", "monitor"].includes(o9.type)).map((o9) => w`<g data-room-object=${this.scene.objects.indexOf(o9)} class=${!this.editMarkers && this.selectedObject === this.scene.objects.indexOf(o9) ? "chosen" : ""} @pointerdown=${(e6) => this._objectDown(e6, o9)} @pointermove=${this._objectMove} @pointerup=${this._objectUp} @pointercancel=${(e6) => this._objectUp(e6, true)} @keydown=${(e6) => this._objectKey(e6, o9)} @click=${() => {
+      if (this.editMode && !this.editMarkers) this.dispatchEvent(new CustomEvent("room-object-selected", { detail: { index: this.scene.objects.indexOf(o9) }, bubbles: true, composed: true }));
+      else if (!this.editMode && (o9.select || o9.bind)) this._select(o9.select || o9.bind);
+    }} role=${!this.editMarkers && (this.editMode || o9.bind) ? "button" : A} tabindex=${!this.editMarkers && (this.editMode || o9.bind) ? 0 : A} aria-label=${o9.label || o9.type} transform=${`translate(${o9.at[0]} ${o9.at[2]}) rotate(${-(o9.rotation || 0)})`}>${o9.type === "chair" ? w`<g transform=${`scale(${o9.size[0] / 0.65} ${o9.size[2] / 0.65})`}><circle r=".24" fill="#c1c9c7"/><path d="M-.23 -.13Q0 -.30 .23 -.13" fill="none" stroke="#8d9b9b" stroke-width=".065"/><path d="M-.30 -.04V.17M.30 -.04V.17M0 .25V.34M-.28 .28L-.19 .20M.28 .28L.19 .20" stroke="#889695" stroke-width=".035" stroke-linecap="round"/></g>` : w`<rect class="object" x=${-o9.size[0] / 2} y=${o9.type === "wardrobe-inset" ? -0.035 : -o9.size[2] / 2} width=${o9.size[0]} height=${o9.type === "wardrobe-inset" ? 0.07 : o9.size[2]} fill=${o9.type === "bed" ? "#f7f5eb" : o9.color || "#a9b6b6"} rx=${o9.type === "bed" ? ".08" : ".025"}/>`}${o9.type === "bed" ? w`<rect x=${-o9.size[0] * 0.44} y=${-o9.size[2] * 0.43} width=${o9.size[0] * 0.4} height=".4" rx=".06" fill="#d0d5d2"/><rect x=".05" y=${-o9.size[2] * 0.43} width=${o9.size[0] * 0.4} height=".4" rx=".06" fill="#d0d5d2"/>` : A}</g>`)}<path class="wall" d=${this.scene.outline ? "M" + this.scene.outline.map((p4) => p4.join(" ")).join("L") + "Z" : `M${-w2 / 2} ${d3 / 2}V${-d3 / 2}H${w2 / 2}V${d3 / 2}Z`}/>${this.scene.objects.filter((o9) => o9.type === "window" || o9.type === "door").map((o9) => w`<g transform=${`translate(${o9.at[0]} ${o9.at[2]}) rotate(${-(o9.rotation || 0)})`}><rect x=${-o9.size[0] / 2} y="-.04" width=${o9.size[0]} height=".08" fill=${o9.type === "window" ? "#6fb1c6" : "#b7a787"}/></g>`)}</svg>`;
   }
   render() {
     if (!this.scene) return A;
@@ -2825,15 +3129,15 @@ var HomePlanRoomScene = class extends i4 {
         e6.preventDefault();
         this._zoom(e6.deltaY > 0 ? -0.08 : 0.08);
       }
-    }}>${this.mode === "2d" || this._failed ? this._top() : b2`<canvas aria-label="Vue tridimensionnelle de la pièce"></canvas>`}<span class="scale">${this.mode === "2d" || this._failed ? "PLAN MEUBLÉ" : "VUE 3D · " + lighting.label.toUpperCase()}</span>${(this.mode === "2d" || this._failed || this.showMarkers) && !this.editMode || this.mode === "2d" && this.editMode && this.editMarkers ? this._positions.map((h4) => {
-      const s5 = this.signals?.[h4.key], on = ["on", "playing", "heat"].includes(s5?.state);
-      return b2`<button class=${"hotspot " + (this.editMarkers ? "editing " : "") + (on ? "on " : "") + (this.activeKey === h4.key ? "selected " : "") + (!s5 || ["unknown", "unavailable"].includes(s5.state) ? "unavailable" : "")} style=${`left:${clamp2(h4.x, 5, 95)}%;top:${clamp2(h4.y, 8, 87)}%`} aria-label=${h4.label} @pointerdown=${(e6) => this._markerDown(e6, h4)} @pointermove=${this._markerMove} @pointerup=${this._markerUp} @pointercancel=${(e6) => this._markerUp(e6, true)} @keydown=${(e6) => this._markerKey(e6, h4)} @click=${(e6) => {
+    }}>${this.mode === "2d" || this._failed ? this._top() : b2`<canvas aria-label="Vue tridimensionnelle de la pièce"></canvas>`}<span class="scale">${this.mode === "2d" || this._failed ? "PLAN MEUBLÉ" : "VUE 3D · " + lighting.label.toUpperCase()}</span>${(this.mode === "2d" || this._failed || this.showMarkers) && !this.editMode || this.mode === "2d" && this.editMode && this.editMarkers ? this._positions.map((h5) => {
+      const s6 = this.signals?.[h5.key], on = ["on", "playing", "heat"].includes(s6?.state);
+      return b2`<button class=${"hotspot " + (this.editMarkers ? "editing " : "") + (on ? "on " : "") + (this.activeKey === h5.key ? "selected " : "") + (!s6 || ["unknown", "unavailable"].includes(s6.state) ? "unavailable" : "")} style=${`left:${clamp2(h5.x, 5, 95)}%;top:${clamp2(h5.y, 8, 87)}%`} aria-label=${h5.label} @pointerdown=${(e6) => this._markerDown(e6, h5)} @pointermove=${this._markerMove} @pointerup=${this._markerUp} @pointercancel=${(e6) => this._markerUp(e6, true)} @keydown=${(e6) => this._markerKey(e6, h5)} @click=${(e6) => {
         if (this.editMode) {
           e6.stopPropagation();
-          this._markerSelected(h4.key);
-        } else this._select(h4.key);
-      }} data-scene-hotspot=${h4.key}><ha-icon icon=${h4.icon || "mdi:circle-outline"}></ha-icon><span class=${(h4.y > 67 ? "above " : "") + (h4.x < 32 ? "near-left" : h4.x > 68 ? "near-right" : "")}>${h4.label}</span></button>`;
-    }) : A}${this.activeKey && this.mode === "3d" && !this.showMarkers ? b2`<span class="selected-label" role="status">${this.scene.hotspots.find((h4) => h4.key === this.activeKey)?.label}</span>` : A}<div class="tools" role="group" aria-label="Caméra de la pièce"><button aria-label="Réduire la pièce" @click=${() => this._zoom(-0.15)}>−</button><button aria-label="Agrandir la pièce" @click=${() => this._zoom(0.15)}>+</button><button aria-label="Recentrer la pièce" @click=${() => {
+          this._markerSelected(h5.key);
+        } else this._select(h5.key);
+      }} data-scene-hotspot=${h5.key}><ha-icon icon=${h5.icon || "mdi:circle-outline"}></ha-icon><span class=${(h5.y > 67 ? "above " : "") + (h5.x < 32 ? "near-left" : h5.x > 68 ? "near-right" : "")}>${h5.label}</span></button>`;
+    }) : A}${this.activeKey && this.mode === "3d" && !this.showMarkers ? b2`<span class="selected-label" role="status">${this.scene.hotspots.find((h5) => h5.key === this.activeKey)?.label}</span>` : A}<div class="tools" role="group" aria-label="Caméra de la pièce"><button aria-label="Réduire la pièce" @click=${() => this._zoom(-0.15)}>−</button><button aria-label="Agrandir la pièce" @click=${() => this._zoom(0.15)}>+</button><button aria-label="Recentrer la pièce" @click=${() => {
       this.yaw = this.scene.camera?.yaw ?? -0.57;
       this.pitch = this.scene.camera?.pitch ?? 0.83;
       this.zoom = this._initialZoom();
@@ -2849,7 +3153,7 @@ if (!customElements.get("home-plan-room-scene")) customElements.define("home-pla
 
 // src/candidate/home-plan-room-groups.js
 var ENTITY = /^[a-z_]+\.[a-z0-9_]+$/;
-var unavailable = (s5) => !s5 || ["unknown", "unavailable"].includes(s5.state);
+var unavailable = (s6) => !s6 || ["unknown", "unavailable"].includes(s6.state);
 function expandGroup(entity, getState, domain = entity?.split(".")[0]) {
   const found = /* @__PURE__ */ new Set(), seen = /* @__PURE__ */ new Set(), path = /* @__PURE__ */ new Set();
   let complete = true;
@@ -2882,8 +3186,8 @@ function roomGroupSummary(kind, ids, getState, position) {
   let count = 0, unknown = 0;
   const unique = [...new Set(ids)];
   for (const id of unique) {
-    const s5 = getState(id);
-    if (unavailable(s5)) {
+    const s6 = getState(id);
+    if (unavailable(s6)) {
       unknown++;
       continue;
     }
@@ -2891,10 +3195,10 @@ function roomGroupSummary(kind, ids, getState, position) {
       const p4 = position?.(id);
       if (typeof p4 === "number" && Number.isFinite(p4)) {
         if (p4 > 0) count++;
-      } else if (["open", "opening", "closing"].includes(s5.state)) count++;
-      else if (s5.state !== "closed") unknown++;
-    } else if (s5.state === "on") count++;
-    else if (s5.state !== "off") unknown++;
+      } else if (["open", "opening", "closing"].includes(s6.state)) count++;
+      else if (s6.state !== "closed") unknown++;
+    } else if (s6.state === "on") count++;
+    else if (s6.state !== "off") unknown++;
   }
   const noun = { lights: "allumées", covers: "ouverts", openings: "ouvertes" }[kind];
   return { count, total: unique.length, unknown, active: count > 0, text: unknown === unique.length ? "État inconnu" : `${count}/${unique.length} ${noun}${unknown ? " · " + unknown + " indispo." : ""}` };
@@ -2950,8 +3254,8 @@ var HomePlanRoomEditor = class extends i4 {
       if (abort.signal.aborted || revision !== this._revision || !this.isConnected) return;
       this._scene = structuredClone(scene);
       this._index = Math.min(this._index, scene.objects.length - 1);
-      if (scene.objects[this._index]?.locked) this._index = scene.objects.findIndex((o7) => !o7.locked);
-      if (!scene.hotspots.some((h4) => h4.key === this._binding)) this._binding = "";
+      if (scene.objects[this._index]?.locked) this._index = scene.objects.findIndex((o9) => !o9.locked);
+      if (!scene.hotspots.some((h5) => h5.key === this._binding)) this._binding = "";
     } catch (e6) {
       if (!abort.signal.aborted && revision === this._revision) this._error = e6.message;
     }
@@ -2974,23 +3278,23 @@ var HomePlanRoomEditor = class extends i4 {
     if (patch.at && patch.at.some((v3) => !Number.isFinite(v3))) return;
     if (patch.at && this._group && target.group) {
       const delta = patch.at.map((v3, i7) => v3 - target.at[i7]);
-      for (const [i7, o7] of scene.objects.entries()) if (i7 !== this._index && o7.group === target.group && !o7.locked) o7.at = o7.at.map((v3, j2) => Math.round((v3 + delta[j2]) * 100) / 100);
+      for (const [i7, o9] of scene.objects.entries()) if (i7 !== this._index && o9.group === target.group && !o9.locked) o9.at = o9.at.map((v3, j2) => Math.round((v3 + delta[j2]) * 100) / 100);
     }
     if (patch.rotation !== void 0 && this._group && target.group) {
       const delta = (patch.rotation - (target.rotation || 0)) * Math.PI / 180;
-      for (const [i7, o7] of scene.objects.entries()) if (i7 !== this._index && o7.group === target.group && !o7.locked) {
-        const x2 = o7.at[0] - target.at[0], z2 = o7.at[2] - target.at[2];
-        o7.at = [target.at[0] + x2 * Math.cos(delta) + z2 * Math.sin(delta), o7.at[1], target.at[2] - x2 * Math.sin(delta) + z2 * Math.cos(delta)];
-        o7.rotation = (o7.rotation || 0) + patch.rotation - (target.rotation || 0);
+      for (const [i7, o9] of scene.objects.entries()) if (i7 !== this._index && o9.group === target.group && !o9.locked) {
+        const x2 = o9.at[0] - target.at[0], z2 = o9.at[2] - target.at[2];
+        o9.at = [target.at[0] + x2 * Math.cos(delta) + z2 * Math.sin(delta), o9.at[1], target.at[2] - x2 * Math.sin(delta) + z2 * Math.cos(delta)];
+        o9.rotation = (o9.rotation || 0) + patch.rotation - (target.rotation || 0);
       }
     }
     Object.assign(target, patch);
     this._save(scene);
   }
   _value(field, index, value) {
-    const o7 = this._scene.objects[this._index], a3 = [...o7[field]], n5 = Number(value);
-    if (!Number.isFinite(n5)) return;
-    a3[index] = n5;
+    const o9 = this._scene.objects[this._index], a3 = [...o9[field]], n7 = Number(value);
+    if (!Number.isFinite(n7)) return;
+    a3[index] = n7;
     this._patch({ [field]: a3 });
   }
   _bindings(key, value) {
@@ -3000,25 +3304,25 @@ var HomePlanRoomEditor = class extends i4 {
     this.dispatchEvent(new CustomEvent("room-binding-changed", { detail: { entities }, bubbles: true, composed: true }));
   }
   _setCamera() {
-    const r4 = this.renderRoot.querySelector("home-plan-room-scene");
-    if (r4) this._save({ ...this._scene, camera: { ...this._scene.camera, yaw: r4.yaw, pitch: r4.pitch, zoom: r4.zoom } });
+    const r6 = this.renderRoot.querySelector("home-plan-room-scene");
+    if (r6) this._save({ ...this._scene, camera: { ...this._scene.camera, yaw: r6.yaw, pitch: r6.pitch, zoom: r6.zoom } });
   }
   _moveMarker(key, plan) {
     if (!Array.isArray(plan) || plan.length !== 2 || plan.some((v3) => !Number.isFinite(v3))) return;
-    const scene = structuredClone(this._scene), h4 = scene.hotspots.find((h5) => h5.key === key);
-    if (!h4) return;
-    h4.plan = plan.map((v3) => Math.round(v3 * 100) / 100);
+    const scene = structuredClone(this._scene), h5 = scene.hotspots.find((h6) => h6.key === key);
+    if (!h5) return;
+    h5.plan = plan.map((v3) => Math.round(v3 * 100) / 100);
     this._binding = key;
     this._save(scene);
   }
   _resetMarker(key) {
-    const scene = structuredClone(this._scene), h4 = scene.hotspots.find((h5) => h5.key === key);
-    if (!h4) return;
-    delete h4.plan;
+    const scene = structuredClone(this._scene), h5 = scene.hotspots.find((h6) => h6.key === key);
+    if (!h5) return;
+    delete h5.plan;
     this._save(scene);
   }
   render() {
-    const scene = this._scene, o7 = scene?.objects[this._index], keys = scene?.hotspots || [], markers = this._view === "2d" && this._target === "markers", key = this._binding || o7?.select || o7?.bind || keys[0]?.key, h4 = keys.find((h5) => h5.key === key), plan = h4 ? roomPlanAnchor(scene, h4) : [0, 0];
+    const scene = this._scene, o9 = scene?.objects[this._index], keys = scene?.hotspots || [], markers = this._view === "2d" && this._target === "markers", key = this._binding || o9?.select || o9?.bind || keys[0]?.key, h5 = keys.find((h6) => h6.key === key), plan = h5 ? roomPlanAnchor(scene, h5) : [0, 0];
     return b2`<div class="panel">
    <p class="intro">Choisir <strong>Meubles 2D</strong> pour le mobilier ou <strong>Équipements 2D</strong> pour les icônes. Glisser sur le plan, ou utiliser les flèches du clavier par pas de 5 cm (Maj : 1 cm pour les repères). Cliquer sur <strong>Enregistrer</strong> dans l’éditeur Home Assistant pour conserver les réglages.</p>
    <div class="toolbar" role="group" aria-label="Configuration de la pièce">
@@ -3059,36 +3363,36 @@ var HomePlanRoomEditor = class extends i4 {
     }}></home-plan-room-scene>
     ${markers ? b2`
      <label>Repère d’équipement<select data-room-marker-picker .value=${key || ""} @change=${(e6) => this._binding = e6.target.value}>${keys.map((k2) => b2`<option value=${k2.key}>${k2.label}</option>`)}</select></label>
-     ${h4 ? b2`<div class="grid">${[0, 1].map((i7) => b2`<label>Position ${i7 ? "Y" : "X"} du repère (m)<input data-room-marker-field=${i7} type="number" step="0.01" .value=${String(plan[i7])} @change=${(e6) => {
+     ${h5 ? b2`<div class="grid">${[0, 1].map((i7) => b2`<label>Position ${i7 ? "Y" : "X"} du repère (m)<input data-room-marker-field=${i7} type="number" step="0.01" .value=${String(plan[i7])} @change=${(e6) => {
       const next = [...plan];
       next[i7] = Number(e6.target.value);
       this._moveMarker(key, next);
     }}></label>`)}</div>
-      <button data-marker-reset ?disabled=${!h4.plan} @click=${() => this._resetMarker(key)}>Replacer sur l’objet</button>
+      <button data-marker-reset ?disabled=${!h5.plan} @click=${() => this._resetMarker(key)}>Replacer sur l’objet</button>
       <p class="status note">Ces coordonnées règlent l’icône du plan 2D. La sélection 3D reste attachée à l’objet. <strong>Replacer sur l’objet</strong> rétablit le suivi automatique de sa position.</p>` : b2`<p class="status">Aucun repère dans ce modèle.</p>`}
     ` : b2`
      <label>Objet<select data-room-object-picker .value=${String(this._index)} @change=${(e6) => {
       this._index = Number(e6.target.value);
       this._binding = "";
     }}>${scene.objects.map((obj, i7) => !obj.locked ? b2`<option value=${String(i7)}>${obj.label || obj.id || obj.type}</option>` : A)}</select></label>
-     ${o7 ? b2`<h4>${o7.label || o7.id || o7.type}</h4>${o7.locked ? b2`<p class="status">Élément d’architecture conservé. Choisir un meuble ou un équipement.</p>` : b2`
-      <label class="check"><input type="checkbox" .checked=${this._group} @change=${(e6) => this._group = e6.target.checked}>Déplacer / faire pivoter l’ensemble associé ${o7.group ? "(" + o7.group + ")" : ""}</label>
-      <div class="grid">${[["at", 0, "Position X (m)"], ["at", 2, "Position Y du plan (m)"], ["at", 1, "Hauteur au sol (m)"], ["size", 0, "Largeur (m)"], ["size", 2, "Profondeur (m)"], ["size", 1, "Hauteur (m)"]].map(([field, i7, label]) => b2`<label>${label}<input data-object-field=${field + "-" + i7} type="number" step="0.05" .value=${String(o7[field][i7])} @change=${(e6) => this._value(field, i7, e6.target.value)}></label>`)}
-       <label>Rotation (°)<input data-object-rotation type="number" step="5" .value=${String(o7.rotation || 0)} @change=${(e6) => {
+     ${o9 ? b2`<h4>${o9.label || o9.id || o9.type}</h4>${o9.locked ? b2`<p class="status">Élément d’architecture conservé. Choisir un meuble ou un équipement.</p>` : b2`
+      <label class="check"><input type="checkbox" .checked=${this._group} @change=${(e6) => this._group = e6.target.checked}>Déplacer / faire pivoter l’ensemble associé ${o9.group ? "(" + o9.group + ")" : ""}</label>
+      <div class="grid">${[["at", 0, "Position X (m)"], ["at", 2, "Position Y du plan (m)"], ["at", 1, "Hauteur au sol (m)"], ["size", 0, "Largeur (m)"], ["size", 2, "Profondeur (m)"], ["size", 1, "Hauteur (m)"]].map(([field, i7, label]) => b2`<label>${label}<input data-object-field=${field + "-" + i7} type="number" step="0.05" .value=${String(o9[field][i7])} @change=${(e6) => this._value(field, i7, e6.target.value)}></label>`)}
+       <label>Rotation (°)<input data-object-rotation type="number" step="5" .value=${String(o9.rotation || 0)} @change=${(e6) => {
       if (Number.isFinite(Number(e6.target.value))) this._patch({ rotation: Number(e6.target.value) });
     }}></label>
-       ${o7.type === "lamp" ? b2`<label>Type de lampe<select data-lamp-style .value=${o7.lamp_style || "standard"} @change=${(e6) => this._patch({ lamp_style: e6.target.value })}><option value="standard">Lampe de bureau</option><option value="photography">Spot de photographie sur pied</option><option value="clip">Liseuse à pince</option></select></label>` : A}
-       <label>Couleur<input type="color" .value=${o7.color || "#b5bebd"} @change=${(e6) => this._patch({ color: e6.target.value })}></label>
+       ${o9.type === "lamp" ? b2`<label>Type de lampe<select data-lamp-style .value=${o9.lamp_style || "standard"} @change=${(e6) => this._patch({ lamp_style: e6.target.value })}><option value="standard">Lampe de bureau</option><option value="photography">Spot de photographie sur pied</option><option value="clip">Liseuse à pince</option></select></label>` : A}
+       <label>Couleur<input type="color" .value=${o9.color || "#b5bebd"} @change=${(e6) => this._patch({ color: e6.target.value })}></label>
       </div>`}` : A}
     `}
     <h4>Association Home Assistant</h4>
     ${!markers ? b2`<label>Composant<select data-room-binding-key .value=${key || ""} @change=${(e6) => this._binding = e6.target.value}>${keys.map((k2) => b2`<option value=${k2.key}>${k2.label}</option>`)}</select></label>` : A}
     ${key ? b2`
-     <ha-form .hass=${this.hass} .data=${{ entity: this.room.scene_entities?.[key] || "" }} .schema=${[{ name: "entity", selector: { entity: {} } }]} .computeLabel=${() => h4?.label || "Équipement"} @value-changed=${(e6) => {
+     <ha-form .hass=${this.hass} .data=${{ entity: this.room.scene_entities?.[key] || "" }} .schema=${[{ name: "entity", selector: { entity: {} } }]} .computeLabel=${() => h5?.label || "Équipement"} @value-changed=${(e6) => {
       e6.stopPropagation();
       this._bindings(key, e6.detail.value.entity);
     }}></ha-form>
-     <label>États qui animent le composant<input data-room-active-states .value=${(h4?.states || ["on", "playing", "paused", "buffering"]).join(", ")} @change=${(e6) => {
+     <label>États qui animent le composant<input data-room-active-states .value=${(h5?.states || ["on", "playing", "paused", "buffering"]).join(", ")} @change=${(e6) => {
       const states = e6.target.value.split(",").map((v3) => v3.trim()).filter(Boolean), next = structuredClone(scene);
       next.hotspots = next.hotspots.map((x2) => x2.key === key ? { ...x2, states } : x2);
       this._save(next);
@@ -3124,18 +3428,18 @@ function arrangePersonalRoomSections(config, profiles, { viewIndex = 0, removeSe
   const next = structuredClone(config), view2 = next.views?.[viewIndex];
   if (!Array.isArray(view2?.sections)) throw Error("Vue Aperçu introuvable.");
   const chosen = profiles.map((p4) => {
-    const matches = view2.sections.flatMap((s5) => s5.cards || []).filter((c5) => c5.type === TYPE && c5.room_only === true && c5.start_room === p4.room_id);
+    const matches = view2.sections.flatMap((s6) => s6.cards || []).filter((c6) => c6.type === TYPE && c6.room_only === true && c6.start_room === p4.room_id);
     if (matches.length !== 1) throw Error("Une seule carte personnelle est requise par pièce.");
     return { profile: p4, card: matches[0] };
   });
-  const selected = new Set(chosen.map((x2) => x2.card)), rest = view2.sections.map((section) => ({ ...section, cards: (section.cards || []).filter((c5) => !selected.has(c5) && !(removeSetup && c5.type === SETUP)) })).filter((s5) => s5.cards.length);
-  for (const section of rest) if (section.cards.some((c5) => c5.type === TYPE)) section.column_span = 2;
+  const selected = new Set(chosen.map((x2) => x2.card)), rest = view2.sections.map((section) => ({ ...section, cards: (section.cards || []).filter((c6) => !selected.has(c6) && !(removeSetup && c6.type === SETUP)) })).filter((s6) => s6.cards.length);
+  for (const section of rest) if (section.cards.some((c6) => c6.type === TYPE)) section.column_span = 2;
   const first = chosen.map(({ profile: p4, card }) => {
-    const conditions = card.visibility || [], userCondition = conditions.find((c5) => c5.condition === "user"), users = [.../* @__PURE__ */ new Set([...userCondition?.users || [], ...p4.user_id ? [p4.user_id] : []])];
+    const conditions = card.visibility || [], userCondition = conditions.find((c6) => c6.condition === "user"), users = [.../* @__PURE__ */ new Set([...userCondition?.users || [], ...p4.user_id ? [p4.user_id] : []])];
     if (!users.length || users.some((v3) => !idOK(v3))) throw Error("Utilisateurs de la pièce à vérifier.");
-    card.visibility = [...conditions.filter((c5) => c5.condition !== "user"), { condition: "user", users }];
+    card.visibility = [...conditions.filter((c6) => c6.condition !== "user"), { condition: "user", users }];
     card.grid_options = { ...card.grid_options, columns: "full", rows: "auto" };
-    const room = card.rooms?.find((r4) => r4.id === p4.room_id);
+    const room = card.rooms?.find((r6) => r6.id === p4.room_id);
     if (!room || !(room.scene || room.scene_url)) throw Error("Modèle 3D de la pièce introuvable.");
     room.default_view = "3d";
     return { type: "grid", column_span: 2, visibility: structuredClone(card.visibility), cards: [card] };
@@ -3163,10 +3467,10 @@ var HomePlanPCSetup = class extends i4 {
     this._loading = false;
     this._error = "";
   }
-  setConfig(c5) {
-    validatePCProfiles(c5.profiles);
-    if (c5.view_index !== void 0 && (!Number.isInteger(c5.view_index) || c5.view_index < 0 || c5.view_index > 100)) throw Error("Vue invalide.");
-    this._config = structuredClone(c5);
+  setConfig(c6) {
+    validatePCProfiles(c6.profiles);
+    if (c6.view_index !== void 0 && (!Number.isInteger(c6.view_index) || c6.view_index < 0 || c6.view_index > 100)) throw Error("Vue invalide.");
+    this._config = structuredClone(c6);
   }
   updated(changed) {
     if (changed.has("hass") && this.hass?.user?.is_admin && !this._requested && !this._loading) this._loadUsers();
@@ -3201,7 +3505,7 @@ var HomePlanPCSetup = class extends i4 {
     return u5;
   }
   _hasLogin(u5) {
-    return u5?.credentials?.some((c5) => c5.type === "homeassistant");
+    return u5?.credentials?.some((c6) => c6.type === "homeassistant");
   }
   _clearPasswords() {
     for (const el of this.renderRoot?.querySelectorAll("input[type=password]") || []) el.value = "";
@@ -3244,7 +3548,7 @@ var HomePlanPCSetup = class extends i4 {
       this._error = (error?.message || "La demande n’a pas pu être confirmée.") + " Les comptes déjà créés seront conservés lors de la prochaine vérification.";
       this._loaded = false;
     } finally {
-      secrets.forEach((s5) => s5.password = "");
+      secrets.forEach((s6) => s6.password = "");
       this._clearPasswords();
       this._busy = false;
     }
@@ -3271,8 +3575,8 @@ if (!customElements.get("home-plan-pc-setup")) customElements.define("home-plan-
 var HomePlanPCSetupEditor = class extends i4 {
   static properties = { hass: {}, _config: { state: true }, _error: { state: true } };
   static styles = i`:host{display:block}fieldset{border:1px solid var(--divider-color,#aaa);border-radius:12px;margin:12px 0;padding:12px}legend{font-size:13px}label{display:grid;gap:5px;margin:8px 0;font-size:12px}input{box-sizing:border-box;width:100%;min-height:44px;padding:8px;border:1px solid var(--divider-color,#aaa);border-radius:8px;font:14px system-ui;color:var(--primary-text-color);background:var(--card-background-color)}p,a{font-size:12px;line-height:1.5}.error{color:var(--error-color,#c33)}`;
-  setConfig(c5) {
-    this._config = structuredClone(c5);
+  setConfig(c6) {
+    this._config = structuredClone(c6);
     this._error = "";
   }
   _change(i7, key, value) {
@@ -3295,7 +3599,7 @@ var HomePlanPCSetupEditor = class extends i4 {
 if (!customElements.get("home-plan-pc-setup-editor")) customElements.define("home-plan-pc-setup-editor", HomePlanPCSetupEditor);
 
 // src/candidate/home-plan-card.js
-var VERSION = "0.18.0-rc.3";
+var VERSION = "0.18.0-rc.4";
 var ENTITY2 = /^[a-z_]+\.[a-z0-9_]+$/;
 var BAD2 = /* @__PURE__ */ new Set(["unknown", "unavailable"]);
 var OPEN_CLASSES = /* @__PURE__ */ new Set(["door", "window", "opening", "garage_door"]);
@@ -3327,8 +3631,8 @@ function known3(state) {
   return !!state && !BAD2.has(state.state);
 }
 function coverPosition(state) {
-  const n5 = state?.attributes?.current_position;
-  return typeof n5 === "number" && Number.isFinite(n5) && n5 >= 0 && n5 <= 100 ? n5 : null;
+  const n7 = state?.attributes?.current_position;
+  return typeof n7 === "number" && Number.isFinite(n7) && n7 >= 0 && n7 <= 100 ? n7 : null;
 }
 function coverText(state) {
   if (!state) return "Entité introuvable";
@@ -3371,6 +3675,9 @@ function validateConfig(config) {
         item.section_order = [...new Set(item.section_order)];
       }
       if (key === "rooms" && item.presence_entity && !item.presence_entity.startsWith("binary_sensor.")) throw Error("Le capteur de présence doit être binaire.");
+      if (key === "markers" && item.off_deadline_entity && (!item.entity?.startsWith("light.") || item.schedule || !/^(sensor|input_datetime)\./.test(item.off_deadline_entity))) {
+        throw Error("Une échéance datée nécessite une lumière sans programme et un capteur ou un assistant de date et heure.");
+      }
       if (key === "markers" && item.schedule != null) {
         if (!item.entity?.startsWith("light.") || !item.status_entity?.startsWith("sensor.")) throw Error("Le repère programmé nécessite une lumière et son capteur de suivi.");
         const schedule = item.schedule;
@@ -3431,9 +3738,9 @@ function validateModel(model) {
   if (!model || !Array.isArray(model.rooms) || model.rooms.length > 200) throw Error("Pièces du plan invalides.");
   if (!Array.isArray(model.bounds) || model.bounds.length !== 4 || !model.bounds.every(Number.isFinite) || model.bounds[2] <= 0 || model.bounds[3] <= 0) throw Error("Dimensions du plan invalides.");
   const seen = /* @__PURE__ */ new Set();
-  for (const r4 of model.rooms) {
-    if (!r4.id || seen.has(r4.id)) throw Error("Identifiant de pièce absent ou dupliqué.");
-    seen.add(r4.id);
+  for (const r6 of model.rooms) {
+    if (!r6.id || seen.has(r6.id)) throw Error("Identifiant de pièce absent ou dupliqué.");
+    seen.add(r6.id);
   }
   return { ...copy(model), artwork: sanitizeArtwork(model.artwork) };
 }
@@ -3570,17 +3877,17 @@ var HomePlanCard = class extends i4 {
   shouldUpdate(changed) {
     if (changed.size === 1 && changed.has("hass")) {
       const old = changed.get("hass");
-      if (old && old.entities === this.hass?.entities && old.devices === this.hass?.devices && old.themes === this.hass?.themes && old.locale === this.hass?.locale && [...this._observed].every((id) => old.states?.[id] === this.hass?.states?.[id])) return false;
+      if (old && old.config === this.hass?.config && old.entities === this.hass?.entities && old.devices === this.hass?.devices && old.themes === this.hass?.themes && old.locale === this.hass?.locale && [...this._observed].every((id) => old.states?.[id] === this.hass?.states?.[id])) return false;
     }
     return true;
   }
   _startRoom() {
     if (!this._config.start_room) return;
-    const r4 = this._rooms().find((r5) => r5.id === this._config.start_room);
-    if (!r4) return;
-    this._selected = r4.id;
-    this._roomView = r4.default_view || (r4.scene_url || r4.scene ? "3d" : r4.compact_controls ? "illustration" : "3d");
-    this._loadScene(r4);
+    const r6 = this._rooms().find((r7) => r7.id === this._config.start_room);
+    if (!r6) return;
+    this._selected = r6.id;
+    this._roomView = r6.default_view || (r6.scene_url || r6.scene ? "3d" : r6.compact_controls ? "illustration" : "3d");
+    this._loadScene(r6);
   }
   async _loadModel() {
     if (!this.isConnected) return;
@@ -3637,7 +3944,7 @@ var HomePlanCard = class extends i4 {
       this._registryDirty = false;
       const [entities, devices, areas, floors] = await Promise.all(["entity", "device", "area", "floor"].map((k2) => this.hass.callWS({ type: `config/${k2}_registry/list` })));
       if (epoch !== this._epoch || !this.isConnected) return;
-      this._registry = { entities: Object.fromEntries(entities.map((e6) => [e6.entity_id, e6])), devices: Object.fromEntries(devices.map((d3) => [d3.id || d3.device_id, d3])), areas: Object.fromEntries(areas.map((a3) => [a3.area_id, a3])), floors: Object.fromEntries(floors.map((f3) => [f3.floor_id, f3])) };
+      this._registry = { entities: Object.fromEntries(entities.map((e6) => [e6.entity_id, e6])), devices: Object.fromEntries(devices.map((d3) => [d3.id || d3.device_id, d3])), areas: Object.fromEntries(areas.map((a3) => [a3.area_id, a3])), floors: Object.fromEntries(floors.map((f4) => [f4.floor_id, f4])) };
       this._registryLoaded = true;
       this._registryError = "";
     } catch {
@@ -3679,18 +3986,18 @@ var HomePlanCard = class extends i4 {
   }
   _format(id) {
     if (mediaPolicy(id, this._config.media_options).entity) return this._media(id).label;
-    const rest = this._config.notification_rules.find((r4) => r4.idle_label && (r4.entity === id || r4.aliases?.includes(id)) && r4.unless && conditionMatches(r4.unless, (e6) => this._state(e6)) === true);
+    const rest = this._config.notification_rules.find((r6) => r6.idle_label && (r6.entity === id || r6.aliases?.includes(id)) && r6.unless && conditionMatches(r6.unless, (e6) => this._state(e6)) === true);
     if (rest) return rest.idle_label;
-    const s5 = this._state(id);
-    if (!s5) return "Entité introuvable";
-    if (s5.state === "unavailable") return "Indisponible";
-    if (s5.state === "unknown") return "Inconnu";
-    if (this.hass?.formatEntityState) return this.hass.formatEntityState(s5);
-    return s5.state + (s5.attributes?.unit_of_measurement ? " " + s5.attributes.unit_of_measurement : "");
+    const s6 = this._state(id);
+    if (!s6) return "Entité introuvable";
+    if (s6.state === "unavailable") return "Indisponible";
+    if (s6.state === "unknown") return "Inconnu";
+    if (this.hass?.formatEntityState) return this.hass.formatEntityState(s6);
+    return s6.state + (s6.attributes?.unit_of_measurement ? " " + s6.attributes.unit_of_measurement : "");
   }
   _rooms() {
-    const overrides = new Map(this._config.rooms.map((r4) => [r4.id, r4]));
-    return (this._model?.rooms || []).map((r4) => ({ ...r4, ...overrides.get(r4.id) }));
+    const overrides = new Map(this._config.rooms.map((r6) => [r6.id, r6]));
+    return (this._model?.rooms || []).map((r6) => ({ ...r6, ...overrides.get(r6.id) }));
   }
   _apertures() {
     const overrides = new Map(this._config.apertures.map((a3) => [a3.id, a3]));
@@ -3722,20 +4029,20 @@ var HomePlanCard = class extends i4 {
       });
     }
   }
-  _entities(r4) {
-    if (this._roomEntityCache?.has(r4.id)) return this._roomEntityCache.get(r4.id);
-    const explicit = [...r4.entities || [], ...r4.favorite_entities || [], ...r4.climate_entities || [], r4.temperature_entity, r4.presence_entity, r4.light_entity, r4.light_group, r4.cover_group, r4.opening_group, ...Object.values(r4.scene_entities || {}), ...this._apertures().filter((a3) => a3.room === r4.id).flatMap((a3) => [a3.cover_entity, a3.opening_entity, a3.command_entity]), ...this._markers().filter((a3) => a3.room === r4.id).map((a3) => a3.entity)];
+  _entities(r6) {
+    if (this._roomEntityCache?.has(r6.id)) return this._roomEntityCache.get(r6.id);
+    const explicit = [...r6.entities || [], ...r6.favorite_entities || [], ...r6.climate_entities || [], r6.temperature_entity, r6.presence_entity, r6.light_entity, r6.light_group, r6.cover_group, r6.opening_group, ...Object.values(r6.scene_entities || {}), ...this._apertures().filter((a3) => a3.room === r6.id).flatMap((a3) => [a3.cover_entity, a3.opening_entity, a3.command_entity]), ...this._markers().filter((a3) => a3.room === r6.id).map((a3) => a3.entity)];
     const reg = this._registry.entities, devices = this._registry.devices;
-    if (r4.auto_area && r4.area_id) for (const e6 of Object.values(reg)) {
-      if (e6.disabled_by || e6.hidden_by || e6.entity_category || r4.excluded_entities?.includes(e6.entity_id)) continue;
+    if (r6.auto_area && r6.area_id) for (const e6 of Object.values(reg)) {
+      if (e6.disabled_by || e6.hidden_by || e6.entity_category || r6.excluded_entities?.includes(e6.entity_id)) continue;
       const area = e6.area_id || devices[e6.device_id]?.area_id;
-      if (area !== r4.area_id) continue;
+      if (area !== r6.area_id) continue;
       const d3 = e6.entity_id.split(".")[0];
       if (["light", "cover", "fan", "climate", "vacuum", "media_player", "sensor", "binary_sensor", "switch", "select", "number", "button", "scene", "humidifier", "water_heater", "lock"].includes(d3)) explicit.push(e6.entity_id);
     }
-    const ids = [...new Set(explicit.filter(validEntity).map((id) => mediaPolicy(id, this._config.media_options).entity || id))].filter((id) => !r4.excluded_entities?.includes(id) && !this._lightMarkers.get(id)?.hidden);
+    const ids = [...new Set(explicit.filter(validEntity).map((id) => mediaPolicy(id, this._config.media_options).entity || id))].filter((id) => !r6.excluded_entities?.includes(id) && !this._lightMarkers.get(id)?.hidden);
     ids.forEach((id) => this._observed.add(id));
-    this._roomEntityCache?.set(r4.id, ids);
+    this._roomEntityCache?.set(r6.id, ids);
     return ids;
   }
   _leaves(ids, domain, excluded = []) {
@@ -3750,36 +4057,36 @@ var HomePlanCard = class extends i4 {
     ids.forEach(visit);
     return [...result];
   }
-  _lights(r4) {
-    return this._leaves(r4.light_group ? [r4.light_group] : this._entities(r4), "light", r4.excluded_entities).filter((id) => {
+  _lights(r6) {
+    return this._leaves(r6.light_group ? [r6.light_group] : this._entities(r6), "light", r6.excluded_entities).filter((id) => {
       if (this._lightMarkers.get(id)?.hidden) return false;
-      if (r4.entities?.includes(id) || this._markers().some((m3) => m3.entity === id && m3.room === r4.id)) return true;
+      if (r6.entities?.includes(id) || this._markers().some((m3) => m3.entity === id && m3.room === r6.id)) return true;
       const e6 = this._registry.entities[id], area = e6?.area_id || this._registry.devices[e6?.device_id]?.area_id;
-      return !r4.area_id || !area || area === r4.area_id;
+      return !r6.area_id || !area || area === r6.area_id;
     });
   }
-  _covers(r4) {
-    return this._leaves(this._entities(r4), "cover", r4.excluded_entities);
+  _covers(r6) {
+    return this._leaves(this._entities(r6), "cover", r6.excluded_entities);
   }
-  _openings(r4) {
+  _openings(r6) {
     const contacts = [
-      ...this._apertures().filter((a3) => a3.room === r4.id && a3.opening_entity).map((a3) => a3.opening_entity),
-      ...Object.values(r4.scene_entities || {}).filter((id) => id.startsWith("binary_sensor.") && OPEN_CLASSES.has(this._state(id)?.attributes?.device_class))
+      ...this._apertures().filter((a3) => a3.room === r6.id && a3.opening_entity).map((a3) => a3.opening_entity),
+      ...Object.values(r6.scene_entities || {}).filter((id) => id.startsWith("binary_sensor.") && OPEN_CLASSES.has(this._state(id)?.attributes?.device_class))
     ];
-    const group = r4.opening_group;
-    if (group && (!r4.compact_controls || !contacts.length || this._state(group)?.attributes?.entity_id?.length)) contacts.unshift(group);
-    return this._leaves(contacts, "binary_sensor", r4.excluded_entities);
+    const group = r6.opening_group;
+    if (group && (!r6.compact_controls || !contacts.length || this._state(group)?.attributes?.entity_id?.length)) contacts.unshift(group);
+    return this._leaves(contacts, "binary_sensor", r6.excluded_entities);
   }
-  _roomGroupEntity(r4, kind) {
-    const ids = kind === "lights" ? this._lights(r4) : kind === "covers" ? this._windowCovers([r4]) : this._openings(r4), domain = { lights: "light", covers: "cover", openings: "binary_sensor" }[kind], preferred = r4[{ lights: "light_group", covers: "cover_group", openings: "opening_group" }[kind]], candidates = [preferred, ...this._entities(r4).filter((id) => id.startsWith(domain + "."))].filter(Boolean);
+  _roomGroupEntity(r6, kind) {
+    const ids = kind === "lights" ? this._lights(r6) : kind === "covers" ? this._windowCovers([r6]) : this._openings(r6), domain = { lights: "light", covers: "cover", openings: "binary_sensor" }[kind], preferred = r6[{ lights: "light_group", covers: "cover_group", openings: "opening_group" }[kind]], candidates = [preferred, ...this._entities(r6).filter((id) => id.startsWith(domain + "."))].filter(Boolean);
     return candidates.find((id) => exactGroup(id, ids, (e6) => this._state(e6))) || (ids.length === 1 ? ids[0] : null);
   }
-  _roomSummary(r4) {
+  _roomSummary(r6) {
     return b2`<div class="hpf-room-summary" role="group" aria-label="Synthèse de la pièce">${[["lights", "Lumières", "mdi:lightbulb-outline"], ["covers", "Volets", "mdi:blinds-horizontal"], ["openings", "Fenêtres", "mdi:window-closed-variant"]].map(([kind, label, i7]) => {
-      const ids = kind === "lights" ? this._lights(r4) : kind === "covers" ? this._windowCovers([r4]) : this._openings(r4);
+      const ids = kind === "lights" ? this._lights(r6) : kind === "covers" ? this._windowCovers([r6]) : this._openings(r6);
       if (!ids.length) return A;
       if (kind === "openings" && ids.some((id) => this._state(id)?.attributes?.device_class === "door")) label = "Ouvertures";
-      const entity = this._roomGroupEntity(r4, kind), v3 = roomGroupSummary(kind, ids, (e6) => this._state(e6), (id) => this._coverValue(id));
+      const entity = this._roomGroupEntity(r6, kind), v3 = roomGroupSummary(kind, ids, (e6) => this._state(e6), (id) => this._coverValue(id));
       return b2`<button class=${kind + (v3.active ? " is-active" : "") + (v3.unknown ? " has-unknown" : "")} data-room-summary=${kind} aria-label=${label + " : " + v3.text} title=${v3.text} @click=${() => {
         if (entity) this._more(entity);
         else {
@@ -3790,8 +4097,8 @@ var HomePlanCard = class extends i4 {
       }}>${icon2(i7)}<span><strong>${label}</strong><small>${v3.text}</small></span></button>`;
     })}</div>`;
   }
-  _climates(r4) {
-    return [.../* @__PURE__ */ new Set([...r4.climate_entities || [], ...this._entities(r4).filter((id) => id.startsWith("climate."))])];
+  _climates(r6) {
+    return [.../* @__PURE__ */ new Set([...r6.climate_entities || [], ...this._entities(r6).filter((id) => id.startsWith("climate."))])];
   }
   _climateRows(rooms) {
     const seen = /* @__PURE__ */ new Set();
@@ -3801,20 +4108,20 @@ var HomePlanCard = class extends i4 {
       return true;
     }).map((id) => ({ id, room, info: climateInfo(this._state(id)) })));
   }
-  _temperature(r4) {
-    return r4.temperature_entity || this._climates(r4)[0];
+  _temperature(r6) {
+    return r6.temperature_entity || this._climates(r6)[0];
   }
-  _temperatureText(r4) {
-    const id = this._temperature(r4), s5 = this._state(id);
-    const attribute = r4.temperature_attribute || (id?.startsWith("climate.") ? "current_temperature" : null);
-    if (!attribute || !known3(s5)) return this._format(id);
-    const value = s5.attributes?.[attribute];
+  _temperatureText(r6) {
+    const id = this._temperature(r6), s6 = this._state(id);
+    const attribute = r6.temperature_attribute || (id?.startsWith("climate.") ? "current_temperature" : null);
+    if (!attribute || !known3(s6)) return this._format(id);
+    const value = s6.attributes?.[attribute];
     return typeof value === "number" && Number.isFinite(value) ? new Intl.NumberFormat(this.hass?.locale?.language || "fr", { maximumFractionDigits: 1 }).format(value) + " " + (this.hass?.config?.unit_system?.temperature || "°C") : "Température inconnue";
   }
-  _temperatureMapText(r4) {
-    if (!this._model?.compact_temperatures) return this._temperatureText(r4);
-    const s5 = this._state(this._temperature(r4)), attribute = r4.temperature_attribute || (this._temperature(r4)?.startsWith("climate.") ? "current_temperature" : null), raw = attribute ? s5?.attributes?.[attribute] : s5?.state, value = raw === null || raw === "" ? NaN : Number(raw);
-    return known3(s5) && Number.isFinite(value) ? new Intl.NumberFormat(this.hass?.locale?.language || "fr", { maximumFractionDigits: 1 }).format(value) + "°" : "—";
+  _temperatureMapText(r6) {
+    if (!this._model?.compact_temperatures) return this._temperatureText(r6);
+    const s6 = this._state(this._temperature(r6)), attribute = r6.temperature_attribute || (this._temperature(r6)?.startsWith("climate.") ? "current_temperature" : null), raw = attribute ? s6?.attributes?.[attribute] : s6?.state, value = raw === null || raw === "" ? NaN : Number(raw);
+    return known3(s6) && Number.isFinite(value) ? new Intl.NumberFormat(this.hass?.locale?.language || "fr", { maximumFractionDigits: 1 }).format(value) + "°" : "—";
   }
   _degree(value) {
     return typeof value === "number" && Number.isFinite(value) ? new Intl.NumberFormat(this.hass?.locale?.language || "fr", { maximumFractionDigits: 1 }).format(value) + "°" : "—";
@@ -3846,7 +4153,7 @@ var HomePlanCard = class extends i4 {
   }
   async _changeClimate(id, direction) {
     if (this.editMode || this._busy.has(id)) return;
-    const s5 = this._state(id), previous = this._heatPending.get(id), target = climateIncrement(s5, direction, previous?.status === "sent" ? previous.target : void 0);
+    const s6 = this._state(id), previous = this._heatPending.get(id), target = climateIncrement(s6, direction, previous?.status === "sent" ? previous.target : void 0);
     if (target === null) return;
     this._clearHeatPending(id);
     const request = { target, status: "sent" }, generation = this._commandEpoch;
@@ -3878,14 +4185,14 @@ var HomePlanCard = class extends i4 {
     this._focusSheet();
   }
   _heatChoices(rows) {
-    const available2 = rows.filter((r4) => r4.info.available && !this._busy.has(r4.id));
+    const available2 = rows.filter((r6) => r6.info.available && !this._busy.has(r6.id));
     if (!available2.length) return [];
-    const presets = available2[0].info.presets.filter((p4) => available2.every((r4) => r4.info.presets.includes(p4))), modes = available2[0].info.modes.filter((m3) => available2.every((r4) => r4.info.modes.includes(m3)));
+    const presets = available2[0].info.presets.filter((p4) => available2.every((r6) => r6.info.presets.includes(p4))), modes = available2[0].info.modes.filter((m3) => available2.every((r6) => r6.info.modes.includes(m3)));
     return [...modes.map((value) => ({ key: "mode:" + value, value, label: modeLabel(value), action: "set_hvac_mode" })), ...presets.map((value) => ({ key: "preset:" + value, value, label: presetLabel(value), action: "set_preset_mode" }))];
   }
   async _climateBatch(rows, choice) {
     if (this.editMode || !choice) return;
-    const key = choice.action === "set_preset_mode" ? "preset_mode" : "hvac_mode", data = { [key]: choice.value }, ids = [...new Set(rows.map((r4) => r4.id))], allowed = ids.filter((id) => !this._busy.has(id) && climateCommand(this._state(id), choice.action, data)), generation = this._commandEpoch;
+    const key = choice.action === "set_preset_mode" ? "preset_mode" : "hvac_mode", data = { [key]: choice.value }, ids = [...new Set(rows.map((r6) => r6.id))], allowed = ids.filter((id) => !this._busy.has(id) && climateCommand(this._state(id), choice.action, data)), generation = this._commandEpoch;
     if (!allowed.length) return;
     this._haptic("light");
     allowed.forEach((id) => this._clearHeatPending(id));
@@ -3895,16 +4202,16 @@ var HomePlanCard = class extends i4 {
     else if (allowed.length < ids.length) this._haptic("warning");
     this._feedback = `${result.filter(Boolean).length}/${ids.length} commande${ids.length > 1 ? "s" : ""} envoyée${ids.length > 1 ? "s" : ""} · ${choice.label}${allowed.length < ids.length ? " · zones indisponibles ignorées" : ""}${result.some((v3) => !v3) ? " · au moins un échec" : ""}`;
   }
-  _climateMapReading(r4) {
-    const infos = this._climates(r4).map((id) => climateInfo(this._state(id))), active = infos.some((i7) => i7.status === "heating"), conflict = infos.some((i7) => i7.status === "conflict"), targets = [...new Set(infos.map((i7) => i7.target).filter((t6) => t6 !== null))];
-    return b2`<small class=${"hpf-temperature-reading " + (conflict ? "is-conflict" : active ? "is-heating" : "")}>${active || conflict ? icon2(conflict ? "mdi:alert-circle-outline" : "mdi:fire") : A}${this._temperatureMapText(r4)}</small>${this._mode === "temperature" && infos.length ? b2`<small class="hpf-heat-map-target" aria-label=${targets.length === 1 ? "Consigne " + this._degree(targets[0]) : "Plusieurs thermostats"}>${targets.length === 1 ? "→ " + this._degree(targets[0]) : targets.length > 1 ? "Consignes multiples" : "Consigne inconnue"}</small>` : A}`;
+  _climateMapReading(r6) {
+    const infos = this._climates(r6).map((id) => climateInfo(this._state(id))), active = infos.some((i7) => i7.status === "heating"), conflict = infos.some((i7) => i7.status === "conflict"), targets = [...new Set(infos.map((i7) => i7.target).filter((t6) => t6 !== null))];
+    return b2`<small class=${"hpf-temperature-reading " + (conflict ? "is-conflict" : active ? "is-heating" : "")}>${active || conflict ? icon2(conflict ? "mdi:alert-circle-outline" : "mdi:fire") : A}${this._temperatureMapText(r6)}</small>${this._mode === "temperature" && infos.length ? b2`<small class="hpf-heat-map-target" aria-label=${targets.length === 1 ? "Consigne " + this._degree(targets[0]) : "Plusieurs thermostats"}>${targets.length === 1 ? "→ " + this._degree(targets[0]) : targets.length > 1 ? "Consignes multiples" : "Consigne inconnue"}</small>` : A}`;
   }
   _thermostat(id, showName = true) {
-    const s5 = this._state(id), info = climateInfo(s5), pending = this._heatPending.get(id), base = pending?.status === "sent" ? pending.target : info.target, disabled = this._busy.has(id) || !info.canSet;
+    const s6 = this._state(id), info = climateInfo(s6), pending = this._heatPending.get(id), base = pending?.status === "sent" ? pending.target : info.target, disabled = this._busy.has(id) || !info.canSet;
     return b2`<article class=${"hpf-thermostat " + info.status} data-thermostat=${id}>
       <div class="hpf-thermostat-head"><span>${this._entityIcon(id, "mdi:thermostat")}<strong>${showName ? this._name(id) : "Thermostat"}</strong></span><button class="hpf-cover-info" aria-label=${"Détails du thermostat " + this._name(id)} @click=${() => this._more(id)}>${icon2("settings")}</button></div>
       <div class=${"hpf-heat-status " + info.status}>${icon2(info.status === "conflict" ? "mdi:alert-circle-outline" : info.status === "heating" ? "mdi:fire" : info.enabled ? "mdi:power" : "mdi:power-off")}${info.label}</div>
-      <div class="hpf-heat-modes" style=${"--preset-count:" + Math.max(1, info.modes.length)} role="group" aria-label="Activation du chauffage">${info.modes.map((value) => b2`<button data-heat-mode=${value} aria-pressed=${s5?.state === value} ?disabled=${!info.available || this._busy.has(id)} @click=${() => this._climateMode(id, "set_hvac_mode", value)}>${modeLabel(value)}</button>`)}</div>
+      <div class="hpf-heat-modes" style=${"--preset-count:" + Math.max(1, info.modes.length)} role="group" aria-label="Activation du chauffage">${info.modes.map((value) => b2`<button data-heat-mode=${value} aria-pressed=${s6?.state === value} ?disabled=${!info.available || this._busy.has(id)} @click=${() => this._climateMode(id, "set_hvac_mode", value)}>${modeLabel(value)}</button>`)}</div>
       <div class="hpf-thermostat-dial"><button data-heat-minus aria-label="Baisser la consigne" ?disabled=${disabled || base === null || base <= info.min} @click=${() => this._changeClimate(id, -1)}>${icon2("mdi:minus")}</button><div><span class="hpf-heat-setpoint-label">Consigne ${pending?.status === "sent" ? "demandée" : ""}</span><output data-setpoint>${this._degree(base)}</output></div><button data-heat-plus aria-label="Augmenter la consigne" ?disabled=${disabled || base === null || base >= info.max} @click=${() => this._changeClimate(id, 1)}>${icon2("mdi:plus")}</button></div>
       <div class="hpf-heat-measurement">Mesurée par le thermostat <strong>${this._degree(info.current)}</strong><span>Pas de ${this._degree(info.step)}</span></div>
       ${pending ? b2`<p class="hpf-heat-pending" role="status">${pending.status === "sent" ? "En attente du retour de l’équipement" : "Demande " + this._degree(pending.target) + " sans retour confirmé"}</p>` : A}
@@ -3913,34 +4220,34 @@ var HomePlanCard = class extends i4 {
       ${!info.canSet && info.available ? b2`<p class="hpf-sheet-sub">Réglage de température non disponible · modes de l’équipement conservés.</p>` : A}
     </article>`;
   }
-  _climateRoomSheet(r4, close) {
-    return b2`<section class="hpf-sheet hpf-climate-sheet" role="region" aria-label=${"Chauffage · " + r4.name} @keydown=${(e6) => {
+  _climateRoomSheet(r6, close) {
+    return b2`<section class="hpf-sheet hpf-climate-sheet" role="region" aria-label=${"Chauffage · " + r6.name} @keydown=${(e6) => {
       if (e6.key === "Escape") this._close();
-    }}><div class="hpf-sheet-head"><div><h3>${r4.name}</h3><span class="hpf-sheet-sub">Chauffage</span></div>${close()}</div><button class="hpf-more" data-room-commands @click=${() => {
+    }}><div class="hpf-sheet-head"><div><h3>${r6.name}</h3><span class="hpf-sheet-sub">Chauffage</span></div>${close()}</div><button class="hpf-more" data-room-commands @click=${() => {
       this._roomPanel = "commands";
       this._equipmentTab = false;
-    }}>${icon2("mdi:arrow-left")}Toutes les commandes de la pièce</button>${c4(this._climates(r4), (id) => id, (id) => this._thermostat(id, this._climates(r4).length > 1))}<button class="hpf-quick-room" @click=${() => this._openFloorClimate(this._opener)}>${icon2("mdi:thermostat")}Tous les chauffages du niveau${icon2("chevron-right")}</button><button class="hpf-more" data-climate-other @click=${() => this._equipmentTab = true}>Autres équipements de la pièce${icon2("chevron-right")}</button></section>`;
+    }}>${icon2("mdi:arrow-left")}Toutes les commandes de la pièce</button>${c4(this._climates(r6), (id) => id, (id) => this._thermostat(id, this._climates(r6).length > 1))}<button class="hpf-quick-room" @click=${() => this._openFloorClimate(this._opener)}>${icon2("mdi:thermostat")}Tous les chauffages du niveau${icon2("chevron-right")}</button><button class="hpf-more" data-climate-other @click=${() => this._equipmentTab = true}>Autres équipements de la pièce${icon2("chevron-right")}</button></section>`;
   }
   _climateFloorSheet(rooms, close) {
-    const rows = this._climateRows(rooms), choices = this._heatChoices(rows), choice = choices.find((c5) => c5.key === this._heatBatchChoice), unavailable2 = rows.filter((r4) => !r4.info.available).length;
+    const rows = this._climateRows(rooms), choices = this._heatChoices(rows), choice = choices.find((c6) => c6.key === this._heatBatchChoice), unavailable2 = rows.filter((r6) => !r6.info.available).length;
     return b2`<section class="hpf-sheet hpf-climate-sheet" role="region" aria-label="Chauffage du niveau" @keydown=${(e6) => {
       if (e6.key === "Escape") this._close();
-    }}><div class="hpf-sheet-head"><div><h3>Chauffage</h3><span class="hpf-sheet-sub">${this._config.floor || this._model.floor} · ${rows.length} zones</span></div>${close()}</div><div class="hpf-heat-overview"><span>${rows.filter((r4) => r4.info.enabled === true).length} activé${rows.filter((r4) => r4.info.enabled === true).length > 1 ? "s" : ""}</span><span>${rows.filter((r4) => r4.info.status === "heating").length} en chauffe</span>${rows.some((r4) => r4.info.status === "conflict") ? b2`<span class="hpf-danger">${rows.filter((r4) => r4.info.status === "conflict").length} à vérifier</span>` : A}${unavailable2 ? b2`<span>${unavailable2} indisponible${unavailable2 > 1 ? "s" : ""}</span>` : A}</div><div class="hpf-heat-room-list">${rows.map(({ id, room, info }) => b2`<button data-climate-room=${room.id} class=${"hpf-heat-room " + info.status} @click=${(e6) => this._select(room, e6.currentTarget)}>${icon2("mdi:thermostat")}<span><strong>${room.name}</strong><small>${info.label}</small></span><span class="hpf-heat-room-values"><strong>${this._temperatureMapText(room)}</strong><small>→ ${this._degree(info.target)}</small></span>${icon2("chevron-right")}</button>`)}</div>${choices.length ? b2`<details class="hpf-heat-batch"><summary>Réglage pour tout le niveau</summary><label>Choisir une action<select data-climate-batch-choice .value=${this._heatBatchChoice || ""} @change=${(e6) => this._heatBatchChoice = e6.target.value}><option value="">Choisir…</option>${["set_hvac_mode", "set_preset_mode"].map((action) => b2`<optgroup label=${action === "set_hvac_mode" ? "Activation" : "Profils du thermostat"}>${choices.filter((c5) => c5.action === action).map((c5) => b2`<option value=${c5.key}>${c5.label}</option>`)}</optgroup>`)}</select></label><p>${rows.length - unavailable2} zone${rows.length - unavailable2 > 1 ? "s" : ""} disponible${rows.length - unavailable2 > 1 ? "s" : ""} · les consignes restent propres à chaque pièce.</p><button data-climate-batch-apply ?disabled=${!choice} @click=${() => this._climateBatch(rows, choice)}>Appliquer ${choice?.label || "le réglage"} au niveau</button></details>` : A}</section>`;
+    }}><div class="hpf-sheet-head"><div><h3>Chauffage</h3><span class="hpf-sheet-sub">${this._config.floor || this._model.floor} · ${rows.length} zones</span></div>${close()}</div><div class="hpf-heat-overview"><span>${rows.filter((r6) => r6.info.enabled === true).length} activé${rows.filter((r6) => r6.info.enabled === true).length > 1 ? "s" : ""}</span><span>${rows.filter((r6) => r6.info.status === "heating").length} en chauffe</span>${rows.some((r6) => r6.info.status === "conflict") ? b2`<span class="hpf-danger">${rows.filter((r6) => r6.info.status === "conflict").length} à vérifier</span>` : A}${unavailable2 ? b2`<span>${unavailable2} indisponible${unavailable2 > 1 ? "s" : ""}</span>` : A}</div><div class="hpf-heat-room-list">${rows.map(({ id, room, info }) => b2`<button data-climate-room=${room.id} class=${"hpf-heat-room " + info.status} @click=${(e6) => this._select(room, e6.currentTarget)}>${icon2("mdi:thermostat")}<span><strong>${room.name}</strong><small>${info.label}</small></span><span class="hpf-heat-room-values"><strong>${this._temperatureMapText(room)}</strong><small>→ ${this._degree(info.target)}</small></span>${icon2("chevron-right")}</button>`)}</div>${choices.length ? b2`<details class="hpf-heat-batch"><summary>Réglage pour tout le niveau</summary><label>Choisir une action<select data-climate-batch-choice .value=${this._heatBatchChoice || ""} @change=${(e6) => this._heatBatchChoice = e6.target.value}><option value="">Choisir…</option>${["set_hvac_mode", "set_preset_mode"].map((action) => b2`<optgroup label=${action === "set_hvac_mode" ? "Activation" : "Profils du thermostat"}>${choices.filter((c6) => c6.action === action).map((c6) => b2`<option value=${c6.key}>${c6.label}</option>`)}</optgroup>`)}</select></label><p>${rows.length - unavailable2} zone${rows.length - unavailable2 > 1 ? "s" : ""} disponible${rows.length - unavailable2 > 1 ? "s" : ""} · les consignes restent propres à chaque pièce.</p><button data-climate-batch-apply ?disabled=${!choice} @click=${() => this._climateBatch(rows, choice)}>Appliquer ${choice?.label || "le réglage"} au niveau</button></details>` : A}</section>`;
   }
   _notices(rooms = this._rooms()) {
     if (this._noticeCache) return this._noticeCache;
-    this._noticeCache = buildNotices({ states: this.hass?.states, registry: this._registry, rooms: rooms.map((r4) => ({ ...r4, entity_ids: this._entities(r4) })), apertures: this._apertures(), rules: this._config.notification_rules, scope: this._config.notification_scope || "plan", excludedAreas: this._config.notification_excluded_areas, excludedEntities: this._config.notification_excluded_entities, openingEntities: this._config.notification_opening_entities, planFloor: this._config.floor || this._model?.floor, getState: (id) => this._state(id) });
+    this._noticeCache = buildNotices({ states: this.hass?.states, registry: this._registry, rooms: rooms.map((r6) => ({ ...r6, entity_ids: this._entities(r6) })), apertures: this._apertures(), rules: this._config.notification_rules, scope: this._config.notification_scope || "plan", excludedAreas: this._config.notification_excluded_areas, excludedEntities: this._config.notification_excluded_entities, openingEntities: this._config.notification_opening_entities, planFloor: this._config.floor || this._model?.floor, getState: (id) => this._state(id) });
     return this._noticeCache;
   }
-  _roomNotices(r4, level) {
-    return this._notices().filter((n5) => n5.location.room === r4.id && (!level || n5.level === level));
+  _roomNotices(r6, level) {
+    return this._notices().filter((n7) => n7.location.room === r6.id && (!level || n7.level === level));
   }
-  _problems(r4) {
-    return this._roomNotices(r4, "priority").filter((n5) => n5.kind !== "opening").map((n5) => n5.entity);
+  _problems(r6) {
+    return this._roomNotices(r6, "priority").filter((n7) => n7.kind !== "opening").map((n7) => n7.entity);
   }
   _markerNotice(m3) {
     const device = this._registry.entities[m3.entity]?.device_id;
-    return this._notices().find((n5) => ["priority", "battery", "maintenance"].includes(n5.level) && (n5.entities.includes(m3.entity) || device && n5.device_id === device));
+    return this._notices().find((n7) => ["priority", "battery", "maintenance"].includes(n7.level) && (n7.entities.includes(m3.entity) || device && n7.device_id === device));
   }
   _markerVisible(m3) {
     if (!m3.entity || !m3.point) return false;
@@ -3954,7 +4261,7 @@ var HomePlanCard = class extends i4 {
   _markerMuted(m3) {
     if (this.editMode || !this._mode) return false;
     const ids = m3.noticeGroup?.entities || [m3.entity];
-    return !ids.some((id) => this._mode === "lights" ? id.startsWith("light.") : this._mode === "covers" ? id.startsWith("cover.") : this._mode === "temperature" ? this._rooms().some((r4) => this._temperature(r4) === id) : this._mode === "openings" ? this._apertures().some((a3) => a3.opening_entity === id || a3.command_entity === id) : false);
+    return !ids.some((id) => this._mode === "lights" ? id.startsWith("light.") : this._mode === "covers" ? id.startsWith("cover.") : this._mode === "temperature" ? this._rooms().some((r6) => this._temperature(r6) === id) : this._mode === "openings" ? this._apertures().some((a3) => a3.opening_entity === id || a3.command_entity === id) : false);
   }
   _openNotices(level, opener, room = "") {
     this._noticeEquipmentKey = null;
@@ -3968,11 +4275,11 @@ var HomePlanCard = class extends i4 {
     this._floorClimate = false;
     this._focusSheet();
   }
-  _roomNoticeButtons(r4) {
-    const list = this._roomNotices(r4);
+  _roomNoticeButtons(r6) {
+    const list = this._roomNotices(r6);
     return list.length ? b2`<div class="hpf-room-notices">${NOTICE_LEVELS.map((level) => {
-      const rows = list.filter((n5) => n5.level === level);
-      return rows.length ? b2`<button class=${"hpf-notice-chip " + level} @click=${(e6) => this._openNotices(level, e6.currentTarget, r4.id)}>${icon2(level === "priority" ? "circle-alert" : level === "ready" ? "mdi:check-circle-outline" : level === "battery" ? "mdi:battery-alert-variant-outline" : level === "maintenance" ? "mdi:wrench-outline" : "mdi:information-outline")}${rows.length} ${{ priority: "priorité", ready: "à récupérer", battery: "pile faible", maintenance: "entretien", info: "en service" }[level]}${rows.length > 1 && level === "priority" ? "s" : ""}</button>` : A;
+      const rows = list.filter((n7) => n7.level === level);
+      return rows.length ? b2`<button class=${"hpf-notice-chip " + level} @click=${(e6) => this._openNotices(level, e6.currentTarget, r6.id)}>${icon2(level === "priority" ? "circle-alert" : level === "ready" ? "mdi:check-circle-outline" : level === "battery" ? "mdi:battery-alert-variant-outline" : level === "maintenance" ? "mdi:wrench-outline" : "mdi:information-outline")}${rows.length} ${{ priority: "priorité", ready: "à récupérer", battery: "pile faible", maintenance: "entretien", info: "en service" }[level]}${rows.length > 1 && level === "priority" ? "s" : ""}</button>` : A;
     })}</div>` : A;
   }
   _noticeGroups() {
@@ -4007,18 +4314,18 @@ var HomePlanCard = class extends i4 {
     const perRoom = /* @__PURE__ */ new Map();
     for (const group of groups) {
       if (claimed.has(group.key)) continue;
-      const r4 = rooms.find((r5) => r5.id === group.location.room);
-      if (!r4) continue;
+      const r6 = rooms.find((r7) => r7.id === group.location.room);
+      if (!r6) continue;
       const aperture = this._apertures().find((a3) => [a3.opening_entity, a3.cover_entity, a3.command_entity].filter(Boolean).some((id) => group.entities.includes(id) || group.device_id && this._registry.entities[id]?.device_id === group.device_id));
       if (aperture) {
         const seg = aperture.segment, point2 = aperture.control || [(seg[0] + seg[2]) / 2, (seg[1] + seg[3]) / 2], equipmentEntity = aperture.opening_entity || aperture.cover_entity || aperture.command_entity, dc = this._state(equipmentEntity)?.attributes?.device_class, window2 = dc === "window" || /fen[eê]tre|baie/i.test(aperture.name || "");
-        result.push({ id: "notice-" + group.key, room: r4.id, entity: group.entity, name: group.label, point: point2, icon: group.equipment_icon || (window2 ? "mdi:window-closed-variant" : dc === "door" ? "mdi:door-closed" : this._equipmentNoticeIcon(group)), equipmentEntity, notification_only: true, generated: true, anchored: true, noticeGroup: group });
+        result.push({ id: "notice-" + group.key, room: r6.id, entity: group.entity, name: group.label, point: point2, icon: group.equipment_icon || (window2 ? "mdi:window-closed-variant" : dc === "door" ? "mdi:door-closed" : this._equipmentNoticeIcon(group)), equipmentEntity, notification_only: true, generated: true, anchored: true, noticeGroup: group });
         continue;
       }
-      const index = perRoom.get(r4.id) || 0;
-      perRoom.set(r4.id, index + 1);
-      const unit = this._model.bounds[2] / Math.max(Math.min((this.clientWidth || 350) - 24, 560), 250), point = group.level === "info" ? [(r4.label?.[0] || r4.x + r4.w / 2) + index * 32 * unit, (r4.label?.[1] || r4.y + r4.h / 2) + 28] : [r4.x + r4.w / 2 + (index % 2 ? 1 : -1) * 25 * unit, r4.y + 30 + Math.floor(index / 2) * 48 * unit];
-      result.push({ id: "notice-" + group.key, room: r4.id, entity: group.entity, name: group.label, icon: this._equipmentNoticeIcon(group), equipmentEntity: this._equipmentRepresentative(group), point, notification_only: true, generated: true, noticeGroup: group });
+      const index = perRoom.get(r6.id) || 0;
+      perRoom.set(r6.id, index + 1);
+      const unit = this._model.bounds[2] / Math.max(Math.min((this.clientWidth || 350) - 24, 560), 250), point = group.level === "info" ? [(r6.label?.[0] || r6.x + r6.w / 2) + index * 32 * unit, (r6.label?.[1] || r6.y + r6.h / 2) + 28] : [r6.x + r6.w / 2 + (index % 2 ? 1 : -1) * 25 * unit, r6.y + 30 + Math.floor(index / 2) * 48 * unit];
+      result.push({ id: "notice-" + group.key, room: r6.id, entity: group.entity, name: group.label, icon: this._equipmentNoticeIcon(group), equipmentEntity: this._equipmentRepresentative(group), point, notification_only: true, generated: true, noticeGroup: group });
     }
     return result;
   }
@@ -4026,53 +4333,53 @@ var HomePlanCard = class extends i4 {
     this._openNotices(group.level, opener, group.location.room);
     this._noticeEquipmentKey = group.key;
   }
-  _noticeRow(n5) {
-    return b2`<button data-notice=${n5.key} class=${"hpf-notice-row " + n5.level + (n5.critical ? " is-critical" : "")} @click=${() => this._more(n5.entity)}>${icon2(n5.icon)}<span><strong>${n5.label}</strong><span class="hpf-notice-reason">${n5.details.join(" · ")}</span><small>${n5.location.floor_name} · ${n5.location.room_name}</small></span>${icon2("chevron-right")}</button>`;
+  _noticeRow(n7) {
+    return b2`<button data-notice=${n7.key} class=${"hpf-notice-row " + n7.level + (n7.critical ? " is-critical" : "")} @click=${() => this._more(n7.entity)}>${icon2(n7.icon)}<span><strong>${n7.label}</strong><span class="hpf-notice-reason">${n7.details.join(" · ")}</span><small>${n7.location.floor_name} · ${n7.location.room_name}</small></span>${icon2("chevron-right")}</button>`;
   }
   _noticeSheet(rooms, close) {
     if (this._noticeEquipmentKey) {
       const group = this._noticeGroups().find((g2) => g2.key === this._noticeEquipmentKey);
       return b2`<section class="hpf-sheet hpf-notice-sheet" role="region" aria-label="Signalements de l’appareil" @keydown=${(e6) => {
         if (e6.key === "Escape") this._close();
-      }}><div class="hpf-sheet-head"><div><h3>${group?.label || "Équipement"}</h3><span class="hpf-sheet-sub">${group ? `${group.notices.length} signalement${group.notices.length > 1 ? "s" : ""} · ${group.location.room_name}` : "Plus aucun signalement en cours"}</span></div>${close()}</div><div class="hpf-notice-list">${group?.notices.map((n5) => this._noticeRow(n5))}</div><button class="hpf-quick-room" @click=${(e6) => this._openNotices("priority", e6.currentTarget)}>Tous les signalements${icon2("chevron-right")}</button></section>`;
+      }}><div class="hpf-sheet-head"><div><h3>${group?.label || "Équipement"}</h3><span class="hpf-sheet-sub">${group ? `${group.notices.length} signalement${group.notices.length > 1 ? "s" : ""} · ${group.location.room_name}` : "Plus aucun signalement en cours"}</span></div>${close()}</div><div class="hpf-notice-list">${group?.notices.map((n7) => this._noticeRow(n7))}</div><button class="hpf-quick-room" @click=${(e6) => this._openNotices("priority", e6.currentTarget)}>Tous les signalements${icon2("chevron-right")}</button></section>`;
     }
-    const all = this._notices(rooms), floor = this._noticeFloor || "", room = this._noticeRoom || "", level = this._noticeFilter || "priority", scoped = all.filter((n5) => (!floor || n5.location.floor_id === floor) && (!room || n5.location.room === room)), shown = scoped.filter((n5) => n5.level === level);
-    const floors = new Map(all.map((n5) => [n5.location.floor_id, n5.location.floor_name])), roomOptions = new Map(all.filter((n5) => !floor || n5.location.floor_id === floor).map((n5) => [n5.location.room, n5.location.room_name]));
+    const all = this._notices(rooms), floor = this._noticeFloor || "", room = this._noticeRoom || "", level = this._noticeFilter || "priority", scoped = all.filter((n7) => (!floor || n7.location.floor_id === floor) && (!room || n7.location.room === room)), shown = scoped.filter((n7) => n7.level === level);
+    const floors = new Map(all.map((n7) => [n7.location.floor_id, n7.location.floor_name])), roomOptions = new Map(all.filter((n7) => !floor || n7.location.floor_id === floor).map((n7) => [n7.location.room, n7.location.room_name]));
     if (floor && !floors.has(floor)) floors.set(floor, this._registry.floors?.[floor]?.name || "Niveau sélectionné");
-    if (room && !roomOptions.has(room)) roomOptions.set(room, rooms.find((r4) => r4.id === room)?.name || "Pièce sélectionnée");
+    if (room && !roomOptions.has(room)) roomOptions.set(room, rooms.find((r6) => r6.id === room)?.name || "Pièce sélectionnée");
     return b2`<section class="hpf-sheet hpf-notice-sheet" role="region" aria-label="Signalements" @keydown=${(e6) => {
       if (e6.key === "Escape") this._close();
-    }}><div class="hpf-sheet-head"><h3>À suivre</h3>${close()}</div><div class="hpf-notice-tabs" role="group" aria-label="Niveau de signalement">${NOTICE_LEVELS.map((l3) => b2`<button data-notice-level=${l3} aria-pressed=${level === l3} @click=${() => this._noticeFilter = l3}>${{ priority: "Priorités", ready: "À récupérer", battery: "Piles", maintenance: "Entretien", info: "Infos" }[l3]}<span>${scoped.filter((n5) => n5.level === l3).length}</span></button>`)}</div><div class="hpf-notice-filters"><label>Niveau<select aria-label="Niveau de la maison" .value=${floor} @change=${(e6) => {
+    }}><div class="hpf-sheet-head"><h3>À suivre</h3>${close()}</div><div class="hpf-notice-tabs" role="group" aria-label="Niveau de signalement">${NOTICE_LEVELS.map((l3) => b2`<button data-notice-level=${l3} aria-pressed=${level === l3} @click=${() => this._noticeFilter = l3}>${{ priority: "Priorités", ready: "À récupérer", battery: "Piles", maintenance: "Entretien", info: "Infos" }[l3]}<span>${scoped.filter((n7) => n7.level === l3).length}</span></button>`)}</div><div class="hpf-notice-filters"><label>Niveau<select aria-label="Niveau de la maison" .value=${floor} @change=${(e6) => {
       this._noticeFloor = e6.target.value;
       this._noticeRoom = "";
-    }}><option value="">Tous les niveaux</option>${[...floors].map(([id, name]) => b2`<option value=${id}>${name}</option>`)}</select></label><label>Pièce<select aria-label="Pièce des signalements" .value=${room} @change=${(e6) => this._noticeRoom = e6.target.value}><option value="">Toutes les pièces</option>${[...roomOptions].map(([id, name]) => b2`<option value=${id}>${name}</option>`)}</select></label></div><div class="hpf-notice-list">${shown.map((n5) => this._noticeRow(n5))}${!shown.length ? b2`<p class="hpf-empty">Aucun signalement en cours dans cette catégorie.</p>` : A}</div></section>`;
+    }}><option value="">Tous les niveaux</option>${[...floors].map(([id, name]) => b2`<option value=${id}>${name}</option>`)}</select></label><label>Pièce<select aria-label="Pièce des signalements" .value=${room} @change=${(e6) => this._noticeRoom = e6.target.value}><option value="">Toutes les pièces</option>${[...roomOptions].map(([id, name]) => b2`<option value=${id}>${name}</option>`)}</select></label></div><div class="hpf-notice-list">${shown.map((n7) => this._noticeRow(n7))}${!shown.length ? b2`<p class="hpf-empty">Aucun signalement en cours dans cette catégorie.</p>` : A}</div></section>`;
   }
-  _matches(r4) {
-    return !this._mode || this._mode === "lights" && this._lights(r4).length || this._mode === "covers" && this._covers(r4).length || this._mode === "temperature" && this._temperature(r4) || this._mode === "openings" && this._apertures().some((a3) => a3.room === r4.id && (a3.opening_entity || a3.command_entity));
+  _matches(r6) {
+    return !this._mode || this._mode === "lights" && this._lights(r6).length || this._mode === "covers" && this._covers(r6).length || this._mode === "temperature" && this._temperature(r6) || this._mode === "openings" && this._apertures().some((a3) => a3.room === r6.id && (a3.opening_entity || a3.command_entity));
   }
-  _status(r4) {
-    const p4 = this._problems(r4), o7 = this._openings(r4).filter((id) => this._state(id)?.state === "on"), temp = this._temperature(r4);
+  _status(r6) {
+    const p4 = this._problems(r6), o9 = this._openings(r6).filter((id) => this._state(id)?.state === "on"), temp = this._temperature(r6);
     if (p4.length) return `${p4.length} alerte${p4.length > 1 ? "s" : ""}`;
-    if (o7.length) return `${o7.length} ouverture${o7.length > 1 ? "s" : ""}`;
-    if (temp) return this._temperatureText(r4);
-    const c5 = this._covers(r4);
-    return c5.length === 1 ? this._coverLabel(c5[0]) : c5.length ? `${c5.length} volets` : this._entities(r4).length ? "Équipements de la pièce" : "Aucun équipement associé";
+    if (o9.length) return `${o9.length} ouverture${o9.length > 1 ? "s" : ""}`;
+    if (temp) return this._temperatureText(r6);
+    const c6 = this._covers(r6);
+    return c6.length === 1 ? this._coverLabel(c6[0]) : c6.length ? `${c6.length} volets` : this._entities(r6).length ? "Équipements de la pièce" : "Aucun équipement associé";
   }
-  _photo(r4) {
-    return safeImage(r4.illustration && !this._photoMode.has(r4.id) ? r4.illustration : r4.photos?.[this._photos[r4.id] || 0]);
+  _photo(r6) {
+    return safeImage(r6.illustration && !this._photoMode.has(r6.id) ? r6.illustration : r6.photos?.[this._photos[r6.id] || 0]);
   }
   _more(id) {
     this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: id }, bubbles: true, composed: true }));
   }
-  _select(r4, opener) {
+  _select(r6, opener) {
     if (this.editMode || performance.now() < (this._suppressMapClick || 0)) return;
     this._roomPanel = "";
     this._activeHotspot = null;
-    const hasScene = !!(r4.scene_url || r4.scene), hasImage = !!(safeImage(r4.illustration) || safeImage(r4.photos?.[0])), preferred = r4.default_view;
+    const hasScene = !!(r6.scene_url || r6.scene), hasImage = !!(safeImage(r6.illustration) || safeImage(r6.photos?.[0])), preferred = r6.default_view;
     this._roomView = preferred === "2d" ? "2d" : preferred === "illustration" ? hasImage ? "illustration" : "2d" : preferred === "3d" ? hasScene ? "3d" : "2d" : hasScene ? "3d" : hasImage ? "illustration" : "2d";
-    this._loadScene(r4);
+    this._loadScene(r6);
     this._opener = opener;
-    this._selected = r4.id;
+    this._selected = r6.id;
     this._quick = null;
     this._floorCovers = false;
     this._floorLights = false;
@@ -4129,52 +4436,52 @@ var HomePlanCard = class extends i4 {
     return p4 === null ? null : this._policy(entity).invert_position ? 100 - p4 : p4;
   }
   _coverLabel(entity) {
-    const s5 = this._state(entity), p4 = this._coverValue(entity);
+    const s6 = this._state(entity), p4 = this._coverValue(entity);
     if (this._policy(entity).kind !== "screen") {
-      if (!this._policy(entity).invert_position || !known3(s5) || p4 === null) return coverText(s5);
+      if (!this._policy(entity).invert_position || !known3(s6) || p4 === null) return coverText(s6);
       return p4 === 0 ? "Fermé" : p4 === 100 ? "Ouvert" : `${p4} % ouvert`;
     }
-    if (!known3(s5) || p4 === null) return !s5 ? "Entité introuvable" : s5.state === "unavailable" ? "Indisponible" : "Déploiement inconnu";
+    if (!known3(s6) || p4 === null) return !s6 ? "Entité introuvable" : s6.state === "unavailable" ? "Indisponible" : "Déploiement inconnu";
     return p4 === 0 ? "Rentré" : `${p4} % déployé`;
   }
   _shutters(ids) {
     return [...new Set(ids)].filter((id) => this._policy(id).kind !== "screen" && !["awning", "garage", "gate", "door"].includes(this._state(id)?.attributes?.device_class));
   }
   _windowCovers(rooms) {
-    return this._shutters(rooms.flatMap((r4) => {
-      if (!r4.cover_group) return this._covers(r4);
-      const group = this._state(r4.cover_group);
-      if (r4.compact_controls && !known3(group) && !group?.attributes?.entity_id?.length) {
+    return this._shutters(rooms.flatMap((r6) => {
+      if (!r6.cover_group) return this._covers(r6);
+      const group = this._state(r6.cover_group);
+      if (r6.compact_controls && !known3(group) && !group?.attributes?.entity_id?.length) {
         const assigned = [
-          ...this._apertures().filter((a3) => a3.room === r4.id).map((a3) => a3.cover_entity),
-          ...r4.entities || [],
-          ...Object.values(r4.scene_entities || {})
-        ].filter((id) => id?.startsWith("cover.") && id !== r4.cover_group);
-        if (assigned.length) return this._leaves(assigned, "cover", r4.excluded_entities);
+          ...this._apertures().filter((a3) => a3.room === r6.id).map((a3) => a3.cover_entity),
+          ...r6.entities || [],
+          ...Object.values(r6.scene_entities || {})
+        ].filter((id) => id?.startsWith("cover.") && id !== r6.cover_group);
+        if (assigned.length) return this._leaves(assigned, "cover", r6.excluded_entities);
       }
-      return this._leaves([r4.cover_group], "cover", r4.excluded_entities);
+      return this._leaves([r6.cover_group], "cover", r6.excluded_entities);
     }));
   }
   _coverGroups(rooms) {
-    const groups = [{ id: "current", name: this._config.floor || this._model.floor || "Ce niveau", ids: this._windowCovers(rooms) }], currentFloors = new Set(rooms.map((r4) => this._registry.areas[r4.area_id]?.floor_id).filter(Boolean));
+    const groups = [{ id: "current", name: this._config.floor || this._model.floor || "Ce niveau", ids: this._windowCovers(rooms) }], currentFloors = new Set(rooms.map((r6) => this._registry.areas[r6.area_id]?.floor_id).filter(Boolean));
     const add = (g2) => {
       if (g2.ids.length && !groups.some((x2) => x2.ids.length === g2.ids.length && x2.ids.every((id) => g2.ids.includes(id)))) groups.push(g2);
     };
     for (const g2 of this._config.cover_groups || []) add({ ...g2, ids: this._shutters(this._leaves(g2.entities || [], "cover")) });
-    for (const f3 of Object.values(this._registry.floors).sort((a3, b3) => (a3.level ?? 0) - (b3.level ?? 0))) {
-      if (currentFloors.has(f3.floor_id)) continue;
-      const areas = Object.values(this._registry.areas).filter((a3) => a3.floor_id === f3.floor_id), ids = this._shutters([...new Set(areas.flatMap((a3) => this._covers({ id: "area-" + a3.area_id, area_id: a3.area_id, auto_area: true, entities: [], excluded_entities: [] })))]);
-      add({ id: "floor-" + f3.floor_id, name: f3.name, ids });
+    for (const f4 of Object.values(this._registry.floors).sort((a3, b3) => (a3.level ?? 0) - (b3.level ?? 0))) {
+      if (currentFloors.has(f4.floor_id)) continue;
+      const areas = Object.values(this._registry.areas).filter((a3) => a3.floor_id === f4.floor_id), ids = this._shutters([...new Set(areas.flatMap((a3) => this._covers({ id: "area-" + a3.area_id, area_id: a3.area_id, auto_area: true, entities: [], excluded_entities: [] })))]);
+      add({ id: "floor-" + f4.floor_id, name: f4.name, ids });
     }
     return groups;
   }
   _lightGroups(rooms) {
-    const currentFloors = new Set(rooms.map((r4) => this._registry.areas[r4.area_id]?.floor_id).filter(Boolean));
-    const groups = [{ id: "current", name: this._config.floor || this._model.floor || "Ce niveau", ids: [...new Set(rooms.flatMap((r4) => this._lights(r4)))] }];
-    for (const f3 of Object.values(this._registry.floors).sort((a3, b3) => (a3.level ?? 0) - (b3.level ?? 0))) {
-      if (currentFloors.has(f3.floor_id)) continue;
-      const areas = Object.values(this._registry.areas).filter((a3) => a3.floor_id === f3.floor_id), ids = [...new Set(areas.flatMap((a3) => this._lights({ id: "area-" + a3.area_id, area_id: a3.area_id, auto_area: true, entities: [], excluded_entities: [] })))];
-      if (ids.length) groups.push({ id: "floor-" + f3.floor_id, name: f3.name, ids });
+    const currentFloors = new Set(rooms.map((r6) => this._registry.areas[r6.area_id]?.floor_id).filter(Boolean));
+    const groups = [{ id: "current", name: this._config.floor || this._model.floor || "Ce niveau", ids: [...new Set(rooms.flatMap((r6) => this._lights(r6)))] }];
+    for (const f4 of Object.values(this._registry.floors).sort((a3, b3) => (a3.level ?? 0) - (b3.level ?? 0))) {
+      if (currentFloors.has(f4.floor_id)) continue;
+      const areas = Object.values(this._registry.areas).filter((a3) => a3.floor_id === f4.floor_id), ids = [...new Set(areas.flatMap((a3) => this._lights({ id: "area-" + a3.area_id, area_id: a3.area_id, auto_area: true, entities: [], excluded_entities: [] })))];
+      if (ids.length) groups.push({ id: "floor-" + f4.floor_id, name: f4.name, ids });
     }
     return groups;
   }
@@ -4186,8 +4493,8 @@ var HomePlanCard = class extends i4 {
   }
   async _batch(ids, action, data = {}) {
     const feature = { open_cover: 1, close_cover: 2, stop_cover: 8, set_cover_position: 4, turn_on: 0, turn_off: 0 }[action], unique = [...new Set(ids)], available2 = unique.filter((id) => {
-      const s5 = this._state(id);
-      return s5 && s5.state !== "unavailable" && (!id.startsWith("light.") || known3(s5)) && !this._busy.has(id) && (!feature || s5.attributes.supported_features & feature);
+      const s6 = this._state(id);
+      return s6 && s6.state !== "unavailable" && (!id.startsWith("light.") || known3(s6)) && !this._busy.has(id) && (!feature || s6.attributes.supported_features & feature);
     }), epoch = this._epoch, generation = this._commandEpoch;
     if (available2.length) this._haptic("light");
     const result = await Promise.all(available2.map((id) => this._send(id, id.split(".")[0] + "." + action, data, false)));
@@ -4272,8 +4579,8 @@ var HomePlanCard = class extends i4 {
     }
   }
   _cover(entity, name) {
-    const s5 = this._state(entity), p4 = this._coverValue(entity), f3 = s5?.attributes?.supported_features || 0, policy = this._policy(entity), screen = policy.kind === "screen", max = policy.max_position || 100, disabled = !s5 || s5.state === "unavailable" || this._busy.has(entity);
-    return b2`<div class="hpf-cover" data-entity=${entity}><div class="hpf-cover-caption">${this._entityIcon(entity, screen ? "mdi:projector-screen-outline" : void 0)}<span>${name || this._name(entity)}</span><output>${this._coverLabel(entity)}</output><button class="hpf-cover-info" aria-label=${"Détails de " + this._name(entity)} @click=${() => this._more(entity)}>${icon2("settings")}</button></div><div class="hpf-position-control"><span class=${"hpf-cover-preview " + (screen ? "is-screen" : "")} style=${`--closed:${p4 === null ? 50 : 100 - p4}%`} aria-hidden="true"></span><div><input aria-label=${(screen ? "Déploiement de " : "Fermeture de ") + (name || this._name(entity))} type="range" min="0" max=${screen ? max : 100} aria-valuetext=${this._coverLabel(entity)} .value=${String(p4 === null ? 50 : screen ? p4 : 100 - p4)} ?disabled=${disabled || p4 === null || !(f3 & 4)} @change=${(e6) => this._send(entity, "cover.set_cover_position", { position: screen ? Number(e6.target.value) : 100 - Number(e6.target.value) })}><div class="hpf-range-labels"><span>${screen ? "Rentré" : "Ouvert"}</span><span>${screen ? `Course limitée à ${max} %` : "Fermé"}</span></div></div></div><div class="hpf-cover-actions"><button ?disabled=${disabled || !(f3 & (max < 100 || policy.invert_position ? 4 : 1))} @click=${() => this._send(entity, "cover.open_cover")}>${icon2(screen ? "chevron-down" : "chevron-up")}${screen ? "Déployer" : "Ouvrir"}</button><button ?disabled=${disabled || !(f3 & 8)} @click=${() => this._send(entity, "cover.stop_cover")}>${icon2("square")}Arrêter</button><button ?disabled=${disabled || !(f3 & (policy.invert_position ? 4 : 2))} @click=${() => this._send(entity, "cover.close_cover")}>${icon2(screen ? "chevron-up" : "chevron-down")}${screen ? "Rentrer" : "Fermer"}</button></div>${this._coverPresets([entity])}</div>`;
+    const s6 = this._state(entity), p4 = this._coverValue(entity), f4 = s6?.attributes?.supported_features || 0, policy = this._policy(entity), screen = policy.kind === "screen", max = policy.max_position || 100, disabled = !s6 || s6.state === "unavailable" || this._busy.has(entity);
+    return b2`<div class="hpf-cover" data-entity=${entity}><div class="hpf-cover-caption">${this._entityIcon(entity, screen ? "mdi:projector-screen-outline" : void 0)}<span>${name || this._name(entity)}</span><output>${this._coverLabel(entity)}</output><button class="hpf-cover-info" aria-label=${"Détails de " + this._name(entity)} @click=${() => this._more(entity)}>${icon2("settings")}</button></div><div class="hpf-position-control"><span class=${"hpf-cover-preview " + (screen ? "is-screen" : "")} style=${`--closed:${p4 === null ? 50 : 100 - p4}%`} aria-hidden="true"></span><div><input aria-label=${(screen ? "Déploiement de " : "Fermeture de ") + (name || this._name(entity))} type="range" min="0" max=${screen ? max : 100} aria-valuetext=${this._coverLabel(entity)} .value=${String(p4 === null ? 50 : screen ? p4 : 100 - p4)} ?disabled=${disabled || p4 === null || !(f4 & 4)} @change=${(e6) => this._send(entity, "cover.set_cover_position", { position: screen ? Number(e6.target.value) : 100 - Number(e6.target.value) })}><div class="hpf-range-labels"><span>${screen ? "Rentré" : "Ouvert"}</span><span>${screen ? `Course limitée à ${max} %` : "Fermé"}</span></div></div></div><div class="hpf-cover-actions"><button ?disabled=${disabled || !(f4 & (max < 100 || policy.invert_position ? 4 : 1))} @click=${() => this._send(entity, "cover.open_cover")}>${icon2(screen ? "chevron-down" : "chevron-up")}${screen ? "Déployer" : "Ouvrir"}</button><button ?disabled=${disabled || !(f4 & 8)} @click=${() => this._send(entity, "cover.stop_cover")}>${icon2("square")}Arrêter</button><button ?disabled=${disabled || !(f4 & (policy.invert_position ? 4 : 2))} @click=${() => this._send(entity, "cover.close_cover")}>${icon2(screen ? "chevron-up" : "chevron-down")}${screen ? "Rentrer" : "Fermer"}</button></div>${this._coverPresets([entity])}</div>`;
   }
   async _groupAction(ids, entity, action, data = {}) {
     if (entity && this._busy.has(entity)) return;
@@ -4295,13 +4602,13 @@ var HomePlanCard = class extends i4 {
     if (!ids.length) return A;
     const actions = domain === "light" ? [["turn_on", "Tout allumer", "lightbulb"], ["turn_off", "Tout éteindre", "lightbulb"]] : [["open_cover", "Tout ouvrir", "chevron-up"], ["stop_cover", "Tout arrêter", "square"], ["close_cover", "Tout fermer", "chevron-down"]];
     return b2`<div class="hpf-group" data-group=${domain} data-room-group=${domain === "light" ? "lights" : "covers"}><div class="hpf-group-caption"><strong>${label}</strong><span>${ids.length} ${domain === "light" ? "lumières" : "volets"}</span>${entity ? b2`<button class="hpf-group-info" data-group-info=${domain} aria-label=${"Détails du groupe " + label} @click=${() => this._more(entity)}>${icon2("settings")}</button>` : A}</div><div class=${"hpf-group-actions " + (domain === "light" ? "two" : "")}>${actions.map(([action, label2, i7]) => b2`<button ?disabled=${entity && this._busy.has(entity) || ids.every((id) => {
-      const s5 = this._state(id);
-      return !known3(s5) || this._busy.has(id);
+      const s6 = this._state(id);
+      return !known3(s6) || this._busy.has(id);
     })} @click=${() => this._groupAction(ids, entity, action)}>${icon2(i7)}${label2}</button>`)}</div>${domain === "cover" ? this._coverPresets(ids, entity) : A}</div>`;
   }
   _opening(entity, name) {
-    const s5 = this._state(entity);
-    return b2`<div class=${"hpf-opening " + (s5?.state === "on" ? "is-open" : "")}>${this._entityIcon(entity)}<span>${name || this._name(entity)}</span><strong>${known3(s5) ? s5.state === "on" ? "Ouverte" : "Fermée" : s5?.state === "unavailable" ? "Indisponible" : "État inconnu"}</strong></div>`;
+    const s6 = this._state(entity);
+    return b2`<div class=${"hpf-opening " + (s6?.state === "on" ? "is-open" : "")}>${this._entityIcon(entity)}<span>${name || this._name(entity)}</span><strong>${known3(s6) ? s6.state === "on" ? "Ouverte" : "Fermée" : s6?.state === "unavailable" ? "Indisponible" : "État inconnu"}</strong></div>`;
   }
   _light(id) {
     const state = this._state(id);
@@ -4333,9 +4640,9 @@ var HomePlanCard = class extends i4 {
       <span>${this._format(id)}${marker?.status ? b2`<br>${marker.status}` : A}</span>
     </button>`;
   }
-  _equipmentGroups(r4) {
+  _equipmentGroups(r6) {
     const groups = /* @__PURE__ */ new Map();
-    for (const id of this._entities(r4)) {
+    for (const id of this._entities(r6)) {
       const e6 = this._registry.entities[id], d3 = this._registry.devices[e6?.device_id], key = d3?.id || d3?.device_id || (id.startsWith("light.") || id.startsWith("scene.") ? id.split(".")[0] : id), name = d3?.name_by_user || d3?.name || (key === "light" ? "Éclairages" : key === "scene" ? "Scènes" : this._name(id));
       if (!groups.has(key)) groups.set(key, { key, name, ids: [] });
       groups.get(key).ids.push(id);
@@ -4343,7 +4650,7 @@ var HomePlanCard = class extends i4 {
     return b2`<div class="hpf-equipment-groups">${[...groups.values()].sort((a3, b3) => a3.name.localeCompare(b3.name)).map((g2) => b2`<details class="hpf-equipment-group"><summary>${this._entityIcon(g2.ids[0])}<span><strong>${g2.name}</strong><small>${g2.ids.length} information${g2.ids.length > 1 ? "s" : ""}</small></span>${icon2("chevron-down")}</summary>${g2.ids.map((id) => this._equipment(id))}</details>`)}</div>`;
   }
   _sheet(rooms) {
-    const r4 = rooms.find((r5) => r5.id === this._selected), a3 = this._apertures().find((a4) => a4.id === this._quick);
+    const r6 = rooms.find((r7) => r7.id === this._selected), a3 = this._apertures().find((a4) => a4.id === this._quick);
     const close = () => b2`<button class="hpf-close" data-close aria-label="Revenir au plan" @click=${this._close}>${icon2("x")}</button>`;
     if (this._floorClimate) return this._climateFloorSheet(rooms, close);
     if (this._floorCovers || this._floorLights) {
@@ -4353,39 +4660,39 @@ var HomePlanCard = class extends i4 {
       }}><div class="hpf-sheet-head"><div><h3>${lights2 ? "Lumières" : "Volets"}</h3><span class="hpf-sheet-sub">${ids.length} ${lights2 ? "lumières" : "volets"}</span></div>${close()}</div>${groups.length > 1 ? b2`<label class="hpf-level-picker">Niveau<select aria-label=${lights2 ? "Niveau des lumières" : "Niveau des volets"} .value=${group.id} @change=${(e6) => this._floorGroup = e6.target.value}>${groups.map((g2) => b2`<option value=${g2.id}>${g2.name}</option>`)}</select></label>` : A}${this._groupControls(ids, group.name, lights2 ? "light" : "cover")}${lights2 ? b2`<div class="hpf-device-grid">${c4(ids, (id) => id, (id) => this._light(id))}</div>` : ids.map((id) => this._cover(id))}${!ids.length ? b2`<p class="hpf-empty">Aucun équipement associé à ce niveau.</p>` : A}</section>`;
     }
     if (this._showAlerts) return this._noticeSheet(rooms, close);
-    if (!r4) return A;
-    if (!a3 && (this._roomPanel === "climate" || this._mode === "temperature" && this._roomPanel !== "commands") && this._climates(r4).length && !this._equipmentTab) return this._climateRoomSheet(r4, close);
-    const covered = a3?.cover_entity ? [a3.cover_entity] : this._covers(r4), opening = a3?.opening_entity ? [a3.opening_entity] : this._openings(r4), lights = this._lights(r4), photo = this._photo(r4), shutters = this._windowCovers([r4]);
-    const favorite = r4.favorite_entities || this._entities(r4).filter((id) => ["fan", "vacuum", "media_player"].includes(id.split(".")[0])).slice(0, 3);
-    return b2`<section class="hpf-sheet" role="region" aria-label=${a3?.name || r4.name} @keydown=${(e6) => {
+    if (!r6) return A;
+    if (!a3 && (this._roomPanel === "climate" || this._mode === "temperature" && this._roomPanel !== "commands") && this._climates(r6).length && !this._equipmentTab) return this._climateRoomSheet(r6, close);
+    const covered = a3?.cover_entity ? [a3.cover_entity] : this._covers(r6), opening = a3?.opening_entity ? [a3.opening_entity] : this._openings(r6), lights = this._lights(r6), photo = this._photo(r6), shutters = this._windowCovers([r6]);
+    const favorite = r6.favorite_entities || this._entities(r6).filter((id) => ["fan", "vacuum", "media_player"].includes(id.split(".")[0])).slice(0, 3);
+    return b2`<section class="hpf-sheet" role="region" aria-label=${a3?.name || r6.name} @keydown=${(e6) => {
       if (e6.key === "Escape") this._close();
-    }}><div class="hpf-sheet-head"><div><h3>${a3?.name || r4.name}</h3><span class="hpf-sheet-sub">${a3 ? r4.name : this._temperature(r4) ? this._temperatureText(r4) : this._config.floor || this._model?.floor || ""}</span></div>${close()}</div>
-      ${!a3 ? this._roomNoticeButtons(r4) : A}
+    }}><div class="hpf-sheet-head"><div><h3>${a3?.name || r6.name}</h3><span class="hpf-sheet-sub">${a3 ? r6.name : this._temperature(r6) ? this._temperatureText(r6) : this._config.floor || this._model?.floor || ""}</span></div>${close()}</div>
+      ${!a3 ? this._roomNoticeButtons(r6) : A}
       ${!a3 ? b2`<div class="hpf-sheet-tabs" role="group" aria-label="Vue de la pièce"><button aria-pressed=${!this._equipmentTab} @click=${() => {
       this._roomPanel = "commands";
       this._equipmentTab = false;
     }}>Commandes</button><button aria-pressed=${!!this._equipmentTab} @click=${() => this._equipmentTab = true}>Équipements</button></div>` : A}
-      ${!a3 && this._equipmentTab ? this._equipmentGroups(r4) : b2`
-        ${!a3 && photo && !this._isRoomWorkspace() ? b2`<div class="hpf-room-photo"><img src=${photo} alt=${(r4.illustration && !this._photoMode.has(r4.id) ? "Illustration de " : "Photo de ") + r4.name}>${r4.illustration ? b2`<button class="hpf-photo-style" @click=${() => {
+      ${!a3 && this._equipmentTab ? this._equipmentGroups(r6) : b2`
+        ${!a3 && photo && !this._isRoomWorkspace() ? b2`<div class="hpf-room-photo"><img src=${photo} alt=${(r6.illustration && !this._photoMode.has(r6.id) ? "Illustration de " : "Photo de ") + r6.name}>${r6.illustration ? b2`<button class="hpf-photo-style" @click=${() => {
       const set = new Set(this._photoMode);
-      set.has(r4.id) ? set.delete(r4.id) : set.add(r4.id);
+      set.has(r6.id) ? set.delete(r6.id) : set.add(r6.id);
       this._photoMode = set;
-    }}>${this._photoMode.has(r4.id) ? "Voir l’illustration" : "Voir la photo"}</button>` : A}${r4.photos?.length > 1 && this._photoMode.has(r4.id) ? b2`<button class="hpf-photo-next" @click=${() => this._photos = { ...this._photos, [r4.id]: ((this._photos[r4.id] || 0) + 1) % r4.photos.length }}>${(this._photos[r4.id] || 0) + 1} / ${r4.photos.length}</button>` : A}</div>` : A}
-        ${!a3 && this._climates(r4).length ? b2`<button class="hpf-climate-shortcut" data-room-climate @click=${() => {
+    }}>${this._photoMode.has(r6.id) ? "Voir l’illustration" : "Voir la photo"}</button>` : A}${r6.photos?.length > 1 && this._photoMode.has(r6.id) ? b2`<button class="hpf-photo-next" @click=${() => this._photos = { ...this._photos, [r6.id]: ((this._photos[r6.id] || 0) + 1) % r6.photos.length }}>${(this._photos[r6.id] || 0) + 1} / ${r6.photos.length}</button>` : A}</div>` : A}
+        ${!a3 && this._climates(r6).length ? b2`<button class="hpf-climate-shortcut" data-room-climate @click=${() => {
       this._roomPanel = "climate";
       this._equipmentTab = false;
-    }}>${icon2("mdi:thermostat")}<span>Chauffage<strong>${this._climates(r4).map((id) => {
+    }}>${icon2("mdi:thermostat")}<span>Chauffage<strong>${this._climates(r6).map((id) => {
       const i7 = climateInfo(this._state(id));
       return i7.target === null ? i7.label : this._degree(i7.target) + " · " + i7.label;
     }).join(" · ")}</strong></span>${icon2("chevron-right")}</button>` : A}
-        ${!a3 ? this._groupControls(lights, "Éclairages", "light", this._roomGroupEntity(r4, "lights")) : A}
+        ${!a3 ? this._groupControls(lights, "Éclairages", "light", this._roomGroupEntity(r6, "lights")) : A}
         ${!a3 && lights.length ? b2`<div class="hpf-device-grid">${c4(lights, (id) => id, (id) => this._light(id))}</div>` : A}
-        ${!a3 ? this._groupControls(shutters, "Volets de la pièce", "cover", this._roomGroupEntity(r4, "covers")) : A}
+        ${!a3 ? this._groupControls(shutters, "Volets de la pièce", "cover", this._roomGroupEntity(r6, "covers")) : A}
         ${c4(covered, (id) => id, (id) => this._cover(id))}${opening.map((id) => this._opening(id))}
         ${a3?.command_entity ? b2`<div class="hpf-cover"><div class="hpf-cover-caption">${this._entityIcon(a3.command_entity)}<span>Porte motorisée</span></div><p class="hpf-sheet-sub">État physique non suivi · commande par impulsion</p><button class="hpf-device" data-command=${a3.command_entity} ?disabled=${!this._state(a3.command_entity) || this._state(a3.command_entity)?.state === "unavailable" || this._busy.has(a3.command_entity)} @click=${() => this._send(a3.command_entity, "switch.turn_on")}>${icon2("door-open")}Actionner la porte</button><button class="hpf-more" @click=${() => this._more(a3.command_entity)}>${icon2("settings")}Détails de l’équipement${icon2("chevron-right")}</button></div>` : A}
-        ${!a3 ? b2`<div class="hpf-favorites">${favorite.map((id) => this._equipment(id))}</div>` : b2`<button class="hpf-quick-room" @click=${(e6) => this._select(r4, e6.currentTarget)}>${icon2(r4.icon)}Voir la pièce${icon2("chevron-right")}</button>`}
+        ${!a3 ? b2`<div class="hpf-favorites">${favorite.map((id) => this._equipment(id))}</div>` : b2`<button class="hpf-quick-room" @click=${(e6) => this._select(r6, e6.currentTarget)}>${icon2(r6.icon)}Voir la pièce${icon2("chevron-right")}</button>`}
       `}
-      ${!this._entities(r4).length ? b2`<p class="hpf-empty">Aucun équipement associé. Ajoutez-les dans l’éditeur de la carte.</p>` : A}
+      ${!this._entities(r6).length ? b2`<p class="hpf-empty">Aucun équipement associé. Ajoutez-les dans l’éditeur de la carte.</p>` : A}
     </section>`;
   }
   _isRoomWorkspace() {
@@ -4399,17 +4706,17 @@ var HomePlanCard = class extends i4 {
     this._sceneError = "";
     this._activeHotspot = null;
   }
-  async _loadScene(r4) {
+  async _loadScene(r6) {
     this._cancelScene();
-    if (r4.scene) {
-      this._roomScene = validateRoomScene(r4.scene);
+    if (r6.scene) {
+      this._roomScene = validateRoomScene(r6.scene);
       return;
     }
-    if (!r4.scene_url) return;
+    if (!r6.scene_url) return;
     const epoch = this._sceneEpoch, abort = new AbortController();
     this._sceneRequest = abort;
     try {
-      const u5 = new URL(r4.scene_url, location.origin);
+      const u5 = new URL(r6.scene_url, location.origin);
       if (u5.origin !== location.origin || !u5.pathname.startsWith("/local/")) throw Error("La scène doit être locale.");
       let scene = this._sceneCache.get(u5.href);
       if (!scene) {
@@ -4427,11 +4734,11 @@ var HomePlanCard = class extends i4 {
       if (e6.name !== "AbortError" && epoch === this._sceneEpoch && this.isConnected) this._sceneError = e6.message;
     }
   }
-  _sceneEnvironment(r4) {
-    return { sun: this._state(r4.scene_sun_entity || "sun.sun") };
+  _sceneEnvironment(r6) {
+    return { sun: this._state(r6.scene_sun_entity || "sun.sun") };
   }
-  _sceneSignals(r4) {
-    return Object.fromEntries(Object.entries(r4.scene_entities || {}).map(([key, id]) => {
+  _sceneSignals(r6) {
+    return Object.fromEntries(Object.entries(r6.scene_entities || {}).map(([key, id]) => {
       if (id.startsWith("media_player.")) {
         const v3 = this._media(id);
         return [key, v3.art ? { ...v3.state, state: "off" } : v3.state];
@@ -4439,46 +4746,46 @@ var HomePlanCard = class extends i4 {
       return [key, this._state(id)];
     }));
   }
-  _sceneControl(r4, renderCover = (id) => this._cover(id)) {
-    const key = this._activeHotspot, id = r4.scene_entities?.[key];
+  _sceneControl(r6, renderCover = (id) => this._cover(id)) {
+    const key = this._activeHotspot, id = r6.scene_entities?.[key];
     if (!key) return A;
-    if (!id) return b2`<section class="hpf-scene-control"><strong>${this._roomScene?.hotspots.find((h4) => h4.key === key)?.label || "Composant"}</strong><p>Associer un équipement dans Modifier la carte → Pièce 2D / 3D.</p></section>`;
+    if (!id) return b2`<section class="hpf-scene-control"><strong>${this._roomScene?.hotspots.find((h5) => h5.key === key)?.label || "Composant"}</strong><p>Associer un équipement dans Modifier la carte → Pièce 2D / 3D.</p></section>`;
     if (this._lightMarkers.get(id)?.hidden) return A;
-    const s5 = this._state(id), domain = id.split(".")[0], label = this._roomScene?.hotspots.find((h4) => h4.key === key)?.label || this._name(id);
+    const s6 = this._state(id), domain = id.split(".")[0], label = this._roomScene?.hotspots.find((h5) => h5.key === key)?.label || this._name(id);
     return b2`<section class="hpf-scene-control" aria-label=${label} data-focused-equipment=${key}><div class="hpf-scene-control-title"><strong>${label}</strong><button aria-label="Fermer la commande sélectionnée" @click=${() => this._activeHotspot = null}>${icon2("x")}</button></div>
-      ${domain === "light" ? b2`${this._light(id)}${known3(s5) && s5.attributes?.supported_color_modes?.some((m3) => !["onoff", "unknown"].includes(m3)) ? b2`<label class="hpf-brightness">Luminosité<output>${s5.state === "on" && Number.isFinite(s5.attributes.brightness) ? Math.round(s5.attributes.brightness / 255 * 100) + " %" : "Éteint"}</output><input type="range" min="1" max="100" .value=${String(Math.round((s5.attributes.brightness || 128) / 255 * 100))} aria-label=${"Luminosité " + label} ?disabled=${this._busy.has(id)} @change=${(e6) => this._send(id, "light.turn_on", { brightness_pct: Number(e6.target.value) })}></label>` : A}<button class="hpf-more" @click=${() => this._more(id)}>${icon2("settings")}Couleurs et détails${icon2("chevron-right")}</button>` : domain === "cover" ? renderCover(id) : domain === "climate" ? this._thermostat(id) : domain === "binary_sensor" ? this._opening(id) : domain === "device_tracker" ? b2`<p class="hpf-sheet-sub">${known3(s5) ? s5.state === "home" ? "Équipement détecté sur le réseau" : "Équipement non détecté sur le réseau" : "Détection réseau indisponible"}</p>${this._equipment(id)}` : domain === "media_player" ? this._mediaControl(id) : this._equipment(id)}
+      ${domain === "light" ? b2`${this._light(id)}${known3(s6) && s6.attributes?.supported_color_modes?.some((m3) => !["onoff", "unknown"].includes(m3)) ? b2`<label class="hpf-brightness">Luminosité<output>${s6.state === "on" && Number.isFinite(s6.attributes.brightness) ? Math.round(s6.attributes.brightness / 255 * 100) + " %" : "Éteint"}</output><input type="range" min="1" max="100" .value=${String(Math.round((s6.attributes.brightness || 128) / 255 * 100))} aria-label=${"Luminosité " + label} ?disabled=${this._busy.has(id)} @change=${(e6) => this._send(id, "light.turn_on", { brightness_pct: Number(e6.target.value) })}></label>` : A}<button class="hpf-more" @click=${() => this._more(id)}>${icon2("settings")}Couleurs et détails${icon2("chevron-right")}</button>` : domain === "cover" ? renderCover(id) : domain === "climate" ? this._thermostat(id) : domain === "binary_sensor" ? this._opening(id) : domain === "device_tracker" ? b2`<p class="hpf-sheet-sub">${known3(s6) ? s6.state === "home" ? "Équipement détecté sur le réseau" : "Équipement non détecté sur le réseau" : "Détection réseau indisponible"}</p>${this._equipment(id)}` : domain === "media_player" ? this._mediaControl(id) : this._equipment(id)}
     </section>`;
   }
-  _roomPlan(r4, mode = "inline") {
-    const crop = "room-crop-" + this._instance + "-" + mode, margin = 10, box = [r4.x - margin, r4.y - margin, r4.w + margin * 2, r4.h + margin * 2];
-    return b2`<div class="hpf-room-flat"><svg viewBox=${box.join(" ")} role="img" aria-label=${"Plan de " + r4.name}>${w`<defs><clipPath id=${crop}><path d=${r4.path}/></clipPath></defs><path class="hpf-room-floor" d=${r4.path}/><g clip-path=${"url(#" + crop + ")"}>${o6(this._model.artwork)}</g><path class="hpf-room-outline" d=${r4.path}/>`}</svg><span>${r4.name} · vue du plan</span></div>`;
+  _roomPlan(r6, mode = "inline") {
+    const crop = "room-crop-" + this._instance + "-" + mode, margin = 10, box = [r6.x - margin, r6.y - margin, r6.w + margin * 2, r6.h + margin * 2];
+    return b2`<div class="hpf-room-flat"><svg viewBox=${box.join(" ")} role="img" aria-label=${"Plan de " + r6.name}>${w`<defs><clipPath id=${crop}><path d=${r6.path}/></clipPath></defs><path class="hpf-room-floor" d=${r6.path}/><g clip-path=${"url(#" + crop + ")"}>${o6(this._model.artwork)}</g><path class="hpf-room-outline" d=${r6.path}/>`}</svg><span>${r6.name} · vue du plan</span></div>`;
   }
-  _sceneEquipment(r4) {
+  _sceneEquipment(r6) {
     const category = (id) => ({ light: 0, media_player: 1, device_tracker: 1, cover: 2, binary_sensor: 2 })[id?.split(".")[0]] ?? 3;
-    const items = this._roomScene.hotspots.filter((h4) => r4.scene_entities?.[h4.key] && !this._lightMarkers.get(r4.scene_entities[h4.key])?.hidden).sort((a3, b3) => category(r4.scene_entities[a3.key]) - category(r4.scene_entities[b3.key]) || (a3.label || this._name(r4.scene_entities[a3.key])).localeCompare(b3.label || this._name(r4.scene_entities[b3.key]), "fr"));
-    return b2`<div class="hpf-scene-equipment" role="group" aria-label="Équipements représentés">${items.map((h4) => b2`<button data-scene-equipment=${h4.key} aria-pressed=${this._activeHotspot === h4.key} @click=${() => this._activeHotspot = h4.key}>${icon2(h4.icon)}<span>${h4.label || this._name(r4.scene_entities[h4.key])}</span></button>`)}</div>`;
+    const items = this._roomScene.hotspots.filter((h5) => r6.scene_entities?.[h5.key] && !this._lightMarkers.get(r6.scene_entities[h5.key])?.hidden).sort((a3, b3) => category(r6.scene_entities[a3.key]) - category(r6.scene_entities[b3.key]) || (a3.label || this._name(r6.scene_entities[a3.key])).localeCompare(b3.label || this._name(r6.scene_entities[b3.key]), "fr"));
+    return b2`<div class="hpf-scene-equipment" role="group" aria-label="Équipements représentés">${items.map((h5) => b2`<button data-scene-equipment=${h5.key} aria-pressed=${this._activeHotspot === h5.key} @click=${() => this._activeHotspot = h5.key}>${icon2(h5.icon)}<span>${h5.label || this._name(r6.scene_entities[h5.key])}</span></button>`)}</div>`;
   }
   _cyclePreview(rooms, delta) {
-    const candidates = rooms.filter((r4) => this._photo(r4));
+    const candidates = rooms.filter((r6) => this._photo(r6));
     if (!candidates.length) return;
-    const current = candidates.findIndex((r4) => r4.id === (this._previewRoom || this._model.preview?.room));
+    const current = candidates.findIndex((r6) => r6.id === (this._previewRoom || this._model.preview?.room));
     this._previewRoom = candidates[((current < 0 ? 0 : current) + delta + candidates.length) % candidates.length].id;
   }
   _roomWorkspace(rooms) {
-    const r4 = rooms.find((r5) => r5.id === this._selected);
-    if (!r4) return A;
-    const hasScene = !!(r4.scene_url || r4.scene), view2 = this._roomView, photo = safeImage(r4.photos?.[this._photos[r4.id] || 0]), illustration = safeImage(r4.illustration) || photo, tabs = [...illustration ? [["illustration", "Illustration"]] : [], ["2d", "2D"], ...hasScene ? [["3d", "3D"]] : [], ...photo ? [["photos", "Photos"]] : []];
-    if (r4.compact_controls) return compactRoom(this, r4, { illustration, photo });
-    return b2`<ha-card><section class="hpf-home hpf-room-workspace" aria-label=${"Explorer " + r4.name} @keydown=${(e6) => {
+    const r6 = rooms.find((r7) => r7.id === this._selected);
+    if (!r6) return A;
+    const hasScene = !!(r6.scene_url || r6.scene), view2 = this._roomView, photo = safeImage(r6.photos?.[this._photos[r6.id] || 0]), illustration = safeImage(r6.illustration) || photo, tabs = [...illustration ? [["illustration", "Illustration"]] : [], ["2d", "2D"], ...hasScene ? [["3d", "3D"]] : [], ...photo ? [["photos", "Photos"]] : []];
+    if (r6.compact_controls) return compactRoom(this, r6, { illustration, photo });
+    return b2`<ha-card><section class="hpf-home hpf-room-workspace" aria-label=${"Explorer " + r6.name} @keydown=${(e6) => {
       if (e6.key === "Escape") this._close();
-    }}><header class="hpf-explorer-head">${this._config.room_only ? A : b2`<button data-room-back @click=${this._close} aria-label="Revenir au plan">${icon2("mdi:arrow-left")}</button>`}<div><span class="hpf-explorer-level">${this._config.floor || this._model.floor}</span><h2>${r4.name}</h2></div><span class="hpf-explorer-temp">${this._temperature(r4) ? this._temperatureText(r4) : ""}</span>${this._roomSummary(r4)}</header>
+    }}><header class="hpf-explorer-head">${this._config.room_only ? A : b2`<button data-room-back @click=${this._close} aria-label="Revenir au plan">${icon2("mdi:arrow-left")}</button>`}<div><span class="hpf-explorer-level">${this._config.floor || this._model.floor}</span><h2>${r6.name}</h2></div><span class="hpf-explorer-temp">${this._temperature(r6) ? this._temperatureText(r6) : ""}</span>${this._roomSummary(r6)}</header>
       <div class="hpf-explorer-layout"><div class="hpf-room-visual"><div class="hpf-visual-tabs" role="group" aria-label="Vue de la pièce">${tabs.map(([mode, label]) => b2`<button aria-pressed=${view2 === mode} data-room-view=${mode} @click=${() => this._roomView = mode}>${mode === "3d" ? icon2("mdi:cube-outline") : A}${label}</button>`)}</div>
-        ${["3d", "2d"].includes(view2) && this._roomScene ? b2`<home-plan-room-scene .scene=${this._roomScene} .signals=${this._sceneSignals(r4)} .environment=${this._sceneEnvironment(r4)} .mode=${view2} .activeKey=${this._activeHotspot} @room-equipment-selected=${(e6) => {
+        ${["3d", "2d"].includes(view2) && this._roomScene ? b2`<home-plan-room-scene .scene=${this._roomScene} .signals=${this._sceneSignals(r6)} .environment=${this._sceneEnvironment(r6)} .mode=${view2} .activeKey=${this._activeHotspot} @room-equipment-selected=${(e6) => {
       this._activeHotspot = e6.detail.key;
-    }}></home-plan-room-scene>` : view2 === "3d" ? b2`<div class="hpf-room-flat" role="status">${this._sceneError || "Préparation de la pièce…"}${this._sceneError ? b2`<button @click=${() => this._roomView = "2d"}>Afficher le plan 2D</button>` : A}</div>` : view2 === "2d" ? this._roomPlan(r4) : b2`<div class="hpf-explorer-photo"><img src=${view2 === "photos" ? photo : illustration} alt=${(view2 === "photos" ? "Photo de " : "Illustration de ") + r4.name}>${view2 === "photos" && r4.photos?.length > 1 ? b2`<div class="hpf-gallery-controls"><button aria-label="Photo précédente" @click=${() => this._photos = { ...this._photos, [r4.id]: ((this._photos[r4.id] || 0) + r4.photos.length - 1) % r4.photos.length }}>‹</button><span>${(this._photos[r4.id] || 0) + 1} / ${r4.photos.length}</span><button aria-label="Photo suivante" @click=${() => this._photos = { ...this._photos, [r4.id]: ((this._photos[r4.id] || 0) + 1) % r4.photos.length }}>›</button></div>` : A}</div>`}
+    }}></home-plan-room-scene>` : view2 === "3d" ? b2`<div class="hpf-room-flat" role="status">${this._sceneError || "Préparation de la pièce…"}${this._sceneError ? b2`<button @click=${() => this._roomView = "2d"}>Afficher le plan 2D</button>` : A}</div>` : view2 === "2d" ? this._roomPlan(r6) : b2`<div class="hpf-explorer-photo"><img src=${view2 === "photos" ? photo : illustration} alt=${(view2 === "photos" ? "Photo de " : "Illustration de ") + r6.name}>${view2 === "photos" && r6.photos?.length > 1 ? b2`<div class="hpf-gallery-controls"><button aria-label="Photo précédente" @click=${() => this._photos = { ...this._photos, [r6.id]: ((this._photos[r6.id] || 0) + r6.photos.length - 1) % r6.photos.length }}>‹</button><span>${(this._photos[r6.id] || 0) + 1} / ${r6.photos.length}</span><button aria-label="Photo suivante" @click=${() => this._photos = { ...this._photos, [r6.id]: ((this._photos[r6.id] || 0) + 1) % r6.photos.length }}>›</button></div>` : A}</div>`}
         <div class="hpf-scene-caption">${hasScene ? "Toucher un objet pour le sélectionner et afficher ses commandes." : "La pièce et ses commandes, réunies dans une seule vue."}</div>
-        ${hasScene && this._roomScene ? this._sceneEquipment(r4) : A}
-      </div><div class="hpf-room-commands">${this._sceneControl(r4)}${this._sheet(rooms)}</div></div>
+        ${hasScene && this._roomScene ? this._sceneEquipment(r6) : A}
+      </div><div class="hpf-room-commands">${this._sceneControl(r6)}${this._sheet(rooms)}</div></div>
       ${this._feedback ? b2`<div class="hpf-state" role="status" aria-live="polite">${this._feedback}</div>` : A}${this._error ? b2`<div class="hpf-state is-error" role="alert">${this._error}</div>` : A}
     </section></ha-card>`;
   }
@@ -4531,8 +4838,8 @@ var HomePlanCard = class extends i4 {
   }
   _markerTap(m3) {
     if (this.editMode || performance.now() < (this._suppressMapClick || 0)) return;
-    const s5 = this._state(m3.entity);
-    if (m3.entity?.startsWith("light.") && known3(s5)) this._send(m3.entity, s5.state === "on" ? "light.turn_off" : "light.turn_on");
+    const s6 = this._state(m3.entity);
+    if (m3.entity?.startsWith("light.") && known3(s6)) this._send(m3.entity, s6.state === "on" ? "light.turn_off" : "light.turn_on");
     else this._more(m3.entity);
   }
   _editPick(kind, item) {
@@ -4578,7 +4885,7 @@ var HomePlanCard = class extends i4 {
   _map(rooms) {
     const b3 = this._model.bounds, apertures = this._apertures(), markers = this._mapMarkers(rooms), pct = (v3, i7) => (v3 - b3[i7]) / b3[i7 + 2] * 100;
     const pointStyle = (p4) => `left:clamp(22px,${pct(p4[0], 0)}%,calc(100% - 22px));top:${pct(p4[1], 1)}%`;
-    const previews = rooms.filter((r4) => this._photo(r4)), selected = previews.find((r4) => r4.id === this._previewRoom) || previews.find((r4) => r4.id === this._model.preview?.room) || previews[0];
+    const previews = rooms.filter((r6) => this._photo(r6)), selected = previews.find((r6) => r6.id === this._previewRoom) || previews.find((r6) => r6.id === this._model.preview?.room) || previews[0];
     return b2`<div class=${"hpf-viewport " + (this._zoom > 1 ? "is-zoomed" : "")} style=${`aspect-ratio:${b3[2]}/${b3[3]}`} @pointerdown=${this._planDown} @pointermove=${this._planMove} @pointerup=${this._planUp} @pointercancel=${(e6) => this._planUp(e6, true)} @click=${(e6) => {
       if (performance.now() < (this._suppressMapClick || 0)) {
         e6.preventDefault();
@@ -4586,28 +4893,28 @@ var HomePlanCard = class extends i4 {
       }
     }} @keydown=${this._planKey}>
     <div class=${"hpf-map " + (this.editMode ? "is-editing" : "")} style=${`aspect-ratio:${b3[2]}/${b3[3]};transform:translate(${this.editMode ? 0 : this._pan[0]}px,${this.editMode ? 0 : this._pan[1]}px) scale(${this.editMode ? 1 : this._zoom})`}>
-      <svg class="hpf-drawing" viewBox=${b3.join(" ")} role="img" aria-label=${"Plan du " + (this._config.floor || this._model.floor || "niveau")}><title>Pièces et équipements</title><defs>${rooms.map((r4, i7) => w`<clipPath id=${"hpf-room-" + this._instance + "-" + i7} clipPathUnits="objectBoundingBox"><path d=${r4.path || `M${r4.x} ${r4.y}h${r4.w}v${r4.h}h${-r4.w}Z`} transform=${`scale(${1 / r4.w} ${1 / r4.h}) translate(${-r4.x} ${-r4.y})`}/></clipPath>`)}</defs>${rooms.map((r4) => w`<path class=${`hpf-room-floor ${this._lights(r4).some((id) => this._state(id)?.state === "on") ? "is-lit" : ""} ${r4.id === this._selected ? "is-selected" : ""} ${this._matches(r4) ? "" : "is-muted"}`} d=${r4.path || ""}/>`)}${o6(this._model.artwork)}</svg>
-      ${c4(rooms, (r4) => r4.id, (r4) => {
-      const [x2, y3, w2, h4] = [r4.x, r4.y, r4.w, r4.h], l3 = r4.label || [x2 + w2 / 2, y3 + h4 / 2], temp = this._temperature(r4), opens = this._openings(r4).some((id) => this._state(id)?.state === "on"), problems = this._problems(r4);
-      return b2`<button class=${`hpf-zone ${opens ? "has-opening" : ""} ${this._matches(r4) ? "" : "is-muted"}`} style=${`left:${pct(x2, 0)}%;top:${pct(y3, 1)}%;width:${w2 / b3[2] * 100}%;height:${h4 / b3[3] * 100}%;clip-path:url(#hpf-room-${this._instance}-${rooms.indexOf(r4)})`} aria-label=${r4.name + ", " + this._status(r4)} aria-pressed=${r4.id === this._selected} @pointerenter=${(e6) => {
-        if (e6.pointerType === "mouse" && this._photo(r4)) this._previewRoom = r4.id;
+      <svg class="hpf-drawing" viewBox=${b3.join(" ")} role="img" aria-label=${"Plan du " + (this._config.floor || this._model.floor || "niveau")}><title>Pièces et équipements</title><defs>${rooms.map((r6, i7) => w`<clipPath id=${"hpf-room-" + this._instance + "-" + i7} clipPathUnits="objectBoundingBox"><path d=${r6.path || `M${r6.x} ${r6.y}h${r6.w}v${r6.h}h${-r6.w}Z`} transform=${`scale(${1 / r6.w} ${1 / r6.h}) translate(${-r6.x} ${-r6.y})`}/></clipPath>`)}</defs>${rooms.map((r6) => w`<path class=${`hpf-room-floor ${this._lights(r6).some((id) => this._state(id)?.state === "on") ? "is-lit" : ""} ${r6.id === this._selected ? "is-selected" : ""} ${this._matches(r6) ? "" : "is-muted"}`} d=${r6.path || ""}/>`)}${o6(this._model.artwork)}</svg>
+      ${c4(rooms, (r6) => r6.id, (r6) => {
+      const [x2, y3, w2, h5] = [r6.x, r6.y, r6.w, r6.h], l3 = r6.label || [x2 + w2 / 2, y3 + h5 / 2], temp = this._temperature(r6), opens = this._openings(r6).some((id) => this._state(id)?.state === "on"), problems = this._problems(r6);
+      return b2`<button class=${`hpf-zone ${opens ? "has-opening" : ""} ${this._matches(r6) ? "" : "is-muted"}`} style=${`left:${pct(x2, 0)}%;top:${pct(y3, 1)}%;width:${w2 / b3[2] * 100}%;height:${h5 / b3[3] * 100}%;clip-path:url(#hpf-room-${this._instance}-${rooms.indexOf(r6)})`} aria-label=${r6.name + ", " + this._status(r6)} aria-pressed=${r6.id === this._selected} @pointerenter=${(e6) => {
+        if (e6.pointerType === "mouse" && this._photo(r6)) this._previewRoom = r6.id;
       }} @focus=${() => {
-        if (this._photo(r4)) this._previewRoom = r4.id;
-      }} @click=${(e6) => this._select(r4, e6.currentTarget)}><span class="hpf-room-name" ?hidden=${r4.hide_label} style=${`left:${(l3[0] - x2) / w2 * 100}%;top:${(l3[1] - y3) / h4 * 100}%`}><strong><span class="hpf-name-full">${r4.short || r4.name}</span><span class="hpf-name-micro">${r4.micro || r4.short || r4.name}</span>${opens || problems.length ? b2`<span class=${"hpf-room-alert " + (problems.length ? "hpf-problem" : "")}>!</span>` : A}</strong>${temp ? this._climateMapReading(r4) : this._lights(r4).some((id) => this._state(id)?.state === "on") ? b2`<span class="hpf-dot"></span>` : A}</span></button>`;
+        if (this._photo(r6)) this._previewRoom = r6.id;
+      }} @click=${(e6) => this._select(r6, e6.currentTarget)}><span class="hpf-room-name" ?hidden=${r6.hide_label} style=${`left:${(l3[0] - x2) / w2 * 100}%;top:${(l3[1] - y3) / h5 * 100}%`}><strong><span class="hpf-name-full">${r6.short || r6.name}</span><span class="hpf-name-micro">${r6.micro || r6.short || r6.name}</span>${opens || problems.length ? b2`<span class=${"hpf-room-alert " + (problems.length ? "hpf-problem" : "")}>!</span>` : A}</strong>${temp ? this._climateMapReading(r6) : this._lights(r6).some((id) => this._state(id)?.state === "on") ? b2`<span class="hpf-dot"></span>` : A}</span></button>`;
     })}
       <svg class="hpf-aperture-layer" viewBox=${b3.join(" ")} aria-hidden="true">${apertures.map((a3) => {
-      const s5 = a3.segment;
-      if (!s5 || s5.length !== 4) return A;
-      const p4 = `M${s5[0]} ${s5[1]}L${s5[2]} ${s5[3]}`, o7 = this._state(a3.opening_entity), c5 = this._state(a3.cover_entity), pos = this._coverValue(a3.cover_entity), vertical = s5[0] === s5[2], shift = Number.isFinite(a3.shutter_offset) ? Math.max(-40, Math.min(40, a3.shutter_offset)) : vertical ? -12 : 12, parallel = `M${s5[0] + (vertical ? shift : 0)} ${s5[1] + (vertical ? 0 : shift)}L${s5[2] + (vertical ? shift : 0)} ${s5[3] + (vertical ? 0 : shift)}`;
-      return w`${o7?.state === "on" ? w`<path class="aperture-halo" d=${p4}/>` : A}<path class=${"aperture-line " + (o7?.state === "on" ? "is-open" : "")} d=${p4} data-map-aperture=${a3.cover_entity || a3.command_entity || a3.opening_entity ? a3.id : A} @click=${(e6) => this._aperture(a3, this.renderRoot.querySelector(`[data-aperture="${CSS.escape(a3.id)}"]`))}/>${a3.leaf ? w`${a3.show_swing === false ? A : w`<path class=${"aperture-swing " + (o7?.state === "on" ? "is-open" : "")} d=${`M${s5[2]} ${s5[3]}Q${a3.leaf[2]} ${s5[3]} ${a3.leaf[2]} ${a3.leaf[3]}`}/>`}<path class=${"aperture-leaf " + (o7?.state === "on" ? "is-open" : "")} d=${o7?.state === "on" ? `M${a3.leaf[0]} ${a3.leaf[1]}L${a3.leaf[2]} ${a3.leaf[3]}` : p4}/>` : A}${a3.cover_entity ? w`<path class="shutter-track" d=${parallel}/>${pos !== null ? w`<path class="shutter-fill" d=${parallel} pathLength="100" stroke-dasharray=${`${100 - pos} 100`}/>` : A}${this._mode === "covers" && a3.control ? w`<path class="aperture-leader" d=${`M${(s5[0] + s5[2]) / 2} ${(s5[1] + s5[3]) / 2}L${a3.control[0]} ${a3.control[1]}`}/>` : A}` : A}`;
+      const s6 = a3.segment;
+      if (!s6 || s6.length !== 4) return A;
+      const p4 = `M${s6[0]} ${s6[1]}L${s6[2]} ${s6[3]}`, o9 = this._state(a3.opening_entity), c6 = this._state(a3.cover_entity), pos = this._coverValue(a3.cover_entity), vertical = s6[0] === s6[2], shift = Number.isFinite(a3.shutter_offset) ? Math.max(-40, Math.min(40, a3.shutter_offset)) : vertical ? -12 : 12, parallel = `M${s6[0] + (vertical ? shift : 0)} ${s6[1] + (vertical ? 0 : shift)}L${s6[2] + (vertical ? shift : 0)} ${s6[3] + (vertical ? 0 : shift)}`;
+      return w`${o9?.state === "on" ? w`<path class="aperture-halo" d=${p4}/>` : A}<path class=${"aperture-line " + (o9?.state === "on" ? "is-open" : "")} d=${p4} data-map-aperture=${a3.cover_entity || a3.command_entity || a3.opening_entity ? a3.id : A} @click=${(e6) => this._aperture(a3, this.renderRoot.querySelector(`[data-aperture="${CSS.escape(a3.id)}"]`))}/>${a3.leaf ? w`${a3.show_swing === false ? A : w`<path class=${"aperture-swing " + (o9?.state === "on" ? "is-open" : "")} d=${`M${s6[2]} ${s6[3]}Q${a3.leaf[2]} ${s6[3]} ${a3.leaf[2]} ${a3.leaf[3]}`}/>`}<path class=${"aperture-leaf " + (o9?.state === "on" ? "is-open" : "")} d=${o9?.state === "on" ? `M${a3.leaf[0]} ${a3.leaf[1]}L${a3.leaf[2]} ${a3.leaf[3]}` : p4}/>` : A}${a3.cover_entity ? w`<path class="shutter-track" d=${parallel}/>${pos !== null ? w`<path class="shutter-fill" d=${parallel} pathLength="100" stroke-dasharray=${`${100 - pos} 100`}/>` : A}${this._mode === "covers" && a3.control ? w`<path class="aperture-leader" d=${`M${(s6[0] + s6[2]) / 2} ${(s6[1] + s6[3]) / 2}L${a3.control[0]} ${a3.control[1]}`}/>` : A}` : A}`;
     })}</svg>
       ${apertures.filter((a3) => a3.cover_entity || a3.command_entity || a3.opening_entity).map((a3) => {
-      const p4 = a3.control || [(a3.segment[0] + a3.segment[2]) / 2, (a3.segment[1] + a3.segment[3]) / 2], o7 = this._state(a3.opening_entity), c5 = this._state(a3.cover_entity), r4 = rooms.find((r5) => r5.id === a3.room);
-      return b2`<button data-aperture=${a3.id} class=${`hpf-aperture ${a3.cover_entity ? "has-cover" : ""} ${this._mode === "covers" ? "show-value" : ""} ${o7?.state === "on" ? "is-open" : ""} ${r4 && this._matches(r4) ? "" : "is-muted"}`} style=${pointStyle(p4)} aria-label=${a3.name + (a3.cover_entity ? ", " + this._coverLabel(a3.cover_entity) : "")} @pointerdown=${(e6) => this._dragStart(e6, "aperture", a3)} @pointermove=${this._dragMove} @pointerup=${(e6) => this._dragEnd(e6)} @pointercancel=${(e6) => this._dragEnd(e6, true)} @keydown=${(e6) => this._editKey(e6, "aperture", a3)} @click=${(e6) => this._aperture(a3, e6.currentTarget)} data-edit-selected=${this._editSelection === "aperture:" + a3.id}><span class="hpf-aperture-mark">${icon2(a3.cover_entity ? "blinds" : o7?.state === "off" ? "door-closed" : "door-open")}${a3.cover_entity ? b2`<span>${this._coverValue(a3.cover_entity) === 0 ? "Fermé" : this._coverValue(a3.cover_entity) === 100 ? "Ouvert" : this._coverValue(a3.cover_entity) !== null ? this._coverValue(a3.cover_entity) + " %" : "?"}</span>` : A}</span></button>`;
+      const p4 = a3.control || [(a3.segment[0] + a3.segment[2]) / 2, (a3.segment[1] + a3.segment[3]) / 2], o9 = this._state(a3.opening_entity), c6 = this._state(a3.cover_entity), r6 = rooms.find((r7) => r7.id === a3.room);
+      return b2`<button data-aperture=${a3.id} class=${`hpf-aperture ${a3.cover_entity ? "has-cover" : ""} ${this._mode === "covers" ? "show-value" : ""} ${o9?.state === "on" ? "is-open" : ""} ${r6 && this._matches(r6) ? "" : "is-muted"}`} style=${pointStyle(p4)} aria-label=${a3.name + (a3.cover_entity ? ", " + this._coverLabel(a3.cover_entity) : "")} @pointerdown=${(e6) => this._dragStart(e6, "aperture", a3)} @pointermove=${this._dragMove} @pointerup=${(e6) => this._dragEnd(e6)} @pointercancel=${(e6) => this._dragEnd(e6, true)} @keydown=${(e6) => this._editKey(e6, "aperture", a3)} @click=${(e6) => this._aperture(a3, e6.currentTarget)} data-edit-selected=${this._editSelection === "aperture:" + a3.id}><span class="hpf-aperture-mark">${icon2(a3.cover_entity ? "blinds" : o9?.state === "off" ? "door-closed" : "door-open")}${a3.cover_entity ? b2`<span>${this._coverValue(a3.cover_entity) === 0 ? "Fermé" : this._coverValue(a3.cover_entity) === 100 ? "Ouvert" : this._coverValue(a3.cover_entity) !== null ? this._coverValue(a3.cover_entity) + " %" : "?"}</span>` : A}</span></button>`;
     })}
       ${markers.filter((m3) => this._markerVisible(m3)).map((m3) => {
       const state = this._state(m3.entity), light = m3.entity.startsWith("light."), group = m3.noticeGroup, level = group?.level, alert = level === "priority";
-      return b2`<button data-marker=${m3.id} data-equipment-notice=${group?.key || A} data-edit-selected=${this._editSelection === "marker:" + m3.id} class=${"hpf-room-marker " + (this._markerMuted(m3) ? "is-muted " : "") + (alert ? "is-alert " : "") + (group ? "hpf-equipment-notice " + level + " " : "") + (m3.anchored ? "hpf-notice-anchor " : "") + (group?.critical ? "is-critical " : "") + (light ? "is-light " : "") + (light && state?.state === "on" ? "is-on" : "")} style=${pointStyle(m3.point)} aria-label=${group ? `${m3.name || group.label}, ${group.notices.length} signalement${group.notices.length > 1 ? "s" : ""} : ${group.notices.map((n5) => n5.details.join(", ")).join("; ")}` : this._lightMarkerLabel(m3.entity)} @pointerdown=${(e6) => this._dragStart(e6, "marker", m3)} @pointermove=${this._dragMove} @pointerup=${(e6) => this._dragEnd(e6)} @pointercancel=${(e6) => this._dragEnd(e6, true)} @keydown=${(e6) => this._editKey(e6, "marker", m3)} @click=${(e6) => group && !this.editMode ? this._openEquipmentNotices({ ...group, label: m3.name || group.label }, e6.currentTarget) : this._markerTap(m3)}>${this._entityIcon(m3.equipmentEntity || m3.entity, m3.icon && m3.icon !== "smoke" ? ICON[m3.icon] || m3.icon : void 0)}${group ? b2`<span class="hpf-notice-count" aria-hidden="true">${group.notices.length}</span>` : A}</button>`;
+      return b2`<button data-marker=${m3.id} data-equipment-notice=${group?.key || A} data-edit-selected=${this._editSelection === "marker:" + m3.id} class=${"hpf-room-marker " + (this._markerMuted(m3) ? "is-muted " : "") + (alert ? "is-alert " : "") + (group ? "hpf-equipment-notice " + level + " " : "") + (m3.anchored ? "hpf-notice-anchor " : "") + (group?.critical ? "is-critical " : "") + (light ? "is-light " : "") + (light && state?.state === "on" ? "is-on" : "")} style=${pointStyle(m3.point)} aria-label=${group ? `${m3.name || group.label}, ${group.notices.length} signalement${group.notices.length > 1 ? "s" : ""} : ${group.notices.map((n7) => n7.details.join(", ")).join("; ")}` : this._lightMarkerLabel(m3.entity)} @pointerdown=${(e6) => this._dragStart(e6, "marker", m3)} @pointermove=${this._dragMove} @pointerup=${(e6) => this._dragEnd(e6)} @pointercancel=${(e6) => this._dragEnd(e6, true)} @keydown=${(e6) => this._editKey(e6, "marker", m3)} @click=${(e6) => group && !this.editMode ? this._openEquipmentNotices({ ...group, label: m3.name || group.label }, e6.currentTarget) : this._markerTap(m3)}>${this._entityIcon(m3.equipmentEntity || m3.entity, m3.icon && m3.icon !== "smoke" ? ICON[m3.icon] || m3.icon : void 0)}${group ? b2`<span class="hpf-notice-count" aria-hidden="true">${group.notices.length}</span>` : A}</button>`;
     })}
 
     </div>
@@ -4624,10 +4931,10 @@ var HomePlanCard = class extends i4 {
     this._noticeCache = null;
     if (!this._model) return b2`<ha-card><section class="hpf-home">${this._levelSelector()}<div class="hpf-empty" role="status">${this._error || "Chargement du plan…"}</div></section></ha-card>`;
     this._prepareLightMarkers();
-    const rooms = this._rooms(), lights = [...new Set(rooms.flatMap((r4) => this._lights(r4)))].filter((id) => this._state(id)?.state === "on"), openingIds = [...new Set(rooms.flatMap((r4) => this._openings(r4)))], open = openingIds.filter((id) => this._state(id)?.state === "on"), unknown = openingIds.filter((id) => !known3(this._state(id))), problems = [...new Set(rooms.flatMap((r4) => this._problems(r4)))];
+    const rooms = this._rooms(), lights = [...new Set(rooms.flatMap((r6) => this._lights(r6)))].filter((id) => this._state(id)?.state === "on"), openingIds = [...new Set(rooms.flatMap((r6) => this._openings(r6)))], open = openingIds.filter((id) => this._state(id)?.state === "on"), unknown = openingIds.filter((id) => !known3(this._state(id))), problems = [...new Set(rooms.flatMap((r6) => this._problems(r6)))];
     if (this.editMode) return b2`<ha-card><section class="hpf-home hpf-placement">${this._map(rooms)}<div class="hpf-placement-caption">Glisser un repère · flèches du clavier pour ajuster</div></section></ha-card>`;
     if (this._isRoomWorkspace()) return this._roomWorkspace(rooms);
-    const climateRows = this._climateRows(rooms), hasClimate = climateRows.length > 0, heatConflicts = climateRows.filter((r4) => r4.info.status === "conflict").length;
+    const climateRows = this._climateRows(rooms), hasClimate = climateRows.length > 0, heatConflicts = climateRows.filter((r6) => r6.info.status === "conflict").length;
     return b2`<ha-card><section class="hpf-home" aria-label="Plan et commandes de la maison"><header class="hpf-head"><div class="hpf-heading"><span class="hpf-home-mark">${icon2("house")}</span><div><h2>${this._config.name || "Maison"}</h2><span class="hpf-floor-name">${this._config.floor || this._model.floor}</span></div></div>${this._levelSelector()}</header>
       <div class="hpf-tools"><div class="hpf-glance"><button data-light-count aria-pressed=${this._mode === "lights"} @click=${() => this._mode = this._mode === "lights" ? "" : "lights"}>${icon2("lightbulb")}${lights.length} lumière${lights.length > 1 ? "s" : ""}</button><button data-open-count aria-pressed=${this._mode === "openings"} @click=${() => this._mode = this._mode === "openings" ? "" : "openings"}>${icon2("door-open")}${open.length} ouverture${open.length > 1 ? "s" : ""}${unknown.length ? " · " + unknown.length + " ?" : ""}</button></div><div class="hpf-view" role="group" aria-label="Présentation"><button aria-pressed=${this._view === "plan"} @click=${() => this._view = "plan"}>Plan</button><button aria-pressed=${this._view === "rooms"} @click=${() => this._view = "rooms"}>Pièces</button></div></div>
       <div class="hpf-modebar" role="group" aria-label="Informations sur le plan">${MODES.map(([mode, i7, rawLabel]) => {
@@ -4657,11 +4964,11 @@ var HomePlanCard = class extends i4 {
       this._showAlerts = false;
       this._focusSheet();
     }}>${icon2("blinds")}Tous les volets du niveau · ${this._windowCovers(rooms).length}${icon2("chevron-right")}</button>` : A}
-      ${!rooms.length ? b2`<div class="hpf-empty">Ajoutez un plan local et ses pièces dans l’éditeur de la carte.</div>` : this._view === "plan" ? this._map(rooms) : b2`<div class="hpf-room-grid">${rooms.filter((r4) => this._matches(r4)).map((r4) => b2`<button class=${"hpf-room-tile " + (this._problems(r4).length ? "has-opening" : "")} data-room=${r4.id} @click=${(e6) => this._select(r4, e6.currentTarget)}>${icon2(r4.icon)}<strong>${r4.name}</strong><small>${this._status(r4)}</small></button>`)}</div>`}
+      ${!rooms.length ? b2`<div class="hpf-empty">Ajoutez un plan local et ses pièces dans l’éditeur de la carte.</div>` : this._view === "plan" ? this._map(rooms) : b2`<div class="hpf-room-grid">${rooms.filter((r6) => this._matches(r6)).map((r6) => b2`<button class=${"hpf-room-tile " + (this._problems(r6).length ? "has-opening" : "")} data-room=${r6.id} @click=${(e6) => this._select(r6, e6.currentTarget)}>${icon2(r6.icon)}<strong>${r6.name}</strong><small>${this._status(r6)}</small></button>`)}</div>`}
       ${this._view === "plan" ? b2`<div class="hpf-map-legend"><span class="opening-key">${icon2("door-open")}Ouverture physique</span><span class="cover-key">${icon2("blinds")}${this._mode === "covers" ? "Volet · % d’ouverture" : "Toucher pour commander"}</span></div>` : A}
       <footer class="hpf-notice-footer" aria-label="Résumé des signalements"><span class="hpf-footer-copy" aria-live="polite">${!this._notices(rooms).length ? heatConflicts ? `${heatConflicts} retour${heatConflicts > 1 ? "s" : ""} de chauffage à vérifier` : unknown.length ? `${unknown.length} état${unknown.length > 1 ? "s" : ""} d’ouverture inconnu${unknown.length > 1 ? "s" : ""}` : "Rien à signaler" : A}</span>${NOTICE_LEVELS.map((level) => {
-      const rows = this._notices(rooms).filter((n5) => n5.level === level);
-      return rows.length ? b2`<button data-alerts=${level === "priority" ? "" : A} data-notice-summary=${level} class=${"hpf-notice-chip " + level + (rows.some((n5) => n5.critical) ? " is-critical" : "")} @click=${(e6) => this._openNotices(level, e6.currentTarget)}>${icon2(level === "priority" ? "circle-alert" : level === "ready" ? "mdi:check-circle-outline" : level === "battery" ? "mdi:battery-alert-variant-outline" : level === "maintenance" ? "mdi:wrench-outline" : "mdi:information-outline")}<span>${{ priority: "Alertes", ready: "À récupérer", battery: "Piles", maintenance: "Entretien", info: "Actifs" }[level]}</span><strong>${rows.length}</strong></button>` : A;
+      const rows = this._notices(rooms).filter((n7) => n7.level === level);
+      return rows.length ? b2`<button data-alerts=${level === "priority" ? "" : A} data-notice-summary=${level} class=${"hpf-notice-chip " + level + (rows.some((n7) => n7.critical) ? " is-critical" : "")} @click=${(e6) => this._openNotices(level, e6.currentTarget)}>${icon2(level === "priority" ? "circle-alert" : level === "ready" ? "mdi:check-circle-outline" : level === "battery" ? "mdi:battery-alert-variant-outline" : level === "maintenance" ? "mdi:wrench-outline" : "mdi:information-outline")}<span>${{ priority: "Alertes", ready: "À récupérer", battery: "Piles", maintenance: "Entretien", info: "Actifs" }[level]}</span><strong>${rows.length}</strong></button>` : A;
     })}</footer>
       ${this._sheet(rooms)}${this._feedback ? b2`<div class="hpf-state" role="status" aria-live="polite">${this._feedback}</div>` : A}${this._registryError ? b2`<div class="hpf-state">${this._registryError}</div>` : A}${this._error ? b2`<div class="hpf-state is-error" role="alert">${this._error}</div>` : A}
     </section></ha-card>`;
@@ -4724,7 +5031,7 @@ var HomePlanCardEditor = class extends i4 {
     this._rootConfig = validateConfig(config);
     if (!planLevels(this._rootConfig).some((l3) => l3.id === this._level)) this._level = "primary";
     this._config = levelConfig(this._rootConfig, this._level);
-    if (!this._config.rooms.some((r4) => r4.id === this._room)) this._room = this._config.rooms[0]?.id || "";
+    if (!this._config.rooms.some((r6) => r6.id === this._room)) this._room = this._config.rooms[0]?.id || "";
   }
   _switchLevel(id) {
     this._level = id;
@@ -4746,7 +5053,7 @@ var HomePlanCardEditor = class extends i4 {
     this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: copy(root) }, bubbles: true, composed: true }));
   }
   _roomChange(patch) {
-    this._change({ rooms: this._config.rooms.map((r4) => r4.id === this._room ? { ...r4, ...patch } : r4) });
+    this._change({ rooms: this._config.rooms.map((r6) => r6.id === this._room ? { ...r6, ...patch } : r6) });
   }
   _sectionEditor(room) {
     const order = sectionOrder(room.section_order);
@@ -4760,9 +5067,9 @@ var HomePlanCardEditor = class extends i4 {
       const button = row?.querySelector('[data-step="' + step + '"]:enabled') || row?.querySelector("button:enabled");
       button?.focus();
     };
-    const reset = () => this._change({ rooms: this._config.rooms.map((r4) => {
-      if (r4.id !== this._room) return r4;
-      const next = { ...r4 };
+    const reset = () => this._change({ rooms: this._config.rooms.map((r6) => {
+      if (r6.id !== this._room) return r6;
+      const next = { ...r6 };
       delete next.section_order;
       return next;
     }) });
@@ -4785,9 +5092,9 @@ var HomePlanCardEditor = class extends i4 {
   }
   _noticeChange(id, patch) {
     if ("entity" in patch && !validEntity(patch.entity)) return;
-    this._change({ notification_rules: this._config.notification_rules.map((r4) => {
-      if (r4.id !== id) return r4;
-      const next = { ...r4, ...patch };
+    this._change({ notification_rules: this._config.notification_rules.map((r6) => {
+      if (r6.id !== id) return r6;
+      const next = { ...r6, ...patch };
       if (next.states === null) next.states = [];
       for (const k2 of ["below", "above"]) if (next[k2] === null || next[k2] === "") delete next[k2];
       return next;
@@ -4804,8 +5111,8 @@ var HomePlanCardEditor = class extends i4 {
         delete next.below;
         delete next.above;
         next[e6.target.value] = e6.target.value === "states" ? ["on"] : e6.target.value === "below" ? 20 : 0;
-        this._change({ notification_rules: this._config.notification_rules.map((r4) => r4.id === rule.id ? next : r4) });
-      }}><option value="states">État précis</option><option value="below">Valeur inférieure ou égale</option><option value="above">Valeur supérieure ou égale</option></select></label>${form(rule, mode === "states" ? [{ name: "states", selector: { select: { multiple: true, custom_value: true, options } } }] : [{ name: mode, selector: { number: { mode: "box", min: -1e5, max: 1e5, step: 0.1 } } }], { states: "États à signaler", below: "Seuil bas (≤)", above: "Seuil haut (≥)" }, (value) => this._noticeChange(rule.id, value))}${rule.unless ? b2`<p>Une exception d’état est configurée et conservée pour cet équipement.</p>` : A}<button @click=${() => this._change({ notification_rules: this._config.notification_rules.filter((r4) => r4.id !== rule.id) })}>Retirer cette règle</button></details>`;
+        this._change({ notification_rules: this._config.notification_rules.map((r6) => r6.id === rule.id ? next : r6) });
+      }}><option value="states">État précis</option><option value="below">Valeur inférieure ou égale</option><option value="above">Valeur supérieure ou égale</option></select></label>${form(rule, mode === "states" ? [{ name: "states", selector: { select: { multiple: true, custom_value: true, options } } }] : [{ name: mode, selector: { number: { mode: "box", min: -1e5, max: 1e5, step: 0.1 } } }], { states: "États à signaler", below: "Seuil bas (≤)", above: "Seuil haut (≥)" }, (value) => this._noticeChange(rule.id, value))}${rule.unless ? b2`<p>Une exception d’état est configurée et conservée pour cet équipement.</p>` : A}<button @click=${() => this._change({ notification_rules: this._config.notification_rules.filter((r6) => r6.id !== rule.id) })}>Retirer cette règle</button></details>`;
     })}
       <h3>Ajouter un signalement</h3>${form(draft, [{ name: "entity", selector: { entity: {} } }, { name: "label", selector: { text: {} } }, { name: "level", selector: { select: { options: [{ value: "priority", label: "Priorité" }, { value: "ready", label: "À récupérer" }, { value: "battery", label: "Piles" }, { value: "maintenance", label: "Entretien" }, { value: "info", label: "Information" }] } } }], { entity: "Équipement", label: "Libellé", level: "Catégorie" }, (value) => this._noticeDraft = value)}<button ?disabled=${!validEntity(draft.entity)} @click=${() => {
       const id = "notice-" + Date.now().toString(36);
@@ -4832,6 +5139,7 @@ var HomePlanCardEditor = class extends i4 {
     if (!current) return;
     const next = { ...current, ...patch };
     if (next.schedule && (current.entity !== next.entity || !next.status_entity?.startsWith("sensor."))) next.schedule = null;
+    if (next.off_deadline_entity && current.entity !== next.entity) next.off_deadline_entity = null;
     const markers = [...this._config.markers], index = markers.findIndex((m3) => m3.id === next.id);
     if (index < 0) markers.push(next);
     else markers[index] = next;
@@ -4865,23 +5173,23 @@ var HomePlanCardEditor = class extends i4 {
     }
   }
   _newMarker(entity) {
-    const r4 = this._config.rooms.find((r5) => r5.id === this._room), base = this._baseModel?.rooms?.find((x2) => x2.id === this._room), id = "marker-" + (globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + "-" + Math.random().toString(36).slice(2)), point = copy(r4?.label || base?.label || [0, 0]);
+    const r6 = this._config.rooms.find((r7) => r7.id === this._room), base = this._baseModel?.rooms?.find((x2) => x2.id === this._room), id = "marker-" + (globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + "-" + Math.random().toString(36).slice(2)), point = copy(r6?.label || base?.label || [0, 0]);
     this._change({ markers: [...this._config.markers, { id, room: this._room, name: entity ? this.hass?.states[entity]?.attributes.friendly_name || entity : "Équipement", point, ...entity ? { entity } : {} }] });
     this._marker = id;
     this._apertureId = "";
   }
   _placeLights() {
-    const preview = this.renderRoot.querySelector("home-plan-card"), r4 = preview?._rooms().find((r5) => r5.id === this._room);
-    if (!r4) return;
-    const existing = new Set(this._allMarkers().map((m3) => m3.entity)), ids = preview._lights(r4).filter((id) => !existing.has(id));
-    const markers = ids.map((entity, i7) => ({ id: "light-" + entity.replaceAll(".", "-"), room: r4.id, entity, name: preview._name(entity), point: [(r4.label?.[0] || r4.x + r4.w / 2) + (i7 - (ids.length - 1) / 2) * 35, (r4.label?.[1] || r4.y + r4.h / 2) - 40] }));
+    const preview = this.renderRoot.querySelector("home-plan-card"), r6 = preview?._rooms().find((r7) => r7.id === this._room);
+    if (!r6) return;
+    const existing = new Set(this._allMarkers().map((m3) => m3.entity)), ids = preview._lights(r6).filter((id) => !existing.has(id));
+    const markers = ids.map((entity, i7) => ({ id: "light-" + entity.replaceAll(".", "-"), room: r6.id, entity, name: preview._name(entity), point: [(r6.label?.[0] || r6.x + r6.w / 2) + (i7 - (ids.length - 1) / 2) * 35, (r6.label?.[1] || r6.y + r6.h / 2) - 40] }));
     this._change({ markers: [...this._config.markers, ...markers] });
     if (markers.length) this._marker = markers[0].id;
   }
   render() {
     if (!this._formReady) return b2`<p>${this._formError || "Chargement de l’éditeur natif…"}</p>`;
-    const r4 = this._config.rooms.find((r5) => r5.id === this._room), m3 = this._allMarkers().find((m4) => m4.id === this._marker), a3 = this._allApertures().find((a4) => a4.id === this._apertureId), cover = this._coverEdit || a3?.cover_entity, policy = this._config.cover_options.find((p4) => p4.entity === cover) || { entity: cover, kind: "shutter", max_position: 100 };
-    const form = (data, schema, labels, change) => b2`<ha-form .hass=${this.hass} .data=${data} .schema=${schema} .computeLabel=${(s5) => labels[s5.name] || s5.name} @value-changed=${(e6) => {
+    const r6 = this._config.rooms.find((r7) => r7.id === this._room), m3 = this._allMarkers().find((m4) => m4.id === this._marker), a3 = this._allApertures().find((a4) => a4.id === this._apertureId), cover = this._coverEdit || a3?.cover_entity, policy = this._config.cover_options.find((p4) => p4.entity === cover) || { entity: cover, kind: "shutter", max_position: 100 };
+    const form = (data, schema, labels, change) => b2`<ha-form .hass=${this.hass} .data=${data} .schema=${schema} .computeLabel=${(s6) => labels[s6.name] || s6.name} @value-changed=${(e6) => {
       e6.stopPropagation();
       change(e6.detail.value);
     }}></ha-form>`;
@@ -4891,12 +5199,12 @@ var HomePlanCardEditor = class extends i4 {
       this._room = e6.target.value;
       this._marker = "";
       this._apertureId = "";
-    }}><option value="">Choisir une pièce</option>${this._config.rooms.map((r5) => b2`<option value=${r5.id}>${r5.name || r5.id}</option>`)}</select></label>
-      ${r4 ? b2`<label><input type="checkbox" .checked=${!!r4.compact_controls} @change=${(e6) => this._roomChange({ compact_controls: e6.target.checked })}> Commandes compactes de la pièce</label>` : A}
-      ${r4?.compact_controls ? this._sectionEditor(r4) : A}
-      ${r4 ? b2`<label>Vue par défaut de cette pièce<select data-room-default-view .value=${r4.default_view || (r4.scene_url || r4.scene ? "3d" : "illustration")} @change=${(e6) => this._roomChange({ default_view: e6.target.value })}><option value="illustration">Illustration</option><option value="2d">Plan 2D</option><option value="3d" ?disabled=${!(r4.scene_url || r4.scene)}>Vue 3D</option></select></label>` : A}
-      ${r4 && (r4.scene_url || r4.scene) ? b2`<div class="row" role="group" aria-label="Écrans de configuration"><button data-editor-tab="plan" aria-pressed=${this._editorTab === "plan"} @click=${() => this._editorTab = "plan"}>Plan et repères</button><button data-editor-tab="scene" aria-pressed=${this._editorTab === "scene"} @click=${() => this._editorTab = "scene"}>Pièce 2D / 3D</button></div>` : A}
-      ${this._editorTab === "scene" && r4 && (r4.scene_url || r4.scene) ? b2`<home-plan-room-editor .room=${r4} .hass=${this.hass} @room-scene-changed=${(e6) => {
+    }}><option value="">Choisir une pièce</option>${this._config.rooms.map((r7) => b2`<option value=${r7.id}>${r7.name || r7.id}</option>`)}</select></label>
+      ${r6 ? b2`<label><input type="checkbox" .checked=${!!r6.compact_controls} @change=${(e6) => this._roomChange({ compact_controls: e6.target.checked })}> Commandes compactes de la pièce</label>` : A}
+      ${r6?.compact_controls ? this._sectionEditor(r6) : A}
+      ${r6 ? b2`<label>Vue par défaut de cette pièce<select data-room-default-view .value=${r6.default_view || (r6.scene_url || r6.scene ? "3d" : "illustration")} @change=${(e6) => this._roomChange({ default_view: e6.target.value })}><option value="illustration">Illustration</option><option value="2d">Plan 2D</option><option value="3d" ?disabled=${!(r6.scene_url || r6.scene)}>Vue 3D</option></select></label>` : A}
+      ${r6 && (r6.scene_url || r6.scene) ? b2`<div class="row" role="group" aria-label="Écrans de configuration"><button data-editor-tab="plan" aria-pressed=${this._editorTab === "plan"} @click=${() => this._editorTab = "plan"}>Plan et repères</button><button data-editor-tab="scene" aria-pressed=${this._editorTab === "scene"} @click=${() => this._editorTab = "scene"}>Pièce 2D / 3D</button></div>` : A}
+      ${this._editorTab === "scene" && r6 && (r6.scene_url || r6.scene) ? b2`<home-plan-room-editor .room=${r6} .hass=${this.hass} @room-scene-changed=${(e6) => {
       e6.stopPropagation();
       this._roomChange({ scene: e6.detail.scene });
     }} @room-binding-changed=${(e6) => {
@@ -4905,21 +5213,21 @@ var HomePlanCardEditor = class extends i4 {
     }} @room-scene-reset=${(e6) => {
       e6.stopPropagation();
       this._change({ rooms: this._config.rooms.map((x2) => {
-        if (x2.id !== r4.id) return x2;
+        if (x2.id !== r6.id) return x2;
         const next = { ...x2 };
         delete next.scene;
         return next;
       }) });
     }}></home-plan-room-editor>` : A}
-      <home-plan-card ?hidden=${this._editorTab === "scene" && !!(r4?.scene_url || r4?.scene)} .editorConfig=${this._config} .hass=${this.hass} .editMode=${true} @plan-model-loaded=${(e6) => {
+      <home-plan-card ?hidden=${this._editorTab === "scene" && !!(r6?.scene_url || r6?.scene)} .editorConfig=${this._config} .hass=${this.hass} .editMode=${true} @plan-model-loaded=${(e6) => {
       e6.stopPropagation();
       this._baseModel = e6.detail.model;
     }} @plan-item-selected=${this._picked} @plan-position-changed=${this._position}></home-plan-card>
-      ${r4 ? b2`<div class="row"><button @click=${() => this._newMarker()}>Ajouter un repère</button><button @click=${this._placeLights}>Placer les lumières</button></div>
+      ${r6 ? b2`<div class="row"><button @click=${() => this._newMarker()}>Ajouter un repère</button><button @click=${this._placeLights}>Placer les lumières</button></div>
         <label>Repère<select .value=${this._marker} @change=${(e6) => {
       this._marker = e6.target.value;
       this._apertureId = "";
-    }}><option value="">Choisir sur le plan</option>${this._allMarkers().filter((m4) => m4.room === r4.id).map((m4) => b2`<option value=${m4.id}>${m4.name || m4.entity || m4.id}</option>`)}</select></label>
+    }}><option value="">Choisir sur le plan</option>${this._allMarkers().filter((m4) => m4.room === r6.id).map((m4) => b2`<option value=${m4.id}>${m4.name || m4.entity || m4.id}</option>`)}</select></label>
         ${m3 ? b2`${form(m3, [
       { name: "name", selector: { text: {} } },
       { name: "entity", selector: { entity: {} } },
@@ -4927,6 +5235,7 @@ var HomePlanCardEditor = class extends i4 {
       { name: "notification_only", selector: { boolean: {} } },
       ...m3.entity?.startsWith("light.") ? [
         { name: "status_entity", selector: { entity: {} } },
+        ...!m3.schedule ? [{ name: "off_deadline_entity", selector: { entity: { filter: { domain: ["sensor", "input_datetime"] } } } }] : [],
         { name: "hide_when_unavailable", selector: { boolean: {} } }
       ] : []
     ], {
@@ -4935,8 +5244,13 @@ var HomePlanCardEditor = class extends i4 {
       icon: "Icône personnalisée (facultative)",
       notification_only: "Afficher seulement si un signalement est actif",
       status_entity: "Entité de suivi (facultative)",
+      off_deadline_entity: "Extinction prévue (capteur horodaté ou date et heure)",
       hide_when_unavailable: "Masquer si la lumière ou le suivi est indisponible"
-    }, (value) => this._markerChange(m3.status_entity && !value.status_entity ? { ...value, status_entity: null } : value))}
+    }, (value) => this._markerChange({
+      ...value,
+      ...m3.status_entity && !value.status_entity ? { status_entity: null } : {},
+      ...m3.off_deadline_entity && !value.off_deadline_entity ? { off_deadline_entity: null } : {}
+    }))}
         ${m3.schedule ? b2`<details><summary>Horaires et prolongation</summary>
           ${form(m3.schedule, ["weekday_entity", "weekend_entity", "off_entity", "extension_entity", "script_entity"].map((name) => ({
       name,
@@ -4954,14 +5268,14 @@ var HomePlanCardEditor = class extends i4 {
           <button @click=${() => this._markerChange({ schedule: null })}>Retirer la prolongation du repère</button>
         </details>` : A}
         <div class="row"><label>Position X<input type="number" .value=${String(m3.point?.[0] ?? 0)} @change=${(e6) => this._markerChange({ point: [Number(e6.target.value), m3.point?.[1] || 0] })}></label><label>Position Y<input type="number" .value=${String(m3.point?.[1] ?? 0)} @change=${(e6) => this._markerChange({ point: [m3.point?.[0] || 0, Number(e6.target.value)] })}></label></div><button @click=${() => {
-      this._change({ markers: this._config.markers.filter((x2) => x2.id !== m3.id), ...this._baseModel?.markers?.some((x2) => x2.id === m3.id) ? { markers: [...this._config.markers.filter((x2) => x2.id !== m3.id), { ...m3, entity: null, schedule: null }] } : {} });
+      this._change({ markers: this._config.markers.filter((x2) => x2.id !== m3.id), ...this._baseModel?.markers?.some((x2) => x2.id === m3.id) ? { markers: [...this._config.markers.filter((x2) => x2.id !== m3.id), { ...m3, entity: null, schedule: null, off_deadline_entity: null }] } : {} });
       this._marker = "";
     }}>Retirer ce repère</button>` : A}
-        <details><summary>Équipements et zone de la pièce</summary>${form(r4, [{ name: "name", selector: { text: {} } }, { name: "area_id", selector: { area: {} } }, { name: "auto_area", selector: { boolean: {} } }, { name: "entities", selector: { entity: { multiple: true } } }, { name: "favorite_entities", selector: { entity: { multiple: true } } }, { name: "excluded_entities", selector: { entity: { multiple: true } } }, { name: "temperature_entity", selector: { entity: { filter: { domain: ["sensor", "climate"] } } } }, { name: "presence_entity", selector: { entity: { filter: { domain: "binary_sensor" } } } }, { name: "temperature_attribute", selector: { select: { options: [{ value: "", label: "État du capteur" }, { value: "current_temperature", label: "Température ambiante du chauffage" }] } } }, { name: "climate_entities", selector: { entity: { multiple: true, filter: { domain: "climate" } } } }, { name: "light_entity", selector: { entity: { filter: { domain: "light" } } } }, { name: "light_group", selector: { entity: { filter: { domain: "light" } } } }, { name: "cover_group", selector: { entity: { filter: { domain: "cover" } } } }, { name: "opening_group", selector: { entity: { filter: { domain: "binary_sensor" } } } }], { name: "Nom de la pièce", area_id: "Zone Home Assistant", auto_area: "Suivre les équipements de cette zone", entities: "Équipements ajoutés à cette pièce", favorite_entities: "Accès rapides dans la fiche", excluded_entities: "Équipements automatiques à masquer", temperature_entity: "Température ambiante (facultative)", presence_entity: "Capteur de présence de la pièce", temperature_attribute: "Valeur à afficher", climate_entities: "Thermostats ajoutés (facultatif)", light_entity: "Éclairage principal", light_group: "Groupe natif des lumières", cover_group: "Groupe natif des volets", opening_group: "Groupe natif des fenêtres" }, (value) => this._roomChange(value))}<p>La température ambiante est explicitement choisie. Les mesures du four, du réfrigérateur et autres appareils restent dans leurs fiches.</p></details>
+        <details><summary>Équipements et zone de la pièce</summary>${form(r6, [{ name: "name", selector: { text: {} } }, { name: "area_id", selector: { area: {} } }, { name: "auto_area", selector: { boolean: {} } }, { name: "entities", selector: { entity: { multiple: true } } }, { name: "favorite_entities", selector: { entity: { multiple: true } } }, { name: "excluded_entities", selector: { entity: { multiple: true } } }, { name: "temperature_entity", selector: { entity: { filter: { domain: ["sensor", "climate"] } } } }, { name: "presence_entity", selector: { entity: { filter: { domain: "binary_sensor" } } } }, { name: "temperature_attribute", selector: { select: { options: [{ value: "", label: "État du capteur" }, { value: "current_temperature", label: "Température ambiante du chauffage" }] } } }, { name: "climate_entities", selector: { entity: { multiple: true, filter: { domain: "climate" } } } }, { name: "light_entity", selector: { entity: { filter: { domain: "light" } } } }, { name: "light_group", selector: { entity: { filter: { domain: "light" } } } }, { name: "cover_group", selector: { entity: { filter: { domain: "cover" } } } }, { name: "opening_group", selector: { entity: { filter: { domain: "binary_sensor" } } } }], { name: "Nom de la pièce", area_id: "Zone Home Assistant", auto_area: "Suivre les équipements de cette zone", entities: "Équipements ajoutés à cette pièce", favorite_entities: "Accès rapides dans la fiche", excluded_entities: "Équipements automatiques à masquer", temperature_entity: "Température ambiante (facultative)", presence_entity: "Capteur de présence de la pièce", temperature_attribute: "Valeur à afficher", climate_entities: "Thermostats ajoutés (facultatif)", light_entity: "Éclairage principal", light_group: "Groupe natif des lumières", cover_group: "Groupe natif des volets", opening_group: "Groupe natif des fenêtres" }, (value) => this._roomChange(value))}<p>La température ambiante est explicitement choisie. Les mesures du four, du réfrigérateur et autres appareils restent dans leurs fiches.</p></details>
         <details ?open=${!!a3}><summary>Fenêtres et portes</summary><label>Ouverture<select .value=${this._apertureId || ""} @change=${(e6) => {
       this._apertureId = e6.target.value;
       this._marker = "";
-    }}><option value="">Choisir une ouverture</option>${this._allApertures().filter((a4) => a4.room === r4.id).map((a4) => b2`<option value=${a4.id}>${a4.name || a4.id}</option>`)}</select></label>${a3 ? b2`${form(a3, [{ name: "opening_entity", selector: { entity: { filter: { domain: "binary_sensor" } } } }, { name: "cover_entity", selector: { entity: { filter: { domain: "cover" } } } }, { name: "command_entity", selector: { entity: { filter: { domain: "switch" } } } }], { opening_entity: "Contact physique", cover_entity: "Volet associé", command_entity: "Commande motorisée" }, (value) => this._apertureChange(a3.id, value))}<div class="row">${[0, 1].map((i7) => b2`<label>${i7 ? "Position Y" : "Position X"}<input type="number" .value=${String(a3.control?.[i7] ?? 0)} @change=${(e6) => {
+    }}><option value="">Choisir une ouverture</option>${this._allApertures().filter((a4) => a4.room === r6.id).map((a4) => b2`<option value=${a4.id}>${a4.name || a4.id}</option>`)}</select></label>${a3 ? b2`${form(a3, [{ name: "opening_entity", selector: { entity: { filter: { domain: "binary_sensor" } } } }, { name: "cover_entity", selector: { entity: { filter: { domain: "cover" } } } }, { name: "command_entity", selector: { entity: { filter: { domain: "switch" } } } }], { opening_entity: "Contact physique", cover_entity: "Volet associé", command_entity: "Commande motorisée" }, (value) => this._apertureChange(a3.id, value))}<div class="row">${[0, 1].map((i7) => b2`<label>${i7 ? "Position Y" : "Position X"}<input type="number" .value=${String(a3.control?.[i7] ?? 0)} @change=${(e6) => {
       const p4 = copy(a3.control || [0, 0]);
       p4[i7] = Number(e6.target.value);
       this._apertureChange(a3.id, { control: p4 });
@@ -4978,7 +5292,7 @@ var HomePlanCardEditor = class extends i4 {
 if (!customElements.get("home-plan-card")) customElements.define("home-plan-card", HomePlanCard);
 if (!customElements.get("home-plan-card-editor")) customElements.define("home-plan-card-editor", HomePlanCardEditor);
 window.customCards ||= [];
-if (!window.customCards.some((c5) => c5.type === "home-plan-card")) window.customCards.push({ type: "home-plan-card", name: "Plan de la maison", description: "Pièces, volets, lumières, ouvertures et équipements", preview: true, documentationURL: "https://github.com/smornierHA/ha-board" });
+if (!window.customCards.some((c6) => c6.type === "home-plan-card")) window.customCards.push({ type: "home-plan-card", name: "Plan de la maison", description: "Pièces, volets, lumières, ouvertures et équipements", preview: true, documentationURL: "https://github.com/smornierHA/ha-board" });
 export {
   HomePlanCard,
   HomePlanCardEditor,

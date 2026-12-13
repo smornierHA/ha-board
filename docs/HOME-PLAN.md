@@ -1,3 +1,24 @@
+## Frise jour et nuit · 0.18.0-rc.4
+
+Le [modèle de pièce](../examples/compact-room.yaml) comporte un éclairage programmé. Avec `compact_controls`, le repère `schedule` et le capteur `status_entity` suffisent. Le calendrier du jour reste visible en cas de changement manuel. La tuile distingue la plage prévue, l’état reçu et le temps restant. Le décalage d’un soir prolonge le trait de trente minutes. Les états en cours ou en échec conservent leur texte. Le masquage hors saison reste prioritaire.
+
+Pour une lampe sans calendrier mais avec une extinction datée, ajouter un seul champ au repère ou utiliser le champ **Extinction prévue** de l’éditeur. Exemple pour un repère fictif de la pièce témoin.
+
+```yaml
+- id: lecture
+  entity: light.demo_lecture
+  room: sample
+  name: Lecture
+  point: [35, 40]
+  off_deadline_entity: input_datetime.demo_fin_lecture
+```
+
+Le champ accepte aussi un capteur ISO avec décalage horaire. Il exclut `schedule`. Une échéance future aujourd’hui ou demain produit un trait à partir de maintenant si la lampe est allumée. La date de demain est indiquée en texte. Le cercle de fin n’apparaît que le jour de l’extinction. Une heure sans date et un capteur indisponible ne suffisent pas. Aucun horaire n’est déduit d’un simple allumage.
+
+Le cadran couvre le jour civil dans le fuseau de Home Assistant. Il se recale à chaque minute et au retour au premier plan. Les événements de `sun.sun` priment s’ils concernent ce jour. Pour un événement déjà passé, le composant peut calculer une estimation locale d’après la configuration géographique de HA. L’infobulle et le libellé accessible signalent l’estimation. Sans référence solaire exploitable, le rail horaire reste seul. Le composant ne transmet aucune coordonnée à un service externe.
+
+Cette version est préparée pour validation. Pour l’installer, remplacer la ressource autonome existante par le nouveau fichier versionné après contrôle de son empreinte. Pour revenir en arrière, restaurer l’URL précédente et recharger la page. Aucun changement de programme n’est requis. Les assistants de l’[observation à blanc](LIGHT-OBSERVER.md) sont indépendants et ne doivent pas apparaître comme échéances réelles.
+
 ## Ordre des blocs par pièce · 0.18.0-rc.3
 
 Dans l’éditeur, choisir le niveau et la pièce, activer les commandes compactes et ouvrir **Ordre des blocs de commande**. Les flèches déplacent chaque bloc. Le bouton **Rétablir l’ordre par défaut** retire la préférence de la pièce sélectionnée.

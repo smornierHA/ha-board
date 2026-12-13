@@ -8,7 +8,7 @@ const hourText = (h, m) => String(h).padStart(2, '0') + ' h ' + m;
 // input_datetime has no timezone offset. Compare calendar fields in HA's
 // timezone, including when a late extension ends on the following day.
 let cachedFormatter;
-function wallSeconds(date, timeZone) {
+export function wallSeconds(date, timeZone) {
   try {
     if (!cachedFormatter || cachedFormatter.timeZone !== timeZone) {
       const format = new Intl.DateTimeFormat('en-GB', {
@@ -76,5 +76,39 @@ export function scheduledLight({lit, status, schedule={}, getState, timeZone, no
   const seconds = lit ? finish(onset) - start(onset) : start(onset) - finish(onset-DAY);
   const progress = seconds > 0 && minutes > 0 && !event.failed && !event.pending
     ? Math.min(100, 100*minutes*60/seconds) : 0;
-  return {...event, baseTime, progress, extended, canExtend};
+  // Draw today's programme independently of actual state. An early manual
+  // switch-off must not turn tomorrow's next activation into today's start.
+  let timeline;
+  if(timeZone && Number.isFinite(clock) && !invalid.has(status) && !event.failed && !event.pending &&
+    start(today) < today + off && Number.isFinite(exception)) {
+    const periods = [];
+    if (finish(today-DAY) > today) periods.push({from:0,to:finish(today-DAY)-today});
+    periods.push({from:start(today)-today,to:finish(today)-today});
+    timeline={today, cursor:clock-today, periods};
+  }
+  return {...event, baseTime, progress, extended, canExtend, timeline};
+}
+
+// A timestamp sensor or dated input_datetime can declare the next switch-off
+// without a recurring programme. Never infer a start from a state restoration.
+export function offDeadline(state, timeZone, now=new Date()) {
+  if(!timeZone || invalid.has(state?.state)) return null;
+  const attr=state.attributes;
+  const stamp=attr?.has_date && attr.has_time && Number.isFinite(attr.timestamp)
+    ? attr.timestamp*1000
+    : /^\d{4}-\d\d-\d\d[T ]\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.test(state.state)
+      ? Date.parse(state.state) : NaN;
+  const clock=wallSeconds(now,timeZone);
+  const today=Math.floor(clock/DAY)*DAY;
+  if(!Number.isFinite(clock) || !Number.isFinite(stamp) || stamp<=now.getTime()) return null;
+  const cursor=clock-today, end=wallSeconds(new Date(stamp),timeZone)-today;
+  if(end>=2*DAY) return null;
+  const targetTime=hourText(Math.floor(end%DAY/3600),String(Math.floor(end%3600/60)).padStart(2,'0'));
+  const title=(end>=DAY?'Extinction demain à ':'Extinction à ')+targetTime;
+  const minutes=Math.ceil((stamp-now.getTime())/60000);
+  const countdown='Dans '+(minutes<60?minutes+' min':Math.floor(minutes/60)+' h '+String(minutes%60).padStart(2,'0'));
+  // During a repeated hour the future deadline can precede the cursor on
+  // a wall-clock axis. Keep the true duration and omit the ambiguous bar.
+  const timeline=end>cursor ? {today,cursor,periods:[{from:cursor,to:end}],remaining:true} : null;
+  return {title,targetTime,countdown,timeline};
 }

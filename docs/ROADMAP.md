@@ -1,3 +1,7 @@
+## Plan · frise et observation du 13 décembre 2026
+
+Après sept jours, comparer les paires solaires complètes, les transitions du matin, les rappels de scène et les échéances indépendantes. Qualifier les périodes sans mesure. Décider séparément de la publication de la frise puis, après validation explicite, d’une éventuelle migration des automatismes. Aucun changement de pilote à la fin de l’essai.
+
 ## Plan · personnalisation du 13 décembre 2026
 
 Vérifier la parité entre les accès à une même pièce après duplication d’une carte. Lors des recettes, ouvrir les pièces depuis leur fiche ou le bouton « Explorer la pièce ». Vérifier les zones de clic proches des repères sur des appareils simulés. Préserver la navigation au clavier et les préférences de dépliage pendant les changements d’état.

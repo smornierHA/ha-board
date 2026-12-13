@@ -1,3 +1,7 @@
+## Plan · frise et essai à blanc du 13 décembre 2026
+
+Le candidat **0.18.0-rc.4** est construit et testé hors ligne. La ressource servie reste **0.18.0-rc.3**. Un observateur natif séparé a démarré. Configuration validée, première écriture et contrôle de reprise relus dans l’historique. La comparaison complète nécessite sept jours de données. [Relevé de contrôle](../evidence/home-plan-light-observer-2026-12-13.json).
+
 ## Plan · ordre par pièce du 13 décembre 2026
 
 Le candidat autonome **0.18.0-rc.3** est installé. La relecture confirme les préférences sur trois accès à une même pièce. La fiche directe et le carrousel du plan affichent le chauffage déplié, les volets avec leurs raccourcis et les éclairages dans cet ordre. Les 20 suites du plan et les 13 tests de programmation passent localement. [Vérifications](../evidence/home-plan-section-order-2026-12-13.json).

@@ -1,0 +1,219 @@
+# Exemple fictif pour l'éditeur d'automatisations HA Core 2026.12.
+# Utiliser des assistants neufs et réservés à l'essai. Voir docs/LIGHT-OBSERVER.md.
+alias: "Démo essai éclairages"
+description: "Observation seule pendant sept jours. Aucun ordre aux équipements."
+mode: queued
+max: 25
+trace:
+  stored_traces: 32
+variables:
+  debut: "2031-02-02T18:00:00+01:00"
+  origine: "{{ as_timestamp(debut) | int }}"
+  fin: "{{ origine + 604800 }}"
+triggers:
+  - {id: bilan, trigger: time, at: "18:00:00"}
+  - {id: ecole, trigger: time, at: "07:45:00"}
+  - {id: ancien, trigger: time, at: "10:00:00"}
+  - {id: maison, trigger: time, at: "10:30:00"}
+  - {id: minuit, trigger: time, at: "00:00:15"}
+  - id: angle
+    trigger: sun.elevation_crossed_threshold
+    options:
+      threshold:
+        type: below
+        value:
+          number: -3
+  - id: retard
+    trigger: sun.sunset
+    options:
+      offset:
+        minutes: 30
+  - id: nuit
+    alias: "Premier passage Nuit de la soirée"
+    trigger: state
+    entity_id: sensor.demo_phase
+    not_from: [unknown, unavailable]
+    to: Nuit
+  - id: jour
+    trigger: state
+    entity_id: sensor.demo_phase
+    to: Journée
+  - id: scene
+    trigger: state
+    entity_id: scene.demo_veilleuse
+    not_from: [unknown, unavailable]
+    not_to: [unknown, unavailable]
+  - id: point
+    trigger: state
+    entity_id: [light.demo_a, light.demo_b, light.demo_galaxie, light.demo_pixels]
+    to: null
+  - {id: galaxie, trigger: time, at: input_datetime.demo_essai_fin_galaxie}
+  - {id: pixels, trigger: time, at: input_datetime.demo_essai_fin_pixels}
+  - {id: demarrage, trigger: homeassistant, event: start}
+  - {id: reprise, trigger: event, event_type: automation_reloaded}
+  - {id: controle, trigger: time, at: "04:00:00"}
+conditions:
+  - alias: "Fenêtre fixe de sept jours, sans prolongation au redémarrage"
+    condition: template
+    value_template: "{{ origine <= as_timestamp(now()) < fin }}"
+actions:
+  - alias: "Revérifier la fenêtre dans la file et en cas de lancement manuel"
+    condition: template
+    value_template: "{{ origine <= as_timestamp(now()) < fin }}"
+  - variables:
+      evt: "{{ trigger.id | default('diagnostic', true) if trigger is defined else 'diagnostic' }}"
+      instant: >-
+        {{ as_timestamp(trigger.to_state.last_updated)
+           if evt in ['scene','point','nuit','jour'] and trigger.to_state is defined and trigger.to_state is not none
+           else as_timestamp(now()) }}
+      date_obs: "{{ instant | timestamp_custom('%Y%m%d', true) | string }}"
+      heure: "{{ instant | timestamp_custom('%H:%M:%S', true) }}"
+      code: "{{ instant | timestamp_custom('%d/%m %H:%M:%S.%f', true) }}"
+      classe: "{{ states('sensor.demo_profil') | lower | trim }}"
+      vacances: "{{ states('sensor.demo_vacances') | lower | trim }}"
+      profil: >-
+        {% if is_state('calendar.demo_vacances','on') or classe in ['vacances','vacances scolaires']
+              or vacances in ['oui','on','true','vacances','vacances scolaires'] %}vacances
+        {% elif classe in ['ecole','école','à l’école',"à l'école","a l'ecole"] %}école
+        {% elif classe in ['a la maison','à la maison','maison'] %}maison
+        {% else %}inconnu{% endif %}
+      maison: "{{ profil in ['maison','vacances'] }}"
+      presence: >-
+        {% set p = states('person.demo_occupant') %}
+        {{ 'domicile' if p == 'home' else ('inconnue' if p in ['unknown','unavailable'] else 'absent') }}
+      sources: >-
+        {{ 'A=' ~ states('light.demo_a') ~ ' B=' ~ states('light.demo_b') ~
+           ' G=' ~ states('light.demo_galaxie') ~ ' P=' ~ states('light.demo_pixels') }}
+      allumage: >-
+        {% if presence != 'domicile' or profil == 'inconnu' %}abstention
+        {% elif is_state('light.demo_a','on') or is_state('light.demo_b','on') %}déjà allumé, préserver
+        {% elif is_state('light.demo_a','off') or is_state('light.demo_b','off') %}veilleuse si disponible
+        {% else %}indisponible{% endif %}
+      angle: "{{ state_attr('sun.sun','elevation') | float(none) }}"
+      ligne: >-
+        {% if evt == 'ecole' %}07 h 45 · {{ 'arrêt école simulé' if profil == 'école' else 'aucun arrêt école' }}
+        {% elif evt == 'ancien' %}10 h · ancien arrêt théorique · {{ 'attente de 10 h 30 (+30 min)' if maison else 'hors profil maison' }}
+        {% elif evt == 'maison' %}10 h 30 · {{ 'arrêt simulé (+30 min sur 10 h)' if maison else 'aucun arrêt maison' }}
+        {% elif evt == 'angle' %}Soleil sous −3° · {{ angle }}° · variante · {{ allumage }}
+        {% elif evt == 'retard' %}Coucher +30 min · {{ angle }}° · référence · {{ allumage }}
+        {% elif evt == 'scene' %}Rappel réel de la scène Nuit · aucune relance
+        {% elif evt == 'point' %}Retour réel {{ trigger.entity_id.split('.')[1] }} → {{ trigger.to_state.state if trigger.to_state is not none else 'absent' }}
+        {% elif evt == 'nuit' %}Nuit · deux échéances simulées à +2 h
+        {% elif evt == 'jour' %}Phase Journée observée
+        {% elif evt == 'bilan' %}Observation seule · {{ states('input_text.demo_essai_bilan_solaire') if has_value('input_text.demo_essai_bilan_solaire') else 'attente des deux prochains passages solaires' }}
+        {% elif evt == 'minuit' %}Minuit · aucune relance
+        {% elif evt in ['galaxie','pixels'] %}Vérification +2 h · {{ evt }}
+        {% elif evt in ['demarrage','reprise','controle'] %}Contrôle des échéances · {{ evt }}
+        {% else %}Observation seule · diagnostic · fin le {{ fin | timestamp_custom('%d/%m à %H:%M:%S', true) }}{% endif %}
+  - alias: "Ignorer les états restaurés et les faux passages du soleil"
+    condition: template
+    value_template: >-
+      {{ origine <= instant < fin
+         and (evt not in ['nuit','scene'] or (trigger.from_state is defined and trigger.from_state is not none))
+         and (evt != 'angle' or (angle is number and -4 < angle <= -3 and state_attr('sun.sun','rising') == false)) }}
+  - alias: "Mesurer les deux alternatives solaires séparément, une fois par date"
+    if:
+      - condition: trigger
+        id: [angle, retard]
+    then:
+      - variables:
+          serie: >-
+            {{ states('input_text.demo_essai_soleil_angle') if evt=='angle'
+               else states('input_text.demo_essai_soleil_retard') }}
+          donnees: >-
+            {% set cle = (date_obs | string) ~ '=' %}
+            {% set hist = serie if serie not in ['unknown','unavailable'] else '' %}
+            {{ hist if cle in hist else (hist ~ ' ' ~ cle ~ heure) | trim }}
+      - choose:
+          - conditions:
+              - condition: trigger
+                id: angle
+            sequence:
+              - action: input_text.set_value
+                target: {entity_id: input_text.demo_essai_soleil_angle}
+                data: {value: "{{ donnees }}"}
+        default:
+          - action: input_text.set_value
+            target: {entity_id: input_text.demo_essai_soleil_retard}
+            data: {value: "{{ donnees }}"}
+      - alias: "Comparer uniquement les paires complètes de la même date locale"
+        action: input_text.set_value
+        target: {entity_id: input_text.demo_essai_bilan_solaire}
+        data:
+          value: >-
+            {% set n = namespace(a=[],b=[]) %}
+            {% for a in states('input_text.demo_essai_soleil_angle').split() if a | length == 17 %}
+              {% for b in states('input_text.demo_essai_soleil_retard').split() if b | length == 17 and b[:9] == a[:9] %}
+                {% set n.a = n.a + [(a[9:11]|int(0))*3600+(a[12:14]|int(0))*60+(a[15:]|int(0))] %}
+                {% set n.b = n.b + [(b[9:11]|int(0))*3600+(b[12:14]|int(0))*60+(b[15:]|int(0))] %}
+              {% endfor %}
+            {% endfor %}
+            {% set nb = n.a | length %}
+            {% if nb == 0 %}En attente de la première paire
+            {% else %}
+              {% set da = (n.a|max) - (n.a|min) %}
+              {% set db = (n.b|max) - (n.b|min) %}
+              {{ nb }}/7 · +30 moins −3° en moyenne {{ (((n.b|sum)-(n.a|sum))/nb)|round|int }} s · amplitudes −3° {{ da }} s, +30 {{ db }} s · {{ 'provisoire' if nb < 7 else ('même régularité' if da == db else ('−3° plus stable' if da < db else '+30 plus stable')) }}
+            {% endif %}
+  - alias: "Dater chaque effet au premier passage Nuit, indépendamment de la disponibilité"
+    if:
+      - condition: trigger
+        id: nuit
+      - condition: time
+        after: "16:00:00"
+    then:
+      - variables:
+          delai: "{{ (instant | int) + 7200 }}"
+      - if:
+          - condition: template
+            value_template: "{{ (state_attr('input_datetime.demo_essai_fin_galaxie','timestamp') | int(0)) < as_timestamp(today_at('16:00')) }}"
+        then:
+          - action: input_datetime.set_datetime
+            continue_on_error: true
+            target: {entity_id: input_datetime.demo_essai_fin_galaxie}
+            data: {timestamp: "{{ delai }}"}
+      - if:
+          - condition: template
+            value_template: "{{ (state_attr('input_datetime.demo_essai_fin_pixels','timestamp') | int(0)) < as_timestamp(today_at('16:00')) }}"
+        then:
+          - action: input_datetime.set_datetime
+            continue_on_error: true
+            target: {entity_id: input_datetime.demo_essai_fin_pixels}
+            data: {timestamp: "{{ delai }}"}
+  - alias: "Enregistrer les décisions et les retours observés, sans commande"
+    action: input_text.set_value
+    continue_on_error: true
+    target: {entity_id: input_text.demo_essai_journal}
+    data:
+      value: "{{ (code ~ ' · ' ~ ligne|trim ~ ' · ' ~ profil ~ ' · ' ~ presence ~ ' · ' ~ sources)[:255] }}"
+  - alias: "Sur échéance et reprise, examiner les deux dates, même si elles coïncident"
+    if:
+      - condition: trigger
+        id: [galaxie, pixels, demarrage, reprise, controle]
+    then:
+      - repeat:
+          for_each:
+            - {code: G, date: input_datetime.demo_essai_fin_galaxie, point: light.demo_galaxie}
+            - {code: P, date: input_datetime.demo_essai_fin_pixels, point: light.demo_pixels}
+          sequence:
+            - variables:
+                cible: "{{ state_attr(repeat.item.date,'timestamp') | int(0) }}"
+                marque: "{{ repeat.item.code ~ (cible | timestamp_custom('%d%m-%H%M', true)) }}"
+                historique: "{{ states('input_text.demo_essai_effets') }}"
+            - if:
+                - condition: template
+                  value_template: "{{ origine <= cible <= as_timestamp(now()) < fin and marque not in historique.split() }}"
+              then:
+                - action: input_text.set_value
+                  continue_on_error: true
+                  target: {entity_id: input_text.demo_essai_effets}
+                  data:
+                    value: "{{ (((historique if historique not in ['unknown','unavailable'] else '') ~ ' ' ~ marque) | trim) }}"
+                - action: logbook.log
+                  continue_on_error: true
+                  data:
+                    entity_id: input_text.demo_essai_effets
+                    name: "Essai lumière"
+                    message: >-
+                      {{ marque }} · arrêt simulé à +2 h · état {{ states(repeat.item.point) }} ·
+                      lecture {{ (as_timestamp(now()) - cible) | int }} s après échéance

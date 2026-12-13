@@ -119,7 +119,22 @@ try{
  });
  const editor=page.locator('home-plan-card-editor');
  await editor.locator('[data-marker="seasonal"]').waitFor({state:'attached',timeout:3000});
- assert.deepEqual(await editor.locator('ha-form').evaluateAll(forms=>forms.find(f=>f.data?.id==='seasonal')?.schema.map(s=>s.name).slice(-2)),['status_entity','hide_when_unavailable']);
+ assert.deepEqual(await editor.locator('ha-form').evaluateAll(forms=>forms.find(f=>f.data?.id==='seasonal')?.schema.map(s=>s.name).slice(-3)),['status_entity','off_deadline_entity','hide_when_unavailable']);
+ const deadlineEdit=await editor.evaluate(async el=>{
+   const marker=()=>[...el.shadowRoot.querySelectorAll('ha-form')].find(f=>f.data?.id==='seasonal');
+   const set=async value=>{
+     marker().dispatchEvent(new CustomEvent('value-changed',{detail:{value}}));
+     await el.updateComplete;
+     return el._rootConfig.markers[0];
+   };
+   const withDeadline=await set({...marker().data,off_deadline_entity:'input_datetime.demo_stop'});
+   const without={...marker().data};
+   delete without.off_deadline_entity;
+   return [withDeadline,await set(without)];
+ });
+ assert.equal(deadlineEdit[0].off_deadline_entity,'input_datetime.demo_stop');
+ assert.equal(deadlineEdit[1].off_deadline_entity,null);
+ assert.ok(deadlineEdit.every(m=>m.status_entity==='sensor.next_event' && m.hide_when_unavailable));
  const edited=await editor.evaluate(el=>{
    const form=[...el.shadowRoot.querySelectorAll('ha-form')].find(f=>f.data?.id==='seasonal');
    const value={...form.data,hide_when_unavailable:false};delete value.status_entity;
