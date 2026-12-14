@@ -1,3 +1,7 @@
+## Plan · plages natives du 14 décembre 2026
+
+La révision `753aa21` du candidat **0.18.0-rc.6** est installée et relue sur Home Assistant Core 2026.12.2. Les deux contrôles GitHub ont réussi sur la combinaison `e475d4e`. Les automatisations natives sont actives et les anciennes commandes ciblées sont désactivées. Les vues de pièce vérifiées dans le navigateur affichent les plages de la journée et les échéances du lendemain. Aucun ordre de test aux lampes. Les prochaines échéances réelles restent à observer. [Relevé de contrôle](../evidence/home-plan-native-2026-12-14.json) et [procédure inverse](NATIVE-LIGHTING.md).
+
 ## Plan · préférences du 13 décembre 2026
 
 Le module autonome **0.18.0-rc.5** de la révision `e8624d9` est installé et vérifié sur Home Assistant Core 2026.12.2. Les deux contrôles GitHub ont réussi sur la combinaison `c334f78`. Le fichier relu est identique au module testé. La vérification des vues directes dans Chrome a confirmé les priorités, le style détaillé, le choix micro-barre et l’aperçu YAML. Les essais d’écriture locale et de prolongation ont utilisé des données fictives. Les deux automatisations suivies sont inchangées. [Relevé de contrôle](../evidence/home-plan-preferences-2026-12-13.json).

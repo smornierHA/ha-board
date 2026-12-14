@@ -211,6 +211,54 @@ try {
     assert.equal(await modeOf(tile),'desactive');
     await update({...states,'light.desk':state('on')});
   }
+  // A light without a marker can display two periods, including a night
+  // spanning midnight. More specific marker controls still win.
+  const native=structuredClone(config);
+  native.rooms[0].light_programs={'light.lamp':'sensor.windows','light.festive':'sensor.windows','light.desk':'sensor.windows'};
+  const windows=state(JSON.stringify([
+    ['2025-02-08T06:00:00+01:00','2025-02-08T09:00:00+01:00'],
+    ['2025-02-08T17:10:00+01:00','2025-02-09T08:20:00+01:00'],
+  ]));
+  await update({'sensor.windows':windows});
+  for(const mode of ['detaille','arriere-plan','micro-barre','desactive']){
+    native.rooms[0].light_timeline_modes={'light.lamp':mode};
+    await page.evaluate(async cfg=>{card.setConfig(cfg);await card.updateComplete;},native);
+    assert.equal(await modeOf(ordinary),mode);
+    assert.equal(await ordinary.locator('[data-schedule-operation]').count(),0);
+    assert.equal(await ordinary.locator('.time-period').count(),mode==='desactive'?0:2);
+    if(mode!=='desactive'){
+      const forecast=await ordinary.locator('.timeline').getAttribute('aria-label');
+      assert.match(forecast,/Plages prévues 06:00 – 09:00 et 17:10 – 08:20 \(\+1 j\)/);
+    }
+    assert.match(await ordinary.locator('.light-info').getAttribute('title')+' '+await ordinary.innerText(),/Début prévu à 17 h 10/);
+    await update({'light.lamp':state('on')});
+    assert.match(await ordinary.locator('.light-info').getAttribute('title')+' '+await ordinary.innerText(),/Fin prévue demain à 08 h 20/);
+    assert.match(await compact.locator('[data-room-summary=lights]').textContent(),/Extinction à 22 h 00/);
+    assert.match(await desk.innerText(),/18 h 00/);
+    for(const width of [320,390,861,1366]){
+      await page.setViewportSize({width,height:1000});
+      const overflow=await ordinary.evaluate(el=>Math.max(el.scrollWidth-el.clientWidth,
+        ...[...el.querySelectorAll('button,.state,.line,.time-info')].map(e=>e.scrollWidth-e.clientWidth)));
+      assert.ok(overflow<=1,mode+' forecast overflow '+overflow+' px at '+width);
+      if(mode!=='detaille')assert.equal((await ordinary.boundingBox()).height,96);
+    }
+    await update({'light.lamp':state('off')});
+  }
+  await page.locator('[data-preferences]').click();
+  await page.locator('[data-pref-scope=light]').click();
+  await page.locator('select[data-pref-light]').selectOption('light.lamp');
+  assert.match(await page.locator('dialog.hp-pref').innerText(),/conserve le programme/);
+  await page.locator('[data-pref-cancel]').click();
+  delete native.rooms[0].light_timeline_modes;
+  await page.evaluate(async cfg=>{card.setConfig(cfg);await card.updateComplete;},native);
+  for(const invalid of ['unavailable','unknown','[]','bad data']){
+    await update({'sensor.windows':state(invalid)});
+    assert.equal(await modeOf(ordinary),'desactive');
+    assert.equal(await ordinary.locator('.timeline').count(),0);
+  }
+  await update({'sensor.windows':windows,'light.lamp':state('unavailable')});
+  assert.equal(await grid.locator('article.warn .timeline').count(),0);
+  await update(states);
   assert.deepEqual(await page.evaluate(()=>calls),[],'no equipment action during display, clock or controls refresh');
   // Hiding the drawing must never remove or change the extension controls.
   await tile.locator('[data-schedule-operation=extend]').click();

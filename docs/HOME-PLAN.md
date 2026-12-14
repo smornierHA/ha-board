@@ -1,3 +1,26 @@
+## Plages des automatisations natives · 0.18.0-rc.6
+
+Avec les commandes compactes, associer les lumières de la pièce à leurs capteurs dans `rooms[].light_programs`. Reprendre cette association sur la fiche directe et le plan de l’étage. Une lumière déjà présente dans la pièce peut afficher la frise sans repère. Ce réglage ne crée aucune lampe et ne modifie aucun groupe.
+
+```yaml
+rooms:
+  - id: atelier
+    entities: [light.demo_table, light.demo_bibliotheque]
+    light_programs:
+      light.demo_table: sensor.demo_plages
+      light.demo_bibliotheque: sensor.demo_plages
+```
+
+Le capteur publie dans son état une liste JSON de couples début et fin. Chaque instant porte sa date et son décalage UTC. Exemple fictif avec deux plages, dont une à cheval sur minuit.
+
+```json
+[["2025-02-08T06:00:00+01:00","2025-02-08T09:00:00+01:00"],["2025-02-08T17:10:00+01:00","2025-02-09T08:20:00+01:00"]]
+```
+
+Limiter chaque plage à 24 heures, sans chevauchement, et l’état à 255 caractères. Conserver la plage de la veille jusqu’à sa fin. Le cadran montre la partie du programme qui couvre le jour civil de Home Assistant. La tuile affiche le prochain début prévu si la lampe est éteinte ou la prochaine fin prévue si elle est allumée, aujourd’hui ou demain. Une condition de présence ou de scène peut empêcher l’action. Seul l’état de la lampe détermine le libellé **Allumé** ou **Éteint**.
+
+Une liste vide `[]`, une source indisponible ou des dates inexploitables ne génèrent aucune échéance. Les quatre styles et les préférences locales s’appliquent aussi à ces prévisions. Le programme avec prolongation et l’échéance datée d’un repère gardent la priorité. La lecture des plages n’ajoute aucun bouton de prolongation et n’envoie aucune commande. Pour revenir à la version précédente, retirer uniquement `light_programs` puis rétablir l’URL de la ressource précédente et recharger.
+
 ## Préférences d’affichage · 0.18.0-rc.5
 
 Ouvrir une pièce puis l’engrenage près de l’étage. Choisir **Maison**, **Pièce** ou **Lumière**. L’exemple du tiroir illustre le style choisi. **Enregistrer** applique le brouillon aux cartes du même plan, pour le compte et le navigateur courants. **Annuler**, la croix, un clic extérieur ou Échap abandonnent le brouillon. Aucune de ces opérations ne pilote d’appareil.

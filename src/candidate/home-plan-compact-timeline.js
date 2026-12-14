@@ -59,12 +59,13 @@ function windowBar({from,to},micro) {
 export function timeRail(card,light) {
   const {event,name,mode}=light;
   const micro=mode==='micro-barre', detailed=mode==='detaille';
-  const {today,cursor,periods,remaining}=event.timeline;
+  const {today,cursor,periods,remaining,forecast}=event.timeline;
   const solar=daylight(card.hass.config,card._state('sun.sun')?.attributes,today);
   const skyLabel=solar?(solar.estimated?'Soleil estimé':'Soleil')+' · Lever '+time(solar.rise)+' · Coucher '+time(solar.set):
     'Horaires solaires indisponibles';
   const ranges=periods.map(shortPeriod).join(' et ');
-  const scheduled=remaining?'Extinction prévue à '+time(periods[0].to)+(periods[0].to>=DAY?' demain':''):'Programme '+ranges;
+  const scheduled=remaining?'Extinction prévue à '+time(periods[0].to)+(periods[0].to>=DAY?' demain':'')
+    : forecast ? ranges?'Plages prévues '+ranges:'Aucune plage aujourd’hui' : 'Programme '+ranges;
   const label=[name,'Heure locale '+time(cursor),scheduled,skyLabel].join(' · ');
   return html`<div class="timeline" role="img" aria-label=${label} title=${label}>
       <div class="day-band" aria-hidden="true">
@@ -90,7 +91,7 @@ export function timeline(card,light,operation,clockIcon) {
         <small>${event.countdown && Number.isFinite(event.progress)
           ?html`<span role="progressbar" aria-label="Temps restant"
             aria-valuenow=${Math.round(event.progress)} aria-valuetext=${event.countdown}>${event.countdown}</span>`
-          :event.countdown}${remaining?nothing:html`<span>${event.countdown?' · ':''}${ranges}</span>`}</small>
+          :event.countdown}${remaining||!ranges?nothing:html`<span class=${event.timeline.forecast?'forecast-ranges':nothing}>${event.countdown?' · ':''}${ranges}</span>`}</small>
       </div>
       ${operation}
     </div>

@@ -234,6 +234,9 @@ try {
     {timeline_mode:'neon'}, {preferences_id:'bad key'}, {compact_controls:1},
     {section_order:['door']}, {rooms:[{id:'study',timeline_mode:'blue'}]},
     {rooms:[{id:'study',light_timeline_modes:{'switch.one':'desactive'}}]},
+    {rooms:[{id:'study',light_programs:{'switch.one':'sensor.one'}}]},
+    {rooms:[{id:'study',light_programs:{'light.one':'script.one'}}]},
+    {rooms:[{id:'study',light_programs:[]}]},
     {markers:[{...cfg.markers[0],timeline_mode:'on'}]},
   ].map(patch=>{
     try{document.createElement('home-plan-card').setConfig({...cfg,...patch});return false;}

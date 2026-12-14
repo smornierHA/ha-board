@@ -1,3 +1,7 @@
+## Plan · plages natives du 14 décembre 2026
+
+Contrôler le premier coucher, l’arrêt de minuit et le cycle matinal sur les traces natives. Vérifier le retour en soirée, la conservation des usages manuels, les jours sans école et les sources indisponibles. L’observation indépendante se poursuit sans bascule de ses commandes. Recalibrer le décalage solaire après comparaison en conditions saisonnières différentes.
+
 ## Plan · préférences du 13 décembre 2026
 
 Conserver la priorité lumière, pièce puis maison lors de la duplication d’une vue. Pour étendre les frises à d’autres lumières, valider d’abord leur vraie source horaire. Une observation à blanc ne doit jamais être présentée comme une programmation active. À chaque évolution du tiroir, vérifier les écrans étroits, la restauration du YAML et l’isolation des comptes.

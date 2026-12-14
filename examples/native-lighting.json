@@ -1,0 +1,58 @@
+{
+  "solar": "input_datetime.example_solar",
+  "solar_label": "Example solar",
+  "sun": "sensor.example_sun",
+  "offset": 20,
+  "wake": "sensor.example_wake",
+  "end": "sensor.example_end",
+  "bed": "sensor.example_bed",
+  "opened": "sensor.example_opened",
+  "closed": "sensor.example_closed",
+  "nightline": "sensor.example_nightline",
+  "morningline": "sensor.example_morningline",
+  "bothline": "sensor.example_bothline",
+  "schoolday": "binary_sensor.example_schoolday",
+  "breaks": "calendar.example_breaks",
+  "holiday": "input_boolean.example_holiday",
+  "tomorrow": "binary_sensor.example_tomorrow",
+  "tomorrow_breaks": "sensor.example_tomorrow_breaks",
+  "hours": "input_number.example_hours",
+  "minutes": "input_number.example_minutes",
+  "weekend": "schedule.example_weekend",
+  "public_day": "calendar.example_public_day",
+  "leave": "calendar.example_leave",
+  "location": "Home",
+  "person": "person.example_person",
+  "asleep": "input_boolean.example_asleep",
+  "room": "light.example_room",
+  "selector": "select.example_selector",
+  "scene": "scene.example_scene",
+  "scene_name": "Sleep",
+  "night": [
+    "light.example_desk",
+    "light.example_wall"
+  ],
+  "extras": [
+    "light.example_reader"
+  ],
+  "accent": "light.example_accent",
+  "ambience": [
+    "light.example_floor",
+    "light.example_shelf"
+  ],
+  "early": "06:10",
+  "late": "09:10",
+  "school_end": "07:10",
+  "home_end": "10:10",
+  "regular_bed": "21:10",
+  "work_on": "06:00",
+  "work_off": "08:00",
+  "rest_on": "08:10",
+  "rest_off": "09:40",
+  "names": [
+    "Example solar reference",
+    "Example sleep flag",
+    "Example reading room",
+    "Example shared lights"
+  ]
+}

@@ -389,6 +389,7 @@
 .hp-compact .time-info small{display:block;color:#c9c4d2;font-size:12.5px;line-height:1.35;margin-top:3px;letter-spacing:0}
 .hp-compact .lit .time-info small{color:#e5dac7}
 .hp-compact .time-info small span{white-space:nowrap}
+.hp-compact .time-info small .forecast-ranges{white-space:normal}
 .hp-compact .day-timer .pill{min-height:44px;color:var(--gold);border-color:#ffda8b50;background:#ffda8b0e;flex-shrink:0}
 @container compact (max-width:540px){
  .hp-compact .scheduled:has(.day-timer){--bleed:15px}

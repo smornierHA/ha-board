@@ -1,4 +1,4 @@
-/* HA-BOARD Home Plan 0.18.0-rc.5 | Lit incorporated | see THIRD-PARTY-NOTICES.md
+/* HA-BOARD Home Plan 0.18.0-rc.6 | Lit incorporated | see THIRD-PARTY-NOTICES.md
 BSD 3-Clause License
 
 Copyright (c) 2017 Google LLC. All rights reserved.
@@ -1213,19 +1213,65 @@ function scheduledLight({ lit, status, schedule = {}, getState, timeZone, now = 
   }
   return { ...event, baseTime, progress, extended, canExtend, timeline: timeline2 };
 }
+function clockLabel(offset) {
+  return hourText(Math.floor(offset % DAY / 3600), String(Math.floor(offset % 3600 / 60)).padStart(2, "0"));
+}
+function remainingText(stamp, now) {
+  const minutes = Math.ceil((stamp - now.getTime()) / 6e4);
+  return "Dans " + (minutes < 60 ? minutes + " min" : Math.floor(minutes / 60) + " h " + String(minutes % 60).padStart(2, "0"));
+}
+function instant(value) {
+  if (typeof value !== "string") return NaN;
+  const match = /^(\d{4})-(\d\d)-(\d\d)[T ](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.exec(value);
+  if (!match || new Date(Date.UTC(+match[1], +match[2] - 1, +match[3])).getUTCDate() !== +match[3]) return NaN;
+  return Date.parse(value);
+}
+function lightProgram(state, lit, timeZone, now = /* @__PURE__ */ new Date()) {
+  if (!timeZone || typeof state !== "string" || state.length > 255 || invalid.has(state)) return null;
+  let pairs;
+  try {
+    pairs = JSON.parse(state.replaceAll("'", '"'));
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(pairs)) return null;
+  const clock = wallSeconds(now, timeZone);
+  if (!Number.isFinite(clock)) return null;
+  const today = Math.floor(clock / DAY) * DAY;
+  const offset = (stamp) => wallSeconds(new Date(stamp), timeZone) - today;
+  const periods = [];
+  let next = Infinity;
+  for (const pair of pairs) {
+    if (!Array.isArray(pair) || pair.length !== 2) continue;
+    const [start, end] = pair.map(instant);
+    if (!(start < end && end - start <= DAY * 1e3)) continue;
+    const from = offset(start), to = offset(end);
+    if (!(from < to) || to <= 0 || from >= 2 * DAY) continue;
+    if (from < DAY) periods.push({ from: Math.max(0, from), to });
+    const stamp = lit ? end : start;
+    if (stamp > now.getTime() && (lit ? to : from) < 2 * DAY) next = Math.min(next, stamp);
+  }
+  periods.sort((a3, b3) => a3.from - b3.from);
+  if (periods.some((p4, i7) => i7 && p4.from < periods[i7 - 1].to)) return null;
+  if (!periods.length && !Number.isFinite(next)) return null;
+  const timeline2 = { today, cursor: clock - today, periods, forecast: true };
+  if (!Number.isFinite(next)) return { title: "Plages prévues", timeline: timeline2 };
+  const target = offset(next), targetTime = clockLabel(target);
+  const title = (lit ? "Fin prévue" : "Début prévu") + (target >= DAY ? " demain" : "") + " à " + targetTime;
+  return { title, targetTime, countdown: remainingText(next, now), timeline: timeline2 };
+}
 function offDeadline(state, timeZone, now = /* @__PURE__ */ new Date()) {
   if (!timeZone || invalid.has(state?.state)) return null;
   const attr = state.attributes;
-  const stamp = attr?.has_date && attr.has_time && Number.isFinite(attr.timestamp) ? attr.timestamp * 1e3 : /^\d{4}-\d\d-\d\d[T ]\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.test(state.state) ? Date.parse(state.state) : NaN;
+  const stamp = attr?.has_date && attr.has_time && Number.isFinite(attr.timestamp) ? attr.timestamp * 1e3 : instant(state.state);
   const clock = wallSeconds(now, timeZone);
   const today = Math.floor(clock / DAY) * DAY;
   if (!Number.isFinite(clock) || !Number.isFinite(stamp) || stamp <= now.getTime()) return null;
   const cursor = clock - today, end = wallSeconds(new Date(stamp), timeZone) - today;
   if (end >= 2 * DAY) return null;
-  const targetTime = hourText(Math.floor(end % DAY / 3600), String(Math.floor(end % 3600 / 60)).padStart(2, "0"));
+  const targetTime = clockLabel(end);
   const title = (end >= DAY ? "Extinction demain à " : "Extinction à ") + targetTime;
-  const minutes = Math.ceil((stamp - now.getTime()) / 6e4);
-  const countdown = "Dans " + (minutes < 60 ? minutes + " min" : Math.floor(minutes / 60) + " h " + String(minutes % 60).padStart(2, "0"));
+  const countdown = remainingText(stamp, now);
   const timeline2 = end > cursor ? { today, cursor, periods: [{ from: cursor, to: end }], remaining: true } : null;
   return { title, targetTime, countdown, timeline: timeline2 };
 }
@@ -1348,11 +1394,11 @@ function windowBar({ from, to }, micro) {
 function timeRail(card, light) {
   const { event, name, mode } = light;
   const micro = mode === "micro-barre", detailed = mode === "detaille";
-  const { today, cursor, periods, remaining } = event.timeline;
+  const { today, cursor, periods, remaining, forecast } = event.timeline;
   const solar = daylight(card.hass.config, card._state("sun.sun")?.attributes, today);
   const skyLabel = solar ? (solar.estimated ? "Soleil estimé" : "Soleil") + " · Lever " + time(solar.rise) + " · Coucher " + time(solar.set) : "Horaires solaires indisponibles";
   const ranges = periods.map(shortPeriod).join(" et ");
-  const scheduled = remaining ? "Extinction prévue à " + time(periods[0].to) + (periods[0].to >= DAY3 ? " demain" : "") : "Programme " + ranges;
+  const scheduled = remaining ? "Extinction prévue à " + time(periods[0].to) + (periods[0].to >= DAY3 ? " demain" : "") : forecast ? ranges ? "Plages prévues " + ranges : "Aucune plage aujourd’hui" : "Programme " + ranges;
   const label = [name, "Heure locale " + time(cursor), scheduled, skyLabel].join(" · ");
   return b2`<div class="timeline" role="img" aria-label=${label} title=${label}>
       <div class="day-band" aria-hidden="true">
@@ -1375,7 +1421,7 @@ function timeline(card, light, operation, clockIcon) {
       <div class="time-info">
         <b class="inline">${clockIcon}${event.title}</b>
         <small>${event.countdown && Number.isFinite(event.progress) ? b2`<span role="progressbar" aria-label="Temps restant"
-            aria-valuenow=${Math.round(event.progress)} aria-valuetext=${event.countdown}>${event.countdown}</span>` : event.countdown}${remaining ? A : b2`<span>${event.countdown ? " · " : ""}${ranges}</span>`}</small>
+            aria-valuenow=${Math.round(event.progress)} aria-valuetext=${event.countdown}>${event.countdown}</span>` : event.countdown}${remaining || !ranges ? A : b2`<span class=${event.timeline.forecast ? "forecast-ranges" : A}>${event.countdown ? " · " : ""}${ranges}</span>`}</small>
       </div>
       ${operation}
     </div>
@@ -1427,6 +1473,7 @@ function lightState(card, room, id, marker, now) {
   const state = card._state(id), lit = state?.state === "on";
   const name = marker?.name || card._name(id), schedule = marker?.schedule;
   const timeZone = card.hass?.config?.time_zone;
+  const known4 = usable(state), program = room.light_programs?.[id];
   const deadline = lit && marker?.off_deadline_entity && card._state(marker.off_deadline_entity);
   const event = schedule ? scheduledLight({
     lit,
@@ -1435,17 +1482,17 @@ function lightState(card, room, id, marker, now) {
     getState: (key) => card._state(key),
     timeZone,
     now
-  }) : deadline ? offDeadline(deadline, timeZone, now) : null;
+  }) : marker?.off_deadline_entity ? offDeadline(deadline, timeZone, now) : known4 && program ? lightProgram(card._state(program)?.state, lit, timeZone, now) : null;
   const custom = marker?.icon || state?.attributes?.icon;
   const symbol = custom === "mdi:pine-tree" ? icon("pine") : custom === "mdi:desk-lamp" ? icon("desk") : custom === "mdi:lamp" || !custom ? icon("lamp") : card._entityIcon(id, custom);
-  const known4 = usable(state);
   const mode = known4 && event?.timeline ? card._timelineMode(room, id, marker) : "desactive";
   return { id, lit, name, event, symbol, schedule, known: known4, mode, status: card._lightMarkers.get(id)?.status };
 }
 function summary(card, room, lights, shutters, openings) {
   if (!lights.length && !shutters.length && !openings.length) return A;
   const lit = lights.filter((l3) => l3.lit).length, unavailable2 = lights.filter((l3) => !l3.known).length;
-  const event = lights.find((l3) => l3.event?.failed)?.event || lights.find((l3) => l3.event && l3.lit)?.event || lights.find((l3) => l3.event)?.event;
+  const events = lights.filter((l3) => l3.event && (!l3.event.timeline?.forecast || l3.event.targetTime));
+  const event = events.find((l3) => l3.event.failed)?.event || events.find((l3) => l3.schedule && l3.lit)?.event || events.find((l3) => l3.lit)?.event || events[0]?.event;
   const details = (kind) => {
     const id = primary(card, room, kind) || kind === "openings" && openings.length === 1 && openings[0];
     if (id) return card._more(id);
@@ -1570,7 +1617,7 @@ function lightTile(card, light) {
   const short = known4 && !!event?.timeline && mode !== "detaille";
   const wide = event && (schedule || !short);
   const target = short && event.targetTime ? event.targetTime.replace(" h ", ":") : "";
-  const verb = /^Allumage /i.test(event?.title) ? "Dès " : /^Extinction /i.test(event?.title) ? "Fin " : "";
+  const verb = /^(Allumage|Début) /i.test(event?.title) ? "Dès " : /^(Extinction|Fin) /i.test(event?.title) ? "Fin " : "";
   const hint = short ? [event.title, event.countdown].filter(Boolean).join(" · ") : "";
   const labels = event?.failed && event.targetTime ? `${lit ? "Allumé" : "Éteint"} · ${/^Extinction /i.test(event.title) ? "arrêt" : "allumage"} prévu à ${event.targetTime}` : known4 ? lit ? "Allumé" : "Éteint" : "Indisponible";
   const info = b2`<button class="device light-info" data-light-info=${id}
@@ -2062,7 +2109,7 @@ function displayRoom(cfg, room, data) {
   return { ...room, compact_controls: modern, _spacious: modern && compact === false, section_order: order };
 }
 function modeFor(cfg, room, id, marker, data) {
-  if (!marker?.schedule && !marker?.off_deadline_entity) return "desactive";
+  if (!marker?.schedule && !marker?.off_deadline_entity && !room.light_programs?.[id]) return "desactive";
   return data.lights[roomKey(cfg, room, id)]?.[MODE] ?? marker?.[MODE] ?? room.light_timeline_modes?.[id] ?? data.rooms[roomKey(cfg, room)]?.[MODE] ?? room[MODE] ?? data.home[MODE] ?? cfg[MODE] ?? "arriere-plan";
 }
 function optionsAt(scope, data, cfg, room, id, marker) {
@@ -2144,7 +2191,7 @@ var PreferenceDraft = class {
     const byId = new Map(this.card._markers().filter((m3) => m3.room === this.roomId && !m3.notification_only).map((m3) => [m3.entity, m3]));
     this.lights = this.card._lights(this.room).map((id) => {
       const m3 = byId.get(id);
-      return { id, name: m3?.name || this.card._name(id), programmed: !!(m3?.schedule || m3?.off_deadline_entity) };
+      return { id, name: m3?.name || this.card._name(id), programmed: !!(m3?.schedule || m3?.off_deadline_entity || this.room.light_programs?.[id]) };
     });
     this.lightId = this.lights.find((l3) => l3.id === lightId)?.id || this.lights[0]?.id;
     this.marker = byId.get(this.lightId);
@@ -2632,6 +2679,7 @@ var home_plan_compact_room_default = `/* Scoped to the opt-in room layout. Break
 .hp-compact .time-info small{display:block;color:#c9c4d2;font-size:12.5px;line-height:1.35;margin-top:3px;letter-spacing:0}
 .hp-compact .lit .time-info small{color:#e5dac7}
 .hp-compact .time-info small span{white-space:nowrap}
+.hp-compact .time-info small .forecast-ranges{white-space:normal}
 .hp-compact .day-timer .pill{min-height:44px;color:var(--gold);border-color:#ffda8b50;background:#ffda8b0e;flex-shrink:0}
 @container compact (max-width:540px){
  .hp-compact .scheduled:has(.day-timer){--bleed:15px}
@@ -4303,7 +4351,7 @@ var HomePlanPCSetupEditor = class extends i4 {
 if (!customElements.get("home-plan-pc-setup-editor")) customElements.define("home-plan-pc-setup-editor", HomePlanPCSetupEditor);
 
 // src/candidate/home-plan-card.js
-var VERSION = "0.18.0-rc.5";
+var VERSION = "0.18.0-rc.6";
 var ENTITY2 = /^[a-z_]+\.[a-z0-9_]+$/;
 var BAD2 = /* @__PURE__ */ new Set(["unknown", "unavailable"]);
 var OPEN_CLASSES = /* @__PURE__ */ new Set(["door", "window", "opening", "garage_door"]);
@@ -4373,6 +4421,11 @@ function validateConfig(config) {
       if (item.entity && !validEntity(item.entity)) throw Error("Équipement de repère invalide.");
       if (key === "markers" && item.hide_when_unavailable !== void 0 && typeof item.hide_when_unavailable !== "boolean") throw Error("Visibilité de repère invalide.");
       if (key === "rooms") validatePreferences(item, "room");
+      if (key === "rooms" && item.light_programs !== void 0) {
+        const map = item.light_programs;
+        if (!map || typeof map !== "object" || Array.isArray(map) || Object.entries(map).some(([light, sensor]) => !validEntity(light) || !light.startsWith("light.") || !validEntity(sensor) || !sensor.startsWith("sensor.")))
+          throw Error("light_programs attend des lumières associées à des capteurs de programme.");
+      }
       if (key === "markers") validatePreferences(item, "light");
       if (key === "rooms" && item.presence_entity && !item.presence_entity.startsWith("binary_sensor.")) throw Error("Le capteur de présence doit être binaire.");
       if (key === "markers" && item.off_deadline_entity && (!item.entity?.startsWith("light.") || item.schedule || !/^(sensor|input_datetime)\./.test(item.off_deadline_entity))) {

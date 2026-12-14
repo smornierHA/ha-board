@@ -1,3 +1,7 @@
+## Plan · plages natives du 14 décembre 2026
+
+Le [guide des automatisations](docs/NATIVE-LIGHTING.md) complète le [guide du plan](docs/HOME-PLAN.md). Le [générateur](scripts/native_lighting.py), le [profil fictif](examples/native-lighting.json) et les [contrats](tests/native_lighting_test.py) fixent la référence reproductible de la version 0.18.0-rc.6.
+
 ## Plan · préférences du 13 décembre 2026
 
 Le [guide du plan](docs/HOME-PLAN.md) définit les priorités, le retour au YAML et la migration. Les [tests du tiroir](tests/home-plan-preferences.mjs) et les [tests de rendu](tests/home-plan-compact-timeline.mjs) complètent les [empreintes du module autonome](candidates/home-plan/provenance.json).

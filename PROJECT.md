@@ -1,3 +1,7 @@
+## Plan · plages natives du 14 décembre 2026
+
+La version autonome **0.18.0-rc.6** lit les plages datées de plusieurs lampes sans dépendre de leur marqueur. Le dépôt public accueille le générateur et un profil fictif pour les règles natives. Les identifiants domestiques, les horaires de la famille, les exports de flux et les journaux restent privés. La distribution HACS ne change pas.
+
 ## Plan · préférences du 13 décembre 2026
 
 Le candidat autonome **0.18.0-rc.5** sépare les préférences du navigateur de la configuration Lovelace de référence. Les trois portées partagent uniquement des réglages d’affichage. Les comptes, réglages réels et captures de production restent exclus du dépôt public. Distribution HACS inchangée.
