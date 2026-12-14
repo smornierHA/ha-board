@@ -3,7 +3,7 @@ import {repeat} from 'lit-html/directives/repeat.js';
 import {roomStatus} from './home-plan-compact-status.js';
 import {compactDevices} from './home-plan-compact-extras.js';
 import {ref} from 'lit-html/directives/ref.js';
-import {offDeadline,scheduledLight} from './home-plan-compact-schedule.js';
+import {lightProgram,offDeadline,scheduledLight} from './home-plan-compact-schedule.js';
 import {timeline,timelineClock,timeRail} from './home-plan-compact-timeline.js';
 
 export const sectionLabels = Object.freeze({
@@ -51,16 +51,17 @@ function lightState(card,room,id,marker,now) {
   const state = card._state(id), lit = state?.state === 'on';
   const name = marker?.name || card._name(id), schedule = marker?.schedule;
   const timeZone=card.hass?.config?.time_zone;
+  const known=usable(state), program=room.light_programs?.[id];
   const deadline=lit && marker?.off_deadline_entity && card._state(marker.off_deadline_entity);
   const event = schedule ? scheduledLight({
     lit, schedule, status:card._state(marker.status_entity)?.state,
     getState:key=>card._state(key), timeZone, now,
-  }) : deadline ? offDeadline(deadline,timeZone,now) : null;
+  }) : marker?.off_deadline_entity ? offDeadline(deadline,timeZone,now)
+    : known && program ? lightProgram(card._state(program)?.state,lit,timeZone,now) : null;
   const custom = marker?.icon || state?.attributes?.icon;
   const symbol = custom === 'mdi:pine-tree' ? icon('pine') :
     custom === 'mdi:desk-lamp' ? icon('desk') : custom === 'mdi:lamp' || !custom ? icon('lamp') :
       card._entityIcon(id,custom);
-  const known=usable(state);
   const mode=known && event?.timeline ? card._timelineMode(room,id,marker) : 'desactive';
   return {id,lit,name,event,symbol,schedule,known,mode,status:card._lightMarkers.get(id)?.status};
 }
@@ -68,8 +69,10 @@ function lightState(card,room,id,marker,now) {
 function summary(card,room,lights,shutters,openings) {
   if(!lights.length && !shutters.length && !openings.length) return nothing;
   const lit = lights.filter(l=>l.lit).length, unavailable = lights.filter(l=>!l.known).length;
-  const event = lights.find(l=>l.event?.failed)?.event || lights.find(l=>l.event && l.lit)?.event ||
-    lights.find(l=>l.event)?.event;
+  // Keep the extension target in the header when other lights publish forecasts.
+  const events=lights.filter(l=>l.event && (!l.event.timeline?.forecast || l.event.targetTime));
+  const event = events.find(l=>l.event.failed)?.event || events.find(l=>l.schedule && l.lit)?.event ||
+    events.find(l=>l.lit)?.event || events[0]?.event;
   const details = kind => {
     const id = primary(card,room,kind) || (kind==='openings' && openings.length===1 && openings[0]);
     if(id) return card._more(id);
@@ -203,7 +206,7 @@ function lightTile(card,light) {
   // share a row with an ordinary light unless the detailed view is selected.
   const wide=event && (schedule || !short);
   const target=short && event.targetTime ? event.targetTime.replace(' h ',':') : '';
-  const verb=/^Allumage /i.test(event?.title)?'Dès ':/^Extinction /i.test(event?.title)?'Fin ':'';
+  const verb=/^(Allumage|Début) /i.test(event?.title)?'Dès ':/^(Extinction|Fin) /i.test(event?.title)?'Fin ':'';
   const hint=short?[event.title,event.countdown].filter(Boolean).join(' · '):'';
   const labels = event?.failed && event.targetTime?
     `${lit?'Allumé':'Éteint'} · ${/^Extinction /i.test(event.title)?'arrêt':'allumage'} prévu à ${event.targetTime}` :

@@ -119,7 +119,7 @@ export function displayRoom(cfg,room,data){
 }
 
 export function modeFor(cfg,room,id,marker,data){
-  if(!marker?.schedule && !marker?.off_deadline_entity)return 'desactive';
+  if(!marker?.schedule && !marker?.off_deadline_entity && !room.light_programs?.[id])return 'desactive';
   return data.lights[roomKey(cfg,room,id)]?.[MODE] ?? marker?.[MODE] ??
     room.light_timeline_modes?.[id] ?? data.rooms[roomKey(cfg,room)]?.[MODE] ??
     room[MODE] ?? data.home[MODE] ?? cfg[MODE] ?? 'arriere-plan';
@@ -201,7 +201,7 @@ export class PreferenceDraft {
     const byId=new Map(this.card._markers().filter(m=>m.room===this.roomId&&!m.notification_only).map(m=>[m.entity,m]));
     this.lights=this.card._lights(this.room).map(id=>{
       const m=byId.get(id);
-      return {id,name:m?.name||this.card._name(id),programmed:!!(m?.schedule||m?.off_deadline_entity)};
+      return {id,name:m?.name||this.card._name(id),programmed:!!(m?.schedule||m?.off_deadline_entity||this.room.light_programs?.[id])};
     });
     this.lightId=this.lights.find(l=>l.id===lightId)?.id||this.lights[0]?.id;
     this.marker=byId.get(this.lightId);

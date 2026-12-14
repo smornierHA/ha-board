@@ -1,3 +1,7 @@
+## Plan · plages natives du 14 décembre 2026
+
+Le candidat **0.18.0-rc.6** a passé les contrôles locaux du plan et les scénarios d’automatisation. Les règles natives sont enregistrées désactivées pour vérification avant bascule. Les simulations ne prouvent pas un changement d’état physique. [Procédure et retour arrière](NATIVE-LIGHTING.md).
+
 ## Plan · préférences du 13 décembre 2026
 
 Le module autonome **0.18.0-rc.5** de la révision `e8624d9` est installé et vérifié sur Home Assistant Core 2026.12.2. Les deux contrôles GitHub ont réussi sur la combinaison `c334f78`. Le fichier relu est identique au module testé. La vérification des vues directes dans Chrome a confirmé les priorités, le style détaillé, le choix micro-barre et l’aperçu YAML. Les essais d’écriture locale et de prolongation ont utilisé des données fictives. Les deux automatisations suivies sont inchangées. [Relevé de contrôle](../evidence/home-plan-preferences-2026-12-13.json).

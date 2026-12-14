@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {scheduledLight} from '../src/candidate/home-plan-compact-schedule.js';
+import {lightProgram,scheduledLight} from '../src/candidate/home-plan-compact-schedule.js';
 
 const schedule = {
   weekday_entity: 'input_datetime.demo_weekday',
@@ -83,4 +83,35 @@ assert.equal(next.canExtend, true);
 assert.equal(next.progress, 100*600/1010);
 assert.equal(read(sunday, 'unknown').title, 'Horaire indisponible');
 assert.equal(read(sunday, 'unavailable').canExtend, false);
+
+const windows=[
+  ['2025-02-09T18:15:00+01:00','2025-02-10T07:10:00+01:00'],
+  ['2025-02-09T08:00:00+01:00','2025-02-09T11:00:00+01:00'],
+];
+const program=(when,lit=false,data=JSON.stringify(windows),zone='Europe/Paris')=>
+  lightProgram(data,lit,zone,new Date(when));
+const nextWindow=program(sunday);
+assert.equal(nextWindow.title,'Début prévu à 18 h 15');
+assert.equal(nextWindow.countdown,'Dans 3 h 15');
+assert.deepEqual(nextWindow.timeline.periods,[{from:28800,to:39600},{from:65700,to:112200}]);
+assert.equal(nextWindow.canExtend,undefined);
+assert.deepEqual(program(sunday,false,JSON.stringify(windows).replaceAll('"',"'")),nextWindow);
+assert.deepEqual(program(sunday,false,JSON.stringify([null,[],['none'],...windows])),nextWindow);
+const evening='2025-02-09T19:00:00Z';
+assert.equal(program(evening,true).title,'Fin prévue demain à 07 h 10');
+assert.equal(program(evening).targetTime,undefined,'early manual off never invents a second activation');
+assert.deepEqual(program(evening).timeline.periods,nextWindow.timeline.periods);
+const carry=program('2025-02-10T00:00:00Z',true);
+assert.equal(carry.title,'Fin prévue à 07 h 10');
+assert.deepEqual(carry.timeline.periods,[{from:0,to:25800}]);
+assert.equal(program('2025-02-10T06:10:00Z',true).countdown,undefined);
+assert.equal(program('2025-02-10T23:10:00Z',true),null);
+assert.equal(program(sunday,true,JSON.stringify(windows),'Invalid/Zone'),null);
+const dst=program('2025-03-30T00:30:00Z',true,'[["2025-03-30T01:00:00+01:00","2025-03-30T03:30:00+02:00"]]');
+assert.equal(dst.countdown,'Dans 1 h 00','real elapsed minutes across spring DST');
+assert.equal(dst.targetTime,'03 h 30','HA wall time for the planned cutoff');
+for(const bad of ['unknown','unavailable','',null,'not json','{}','[]','[["2025-02-09T16:00","2025-02-09T17:00"]]',
+  '[["2025-02-09T18:00Z","2025-02-09T17:00Z"]]','[["2025-02-09T18:00Z","2025-02-10T19:00Z"]]',
+  JSON.stringify([windows[0],windows[0]])])assert.equal(program(sunday,false,bad),null);
+assert.equal(program('2025-03-03T11:30:00Z',false,'[["2025-02-31T12:00Z","2025-03-03T13:00Z"]]'),null);
 console.log('Scheduled light: weekday/weekend, override, cancellation, midnight carry, recovery and pending states passed.');

@@ -20,7 +20,7 @@ import {exactGroup,roomGroupSummary} from './home-plan-room-groups.js';
 import './home-plan-room-editor.js';
 import './home-plan-pc-setup.js';
 
-export const VERSION = '0.18.0-rc.5';
+export const VERSION = '0.18.0-rc.6';
 const ENTITY = /^[a-z_]+\.[a-z0-9_]+$/;
 const BAD = new Set(['unknown', 'unavailable']);
 const ALERT_CLASSES = new Set(['smoke','gas','moisture','problem','tamper','battery','safety']);
@@ -82,6 +82,13 @@ export function validateConfig(config) {
       if(item.entity&&!validEntity(item.entity))throw Error('Équipement de repère invalide.');
       if(key==='markers' && item.hide_when_unavailable!==undefined && typeof item.hide_when_unavailable!=='boolean')throw Error('Visibilité de repère invalide.');
       if(key==='rooms')validatePreferences(item,'room');
+      if(key==='rooms' && item.light_programs!==undefined) {
+        const map=item.light_programs;
+        if(!map || typeof map!=='object' || Array.isArray(map) ||
+          Object.entries(map).some(([light,sensor])=>!validEntity(light) || !light.startsWith('light.') ||
+            !validEntity(sensor) || !sensor.startsWith('sensor.')))
+          throw Error('light_programs attend des lumières associées à des capteurs de programme.');
+      }
       if(key==='markers')validatePreferences(item,'light');
       if(key==='rooms' && item.presence_entity && !item.presence_entity.startsWith('binary_sensor.'))throw Error('Le capteur de présence doit être binaire.');
       if(key==='markers' && item.off_deadline_entity && (!item.entity?.startsWith('light.') ||

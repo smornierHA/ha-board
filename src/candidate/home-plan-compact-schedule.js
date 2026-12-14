@@ -89,6 +89,57 @@ export function scheduledLight({lit, status, schedule={}, getState, timeZone, no
   return {...event, baseTime, progress, extended, canExtend, timeline};
 }
 
+function clockLabel(offset) {
+  return hourText(Math.floor(offset%DAY/3600),String(Math.floor(offset%3600/60)).padStart(2,'0'));
+}
+
+function remainingText(stamp, now) {
+  const minutes=Math.ceil((stamp-now.getTime())/60000);
+  return 'Dans '+(minutes<60?minutes+' min':Math.floor(minutes/60)+' h '+String(minutes%60).padStart(2,'0'));
+}
+
+// Timed periods are forecasts published by HA. Only accept dated instants,
+// never a browser-local time. Reject dates JS would silently roll into March.
+function instant(value) {
+  if(typeof value!=='string') return NaN;
+  const match=/^(\d{4})-(\d\d)-(\d\d)[T ](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.exec(value);
+  if(!match || new Date(Date.UTC(+match[1],+match[2]-1,+match[3])).getUTCDate()!==+match[3])return NaN;
+  return Date.parse(value);
+}
+
+export function lightProgram(state, lit, timeZone, now=new Date()) {
+  if(!timeZone || typeof state!=='string' || state.length>255 || invalid.has(state))return null;
+  // HA may render a native list using single quotes. No expression evaluation.
+  let pairs;
+  try {pairs=JSON.parse(state.replaceAll("'",'"'));} catch {return null;}
+  if(!Array.isArray(pairs))return null;
+  const clock=wallSeconds(now,timeZone);
+  if(!Number.isFinite(clock))return null;
+  const today=Math.floor(clock/DAY)*DAY;
+  const offset=stamp=>wallSeconds(new Date(stamp),timeZone)-today;
+  const periods=[];
+  let next=Infinity;
+  for(const pair of pairs) {
+    if(!Array.isArray(pair) || pair.length!==2)continue;
+    const [start,end]=pair.map(instant);
+    if(!(start<end && end-start<=DAY*1000))continue;
+    const from=offset(start), to=offset(end);
+    if(!(from<to) || to<=0 || from>=2*DAY)continue;
+    if(from<DAY)periods.push({from:Math.max(0,from),to});
+    const stamp=lit?end:start;
+    if(stamp>now.getTime() && (lit?to:from)<2*DAY)next=Math.min(next,stamp);
+  }
+  periods.sort((a,b)=>a.from-b.from);
+  if(periods.some((p,i)=>i && p.from<periods[i-1].to))return null;
+  if(!periods.length && !Number.isFinite(next))return null;
+  const timeline={today,cursor:clock-today,periods,forecast:true};
+  // Manual changes never rewrite a planned period or invent a next action.
+  if(!Number.isFinite(next))return {title:'Plages prévues',timeline};
+  const target=offset(next), targetTime=clockLabel(target);
+  const title=(lit?'Fin prévue':'Début prévu')+(target>=DAY?' demain':'')+' à '+targetTime;
+  return {title,targetTime,countdown:remainingText(next,now),timeline};
+}
+
 // A timestamp sensor or dated input_datetime can declare the next switch-off
 // without a recurring programme. Never infer a start from a state restoration.
 export function offDeadline(state, timeZone, now=new Date()) {
@@ -96,17 +147,15 @@ export function offDeadline(state, timeZone, now=new Date()) {
   const attr=state.attributes;
   const stamp=attr?.has_date && attr.has_time && Number.isFinite(attr.timestamp)
     ? attr.timestamp*1000
-    : /^\d{4}-\d\d-\d\d[T ]\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.test(state.state)
-      ? Date.parse(state.state) : NaN;
+    : instant(state.state);
   const clock=wallSeconds(now,timeZone);
   const today=Math.floor(clock/DAY)*DAY;
   if(!Number.isFinite(clock) || !Number.isFinite(stamp) || stamp<=now.getTime()) return null;
   const cursor=clock-today, end=wallSeconds(new Date(stamp),timeZone)-today;
   if(end>=2*DAY) return null;
-  const targetTime=hourText(Math.floor(end%DAY/3600),String(Math.floor(end%3600/60)).padStart(2,'0'));
+  const targetTime=clockLabel(end);
   const title=(end>=DAY?'Extinction demain à ':'Extinction à ')+targetTime;
-  const minutes=Math.ceil((stamp-now.getTime())/60000);
-  const countdown='Dans '+(minutes<60?minutes+' min':Math.floor(minutes/60)+' h '+String(minutes%60).padStart(2,'0'));
+  const countdown=remainingText(stamp,now);
   // During a repeated hour the future deadline can precede the cursor on
   // a wall-clock axis. Keep the true duration and omit the ambiguous bar.
   const timeline=end>cursor ? {today,cursor,periods:[{from:cursor,to:end}],remaining:true} : null;
