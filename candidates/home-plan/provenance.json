@@ -247,8 +247,8 @@
       "sha256": "10aa84b72162c90a2e92a1f7b834906f699062dc8d913dab36ae45a52a3a5cd1"
     },
     "examples/native-lighting.json": {
-      "bytes": 1638,
-      "sha256": "28c93ac9a3378d37642f81613867d6ee8151f1c3aa717129f56005fead36147b"
+      "bytes": 1670,
+      "sha256": "6b854f5bd45d08e83e6679204f1c4fbf965d127492901841e6f6a9f15e91539b"
     },
     "tests/native_lighting_test.py": {
       "bytes": 19025,
