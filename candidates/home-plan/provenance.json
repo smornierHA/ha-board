@@ -258,13 +258,18 @@
   "domestic_assets_in_module": false,
   "runtime": "lit-element 4.2.0 and locked transitive runtime; BSD-3-Clause embedded",
   "tests": "16 Home Plan suites, 13 scheduled light tests, 13 observer scenarios and 20 native lighting tests passed locally. No live light commands in tests.",
-  "ci_run": false,
+  "ci_run": true,
   "merged": false,
   "hacs_release": false,
   "notices": "docs/HOME-PLAN-NOTICES.md; BSD-3-Clause embedded in the standalone bundle",
   "date": "2026-12-14",
   "base_commit": "7342de338e8e053b22d9258c82cba5dbc455913c",
   "bundle_sha256": "5462f50593bb6020149d802547d86b419e514e8078c0a332418dcd7b7ee59c3c",
-  "installed_candidate": false,
-  "pc_accounts": "Existing native personal sections and user visibility retained; no account creation in this revision."
+  "installed_candidate": true,
+  "pc_accounts": "Existing native personal sections and user visibility retained; no account creation in this revision.",
+  "tested_commit": "753aa21e067c3c4f9b11e7488d77061cc690bdc5",
+  "tested_commit_ci_runs": [
+    49386549794,
+    49386549804
+  ]
 }

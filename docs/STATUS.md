@@ -1,6 +1,6 @@
 ## Plan · plages natives du 14 décembre 2026
 
-Le candidat **0.18.0-rc.6** a passé les contrôles locaux du plan et les scénarios d’automatisation. Les règles natives sont enregistrées désactivées pour vérification avant bascule. Les simulations ne prouvent pas un changement d’état physique. [Procédure et retour arrière](NATIVE-LIGHTING.md).
+La révision `753aa21` du candidat **0.18.0-rc.6** est installée et relue sur Home Assistant Core 2026.12.2. Les deux contrôles GitHub ont réussi sur la combinaison `e475d4e`. Les automatisations natives sont actives et les anciennes commandes ciblées sont désactivées. Les vues de pièce vérifiées dans le navigateur affichent les plages de la journée et les échéances du lendemain. Aucun ordre de test aux lampes. Les prochaines échéances réelles restent à observer. [Relevé de contrôle](../evidence/home-plan-native-2026-12-14.json) et [procédure inverse](NATIVE-LIGHTING.md).
 
 ## Plan · préférences du 13 décembre 2026
 

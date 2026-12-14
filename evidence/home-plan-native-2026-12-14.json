@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-14",
+  "version": "0.18.0-rc.6",
+  "bundle_sha256": "5462f50593bb6020149d802547d86b419e514e8078c0a332418dcd7b7ee59c3c",
+  "revision": "753aa21e067c3c4f9b11e7488d77061cc690bdc5",
+  "ci_runs": [
+    49386549794,
+    49386549804
+  ],
+  "tested_merge": "e475d4e07c05d6f1dd991b85e7514c178fc62437",
+  "tested_tree": "6c7622d31fa52bc0d4a46c1ba19c79690b85f0bf",
+  "local": {
+    "home_plan_suites_passed": 16,
+    "scheduled_light_tests_passed": 13,
+    "observer_tests_passed": 13,
+    "native_lighting_tests_passed": 20
+  },
+  "production": {
+    "core": "2026.12.2",
+    "one_module_url": true,
+    "readback_matches_build": true,
+    "resource_list_unchanged_except_module": true,
+    "dashboard_matches_scoped_patch": true,
+    "active_automations_verified": true,
+    "native_config_matches_generated": true,
+    "browser_verified": [
+      "day and night forecast",
+      "overnight forecast",
+      "early morning forecast",
+      "main planned light retains extension and header priority",
+      "existing section order retained",
+      "offline light remains labelled"
+    ],
+    "legacy_deployment": "modified nodes only, exact diff verified by revision and readback",
+    "test_light_commands": 0,
+    "core_restart": false,
+    "real_transitions": "pending natural deadlines"
+  },
+  "rollback": "Disable the new automations before restoring only the replaced nodes. Reverse the scoped room mappings and restore the previous standalone resource."
+}
