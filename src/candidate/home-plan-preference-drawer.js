@@ -1,6 +1,8 @@
 import {html, nothing} from 'lit-html';
 import {repeat} from 'lit-html/directives/repeat.js';
 import {sectionLabels} from './home-plan-compact-room.js';
+import {hourTargets,HoursDraft} from './home-plan-hours.js';
+import {hoursBody,hoursFooter} from './home-plan-hours-view.js';
 
 const scopes = {
   home:['Maison','home-outline'], room:['Pièce','sofa-outline'], light:['Lumière','lightbulb-outline'],
@@ -143,7 +145,7 @@ function containKeys(event) {
   event.stopPropagation();
   if(event.key!=='Tab')return;
   const dialog=event.currentTarget;
-  const entries=dialog.querySelectorAll('button:enabled, select:enabled, textarea');
+  const entries=dialog.querySelectorAll('button:enabled, select:enabled, input:enabled, textarea');
   const first=entries[0],last=entries[entries.length-1];
   if(event.target===(event.shiftKey?first:last)){
     event.preventDefault();
@@ -154,6 +156,9 @@ function containKeys(event) {
 export function preferenceDrawer(card) {
   const p=card._prefs;
   if(!p)return nothing;
+  const h=p.hours;
+  const canEdit=card.hass?.user?.is_admin && (!h||h.active);
+  const cancel=()=>{if(!h?.saving)p.cancel();};
   const changeView=(event,apply)=>{
     const body=event.currentTarget.closest('dialog').querySelector('.pref-body');
     apply();
@@ -161,37 +166,44 @@ export function preferenceDrawer(card) {
   };
   return html`
     <dialog class="hp-pref" aria-label="Préférences" @keydown=${containKeys}
-      @cancel=${e=>{e.preventDefault();e.stopPropagation();p.cancel();}}
+      @cancel=${e=>{e.preventDefault();e.stopPropagation();cancel();}}
       @click=${e=>{
         e.stopPropagation();
         if(e.target!==e.currentTarget)return;
         const rect=e.currentTarget.getBoundingClientRect();
-        if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)p.cancel();
+        if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)cancel();
       }}>
       <div class="pref-head">
         <div class="pref-top">
-          <h2>${icon('cog-outline')}Préférences</h2>
-          <button data-pref-yaml aria-pressed=${p.showYaml} @click=${e=>changeView(e,()=>p.toggleYaml())}>
+          <h2>${icon('cog-outline')}${h?'Horaires':'Préférences'}</h2>
+          ${!p.showYaml&&canEdit&&hourTargets(p).length?html`
+            <button data-pref-hours aria-pressed=${!!h} ?disabled=${!!(h?.saving||h?.changes.length||h?.extra)}
+              @click=${e=>changeView(e,()=>{
+                p.hours=h?null:new HoursDraft(p);card.requestUpdate();
+              })}>${icon(h?'tune':'clock-outline')}${h?'Affichage':'Horaires'}</button>`:nothing}
+          ${h?nothing:html`<button data-pref-yaml aria-pressed=${p.showYaml} @click=${e=>changeView(e,()=>p.toggleYaml())}>
             ${p.showYaml?'Retour':'YAML'}
-          </button>
-          <button data-pref-close aria-label="Fermer sans enregistrer" @click=${()=>p.cancel()} autofocus>
+          </button>`}
+          <button data-pref-close aria-label="Fermer sans enregistrer" ?disabled=${!!h?.saving} @click=${cancel} autofocus>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14m0-14L5 19"/></svg>
           </button>
         </div>
-        ${p.showYaml?nothing:html`<nav aria-label="Portée des préférences">
+        ${p.showYaml||h?nothing:html`<nav aria-label="Portée des préférences">
           ${Object.entries(scopes).map(([key,[label,symbol]])=>html`
             <button data-pref-scope=${key} aria-pressed=${p.scope===key} @click=${e=>changeView(e,()=>p.select(key))}>
               ${icon(symbol)}${label}
             </button>`)}
         </nav>`}
       </div>
-      <div class="pref-body">${p.showYaml?yaml(p):controls(card,p)}</div>
+      <div class="pref-body">${h?canEdit?hoursBody(h):'Session terminée.':p.showYaml?yaml(p):controls(card,p)}</div>
       <div class="pref-foot">
+        ${h?canEdit?hoursFooter(h):nothing:html`
         <div class="pref-buttons">
           <button data-pref-cancel @click=${()=>p.cancel()}>Annuler</button>
           <button data-pref-save @click=${()=>p.save()}>${icon('check')}Enregistrer</button>
         </div>
         <p role="status">${p.message||'Préférences propres à ce navigateur.'}</p>
+        `}
       </div>
     </dialog>
   `;

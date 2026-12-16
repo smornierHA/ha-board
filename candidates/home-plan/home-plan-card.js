@@ -1,4 +1,4 @@
-/* HA-BOARD Home Plan 0.18.0-rc.6 | Lit incorporated | see THIRD-PARTY-NOTICES.md
+/* HA-BOARD Home Plan 0.18.0-rc.7 | Lit incorporated | see THIRD-PARTY-NOTICES.md
 BSD 3-Clause License
 
 Copyright (c) 2017 Google LLC. All rights reserved.
@@ -334,21 +334,21 @@ function V(t6, i7) {
 }
 var N = (t6, i7) => {
   const s6 = t6.length - 1, e6 = [];
-  let n7, l3 = 2 === i7 ? "<svg>" : 3 === i7 ? "<math>" : "", c6 = v;
+  let n7, l4 = 2 === i7 ? "<svg>" : 3 === i7 ? "<math>" : "", c6 = v;
   for (let i8 = 0; i8 < s6; i8++) {
     const s7 = t6[i8];
     let a3, u5, d3 = -1, f4 = 0;
     for (; f4 < s7.length && (c6.lastIndex = f4, u5 = c6.exec(s7), null !== u5); ) f4 = c6.lastIndex, c6 === v ? "!--" === u5[1] ? c6 = _ : void 0 !== u5[1] ? c6 = m : void 0 !== u5[2] ? (y2.test(u5[2]) && (n7 = RegExp("</" + u5[2], "g")), c6 = p2) : void 0 !== u5[3] && (c6 = p2) : c6 === p2 ? ">" === u5[0] ? (c6 = n7 ?? v, d3 = -1) : void 0 === u5[1] ? d3 = -2 : (d3 = c6.lastIndex - u5[2].length, a3 = u5[1], c6 = void 0 === u5[3] ? p2 : '"' === u5[3] ? $ : g) : c6 === $ || c6 === g ? c6 = p2 : c6 === _ || c6 === m ? c6 = v : (c6 = p2, n7 = void 0);
     const x2 = c6 === p2 && t6[i8 + 1].startsWith("/>") ? " " : "";
-    l3 += c6 === v ? s7 + r3 : d3 >= 0 ? (e6.push(a3), s7.slice(0, d3) + h2 + s7.slice(d3) + o3 + x2) : s7 + o3 + (-2 === d3 ? i8 : x2);
+    l4 += c6 === v ? s7 + r3 : d3 >= 0 ? (e6.push(a3), s7.slice(0, d3) + h2 + s7.slice(d3) + o3 + x2) : s7 + o3 + (-2 === d3 ? i8 : x2);
   }
-  return [V(t6, l3 + (t6[s6] || "<?>") + (2 === i7 ? "</svg>" : 3 === i7 ? "</math>" : "")), e6];
+  return [V(t6, l4 + (t6[s6] || "<?>") + (2 === i7 ? "</svg>" : 3 === i7 ? "</math>" : "")), e6];
 };
 var S2 = class _S {
   constructor({ strings: t6, _$litType$: i7 }, e6) {
     let r6;
     this.parts = [];
-    let l3 = 0, a3 = 0;
+    let l4 = 0, a3 = 0;
     const u5 = t6.length - 1, d3 = this.parts, [f4, v3] = N(t6, i7);
     if (this.el = _S.createElement(f4, e6), P.currentNode = this.el.content, 2 === i7 || 3 === i7) {
       const t7 = this.el.content.firstChild;
@@ -358,22 +358,22 @@ var S2 = class _S {
       if (1 === r6.nodeType) {
         if (r6.hasAttributes()) for (const t7 of r6.getAttributeNames()) if (t7.endsWith(h2)) {
           const i8 = v3[a3++], s6 = r6.getAttribute(t7).split(o3), e7 = /([.?@])?(.*)/.exec(i8);
-          d3.push({ type: 1, index: l3, name: e7[2], strings: s6, ctor: "." === e7[1] ? I : "?" === e7[1] ? L : "@" === e7[1] ? z : H }), r6.removeAttribute(t7);
-        } else t7.startsWith(o3) && (d3.push({ type: 6, index: l3 }), r6.removeAttribute(t7));
+          d3.push({ type: 1, index: l4, name: e7[2], strings: s6, ctor: "." === e7[1] ? I : "?" === e7[1] ? L : "@" === e7[1] ? z : H }), r6.removeAttribute(t7);
+        } else t7.startsWith(o3) && (d3.push({ type: 6, index: l4 }), r6.removeAttribute(t7));
         if (y2.test(r6.tagName)) {
           const t7 = r6.textContent.split(o3), i8 = t7.length - 1;
           if (i8 > 0) {
             r6.textContent = s2 ? s2.emptyScript : "";
-            for (let s6 = 0; s6 < i8; s6++) r6.append(t7[s6], c3()), P.nextNode(), d3.push({ type: 2, index: ++l3 });
+            for (let s6 = 0; s6 < i8; s6++) r6.append(t7[s6], c3()), P.nextNode(), d3.push({ type: 2, index: ++l4 });
             r6.append(t7[i8], c3());
           }
         }
-      } else if (8 === r6.nodeType) if (r6.data === n3) d3.push({ type: 2, index: l3 });
+      } else if (8 === r6.nodeType) if (r6.data === n3) d3.push({ type: 2, index: l4 });
       else {
         let t7 = -1;
-        for (; -1 !== (t7 = r6.data.indexOf(o3, t7 + 1)); ) d3.push({ type: 7, index: l3 }), t7 += o3.length - 1;
+        for (; -1 !== (t7 = r6.data.indexOf(o3, t7 + 1)); ) d3.push({ type: 7, index: l4 }), t7 += o3.length - 1;
       }
-      l3++;
+      l4++;
     }
   }
   static createElement(t6, i7) {
@@ -607,9 +607,9 @@ var i6 = (o9) => o9;
 var r4 = (o9) => void 0 === o9.strings;
 var s4 = () => document.createComment("");
 var v2 = (o9, n7, e6) => {
-  const l3 = o9._$AA.parentNode, d3 = void 0 === n7 ? o9._$AB : n7._$AA;
+  const l4 = o9._$AA.parentNode, d3 = void 0 === n7 ? o9._$AB : n7._$AA;
   if (void 0 === e6) {
-    const i7 = l3.insertBefore(s4(), d3), n8 = l3.insertBefore(s4(), d3);
+    const i7 = l4.insertBefore(s4(), d3), n8 = l4.insertBefore(s4(), d3);
     e6 = new t4(i7, n8, o9, o9.options);
   } else {
     const t6 = e6._$AB.nextSibling, n8 = e6._$AM, c6 = n8 !== o9;
@@ -621,7 +621,7 @@ var v2 = (o9, n7, e6) => {
       let o10 = e6._$AA;
       for (; o10 !== t6; ) {
         const t7 = i6(o10).nextSibling;
-        i6(l3).insertBefore(o10, d3), o10 = t7;
+        i6(l4).insertBefore(o10, d3), o10 = t7;
       }
     }
   }
@@ -638,7 +638,7 @@ var h3 = (o9) => {
 // node_modules/lit-html/directives/repeat.js
 var u4 = (e6, s6, t6) => {
   const r6 = /* @__PURE__ */ new Map();
-  for (let l3 = s6; l3 <= t6; l3++) r6.set(e6[l3], l3);
+  for (let l4 = s6; l4 <= t6; l4++) r6.set(e6[l4], l4);
   return r6;
 };
 var c4 = e4(class extends i5 {
@@ -648,10 +648,10 @@ var c4 = e4(class extends i5 {
   dt(e6, s6, t6) {
     let r6;
     void 0 === t6 ? t6 = s6 : void 0 !== s6 && (r6 = s6);
-    const l3 = [], o9 = [];
+    const l4 = [], o9 = [];
     let i7 = 0;
-    for (const s7 of e6) l3[i7] = r6 ? r6(s7, i7) : i7, o9[i7] = t6(s7, i7), i7++;
-    return { values: o9, keys: l3 };
+    for (const s7 of e6) l4[i7] = r6 ? r6(s7, i7) : i7, o9[i7] = t6(s7, i7), i7++;
+    return { values: o9, keys: l4 };
   }
   render(e6, s6, t6) {
     return this.dt(e6, s6, t6).values;
@@ -862,6 +862,52 @@ dialog.hp-pref {
   .hp-pref nav {margin-top:4px}
   .hp-pref .pref-foot p {margin-top:4px}
 }
+/* Shared HA clocks use an isolated draft. Keep the existing drawer and its
+   sticky actions usable at phone widths with the virtual keyboard open. */
+.hp-pref [data-pref-hours]{color:var(--accent);font-size:13px;padding:0 10px}
+.hp-pref [data-pref-hours] ha-icon{--mdc-icon-size:16px}
+.hp-pref .hour-field{display:flex;flex-direction:column;flex:1;gap:6px;color:var(--muted);font-size:13px;width:100%}
+.hp-pref .hour-field :is(select,input){font:600 14px/1.3 system-ui;color:white;width:100%;min-height:44px;background:#1f1d27;border-radius:12px;padding:8px 10px;border:1px solid var(--line)}
+.hp-pref .hour-field input{font-size:16px;font-weight:600;letter-spacing:-.02em}
+.hp-pref input:focus-visible{outline:2px solid var(--accent)}
+.hp-pref .hour-field strong{display:flex;align-items:center;color:var(--gold);font-size:20px;min-height:44px}
+.hp-pref .hour-row,.hp-pref .hour-step,.hp-pref .hour-review{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.hp-pref .hour-review{font-size:13px;flex-wrap:wrap;margin:5px 0}
+.hp-pref .hour-review span{color:var(--gold);font-variant-numeric:tabular-nums}
+.hp-pref section.hour-slot,.hp-pref .hour-preview,.hp-pref .hour-slot{background:#ffffff08;padding:14px;border:1px solid var(--line);border-radius:17px;margin-top:13px}
+.hp-pref .hour-preview{background:#17151e88;font-variant-numeric:tabular-nums}
+.hp-pref .hour-preview b{color:var(--gold);font-size:14px}
+.hp-pref .hour-preview small,.hp-pref .hour-step small{color:var(--muted);font-size:12px}
+.hp-pref .hour-band{position:relative;margin:21px 2px 13px;height:5px;background:linear-gradient(to right,#78709a,#aaa0bf 30%,#bb9774 43%,#cda675 63%,#8880a4 75%);border-radius:7px}
+.hp-pref .hour-band i{position:absolute;height:5px;background:var(--gold);box-shadow:0 0 9px #ffcd7066;border-radius:5px}
+.hp-pref .hour-band i:after{content:'';position:absolute;right:-2px;top:-3px;border-radius:50%;width:7px;height:7px;background:#39303c;border:2px solid var(--gold)}
+.hp-pref .hour-band b{position:absolute;bottom:-3px;width:2px;height:21px;background:linear-gradient(transparent,white)}
+.hp-pref .hour-band b:after{content:'';position:absolute;bottom:2px;left:-3px;width:8px;height:8px;border-radius:50%;background:white;box-shadow:0 0 0 2px #4e4256}
+.hp-pref .hour-slot h3{display:flex;align-items:center;gap:7px;font-size:15px}
+.hp-pref .hour-slot ha-icon{color:var(--gold);--mdc-icon-size:18px}
+.hp-pref .hour-step>div{display:flex;align-items:center;background:#211e2a;border-radius:12px}
+.hp-pref .hour-step input{color:white;background:none;border:0;text-align:center;width:50px;min-height:42px;font:600 17px system-ui;appearance:textfield}
+.hp-pref .hour-step input::-webkit-inner-spin-button{appearance:none}
+.hp-pref .hour-step button,.hp-pref button.hour-switch{min-width:44px;padding:0;background:none;border:0;font-size:18px}
+.hp-pref .hour-switch i{width:42px;height:25px;border-radius:17px;background:#696577;padding:4px}
+.hp-pref .hour-switch i:after{content:'';display:block;width:17px;height:17px;border-radius:50%;background:#fff}
+.hp-pref .hour-switch[aria-checked=true] i{background:var(--accent)}
+.hp-pref .hour-switch[aria-checked=true] i:after{transform:translateX(17px);background:#342840}
+.hp-pref .hour-line{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.hp-pref .hour-save:enabled{color:#2e243b;background:var(--accent)}
+.hp-pref .hour-save{flex:1.75!important;font-weight:650}
+.hp-pref .hour-save:enabled:hover{background:#eee5ff}
+.hp-pref .hour-error{color:#ffb6b0}
+@media(max-width:450px){
+  .hp-pref .pref-top:has([data-pref-hours]) h2{font-size:17px}
+  .hp-pref [data-pref-hours] ha-icon,.hp-pref .pref-top:has([data-pref-hours]) h2 ha-icon{display:none}
+  .hp-pref .pref-top:has([data-pref-hours]){gap:4px}
+  .hp-pref .pref-top [data-pref-yaml],.hp-pref [data-pref-hours]{padding:0 7px;font-size:12px}
+  .hp-pref .pref-pickers:has(.hour-field){flex-direction:row}
+  .hp-pref section.hour-slot,.hp-pref .hour-preview{padding:10px}
+  .hp-pref .hour-step button{min-width:39px}
+  .hp-pref .hour-step input{width:39px}
+}
 `;
 
 // src/candidate/home-plan-compact-status.js
@@ -899,7 +945,7 @@ function roomStatus(card, room) {
   return b2`<div class="room-status">
     <div class="room-signals" role="group" aria-label="Présence et signalements">
       ${presence}
-      ${levels.map(([level, icon4, label]) => {
+      ${levels.map(([level, icon5, label]) => {
     const count = notices.filter((n7) => n7.level === level).length;
     if (!count) return A;
     return b2`<button class=${"room-chip " + level} data-room-notice=${level}
@@ -907,7 +953,7 @@ function roomStatus(card, room) {
           @click=${() => {
       card._compactNotice = selected === level ? null : { room: room.id, level };
     }}>
-          ${glyph(icon4)}${count} ${label(count)}
+          ${glyph(icon5)}${count} ${label(count)}
         </button>`;
   })}
     </div>
@@ -1183,35 +1229,44 @@ function eventText(status) {
   };
 }
 function scheduledLight({ lit, status, schedule = {}, getState, timeZone, now = /* @__PURE__ */ new Date() }) {
-  const read = (id) => id ? getState(id)?.state : void 0;
-  const weekday = timeSeconds(read(schedule.weekday_entity));
-  const weekend = timeSeconds(read(schedule.weekend_entity));
-  const off = timeSeconds(read(schedule.off_entity));
-  const exception = dateSeconds(read(schedule.extension_entity));
-  const script = read(schedule.script_entity);
+  const read2 = (id) => id ? getState(id)?.state : void 0;
+  const enabled = schedule.enabled_entity ? read2(schedule.enabled_entity) : "on";
+  if (enabled === "off") return null;
+  const vacationMode = schedule.vacation_mode_entity ? read2(schedule.vacation_mode_entity) : "off";
+  const vacation = vacationMode === "on" ? timeSeconds(read2(schedule.vacation_entity)) : NaN;
+  if (enabled !== "on" || vacationMode !== "off" && !Number.isFinite(vacation)) {
+    return { title: "Horaire indisponible" };
+  }
+  const weekday = timeSeconds(read2(schedule.weekday_entity));
+  const weekend = timeSeconds(read2(schedule.weekend_entity));
+  const off = timeSeconds(read2(schedule.off_entity));
+  const exception = dateSeconds(read2(schedule.extension_entity));
+  const script = read2(schedule.script_entity);
   const { minutes, ...event } = eventText(status);
-  const clock = wallSeconds(now, timeZone);
-  const today = Math.floor(clock / DAY) * DAY;
+  const clock2 = wallSeconds(now, timeZone);
+  const today = Math.floor(clock2 / DAY) * DAY;
   const start = (day) => {
+    if (vacationMode === "on") return day + vacation;
     const dow = new Date(day * 1e3).getUTCDay();
     return day + (dow === 0 || dow === 6 ? weekend : weekday);
   };
   const finish = (day) => day + off + (exception === day + off + EXTRA ? EXTRA : 0);
-  const carry = exception === today - DAY + off + EXTRA && clock < exception;
-  const extended = carry || exception === today + off + EXTRA && clock < exception;
+  const carry = exception === today - DAY + off + EXTRA && clock2 < exception;
+  const extended = carry || exception === today + off + EXTRA && clock2 < exception;
   const baseTime = Number.isFinite(off) ? hourText(Math.floor(off / 3600), String(Math.floor(off / 60) % 60).padStart(2, "0")) : "";
-  const canExtend = !!lit && !extended && !event.failed && !event.pending && minutes > 0 && Number.isFinite(exception) && script === "off" && clock < today + off && clock >= start(today);
-  const onset = lit ? carry ? today - DAY : today : clock < start(today) ? today : today + DAY;
+  const canExtend = !!lit && !extended && !event.failed && !event.pending && minutes > 0 && Number.isFinite(exception) && script === "off" && clock2 < today + off && clock2 >= start(today);
+  const onset = lit ? carry ? today - DAY : today : clock2 < start(today) ? today : today + DAY;
   const seconds = lit ? finish(onset) - start(onset) : start(onset) - finish(onset - DAY);
   const progress = seconds > 0 && minutes > 0 && !event.failed && !event.pending ? Math.min(100, 100 * minutes * 60 / seconds) : 0;
   let timeline2;
-  if (timeZone && Number.isFinite(clock) && !invalid.has(status) && !event.failed && !event.pending && start(today) < today + off && Number.isFinite(exception)) {
+  if (timeZone && Number.isFinite(clock2) && (!invalid.has(status) || lit === null) && !event.failed && !event.pending && start(today) < today + off && Number.isFinite(exception)) {
     const periods = [];
     if (finish(today - DAY) > today) periods.push({ from: 0, to: finish(today - DAY) - today });
     periods.push({ from: start(today) - today, to: finish(today) - today });
-    timeline2 = { today, cursor: clock - today, periods };
+    timeline2 = { today, cursor: clock2 - today, periods };
   }
-  return { ...event, baseTime, progress, extended, canExtend, timeline: timeline2 };
+  if (lit === null) return timeline2 ? { title: "Plages prévues", timeline: timeline2 } : null;
+  return { ...event, baseTime, progress, extended: extended && !invalid.has(status), canExtend, timeline: timeline2 };
 }
 function clockLabel(offset) {
   return hourText(Math.floor(offset % DAY / 3600), String(Math.floor(offset % 3600 / 60)).padStart(2, "0"));
@@ -1235,9 +1290,9 @@ function lightProgram(state, lit, timeZone, now = /* @__PURE__ */ new Date()) {
     return null;
   }
   if (!Array.isArray(pairs)) return null;
-  const clock = wallSeconds(now, timeZone);
-  if (!Number.isFinite(clock)) return null;
-  const today = Math.floor(clock / DAY) * DAY;
+  const clock2 = wallSeconds(now, timeZone);
+  if (!Number.isFinite(clock2)) return null;
+  const today = Math.floor(clock2 / DAY) * DAY;
   const offset = (stamp) => wallSeconds(new Date(stamp), timeZone) - today;
   const periods = [];
   let next = Infinity;
@@ -1254,8 +1309,8 @@ function lightProgram(state, lit, timeZone, now = /* @__PURE__ */ new Date()) {
   periods.sort((a3, b3) => a3.from - b3.from);
   if (periods.some((p4, i7) => i7 && p4.from < periods[i7 - 1].to)) return null;
   if (!periods.length && !Number.isFinite(next)) return null;
-  const timeline2 = { today, cursor: clock - today, periods, forecast: true };
-  if (!Number.isFinite(next)) return { title: "Plages prévues", timeline: timeline2 };
+  const timeline2 = { today, cursor: clock2 - today, periods, forecast: true };
+  if (lit === null || !Number.isFinite(next)) return { title: "Plages prévues", timeline: timeline2 };
   const target = offset(next), targetTime = clockLabel(target);
   const title = (lit ? "Fin prévue" : "Début prévu") + (target >= DAY ? " demain" : "") + " à " + targetTime;
   return { title, targetTime, countdown: remainingText(next, now), timeline: timeline2 };
@@ -1264,10 +1319,10 @@ function offDeadline(state, timeZone, now = /* @__PURE__ */ new Date()) {
   if (!timeZone || invalid.has(state?.state)) return null;
   const attr = state.attributes;
   const stamp = attr?.has_date && attr.has_time && Number.isFinite(attr.timestamp) ? attr.timestamp * 1e3 : instant(state.state);
-  const clock = wallSeconds(now, timeZone);
-  const today = Math.floor(clock / DAY) * DAY;
-  if (!Number.isFinite(clock) || !Number.isFinite(stamp) || stamp <= now.getTime()) return null;
-  const cursor = clock - today, end = wallSeconds(new Date(stamp), timeZone) - today;
+  const clock2 = wallSeconds(now, timeZone);
+  const today = Math.floor(clock2 / DAY) * DAY;
+  if (!Number.isFinite(clock2) || !Number.isFinite(stamp) || stamp <= now.getTime()) return null;
+  const cursor = clock2 - today, end = wallSeconds(new Date(stamp), timeZone) - today;
   if (end >= 2 * DAY) return null;
   const targetTime = clockLabel(end);
   const title = (end >= DAY ? "Extinction demain à " : "Extinction à ") + targetTime;
@@ -1469,30 +1524,32 @@ var icon = (name) => b2`<svg class="symbol" viewBox="0 0 24 24" aria-hidden="tru
 var usable = (state) => !!state && !["unknown", "unavailable"].includes(state.state);
 var available = (card, id) => usable(card._state(id)) && !card._busy.has(id);
 var primary = (card, room, kind) => card._roomGroupEntity(room, kind);
-function lightState(card, room, id, marker, now) {
-  const state = card._state(id), lit = state?.state === "on";
+function lightState(card, room, id, marker, now, forecastOnly) {
+  const state = card._state(id);
   const name = marker?.name || card._name(id), schedule = marker?.schedule;
   const timeZone = card.hass?.config?.time_zone;
-  const known4 = usable(state), program = room.light_programs?.[id];
+  const known4 = !forecastOnly && ["on", "off"].includes(state?.state), program = room.light_programs?.[id];
+  const lit = known4 ? state.state === "on" : null;
   const deadline = lit && marker?.off_deadline_entity && card._state(marker.off_deadline_entity);
   const event = schedule ? scheduledLight({
     lit,
     schedule,
-    status: card._state(marker.status_entity)?.state,
+    status: known4 ? card._state(marker.status_entity)?.state : void 0,
     getState: (key) => card._state(key),
     timeZone,
     now
-  }) : marker?.off_deadline_entity ? offDeadline(deadline, timeZone, now) : known4 && program ? lightProgram(card._state(program)?.state, lit, timeZone, now) : null;
+  }) : marker?.off_deadline_entity ? offDeadline(deadline, timeZone, now) : program ? lightProgram(card._state(program)?.state, lit, timeZone, now) : null;
   const custom = marker?.icon || state?.attributes?.icon;
   const symbol = custom === "mdi:pine-tree" ? icon("pine") : custom === "mdi:desk-lamp" ? icon("desk") : custom === "mdi:lamp" || !custom ? icon("lamp") : card._entityIcon(id, custom);
-  const mode = known4 && event?.timeline ? card._timelineMode(room, id, marker) : "desactive";
-  return { id, lit, name, event, symbol, schedule, known: known4, mode, status: card._lightMarkers.get(id)?.status };
+  const mode = event?.timeline ? card._timelineMode(room, id, marker) : "desactive";
+  const status = schedule && !event && known4 ? "Programme désactivé" : card._lightMarkers.get(id)?.status;
+  return { id, lit, name, event, symbol, schedule, known: known4, mode, status, forecastOnly };
 }
 function summary(card, room, lights, shutters, openings) {
   if (!lights.length && !shutters.length && !openings.length) return A;
-  const lit = lights.filter((l3) => l3.lit).length, unavailable2 = lights.filter((l3) => !l3.known).length;
-  const events = lights.filter((l3) => l3.event && (!l3.event.timeline?.forecast || l3.event.targetTime));
-  const event = events.find((l3) => l3.event.failed)?.event || events.find((l3) => l3.schedule && l3.lit)?.event || events.find((l3) => l3.lit)?.event || events[0]?.event;
+  const lit = lights.filter((l4) => l4.lit).length, unavailable2 = lights.filter((l4) => !l4.known).length;
+  const events = lights.filter((l4) => l4.known && l4.event && (!l4.event.timeline?.forecast || l4.event.targetTime));
+  const event = events.find((l4) => l4.event.failed)?.event || events.find((l4) => l4.schedule && l4.lit)?.event || events.find((l4) => l4.lit)?.event || events[0]?.event;
   const details = (kind) => {
     const id = primary(card, room, kind) || kind === "openings" && openings.length === 1 && openings[0];
     if (id) return card._more(id);
@@ -1584,7 +1641,7 @@ function view(card, room, photo, illustration) {
 }
 function scheduleControl(card, light) {
   const { event, schedule } = light;
-  if (!event || !(event.canExtend || event.extended)) return A;
+  if (!light.known || !event || !(event.canExtend || event.extended)) return A;
   const operation = event.extended ? "cancel" : "extend";
   const id = schedule.script_entity;
   return b2`<button class="pill" data-schedule-operation=${operation}
@@ -1614,12 +1671,12 @@ function timer(card, light) {
 }
 function lightTile(card, light) {
   const { id, known: known4, lit, event, name, symbol, status, mode, schedule } = light;
-  const short = known4 && !!event?.timeline && mode !== "detaille";
+  const short = !!event?.timeline && mode !== "detaille";
   const wide = event && (schedule || !short);
   const target = short && event.targetTime ? event.targetTime.replace(" h ", ":") : "";
   const verb = /^(Allumage|Début) /i.test(event?.title) ? "Dès " : /^(Extinction|Fin) /i.test(event?.title) ? "Fin " : "";
   const hint = short ? [event.title, event.countdown].filter(Boolean).join(" · ") : "";
-  const labels = event?.failed && event.targetTime ? `${lit ? "Allumé" : "Éteint"} · ${/^Extinction /i.test(event.title) ? "arrêt" : "allumage"} prévu à ${event.targetTime}` : known4 ? lit ? "Allumé" : "Éteint" : "Indisponible";
+  const labels = event?.failed && event.targetTime ? `${lit ? "Allumé" : "Éteint"} · ${/^Extinction /i.test(event.title) ? "arrêt" : "allumage"} prévu à ${event.targetTime}` : known4 ? lit ? "Allumé" : "Éteint" : light.forecastOnly ? "État incertain" : "Indisponible";
   const info = b2`<button class="device light-info" data-light-info=${id}
      title=${"Détails de " + name + (hint ? " · " + hint : "")}
      aria-label=${short ? [name, labels, hint].join(" · ") : A}
@@ -1632,23 +1689,24 @@ function lightTile(card, light) {
       ${status && !event ? b2`<span class="state">${status}</span>` : A}
     </span>
   </button>`;
-  const toggle = known4 ? b2`<button class="switch" role="switch" data-light=${id}
+  const toggle2 = known4 ? b2`<button class="switch" role="switch" data-light=${id}
     aria-label=${name} aria-checked=${lit} ?disabled=${card._busy.has(id)}
     @click=${() => card._send(id, lit ? "light.turn_off" : "light.turn_on")}></button>` : A;
   const style = (!known4 ? "warn" : event?.failed ? "lit failed" : lit ? "lit" : "") + (short ? " brief" : "");
   const rail = short && mode !== "desactive" ? timeRail(card, light) : A;
-  if (!wide) return b2`<article class=${"tile compact device " + style} data-timeline-mode=${mode}>${info}${toggle}${rail}</article>`;
+  if (!wide) return b2`<article class=${"tile compact device " + style} data-timeline-mode=${mode}>${info}${toggle2}${rail}</article>`;
   const action = known4 && mode !== "detaille" ? scheduleControl(card, light) : A;
   return b2`<article class=${"tile scheduled " + style} data-timeline-mode=${mode}>
-    <div class="line">${info}<div class="quick">${action}${toggle}</div></div>
-    ${known4 && !short ? timer(card, light) : rail}
+    <div class="line">${info}<div class="quick">${action}${toggle2}</div></div>
+    ${!short && (known4 || event.timeline) ? timer(card, light) : rail}
   </article>`;
 }
 function lightControls(card, room, lights) {
   if (!lights.length) return A;
-  const ids = lights.map((l3) => l3.id).filter((id) => available(card, id));
+  const ids = lights.filter((l4) => l4.known && available(card, l4.id)).map((l4) => l4.id);
   const group = primary(card, room, "lights");
-  const watch = lights.some((l3) => l3.known && (l3.event?.timeline || l3.event?.countdown && !l3.schedule));
+  const groupOffline = room.light_group && !usable(card._state(room.light_group));
+  const watch = lights.some((l4) => l4.event?.timeline || l4.event?.countdown && !l4.schedule);
   return b2`<section data-room-group="lights" aria-label="Éclairages" ${watch ? n6(timelineClock) : A}>
     <div class="line"><h3>Éclairages</h3>
       ${lights.length > 1 ? b2`<div class="group" data-group="light">
@@ -1657,7 +1715,8 @@ function lightControls(card, room, lights) {
           @click=${() => card._groupAction(ids, group, action)}>${icon(symbol)}${label}</button>`)}
       </div>` : A}
     </div>
-    <div class="lights" data-density=${lights.length >= 5 ? "dense" : "normal"}>${c4(lights, (l3) => l3.id, (l3) => lightTile(card, l3))}</div>
+    ${groupOffline ? b2`<div class="inline group-fault" role="status">${icon("warn")}Groupe indisponible</div>` : A}
+    <div class="lights" data-density=${lights.length >= 5 ? "dense" : "normal"}>${c4(lights, (l4) => l4.id, (l4) => lightTile(card, l4))}</div>
   </section>`;
 }
 function positionFeedback(element, position, limit) {
@@ -1737,7 +1796,7 @@ function coverControls(card, room, shutters, screens) {
   </section>`;
 }
 function equipment(card, room, lights) {
-  const settings = new Set(lights.flatMap((l3) => l3.schedule ? [l3.schedule.weekday_entity, l3.schedule.weekend_entity, l3.schedule.off_entity] : []));
+  const settings = new Set(lights.flatMap((l4) => l4.schedule ? [l4.schedule.weekday_entity, l4.schedule.weekend_entity, l4.schedule.off_entity] : []));
   return b2`<details class="equipment">
     <summary>Équipements et réglages</summary>
     ${settings.size ? b2`<div class="settings">
@@ -1763,12 +1822,29 @@ function commands(card, room, lights, shutters, screens, openings) {
   const visible = sectionOrder(room.section_order).filter((key) => sections[key] && sections[key] !== A);
   return c4(visible, (key) => room.id + "/" + key, (key) => extras[key] ? b2`<div class="room-extras">${sections[key]}</div>` : sections[key]);
 }
+var visiblePrograms = /* @__PURE__ */ new WeakMap();
+function roomLights(card, room, markers) {
+  const ids = card._lights(room), group = room.light_group;
+  if (group) {
+    const source = card._state(group), last2 = visiblePrograms.get(card);
+    if (!usable(source) && ids.length === 1 && ids[0] === group && last2?.config === card._config && last2.room === room.id && last2.user === card.hass?.user?.id) {
+      const previous = last2.ids.filter((id) => !card._lightMarkers.get(id)?.hidden);
+      if (previous.length) return { ids: previous, forecastOnly: true };
+    }
+    if (source?.attributes?.entity_id?.length) {
+      const programmed = ids.filter((id) => room.light_programs?.[id] || markers.get(id)?.schedule);
+      visiblePrograms.set(card, { config: card._config, room: room.id, user: card.hass?.user?.id, ids: programmed });
+    }
+  }
+  return { ids, forecastOnly: false };
+}
 function compactRoom(card, room, { illustration, photo }) {
   const markers = new Map(card._markers().filter((m3) => m3.room === room.id && !m3.notification_only).map((m3) => [m3.entity, m3]));
-  const ids = new Set(card._lights(room));
+  const current = roomLights(card, room, markers);
+  const ids = new Set(current.ids);
   const ordered = [.../* @__PURE__ */ new Set([...markers.keys(), ...ids])].filter((id) => ids.has(id));
   const now = /* @__PURE__ */ new Date();
-  const lights = ordered.map((id) => lightState(card, room, id, markers.get(id), now)).sort((a3, b3) => Number(!!b3.event) - Number(!!a3.event));
+  const lights = ordered.map((id) => lightState(card, room, id, markers.get(id), now, current.forecastOnly)).sort((a3, b3) => Number(!!b3.event) - Number(!!a3.event));
   const shutters = card._windowCovers([room]);
   const screens = card._covers(room).filter((id) => card._policy(id).kind === "screen");
   const mapped = card._openings(room);
@@ -1805,6 +1881,459 @@ function compactRoom(card, room, { illustration, photo }) {
   </section></ha-card>`;
 }
 
+// src/candidate/home-plan-hours.js
+var profiles = { weekday: "Semaine", weekend: "Week-end", vacation: "Vacances" };
+var clock = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+var formatTime = (v3) => String(Math.floor(v3 / 60)).padStart(2, "0") + ":" + String(v3 % 60).padStart(2, "0");
+var minute = (v3) => clock.test(v3) ? Number(v3.slice(0, 2)) * 60 + Number(v3.slice(3)) : NaN;
+var valid = (s6, d3) => typeof s6 === "string" && s6.startsWith(d3 + ".") && /^[a-z_]+\.[a-z0-9_]+$/.test(s6);
+function fields(rule) {
+  const result = [];
+  const add = (id, label, domain = "input_datetime", min = 1, max = 659) => result.push({ id, label, domain, min, max });
+  for (const [key, name] of Object.entries(profiles)) {
+    const row = rule[key] || {};
+    switch (rule.kind) {
+      case "bedroom":
+        add(row.wake, name + " · Lever");
+        add(row.end, name + " · Fin de veilleuse");
+        add(row.bed, name + " · Coucher", "input_datetime", 1080, 1439);
+        break;
+      case "living":
+        add(row.start, name + " · Allumage");
+        add(row.end, name + " · Extinction du matin");
+        break;
+      case "day":
+        add(row.start, name + " · Allumage", "input_datetime", 1, 719);
+        break;
+      default:
+        throw Error("Type de programme inconnu.");
+    }
+  }
+  if (rule.kind === "day") {
+    add(rule.enabled, "Programme", "input_boolean");
+    add(rule.vacation_mode, "Mode vacances", "input_boolean");
+    add(rule.stop, "Extinction quotidienne", "input_datetime", 1080, 1409);
+  } else {
+    add(rule.offset, "Décalage solaire", "input_number", 0, 90);
+    if (rule.kind === "living") {
+      add(rule.morning_enabled, "Matin", "input_boolean");
+      add(rule.evening_enabled, "Soir", "input_boolean");
+      add(rule.stop, "Extinction du soir", "input_datetime", 1260, 1440);
+    } else add(rule.enabled, "Veilleuse", "input_boolean");
+  }
+  if (new Set(result.map((f4) => f4.id)).size !== result.length || result.some((f4) => !valid(f4.id, f4.domain)))
+    throw Error("Assistants horaires manquants, dupliqués ou de domaine incorrect.");
+  return result;
+}
+function validateHours(room) {
+  const r6 = room.lighting_hours;
+  if (r6 === void 0) return;
+  if (!r6 || !["bedroom", "living"].includes(r6.kind) || !valid(r6.dusk, "sensor") || r6.kind === "living" && !valid(r6.accent, "light")) throw Error("Programme de pièce invalide.");
+  fields(r6);
+}
+function validateExtras(s6) {
+  if (s6.vacation_entity === void 0 !== (s6.vacation_mode_entity === void 0) || s6.vacation_entity !== void 0 && (!valid(s6.vacation_entity, "input_datetime") || !valid(s6.vacation_mode_entity, "input_boolean")) || s6.enabled_entity !== void 0 && !valid(s6.enabled_entity, "input_boolean"))
+    throw Error("Vérifier les assistants de vacances et d’activation.");
+  if (s6.enabled_entity && s6.vacation_entity) fields(dayRule(s6));
+}
+function dayRule(s6) {
+  return {
+    kind: "day",
+    weekday: { start: s6.weekday_entity },
+    weekend: { start: s6.weekend_entity },
+    vacation: { start: s6.vacation_entity },
+    vacation_mode: s6.vacation_mode_entity,
+    enabled: s6.enabled_entity,
+    stop: s6.off_entity
+  };
+}
+function hourTargets(p4) {
+  const targets = [];
+  if (!p4.card.hass?.user?.is_admin) return targets;
+  for (const room of p4.rooms) {
+    const add = (name, rule2, marker) => targets.push({ room, name, rule: rule2, marker });
+    for (const m3 of p4.card._markers()) {
+      if (m3.room !== room.id || !m3.schedule?.enabled_entity || !m3.schedule.vacation_entity) continue;
+      add(m3.name || p4.card._name(m3.entity), dayRule(m3.schedule), m3);
+    }
+    const rule = room.lighting_hours;
+    if (rule?.kind === "living") {
+      add("Groupe", rule);
+      add(p4.card._name(rule.accent) || "Lampe du soir", rule, { entity: rule.accent });
+    } else if (rule?.kind === "bedroom") add("Veilleuse", rule);
+  }
+  return targets;
+}
+function read(card, f4) {
+  const state = card._state(f4.id), v3 = state?.state;
+  if (f4.domain === "input_boolean") return ["on", "off"].includes(v3) ? v3 : null;
+  if (f4.domain === "input_number") return /^\d+(?:\.0+)?$/.test(v3) ? String(Number(v3)) : null;
+  if (state?.attributes?.has_date || state?.attributes?.has_time === false) return null;
+  return typeof v3 === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d(?::00)?$/.test(v3) ? v3.slice(0, 5) : null;
+}
+function localClock(card) {
+  const wall = wallSeconds(/* @__PURE__ */ new Date(), card.hass?.config?.time_zone);
+  return { today: Math.floor(wall / 86400) * 86400, now: Math.floor(wall % 86400 / 60) };
+}
+function solarStart(card, r6, value) {
+  const stamp = Date.parse(card._state(r6.dusk)?.state);
+  const old = Number(card._state(r6.offset)?.state);
+  if (!Number.isFinite(stamp) || !Number.isFinite(old) || value === "") return NaN;
+  const seconds = wallSeconds(new Date(stamp), card.hass.config.time_zone) - localClock(card).today;
+  return seconds < 0 || seconds >= 86400 ? NaN : Math.floor(seconds / 60) - old + Number(value);
+}
+var hm = (t6) => Number.isFinite(t6) && t6 >= 0 && t6 < 1440 ? formatTime(t6) : "—";
+var summaryValue = (f4, v3) => f4.domain === "input_boolean" ? v3 === "on" ? "Activé" : "En pause" : f4.domain === "input_number" ? "+" + v3 + " min" : v3;
+var wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+async function bounded(promise, limit = 8e3) {
+  let timer2;
+  try {
+    return await Promise.race([promise, new Promise((_2, reject) => {
+      timer2 = setTimeout(() => reject(Error("Délai dépassé")), limit);
+    })]);
+  } finally {
+    clearTimeout(timer2);
+  }
+}
+function check(f4, v3) {
+  if (f4.domain === "input_boolean") return ["on", "off"].includes(v3);
+  if (f4.domain === "input_number") return /^\d{1,2}$/.test(v3) && Number(v3) >= f4.min && Number(v3) <= f4.max;
+  const n7 = minute(v3);
+  return n7 >= f4.min && n7 <= f4.max || f4.max === 1440 && n7 === 0;
+}
+function command(f4, value) {
+  if (f4.domain === "input_boolean") return [value === "on" ? "turn_on" : "turn_off", {}];
+  if (f4.domain === "input_number") return ["set_value", { value: Number(value) }];
+  return ["set_datetime", { time: value + ":00" }];
+}
+var HoursDraft = class {
+  profile = "weekday";
+  message = "";
+  saving = false;
+  confirming = false;
+  reload = false;
+  constructor(p4) {
+    this.p = p4;
+    this.card = p4.card;
+    this.user = p4.card.hass.user.id;
+    this.targets = hourTargets(p4);
+    const here = this.targets.filter((t6) => t6.room.id === p4.roomId);
+    this.select(p4.scope === "light" && here.find((t6) => t6.marker?.entity === p4.lightId) || here[0] || this.targets[0]);
+  }
+  update() {
+    this.card.requestUpdate();
+  }
+  select(t6) {
+    if (!t6 || this.saving) return;
+    this.target = t6;
+    this.rule = t6.rule;
+    this.fields = fields(t6.rule);
+    this.original = Object.fromEntries(this.fields.map((f4) => [f4.id, read(this.card, f4)]));
+    this.values = { ...this.original };
+    this.confirming = this.reload = false;
+    this.message = "";
+    this.update();
+  }
+  get active() {
+    const c6 = this.card;
+    return c6.isConnected && c6._prefs === this.p && this.p.hours === this && c6.hass?.user?.is_admin && c6.hass.user.id === this.user && !c6.editMode;
+  }
+  get changes() {
+    return this.fields.filter((f4) => this.original[f4.id] !== this.values[f4.id]);
+  }
+  set(id, v3) {
+    if (!this.active || this.saving || this.confirming || this.reload || !this.fields.some((f4) => f4.id === id)) return;
+    if (id.startsWith("input_number.") && /^\d{1,2}$/.test(v3)) v3 = String(Number(v3));
+    this.message = "";
+    this.values[id] = v3;
+    this.update();
+  }
+  get extension() {
+    const m3 = this.target.marker;
+    if (!m3?.schedule) return null;
+    const state = this.card._state(m3.entity)?.state;
+    const event = scheduledLight({
+      schedule: m3.schedule,
+      lit: state === "on",
+      status: this.card._state(m3.status_entity)?.state,
+      getState: (id) => this.card._state(id),
+      timeZone: this.card.hass.config.time_zone
+    });
+    return ["on", "off"].includes(state) ? event : null;
+  }
+  issue() {
+    const r6 = this.rule, v3 = this.values;
+    if (!this.active) return "Session modifiée. Rouvrez les horaires.";
+    for (const f4 of this.fields) {
+      const live = read(this.card, f4);
+      if (live === null || this.original[f4.id] === null) return f4.label + " indisponible. Rechargez les valeurs.";
+      if (live !== this.original[f4.id]) return "Horaires modifiés sur un autre écran. Rechargez les valeurs.";
+      if (!check(f4, v3[f4.id])) return f4.label + " · " + (f4.domain === "input_number" ? "0 à 90 min" : "heure attendue entre " + hm(f4.min) + " et " + hm(f4.max % 1440) + (f4.max === 1440 ? " (minuit)" : ""));
+    }
+    for (const [key, name] of Object.entries(profiles)) {
+      const s6 = r6[key];
+      if (s6.end && minute(v3[s6.wake || s6.start]) >= minute(v3[s6.end])) return name + " · la fin doit suivre le début.";
+    }
+    if (r6.kind === "day" && this.changes.some((f4) => [r6.stop, r6.enabled].includes(f4.id))) {
+      const m3 = this.target.marker, ex = this.card._state(m3.schedule.extension_entity)?.state;
+      const { today } = localClock(this.card);
+      if (!Number.isFinite(today) || !/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(ex))
+        return "Date exceptionnelle indisponible.";
+      const stamp = Date.parse(ex.replace(" ", "T") + "Z") / 1e3;
+      if (stamp >= today && stamp < today + 86400 && stamp === today + minute(this.original[r6.stop]) * 60 + 1800)
+        return "Une prolongation est enregistrée pour ce soir. Annulez-la sur la tuile avant de changer la fin ou de suspendre.";
+    }
+    if (r6.stop && v3[r6.stop] !== this.original[r6.stop]) {
+      const { now } = localClock(this.card), old = minute(this.original[r6.stop]) || 1440, next = minute(v3[r6.stop]) || 1440;
+      if (now >= next - 1 && now < old || now >= old - 1 && now < next)
+        return "Changement trop proche ou au-delà de l’échéance. Réessayez après les deux heures de fin.";
+    }
+    return "";
+  }
+  async save() {
+    if (this.saving || this.reload || !this.changes.length || this.issue()) return;
+    if (!this.confirming) {
+      this.confirming = true;
+      this.update();
+      return;
+    }
+    const rank = (f4) => f4.domain === "input_boolean" ? this.values[f4.id] === "on" ? 2 : -1 : Number(this.values[f4.id] > this.original[f4.id] && this.isStart(f4.id));
+    const writes = this.changes.sort((a3, b3) => rank(a3) - rank(b3));
+    this.saving = true;
+    this.message = "Enregistrement en cours…";
+    this.update();
+    let done = 0;
+    try {
+      for (const f4 of writes) {
+        if (this.issue()) throw Error("stale");
+        const next = this.values[f4.id], [service, data] = command(f4, next);
+        await bounded(this.card.hass.callService(f4.domain, service, data, { entity_id: f4.id }));
+        for (let i7 = 0; i7 < 45 && this.active && read(this.card, f4) !== next; i7++) await wait(100);
+        if (!this.active || read(this.card, f4) !== next) throw Error("unconfirmed");
+        this.original[f4.id] = next;
+        done++;
+      }
+      this.message = "Horaires confirmés par Home Assistant.";
+    } catch {
+      this.reload = true;
+      this.message = done + " / " + writes.length + " confirmés. Enregistrement interrompu. Rechargez avant de réessayer.";
+    } finally {
+      this.confirming = false;
+      this.saving = false;
+      this.update();
+    }
+  }
+  isStart(id) {
+    return Object.keys(profiles).some((k2) => [this.rule[k2].wake, this.rule[k2].start].includes(id));
+  }
+};
+
+// node_modules/lit-html/directives/live.js
+var l3 = e4(class extends i5 {
+  constructor(r6) {
+    if (super(r6), r6.type !== t3.PROPERTY && r6.type !== t3.ATTRIBUTE && r6.type !== t3.BOOLEAN_ATTRIBUTE) throw Error("The `live` directive is not allowed on child or event bindings");
+    if (!r4(r6)) throw Error("`live` bindings can only contain a single expression");
+  }
+  render(r6) {
+    return r6;
+  }
+  update(i7, [t6]) {
+    if (t6 === E || t6 === A) return t6;
+    const o9 = i7.element, l4 = i7.name;
+    if (i7.type === t3.PROPERTY) {
+      if (t6 === o9[l4]) return E;
+    } else if (i7.type === t3.BOOLEAN_ATTRIBUTE) {
+      if (!!t6 === o9.hasAttribute(l4)) return E;
+    } else if (i7.type === t3.ATTRIBUTE && o9.getAttribute(l4) === t6 + "") return E;
+    return p3(i7), t6;
+  }
+});
+
+// src/candidate/home-plan-hours-view.js
+var icon2 = (n7) => b2`<ha-icon icon=${"mdi:" + n7} aria-hidden="true"></ha-icon>`;
+var locked = (h5) => h5.saving || h5.confirming || h5.reload;
+function toggle(h5, id, label) {
+  const on = h5.values[id] === "on";
+  return b2`<button type="button" class="hour-switch" data-hour=${id}
+    aria-label=${label} role="switch" aria-checked=${on} ?disabled=${locked(h5)}
+    @click=${() => h5.set(id, on ? "off" : "on")}><i></i></button>`;
+}
+function timeInput(h5, id, label) {
+  return b2`<label class="hour-field">${label}
+    <input type="text" inputmode="numeric" required placeholder="HH:MM" maxlength="5" autocomplete="off"
+      data-hour=${id} .value=${l3(h5.values[id] ?? "")}
+      ?disabled=${locked(h5)} @focus=${(e6) => e6.target.select()}
+      @input=${(e6) => {
+    const raw = e6.target.value;
+    h5.set(id, /^\d{4}$/.test(raw) ? raw.slice(0, 2) + ":" + raw.slice(2) : raw);
+  }} />
+    </label>`;
+}
+function offsetInput(h5, r6) {
+  const id = r6.offset, value = Number(h5.values[id]);
+  const step = (i7) => b2`<button aria-label=${i7 === 1 ? "Ajouter une minute" : "Retirer une minute"}
+    ?disabled=${locked(h5) || value + i7 < 0 || value + i7 > 90}
+    @click=${() => h5.set(id, String(value + i7))}>${i7 === 1 ? "+" : "−"}</button>`;
+  return b2`<div class="hour-step">
+    <span>Coucher du soleil<br><small>+ 0 à 90 min</small></span>
+    <div>${step(-1)}<input type="number" min="0" max="90" step="1" required
+      aria-label="Décalage solaire en minutes" data-hour=${id}
+      .value=${l3(h5.values[id] ?? "")} ?disabled=${locked(h5)}
+      @input=${(e6) => h5.set(id, e6.target.value)}>${step(1)}</div>
+  </div>`;
+}
+function preview(h5) {
+  const r6 = h5.rule, v3 = h5.values, row = r6[h5.profile], ranges = [];
+  const { now } = localClock(h5.card);
+  const add = (start, finish) => {
+    if (Number.isFinite(start) && Number.isFinite(finish) && start < finish) ranges.push([start, finish]);
+  };
+  if (r6.kind === "day") {
+    if (v3[r6.enabled] === "on") add(minute(v3[row.start]), minute(v3[r6.stop]) + (h5.extension?.extended ? 30 : 0));
+  } else {
+    const dusk = solarStart(h5.card, r6, v3[r6.offset]);
+    if (r6.kind === "bedroom") {
+      if (v3[r6.enabled] === "on") {
+        add(0, minute(v3[row.end]));
+        if (dusk < minute(v3[row.bed])) add(dusk, 1440);
+      }
+    } else {
+      if (v3[r6.morning_enabled] === "on") add(minute(v3[row.start]), minute(v3[row.end]));
+      if (v3[r6.evening_enabled] === "on") add(dusk, v3[r6.stop] === "00:00" ? 1440 : minute(v3[r6.stop]));
+    }
+  }
+  const spans = ranges.map(([a3, b3]) => hm(a3) + " – " + hm(b3 % 1440)).join("  ·  ");
+  return b2`<div class="hour-preview">
+    <div class="pref-line"><b>${spans || "Aucune plage à afficher"}</b><span>${hm(now)}</span></div>
+    <div class="hour-band" aria-hidden="true">
+      ${ranges.map(([a3, b3]) => b2`<i style=${"left:" + a3 / 14.4 + "%;width:" + (b3 - a3) / 14.4 + "%"}></i>`)}
+      ${Number.isFinite(now) ? b2`<b style=${"left:" + now / 14.4 + "%"}></b>` : A}
+    </div>
+    <small>Aperçu du profil · heure de la maison${r6.kind === "day" ? "" : " · soleil du jour"}</small>
+  </div>`;
+}
+function daily(h5, r6, row) {
+  const m3 = h5.target.marker, e6 = h5.extension;
+  const extended = !!e6?.extended;
+  const op = extended ? "cancel" : "extend";
+  const script = m3.schedule.script_entity;
+  const available2 = !locked(h5) && !h5.changes.length && !h5.issue() && (extended || e6?.canExtend) && h5.card._state(script)?.state === "off";
+  return b2`<section class="hour-slot">
+    <div class="pref-line"><h3>${icon2("calendar-clock")} Programme quotidien</h3>
+      ${toggle(h5, r6.enabled, "Programme quotidien")}</div>
+    <div class="hour-row">${timeInput(h5, row.start, "Allumage")}${timeInput(h5, r6.stop, "Fin · tous les jours")}</div>
+    <p>Matin avant midi · fin de 18 h à 23 h 29.</p>
+    <div class="pref-line hour-line"><b>Mode vacances</b>${toggle(h5, r6.vacation_mode, "Mode vacances")}</div>
+    <p>${h5.values[r6.vacation_mode] === "on" ? "L’heure Vacances remplace tous les matins, week-end compris." : "Les horaires de semaine et de week-end s’appliquent."}</p>
+  </section>
+  <section class="hour-slot">
+    <div class="pref-line"><h3>${icon2("clock-outline")} Ce soir uniquement</h3>
+      <button data-hour-extra=${op} ?disabled=${!available2}
+        @click=${() => {
+    if (available2 && h5.active) {
+      h5.extra = op;
+      h5.update();
+    }
+  }}>${extended ? "Annuler +30 min" : "+30 min"}</button></div>
+    <p>${h5.card._state(m3.status_entity)?.state?.match(/^(unavailable|unknown)$/) ? "État indisponible" : h5.card._state(m3.status_entity)?.state || "État inconnu"}</p>
+  </section>`;
+}
+function shared(h5, r6, row) {
+  const scene = r6.kind === "bedroom";
+  const lamp = scene ? "Veilleuse" : h5.card._name(r6.accent);
+  const focus = !scene && h5.target.marker;
+  const solar = solarStart(h5.card, r6, h5.values[r6.offset]);
+  const morning = b2`<section class="hour-slot">
+    <div class="pref-line"><h3>${icon2("weather-sunset-up")} ${scene ? "Matin" : "Matin · groupe"}</h3>
+      ${scene ? A : toggle(h5, r6.morning_enabled, "Allumage du matin")}</div>
+    <div class="hour-row">${scene ? timeInput(h5, row.wake, "Lever") : timeInput(h5, row.start, "Allumage")}
+      ${timeInput(h5, row.end, scene ? "Fin de veilleuse" : "Extinction")}</div>
+    <p>${scene ? "Le lever change le statut de sommeil. Seule la scène Nuit est arrêtée en fin de matinée." : "Réglage commun au salon et à la salle à manger."} Avant 11 h.</p>
+  </section>`;
+  const evening = b2`<section class="hour-slot">
+    <div class="pref-line"><h3>${icon2("weather-sunset-down")} ${lamp}</h3>
+      ${toggle(h5, scene ? r6.enabled : r6.evening_enabled, "Allumage du soir")}</div>
+    ${offsetInput(h5, r6)}
+    <div class="hour-row"><div class="hour-field">Début aujourd’hui<strong>${hm(solar)}</strong></div>
+      ${scene ? timeInput(h5, row.bed, "Coucher") : timeInput(h5, r6.stop, "Fin commune")}</div>
+    <p>${scene ? "Décalage commun aux trois profils. Le coucher dépend du calendrier du lendemain et ne rallume rien." : "Décalage et fin pour tous les jours. Cette lampe seule s’allume le soir. Arrêt du groupe entre 21 h et minuit."}</p>
+  </section>`;
+  return focus ? b2`${evening}<p>Le matin, cette lampe suit le programme commun. Sélectionnez le groupe pour ajuster ses horaires.</p>` : b2`${morning}${evening}`;
+}
+function hoursBody(h5) {
+  const r6 = h5.rule, room = h5.target.room, row = r6[h5.profile];
+  const rooms = [...new Set(h5.targets.map((t6) => t6.room))];
+  const options2 = h5.targets.filter((t6) => t6.room === room);
+  if (h5.extra) {
+    return b2`<h3>${h5.target.name}</h3><p>${h5.extra === "cancel" ? "Annuler la prolongation de ce soir ? Si l’heure habituelle est passée, la prise peut s’éteindre immédiatement." : "Décaler l’extinction de 30 minutes pour ce soir uniquement ?"}</p>`;
+  }
+  if (h5.confirming) return b2`<h3>Confirmer les horaires</h3>
+    <p>${room.name} · ${h5.target.name}. Ces changements s’appliqueront sur tous les écrans.</p>
+    <div class="hour-slot">${h5.changes.map((f4) => b2`<div class="hour-review"><b>${f4.label}</b>
+      <span>${summaryValue(f4, h5.original[f4.id])} → ${summaryValue(f4, h5.values[f4.id])}</span></div>`)}</div>
+    <p>Les nouvelles heures passées ne seront pas rejouées. La mise en pause suspend les allumages automatiques et conserve la sécurité d’extinction.</p>`;
+  const guard = locked(h5) || h5.changes.length > 0;
+  return b2`<div class="pref-pickers">
+    <label class="hour-field">Pièce<select aria-label="Pièce programmée" ?disabled=${guard || rooms.length === 1}
+      @change=${(e6) => h5.select(h5.targets.find((t6) => t6.room.id === e6.target.value))}>
+      ${rooms.map((t6) => b2`<option value=${t6.id} .selected=${t6 === room}>${t6.name}</option>`)}
+    </select></label>
+    <label class="hour-field">Programme<select aria-label="Programme" ?disabled=${guard || options2.length === 1}
+      @change=${(e6) => h5.select(options2[Number(e6.target.value)])}>
+      ${options2.map((t6, i7) => b2`<option value=${i7} .selected=${t6 === h5.target}>${t6.name}</option>`)}
+    </select></label>
+  </div>
+  <nav aria-label="Profil horaire">${Object.entries(profiles).map(([key, title]) => b2`<button
+    data-hour-profile=${key} aria-pressed=${key === h5.profile} @click=${() => {
+    h5.profile = key;
+    h5.update();
+  }}>${title}</button>`)}</nav>
+  ${preview(h5)}
+  ${r6.kind === "day" ? daily(h5, r6, row) : shared(h5, r6, row)}
+  <p>Changer d’onglet ou de profil ne change pas le calendrier de la maison. Les heures sont partagées. Une pause conserve l’arrêt de sécurité.</p>`;
+}
+async function applyExtra(h5) {
+  const op = h5.extra, m3 = h5.target.marker, id = m3.schedule.script_entity;
+  const eligible = op === "extend" ? h5.extension?.canExtend : h5.extension?.extended;
+  if (!h5.active || h5.saving || !eligible || h5.card._state(id)?.state !== "off" || h5.issue()) {
+    h5.message = "Échéance modifiée ou indisponible. Vérifiez la tuile.";
+    h5.extra = null;
+    h5.update();
+    return;
+  }
+  h5.saving = true;
+  h5.update();
+  try {
+    if (!await bounded(h5.card._send(id, "script.turn_on", { variables: { operation: op } }))) throw Error("refused");
+    for (let i7 = 0; i7 < 50 && h5.active && h5.extension?.extended !== (op === "extend"); i7++)
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    h5.message = h5.extension?.extended === (op === "extend") ? "Échéance confirmée." : "Retour non confirmé. Vérifiez la prise.";
+  } catch {
+    h5.message = "Modification non confirmée. Vérifiez la tuile.";
+  } finally {
+    h5.saving = false;
+    h5.extra = null;
+    h5.update();
+  }
+}
+function hoursFooter(h5) {
+  const issue = h5.saving ? "" : h5.issue(), review = h5.confirming || h5.extra;
+  return b2`<div class="pref-buttons">
+    <button data-hour-discard ?disabled=${h5.saving}
+      @click=${() => {
+    if (review) {
+      h5.extra = null;
+      h5.confirming = false;
+      h5.update();
+    } else h5.select(h5.target);
+  }}>${review ? "Retour" : issue || h5.reload ? "Recharger" : "Annuler"}</button>
+    <button class="hour-save" data-hour-save ?disabled=${!!issue || h5.saving || h5.reload || !h5.extra && !h5.changes.length}
+      @click=${() => h5.extra ? applyExtra(h5) : h5.save()}>
+      ${h5.saving ? "Enregistrement…" : review ? "Confirmer" : "Appliquer à la maison"}</button>
+  </div>
+  <p role="status" class=${issue || h5.reload ? "hour-error" : ""}>${h5.reload ? h5.message : issue || h5.message || (h5.changes.length ? "Appliquez ou annulez avant de changer de programme." : "Horaires Home Assistant · tous les écrans")}</p>`;
+}
+
 // src/candidate/home-plan-preference-drawer.js
 var scopes = {
   home: ["Maison", "home-outline"],
@@ -1817,7 +2346,7 @@ var modes = {
   "micro-barre": "Micro-barre",
   desactive: "Désactivé"
 };
-var icon2 = (name) => b2`<ha-icon icon=${"mdi:" + name} aria-hidden="true"></ha-icon>`;
+var icon3 = (name) => b2`<ha-icon icon=${"mdi:" + name} aria-hidden="true"></ha-icon>`;
 function sample(mode, large = false) {
   const sky2 = mode === "detaille" || mode === "arriere-plan";
   return b2`<span aria-hidden="true" class="pref-art" data-style=${mode} ?data-large=${large}>
@@ -1825,10 +2354,10 @@ function sample(mode, large = false) {
       <svg viewBox="0 0 300 50" preserveAspectRatio="none">
         <path d="M92 49Q156 -31 220 49" stroke-dasharray="2 4" vector-effect="non-scaling-stroke" />
       </svg>
-      ${large ? b2`${icon2("weather-night")}${icon2("white-balance-sunny")}${icon2("weather-night")}` : A}
+      ${large ? b2`${icon3("weather-night")}${icon3("white-balance-sunny")}${icon3("weather-night")}` : A}
     </span>` : A}
     ${large ? b2`<span class="pref-example">
-      ${icon2("lightbulb-outline")}<b>Lampe</b><span>Allumée · Fin à 21 h</span>
+      ${icon3("lightbulb-outline")}<b>Lampe</b><span>Allumée · Fin à 21 h</span>
     </span>` : A}
     ${mode !== "desactive" ? b2`<span class="pref-rail"><i></i></span>` : A}
     ${large && mode === "detaille" ? b2`<span class="pref-ticks">
@@ -1868,7 +2397,7 @@ function controls(card, p4) {
             <button data-pref-mode=${key} aria-pressed=${p4.mode === key}
               @click=${() => p4.set("timeline_mode", key)}>
               ${sample(key)}
-              <span>${label}${p4.mode === key ? icon2("check") : A}</span>
+              <span>${label}${p4.mode === key ? icon3("check") : A}</span>
             </button>`)}
         </div>
         <p class="pref-source">${p4.source("timeline_mode")}</p>
@@ -1877,7 +2406,7 @@ function controls(card, p4) {
       ${single ? A : layoutControls(card, p4)}
     ` : b2`<p>${single ? "Aucune lumière dans cette pièce." : "Aucune pièce disponible."}</p>`}
     <section>
-      <button data-pref-reset @click=${() => p4.reset()}>${icon2("restore")}Réinitialiser au YAML</button>
+      <button data-pref-reset @click=${() => p4.reset()}>${icon3("restore")}Réinitialiser au YAML</button>
       <p>Rétablit les valeurs d’origine pour la maison, les pièces et les lumières de ce navigateur. Enregistrer pour confirmer.</p>
     </section>
   `;
@@ -1930,14 +2459,14 @@ function yaml(p4) {
     <p>Extrait des préférences en cours à intégrer aux réglages existants. La copie et l’enregistrement local préservent le YAML d’origine.</p>
     <textarea data-pref-code rows="12" aria-label="YAML des préférences" readonly
       spellcheck="false" .value=${p4.yaml}></textarea>
-    <button data-pref-copy @click=${() => p4.copy()}>${icon2("content-copy")}Copier le YAML</button>
+    <button data-pref-copy @click=${() => p4.copy()}>${icon3("content-copy")}Copier le YAML</button>
   `;
 }
 function containKeys(event) {
   event.stopPropagation();
   if (event.key !== "Tab") return;
   const dialog = event.currentTarget;
-  const entries = dialog.querySelectorAll("button:enabled, select:enabled, textarea");
+  const entries = dialog.querySelectorAll("button:enabled, select:enabled, input:enabled, textarea");
   const first = entries[0], last2 = entries[entries.length - 1];
   if (event.target === (event.shiftKey ? first : last2)) {
     event.preventDefault();
@@ -1947,6 +2476,11 @@ function containKeys(event) {
 function preferenceDrawer(card) {
   const p4 = card._prefs;
   if (!p4) return A;
+  const h5 = p4.hours;
+  const canEdit = card.hass?.user?.is_admin && (!h5 || h5.active);
+  const cancel = () => {
+    if (!h5?.saving) p4.cancel();
+  };
   const changeView = (event, apply) => {
     const body = event.currentTarget.closest("dialog").querySelector(".pref-body");
     apply();
@@ -1957,38 +2491,46 @@ function preferenceDrawer(card) {
       @cancel=${(e6) => {
     e6.preventDefault();
     e6.stopPropagation();
-    p4.cancel();
+    cancel();
   }}
       @click=${(e6) => {
     e6.stopPropagation();
     if (e6.target !== e6.currentTarget) return;
     const rect = e6.currentTarget.getBoundingClientRect();
-    if (e6.clientX < rect.left || e6.clientX > rect.right || e6.clientY < rect.top || e6.clientY > rect.bottom) p4.cancel();
+    if (e6.clientX < rect.left || e6.clientX > rect.right || e6.clientY < rect.top || e6.clientY > rect.bottom) cancel();
   }}>
       <div class="pref-head">
         <div class="pref-top">
-          <h2>${icon2("cog-outline")}Préférences</h2>
-          <button data-pref-yaml aria-pressed=${p4.showYaml} @click=${(e6) => changeView(e6, () => p4.toggleYaml())}>
+          <h2>${icon3("cog-outline")}${h5 ? "Horaires" : "Préférences"}</h2>
+          ${!p4.showYaml && canEdit && hourTargets(p4).length ? b2`
+            <button data-pref-hours aria-pressed=${!!h5} ?disabled=${!!(h5?.saving || h5?.changes.length || h5?.extra)}
+              @click=${(e6) => changeView(e6, () => {
+    p4.hours = h5 ? null : new HoursDraft(p4);
+    card.requestUpdate();
+  })}>${icon3(h5 ? "tune" : "clock-outline")}${h5 ? "Affichage" : "Horaires"}</button>` : A}
+          ${h5 ? A : b2`<button data-pref-yaml aria-pressed=${p4.showYaml} @click=${(e6) => changeView(e6, () => p4.toggleYaml())}>
             ${p4.showYaml ? "Retour" : "YAML"}
-          </button>
-          <button data-pref-close aria-label="Fermer sans enregistrer" @click=${() => p4.cancel()} autofocus>
+          </button>`}
+          <button data-pref-close aria-label="Fermer sans enregistrer" ?disabled=${!!h5?.saving} @click=${cancel} autofocus>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14m0-14L5 19"/></svg>
           </button>
         </div>
-        ${p4.showYaml ? A : b2`<nav aria-label="Portée des préférences">
+        ${p4.showYaml || h5 ? A : b2`<nav aria-label="Portée des préférences">
           ${Object.entries(scopes).map(([key, [label, symbol]]) => b2`
             <button data-pref-scope=${key} aria-pressed=${p4.scope === key} @click=${(e6) => changeView(e6, () => p4.select(key))}>
-              ${icon2(symbol)}${label}
+              ${icon3(symbol)}${label}
             </button>`)}
         </nav>`}
       </div>
-      <div class="pref-body">${p4.showYaml ? yaml(p4) : controls(card, p4)}</div>
+      <div class="pref-body">${h5 ? canEdit ? hoursBody(h5) : "Session terminée." : p4.showYaml ? yaml(p4) : controls(card, p4)}</div>
       <div class="pref-foot">
+        ${h5 ? canEdit ? hoursFooter(h5) : A : b2`
         <div class="pref-buttons">
           <button data-pref-cancel @click=${() => p4.cancel()}>Annuler</button>
-          <button data-pref-save @click=${() => p4.save()}>${icon2("check")}Enregistrer</button>
+          <button data-pref-save @click=${() => p4.save()}>${icon3("check")}Enregistrer</button>
         </div>
         <p role="status">${p4.message || "Préférences propres à ce navigateur."}</p>
+        `}
       </div>
     </dialog>
   `;
@@ -1999,27 +2541,27 @@ var MODES = ["detaille", "arriere-plan", "micro-barre", "desactive"];
 var MODE = "timeline_mode";
 var COMPACT = "compact_controls";
 var ORDER = "section_order";
-var fields = [MODE, COMPACT, ORDER];
+var fields2 = [MODE, COMPACT, ORDER];
 var record = (x2) => !!x2 && typeof x2 === "object" && !Array.isArray(x2);
-var valid = (key, value) => key === MODE ? MODES.includes(value) : key === COMPACT ? typeof value === "boolean" : key === ORDER && Array.isArray(value) && value.every((k2) => typeof k2 === "string" && Object.hasOwn(sectionLabels, k2));
+var valid2 = (key, value) => key === MODE ? MODES.includes(value) : key === COMPACT ? typeof value === "boolean" : key === ORDER && Array.isArray(value) && value.every((k2) => typeof k2 === "string" && Object.hasOwn(sectionLabels, k2));
 function validatePreferences(target, kind) {
   if (kind === "home" && target.preferences_id !== void 0 && (typeof target.preferences_id !== "string" || !/^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,79}$/.test(target.preferences_id))) {
     throw Error("Identifiant de préférences invalide.");
   }
-  for (const key of kind === "light" ? [MODE] : fields) {
+  for (const key of kind === "light" ? [MODE] : fields2) {
     if (target[key] === void 0) continue;
-    if (!valid(key, target[key])) throw Error(key === ORDER ? "section_order doit être une liste de blocs parmi " + Object.keys(sectionLabels).join(", ") + "." : key === MODE ? "timeline_mode doit valoir " + MODES.join(", ") + "." : "Mode compact invalide.");
+    if (!valid2(key, target[key])) throw Error(key === ORDER ? "section_order doit être une liste de blocs parmi " + Object.keys(sectionLabels).join(", ") + "." : key === MODE ? "timeline_mode doit valoir " + MODES.join(", ") + "." : "Mode compact invalide.");
     if (key === ORDER) target[key] = [...new Set(target[key])];
   }
   if (kind === "room" && target.light_timeline_modes !== void 0) {
     const map = target.light_timeline_modes;
-    if (!record(map) || Object.entries(map).some(([id, mode]) => !/^light\.[a-z0-9_]+$/.test(id) || !valid(MODE, mode)))
+    if (!record(map) || Object.entries(map).some(([id, mode]) => !/^light\.[a-z0-9_]+$/.test(id) || !valid2(MODE, mode)))
       throw Error("light_timeline_modes attend des lumières et des styles valides.");
   }
 }
 var roomKey = (cfg, room, id) => JSON.stringify([cfg.floor || cfg.level_name || cfg._levelId || "primary", room.id, ...id ? [id] : []]);
 var empty = () => ({ home: {}, rooms: {}, lights: {} });
-var filter = (data, light = false) => Object.fromEntries((light ? [MODE] : fields).filter((key) => valid(key, data?.[key])).map((key) => [key, data[key]]));
+var filter = (data, light = false) => Object.fromEntries((light ? [MODE] : fields2).filter((key) => valid2(key, data?.[key])).map((key) => [key, data[key]]));
 var LIMIT = 131072;
 function parse(raw) {
   const value = empty();
@@ -2128,7 +2670,7 @@ function optionsAt(scope, data, cfg, room, id, marker) {
     [cfg, "YAML · Maison"],
     [{ [MODE]: "arriere-plan", [COMPACT]: false, [ORDER]: [] }, "Défaut"]
   );
-  return (key) => levels2.find(([o9]) => valid(key, o9?.[key]));
+  return (key) => levels2.find(([o9]) => valid2(key, o9?.[key]));
 }
 function fragment(card, rooms, data) {
   const cfg = card._config, markers = card._markers();
@@ -2137,7 +2679,7 @@ function fragment(card, rooms, data) {
     "# Conserver les autres propriétés, entités, commandes et horaires."
   ];
   function emit(options2, space) {
-    for (const key of fields) if (valid(key, options2[key])) {
+    for (const key of fields2) if (valid2(key, options2[key])) {
       const v3 = options2[key];
       lines.push(space + key + ": " + (Array.isArray(v3) ? "[" + v3.join(", ") + "]" : v3));
     }
@@ -2155,11 +2697,11 @@ function fragment(card, rooms, data) {
     for (const id of ids) {
       const m3 = markers.find((m4) => m4.room === r6.id && m4.entity === id && !m4.notification_only);
       const mode = data.lights[roomKey(cfg, r6, id)]?.[MODE] ?? m3?.[MODE];
-      if (!valid(MODE, mode)) continue;
+      if (!valid2(MODE, mode)) continue;
       if (m3?.id) markerLines.push(pad2 + "  - id: " + JSON.stringify(m3.id), pad2 + "    timeline_mode: " + mode);
       else manual[id] = mode;
     }
-    const pairs = Object.entries(manual).filter(([id, m3]) => /^light\.[a-z0-9_]+$/.test(id) && valid(MODE, m3));
+    const pairs = Object.entries(manual).filter(([id, m3]) => /^light\.[a-z0-9_]+$/.test(id) && valid2(MODE, m3));
     if (!Object.keys(options2).length && !pairs.length) continue;
     if (lines.length === start) lines.push(pad2 + "rooms:");
     lines.push(pad2 + "  - id: " + JSON.stringify(r6.id));
@@ -2193,7 +2735,7 @@ var PreferenceDraft = class {
       const m3 = byId.get(id);
       return { id, name: m3?.name || this.card._name(id), programmed: !!(m3?.schedule || m3?.off_deadline_entity || this.room.light_programs?.[id]) };
     });
-    this.lightId = this.lights.find((l3) => l3.id === lightId)?.id || this.lights[0]?.id;
+    this.lightId = this.lights.find((l4) => l4.id === lightId)?.id || this.lights[0]?.id;
     this.marker = byId.get(this.lightId);
     this.scope = scope;
     this.showYaml = false;
@@ -2227,13 +2769,13 @@ var PreferenceDraft = class {
     return Object.hasOwn(group[id] || {}, key);
   }
   set(key, value) {
-    if (!fields.includes(key) || !valid(key, value) || this.scope === "light" && key !== MODE) return;
+    if (!fields2.includes(key) || !valid2(key, value) || this.scope === "light" && key !== MODE) return;
     const [group, id] = this.slot;
     group[id] = { ...group[id], [key]: value };
     this.card.requestUpdate();
   }
   clear(key) {
-    if (!fields.includes(key)) return;
+    if (!fields2.includes(key)) return;
     const [group, id] = this.slot;
     if (group[id]) {
       delete group[id][key];
@@ -2362,6 +2904,10 @@ var home_plan_compact_room_default = `/* Scoped to the opt-in room layout. Break
 .hp-compact .warn .well,.hp-compact .warn .state{color:var(--rose)}
 .hp-compact .warn .state{font-weight:640}
 .hp-compact .warn .state svg{width:15px;height:15px;stroke-width:2}
+.hp-compact .group-fault{color:var(--rose);font-size:13px;font-weight:600;gap:6px;margin:6px 0}
+.hp-compact .group-fault svg{width:16px;height:16px}
+.hp-compact .warn .time-period{background:#ffdfb4;box-shadow:none}
+.hp-compact .warn.brief :is(.sky-haze,.sky-arc){opacity:.28}
 .hp-compact .switch{flex:none;display:inline-grid;align-items:center;min-height:44px;width:45px;padding:0;justify-content:stretch;position:relative}
 .hp-compact .switch:before,.hp-compact .switch:after{content:'';display:block;grid-area:1/1}
 .hp-compact .switch:before{width:45px;height:26px;border-radius:20px;background:#585662}
@@ -2963,7 +3509,7 @@ function roomLighting(scene, signals = {}, environment = {}) {
   }
   const lamps = [...grouped].map(([key, g2]) => ({ key, kind: "lamp", at: g2.points[0].map((_2, i7) => g2.points.reduce((sum, p4) => sum + p4[i7], 0) / g2.points.length), rgb: lightColor(signals[key]), radius: g2.radius, intensity: g2.power * lightLevel(signals[key]) ** 0.85 * (1 + 0.65 * (1 - admitted)) }));
   const sources = [...daylight2.filter((s6) => s6.intensity > 1e-3).slice(0, 2), ...lamps.sort((a3, b3) => b3.intensity - a3.intensity)].slice(0, 8);
-  const background = mix([21, 32, 49], [232, 232, 224], clamp(admitted * 0.88 + lamps.reduce((sum, l3) => sum + l3.intensity, 0) * 0.045));
+  const background = mix([21, 32, 49], [232, 232, 224], clamp(admitted * 0.88 + lamps.reduce((sum, l4) => sum + l4.intensity, 0) * 0.045));
   return { daylight: solar.level, opening, label: solar.label, solarKnown: solar.known, ambient, direct, sources, background: background.map(Math.round) };
 }
 function roomRenderSize(width, height, dpr = 1, fine = false, maxSize = 4096) {
@@ -4164,22 +4710,22 @@ var TYPE = "custom:home-plan-card";
 var SETUP = "custom:home-plan-pc-setup";
 var idOK = (v3) => typeof v3 === "string" && /^[a-f0-9]{32}$/.test(v3);
 var fold = (v3) => String(v3 || "").trim().toLocaleLowerCase("fr");
-function validatePCProfiles(profiles) {
-  if (!Array.isArray(profiles) || !profiles.length || profiles.length > 4) throw Error("Profils PC invalides.");
+function validatePCProfiles(profiles2) {
+  if (!Array.isArray(profiles2) || !profiles2.length || profiles2.length > 4) throw Error("Profils PC invalides.");
   const keys = /* @__PURE__ */ new Set(), names = /* @__PURE__ */ new Set(), logins = /* @__PURE__ */ new Set();
-  for (const p4 of profiles) {
+  for (const p4 of profiles2) {
     if (!p4 || typeof p4.room_id !== "string" || !/^[-a-z0-9_]{1,60}$/.test(p4.room_id) || typeof p4.name !== "string" || !p4.name.trim() || p4.name.length > 80 || typeof p4.username !== "string" || !/^[a-z0-9_.-]{3,60}$/.test(p4.username) || p4.user_id && !idOK(p4.user_id) || keys.has(p4.room_id) || names.has(fold(p4.name)) || logins.has(p4.username)) throw Error("Profil PC invalide ou dupliqué.");
     keys.add(p4.room_id);
     names.add(fold(p4.name));
     logins.add(p4.username);
   }
-  return profiles;
+  return profiles2;
 }
-function arrangePersonalRoomSections(config, profiles, { viewIndex = 0, removeSetup = false } = {}) {
-  validatePCProfiles(profiles);
+function arrangePersonalRoomSections(config, profiles2, { viewIndex = 0, removeSetup = false } = {}) {
+  validatePCProfiles(profiles2);
   const next = structuredClone(config), view2 = next.views?.[viewIndex];
   if (!Array.isArray(view2?.sections)) throw Error("Vue Aperçu introuvable.");
-  const chosen = profiles.map((p4) => {
+  const chosen = profiles2.map((p4) => {
     const matches = view2.sections.flatMap((s6) => s6.cards || []).filter((c6) => c6.type === TYPE && c6.room_only === true && c6.start_room === p4.room_id);
     if (matches.length !== 1) throw Error("Une seule carte personnelle est requise par pièce.");
     return { profile: p4, card: matches[0] };
@@ -4273,7 +4819,7 @@ var HomePlanPCSetup = class extends i4 {
       const users = await this.hass.callWS({ type: "config/auth/list" });
       if (!Array.isArray(users)) throw Error("Liste des utilisateurs indisponible.");
       for (const { profile: p4, password } of secrets) if (!this._hasLogin(this._existing(p4, users)) && (password.length < 12 || password.length > 128)) throw Error("Choisis un mot de passe de 12 à 128 caractères pour chaque nouveau compte.");
-      const profiles = [];
+      const profiles2 = [];
       for (const secret of secrets) {
         const p4 = secret.profile;
         let user = this._existing(p4, users);
@@ -4288,11 +4834,11 @@ var HomePlanPCSetup = class extends i4 {
           user.credentials = [...user.credentials || [], { type: "homeassistant" }];
           user.username = p4.username;
         }
-        profiles.push({ ...p4, user_id: user.id });
+        profiles2.push({ ...p4, user_id: user.id });
       }
-      const latest = await this.hass.callWS({ type: "lovelace/config" }), next = arrangePersonalRoomSections(latest, profiles, { viewIndex: this._config.view_index || 0, removeSetup: true });
-      const check = await this.hass.callWS({ type: "lovelace/config" });
-      if (JSON.stringify(latest) !== JSON.stringify(check)) throw Error("Les comptes sont prêts ; Aperçu a changé. Relance l’association pour conserver ces modifications.");
+      const latest = await this.hass.callWS({ type: "lovelace/config" }), next = arrangePersonalRoomSections(latest, profiles2, { viewIndex: this._config.view_index || 0, removeSetup: true });
+      const check2 = await this.hass.callWS({ type: "lovelace/config" });
+      if (JSON.stringify(latest) !== JSON.stringify(check2)) throw Error("Les comptes sont prêts ; Aperçu a changé. Relance l’association pour conserver ces modifications.");
       await this.hass.callWS({ type: "lovelace/config/save", config: next });
       this._done = true;
       this._users = users;
@@ -4351,23 +4897,23 @@ var HomePlanPCSetupEditor = class extends i4 {
 if (!customElements.get("home-plan-pc-setup-editor")) customElements.define("home-plan-pc-setup-editor", HomePlanPCSetupEditor);
 
 // src/candidate/home-plan-card.js
-var VERSION = "0.18.0-rc.6";
+var VERSION = "0.18.0-rc.7";
 var ENTITY2 = /^[a-z_]+\.[a-z0-9_]+$/;
 var BAD2 = /* @__PURE__ */ new Set(["unknown", "unavailable"]);
 var OPEN_CLASSES = /* @__PURE__ */ new Set(["door", "window", "opening", "garage_door"]);
 var MODES2 = [["", "home", "Pièces"], ["lights", "lightbulb", "Lumières"], ["temperature", "thermometer", "Temp."], ["openings", "door-open", "Ouvertures"], ["covers", "blinds", "Volets"]];
 var ICON = { home: "mdi:home-outline", house: "mdi:home-outline", lightbulb: "mdi:lightbulb-outline", thermometer: "mdi:thermometer", "door-open": "mdi:door-open", blinds: "mdi:blinds-horizontal", sofa: "mdi:sofa-outline", waves: "mdi:pool", sun: "mdi:white-balance-sunny", armchair: "mdi:seat-outline", bath: "mdi:bathtub-outline", "washing-machine": "mdi:washing-machine", "cooking-pot": "mdi:countertop-outline", utensils: "mdi:silverware-fork-knife", "briefcase-business": "mdi:desk", "bed-double": "mdi:bed-outline", "door-closed": "mdi:door-closed", x: "mdi:close", "chevron-right": "mdi:chevron-right", "chevron-up": "mdi:chevron-up", "chevron-down": "mdi:chevron-down", square: "mdi:stop", "shield-check": "mdi:shield-check-outline", "circle-alert": "mdi:alert-circle-outline", tv: "mdi:television", bot: "mdi:robot-vacuum", refrigerator: "mdi:fridge-outline", "panels-top-left": "mdi:window-closed-variant", smoke: "mdi:smoke-detector-variant", plus: "mdi:plus", settings: "mdi:cog-outline" };
-var icon3 = (name) => b2`<ha-icon icon=${ICON[name] || name || "mdi:circle-small"} aria-hidden="true"></ha-icon>`;
+var icon4 = (name) => b2`<ha-icon icon=${ICON[name] || name || "mdi:circle-small"} aria-hidden="true"></ha-icon>`;
 var copy = (value) => structuredClone(value);
 var cardInstance = 0;
 var LEVEL_FIELDS = ["floor", "level_name", "model", "model_url", "rooms", "apertures", "markers"];
 function planLevels(config) {
-  return [{ id: "primary", name: config.level_name || config.floor || "Niveau principal" }, ...(config.levels || []).map((l3) => ({ id: l3.id, name: l3.level_name || l3.floor || l3.id }))];
+  return [{ id: "primary", name: config.level_name || config.floor || "Niveau principal" }, ...(config.levels || []).map((l4) => ({ id: l4.id, name: l4.level_name || l4.floor || l4.id }))];
 }
 function levelConfig(config, id = "primary") {
   const result = { ...config, levels: [], _levelId: id };
   if (id === "primary") return result;
-  const level = config.levels?.find((l3) => l3.id === id);
+  const level = config.levels?.find((l4) => l4.id === id);
   if (!level) throw Error("Niveau introuvable.");
   for (const key of LEVEL_FIELDS) {
     delete result[key];
@@ -4421,6 +4967,7 @@ function validateConfig(config) {
       if (item.entity && !validEntity(item.entity)) throw Error("Équipement de repère invalide.");
       if (key === "markers" && item.hide_when_unavailable !== void 0 && typeof item.hide_when_unavailable !== "boolean") throw Error("Visibilité de repère invalide.");
       if (key === "rooms") validatePreferences(item, "room");
+      if (key === "rooms") validateHours(item);
       if (key === "rooms" && item.light_programs !== void 0) {
         const map = item.light_programs;
         if (!map || typeof map !== "object" || Array.isArray(map) || Object.entries(map).some(([light, sensor]) => !validEntity(light) || !light.startsWith("light.") || !validEntity(sensor) || !sensor.startsWith("sensor.")))
@@ -4434,6 +4981,7 @@ function validateConfig(config) {
       if (key === "markers" && item.schedule != null) {
         if (!item.entity?.startsWith("light.") || !item.status_entity?.startsWith("sensor.")) throw Error("Le repère programmé nécessite une lumière et son capteur de suivi.");
         const schedule = item.schedule;
+        validateExtras(schedule);
         if (!["weekday_entity", "weekend_entity", "off_entity", "extension_entity"].every((k2) => validEntity(schedule[k2]) && schedule[k2].startsWith("input_datetime.")) || !validEntity(schedule.script_entity) || !schedule.script_entity.startsWith("script.")) throw Error("Les quatre horaires et le script de prolongation sont requis.");
       }
       if (item.excluded_entities && (!Array.isArray(item.excluded_entities) || item.excluded_entities.some((e6) => !validEntity(e6)))) throw Error("Liste d’exclusions invalide.");
@@ -4516,7 +5064,7 @@ var HomePlanCard = class extends i4 {
   _preferenceStore = new PreferenceStore(this);
   _preferencesButton(room) {
     return this.editMode ? A : b2`<button data-preferences type="button" aria-label="Préférences d’affichage"
-      aria-haspopup="dialog" title="Préférences d’affichage" @click=${() => this._openPreferences(room)}>${icon3("mdi:cog-outline")}</button>`;
+      aria-haspopup="dialog" title="Préférences d’affichage" @click=${() => this._openPreferences(room)}>${icon4("mdi:cog-outline")}</button>`;
   }
   async _openPreferences(room) {
     if (this._prefs || this.editMode) return;
@@ -4578,7 +5126,7 @@ var HomePlanCard = class extends i4 {
   }
   setConfig(config) {
     this._rootConfig = validateConfig(config);
-    if (!planLevels(this._rootConfig).some((l3) => l3.id === this._level)) this._level = "primary";
+    if (!planLevels(this._rootConfig).some((l4) => l4.id === this._level)) this._level = "primary";
     this._activateLevel();
   }
   _switchLevel(id) {
@@ -4622,7 +5170,7 @@ var HomePlanCard = class extends i4 {
     this._loadModel();
   }
   _levelSelector() {
-    return planLevels(this._rootConfig || this._config).length > 1 ? b2`<div class="hpf-levels" role="group" aria-label="Niveau affiché">${planLevels(this._rootConfig).map((l3) => b2`<button data-level=${l3.id} aria-pressed=${this._level === l3.id} @click=${() => this._switchLevel(l3.id)}>${l3.name}</button>`)}</div>` : A;
+    return planLevels(this._rootConfig || this._config).length > 1 ? b2`<div class="hpf-levels" role="group" aria-label="Niveau affiché">${planLevels(this._rootConfig).map((l4) => b2`<button data-level=${l4.id} aria-pressed=${this._level === l4.id} @click=${() => this._switchLevel(l4.id)}>${l4.name}</button>`)}</div>` : A;
   }
   getCardSize() {
     return 10;
@@ -4658,7 +5206,7 @@ var HomePlanCard = class extends i4 {
   }
   willUpdate() {
     this._preferenceStore.sync();
-    if (this._prefs && (this.editMode || !this._isRoomWorkspace())) this._finishPreferences();
+    if (this._prefs && (this.editMode || !this._isRoomWorkspace() || this._prefs.hours && !this._prefs.hours.active)) this._finishPreferences();
   }
   updated(changed) {
     if (changed.has("hass")) {
@@ -4670,7 +5218,7 @@ var HomePlanCard = class extends i4 {
   shouldUpdate(changed) {
     if (changed.size === 1 && changed.has("hass")) {
       const old = changed.get("hass");
-      if (old && old.user?.id === this.hass?.user?.id && old.config === this.hass?.config && old.entities === this.hass?.entities && old.devices === this.hass?.devices && old.themes === this.hass?.themes && old.locale === this.hass?.locale && [...this._observed].every((id) => old.states?.[id] === this.hass?.states?.[id])) return false;
+      if (old && old.user?.id === this.hass?.user?.id && old.user?.is_admin === this.hass?.user?.is_admin && old.config === this.hass?.config && old.entities === this.hass?.entities && old.devices === this.hass?.devices && old.themes === this.hass?.themes && old.locale === this.hass?.locale && [...this._observed].every((id) => old.states?.[id] === this.hass?.states?.[id])) return false;
     }
     return true;
   }
@@ -4890,7 +5438,7 @@ var HomePlanCard = class extends i4 {
           this._equipmentTab = false;
           this.updateComplete.then(() => this.renderRoot.querySelector('[data-room-group="' + kind + '"]')?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
         }
-      }}>${icon3(i7)}<span><strong>${label}</strong><small>${v3.text}</small></span></button>`;
+      }}>${icon4(i7)}<span><strong>${label}</strong><small>${v3.text}</small></span></button>`;
     })}</div>`;
   }
   _climates(r6) {
@@ -5000,15 +5548,15 @@ var HomePlanCard = class extends i4 {
   }
   _climateMapReading(r6) {
     const infos = this._climates(r6).map((id) => climateInfo(this._state(id))), active = infos.some((i7) => i7.status === "heating"), conflict = infos.some((i7) => i7.status === "conflict"), targets = [...new Set(infos.map((i7) => i7.target).filter((t6) => t6 !== null))];
-    return b2`<small class=${"hpf-temperature-reading " + (conflict ? "is-conflict" : active ? "is-heating" : "")}>${active || conflict ? icon3(conflict ? "mdi:alert-circle-outline" : "mdi:fire") : A}${this._temperatureMapText(r6)}</small>${this._mode === "temperature" && infos.length ? b2`<small class="hpf-heat-map-target" aria-label=${targets.length === 1 ? "Consigne " + this._degree(targets[0]) : "Plusieurs thermostats"}>${targets.length === 1 ? "→ " + this._degree(targets[0]) : targets.length > 1 ? "Consignes multiples" : "Consigne inconnue"}</small>` : A}`;
+    return b2`<small class=${"hpf-temperature-reading " + (conflict ? "is-conflict" : active ? "is-heating" : "")}>${active || conflict ? icon4(conflict ? "mdi:alert-circle-outline" : "mdi:fire") : A}${this._temperatureMapText(r6)}</small>${this._mode === "temperature" && infos.length ? b2`<small class="hpf-heat-map-target" aria-label=${targets.length === 1 ? "Consigne " + this._degree(targets[0]) : "Plusieurs thermostats"}>${targets.length === 1 ? "→ " + this._degree(targets[0]) : targets.length > 1 ? "Consignes multiples" : "Consigne inconnue"}</small>` : A}`;
   }
   _thermostat(id, showName = true) {
     const s6 = this._state(id), info = climateInfo(s6), pending = this._heatPending.get(id), base = pending?.status === "sent" ? pending.target : info.target, disabled = this._busy.has(id) || !info.canSet;
     return b2`<article class=${"hpf-thermostat " + info.status} data-thermostat=${id}>
-      <div class="hpf-thermostat-head"><span>${this._entityIcon(id, "mdi:thermostat")}<strong>${showName ? this._name(id) : "Thermostat"}</strong></span><button class="hpf-cover-info" aria-label=${"Détails du thermostat " + this._name(id)} @click=${() => this._more(id)}>${icon3("settings")}</button></div>
-      <div class=${"hpf-heat-status " + info.status}>${icon3(info.status === "conflict" ? "mdi:alert-circle-outline" : info.status === "heating" ? "mdi:fire" : info.enabled ? "mdi:power" : "mdi:power-off")}${info.label}</div>
+      <div class="hpf-thermostat-head"><span>${this._entityIcon(id, "mdi:thermostat")}<strong>${showName ? this._name(id) : "Thermostat"}</strong></span><button class="hpf-cover-info" aria-label=${"Détails du thermostat " + this._name(id)} @click=${() => this._more(id)}>${icon4("settings")}</button></div>
+      <div class=${"hpf-heat-status " + info.status}>${icon4(info.status === "conflict" ? "mdi:alert-circle-outline" : info.status === "heating" ? "mdi:fire" : info.enabled ? "mdi:power" : "mdi:power-off")}${info.label}</div>
       <div class="hpf-heat-modes" style=${"--preset-count:" + Math.max(1, info.modes.length)} role="group" aria-label="Activation du chauffage">${info.modes.map((value) => b2`<button data-heat-mode=${value} aria-pressed=${s6?.state === value} ?disabled=${!info.available || this._busy.has(id)} @click=${() => this._climateMode(id, "set_hvac_mode", value)}>${modeLabel(value)}</button>`)}</div>
-      <div class="hpf-thermostat-dial"><button data-heat-minus aria-label="Baisser la consigne" ?disabled=${disabled || base === null || base <= info.min} @click=${() => this._changeClimate(id, -1)}>${icon3("mdi:minus")}</button><div><span class="hpf-heat-setpoint-label">Consigne ${pending?.status === "sent" ? "demandée" : ""}</span><output data-setpoint>${this._degree(base)}</output></div><button data-heat-plus aria-label="Augmenter la consigne" ?disabled=${disabled || base === null || base >= info.max} @click=${() => this._changeClimate(id, 1)}>${icon3("mdi:plus")}</button></div>
+      <div class="hpf-thermostat-dial"><button data-heat-minus aria-label="Baisser la consigne" ?disabled=${disabled || base === null || base <= info.min} @click=${() => this._changeClimate(id, -1)}>${icon4("mdi:minus")}</button><div><span class="hpf-heat-setpoint-label">Consigne ${pending?.status === "sent" ? "demandée" : ""}</span><output data-setpoint>${this._degree(base)}</output></div><button data-heat-plus aria-label="Augmenter la consigne" ?disabled=${disabled || base === null || base >= info.max} @click=${() => this._changeClimate(id, 1)}>${icon4("mdi:plus")}</button></div>
       <div class="hpf-heat-measurement">Mesurée par le thermostat <strong>${this._degree(info.current)}</strong><span>Pas de ${this._degree(info.step)}</span></div>
       ${pending ? b2`<p class="hpf-heat-pending" role="status">${pending.status === "sent" ? "En attente du retour de l’équipement" : "Demande " + this._degree(pending.target) + " sans retour confirmé"}</p>` : A}
       ${info.status === "conflict" ? b2`<p class="hpf-heat-conflict">Mode Éteint, mais une activité est signalée par l’équipement.</p>` : A}
@@ -5022,13 +5570,13 @@ var HomePlanCard = class extends i4 {
     }}><div class="hpf-sheet-head"><div><h3>${r6.name}</h3><span class="hpf-sheet-sub">Chauffage</span></div>${close()}</div><button class="hpf-more" data-room-commands @click=${() => {
       this._roomPanel = "commands";
       this._equipmentTab = false;
-    }}>${icon3("mdi:arrow-left")}Toutes les commandes de la pièce</button>${c4(this._climates(r6), (id) => id, (id) => this._thermostat(id, this._climates(r6).length > 1))}<button class="hpf-quick-room" @click=${() => this._openFloorClimate(this._opener)}>${icon3("mdi:thermostat")}Tous les chauffages du niveau${icon3("chevron-right")}</button><button class="hpf-more" data-climate-other @click=${() => this._equipmentTab = true}>Autres équipements de la pièce${icon3("chevron-right")}</button></section>`;
+    }}>${icon4("mdi:arrow-left")}Toutes les commandes de la pièce</button>${c4(this._climates(r6), (id) => id, (id) => this._thermostat(id, this._climates(r6).length > 1))}<button class="hpf-quick-room" @click=${() => this._openFloorClimate(this._opener)}>${icon4("mdi:thermostat")}Tous les chauffages du niveau${icon4("chevron-right")}</button><button class="hpf-more" data-climate-other @click=${() => this._equipmentTab = true}>Autres équipements de la pièce${icon4("chevron-right")}</button></section>`;
   }
   _climateFloorSheet(rooms, close) {
     const rows = this._climateRows(rooms), choices = this._heatChoices(rows), choice = choices.find((c6) => c6.key === this._heatBatchChoice), unavailable2 = rows.filter((r6) => !r6.info.available).length;
     return b2`<section class="hpf-sheet hpf-climate-sheet" role="region" aria-label="Chauffage du niveau" @keydown=${(e6) => {
       if (e6.key === "Escape") this._close();
-    }}><div class="hpf-sheet-head"><div><h3>Chauffage</h3><span class="hpf-sheet-sub">${this._config.floor || this._model.floor} · ${rows.length} zones</span></div>${close()}</div><div class="hpf-heat-overview"><span>${rows.filter((r6) => r6.info.enabled === true).length} activé${rows.filter((r6) => r6.info.enabled === true).length > 1 ? "s" : ""}</span><span>${rows.filter((r6) => r6.info.status === "heating").length} en chauffe</span>${rows.some((r6) => r6.info.status === "conflict") ? b2`<span class="hpf-danger">${rows.filter((r6) => r6.info.status === "conflict").length} à vérifier</span>` : A}${unavailable2 ? b2`<span>${unavailable2} indisponible${unavailable2 > 1 ? "s" : ""}</span>` : A}</div><div class="hpf-heat-room-list">${rows.map(({ id, room, info }) => b2`<button data-climate-room=${room.id} class=${"hpf-heat-room " + info.status} @click=${(e6) => this._select(room, e6.currentTarget)}>${icon3("mdi:thermostat")}<span><strong>${room.name}</strong><small>${info.label}</small></span><span class="hpf-heat-room-values"><strong>${this._temperatureMapText(room)}</strong><small>→ ${this._degree(info.target)}</small></span>${icon3("chevron-right")}</button>`)}</div>${choices.length ? b2`<details class="hpf-heat-batch"><summary>Réglage pour tout le niveau</summary><label>Choisir une action<select data-climate-batch-choice .value=${this._heatBatchChoice || ""} @change=${(e6) => this._heatBatchChoice = e6.target.value}><option value="">Choisir…</option>${["set_hvac_mode", "set_preset_mode"].map((action) => b2`<optgroup label=${action === "set_hvac_mode" ? "Activation" : "Profils du thermostat"}>${choices.filter((c6) => c6.action === action).map((c6) => b2`<option value=${c6.key}>${c6.label}</option>`)}</optgroup>`)}</select></label><p>${rows.length - unavailable2} zone${rows.length - unavailable2 > 1 ? "s" : ""} disponible${rows.length - unavailable2 > 1 ? "s" : ""} · les consignes restent propres à chaque pièce.</p><button data-climate-batch-apply ?disabled=${!choice} @click=${() => this._climateBatch(rows, choice)}>Appliquer ${choice?.label || "le réglage"} au niveau</button></details>` : A}</section>`;
+    }}><div class="hpf-sheet-head"><div><h3>Chauffage</h3><span class="hpf-sheet-sub">${this._config.floor || this._model.floor} · ${rows.length} zones</span></div>${close()}</div><div class="hpf-heat-overview"><span>${rows.filter((r6) => r6.info.enabled === true).length} activé${rows.filter((r6) => r6.info.enabled === true).length > 1 ? "s" : ""}</span><span>${rows.filter((r6) => r6.info.status === "heating").length} en chauffe</span>${rows.some((r6) => r6.info.status === "conflict") ? b2`<span class="hpf-danger">${rows.filter((r6) => r6.info.status === "conflict").length} à vérifier</span>` : A}${unavailable2 ? b2`<span>${unavailable2} indisponible${unavailable2 > 1 ? "s" : ""}</span>` : A}</div><div class="hpf-heat-room-list">${rows.map(({ id, room, info }) => b2`<button data-climate-room=${room.id} class=${"hpf-heat-room " + info.status} @click=${(e6) => this._select(room, e6.currentTarget)}>${icon4("mdi:thermostat")}<span><strong>${room.name}</strong><small>${info.label}</small></span><span class="hpf-heat-room-values"><strong>${this._temperatureMapText(room)}</strong><small>→ ${this._degree(info.target)}</small></span>${icon4("chevron-right")}</button>`)}</div>${choices.length ? b2`<details class="hpf-heat-batch"><summary>Réglage pour tout le niveau</summary><label>Choisir une action<select data-climate-batch-choice .value=${this._heatBatchChoice || ""} @change=${(e6) => this._heatBatchChoice = e6.target.value}><option value="">Choisir…</option>${["set_hvac_mode", "set_preset_mode"].map((action) => b2`<optgroup label=${action === "set_hvac_mode" ? "Activation" : "Profils du thermostat"}>${choices.filter((c6) => c6.action === action).map((c6) => b2`<option value=${c6.key}>${c6.label}</option>`)}</optgroup>`)}</select></label><p>${rows.length - unavailable2} zone${rows.length - unavailable2 > 1 ? "s" : ""} disponible${rows.length - unavailable2 > 1 ? "s" : ""} · les consignes restent propres à chaque pièce.</p><button data-climate-batch-apply ?disabled=${!choice} @click=${() => this._climateBatch(rows, choice)}>Appliquer ${choice?.label || "le réglage"} au niveau</button></details>` : A}</section>`;
   }
   _notices(rooms = this._rooms()) {
     if (this._noticeCache) return this._noticeCache;
@@ -5075,7 +5623,7 @@ var HomePlanCard = class extends i4 {
     const list = this._roomNotices(r6);
     return list.length ? b2`<div class="hpf-room-notices">${NOTICE_LEVELS.map((level) => {
       const rows = list.filter((n7) => n7.level === level);
-      return rows.length ? b2`<button class=${"hpf-notice-chip " + level} @click=${(e6) => this._openNotices(level, e6.currentTarget, r6.id)}>${icon3(level === "priority" ? "circle-alert" : level === "ready" ? "mdi:check-circle-outline" : level === "battery" ? "mdi:battery-alert-variant-outline" : level === "maintenance" ? "mdi:wrench-outline" : "mdi:information-outline")}${rows.length} ${{ priority: "priorité", ready: "à récupérer", battery: "pile faible", maintenance: "entretien", info: "en service" }[level]}${rows.length > 1 && level === "priority" ? "s" : ""}</button>` : A;
+      return rows.length ? b2`<button class=${"hpf-notice-chip " + level} @click=${(e6) => this._openNotices(level, e6.currentTarget, r6.id)}>${icon4(level === "priority" ? "circle-alert" : level === "ready" ? "mdi:check-circle-outline" : level === "battery" ? "mdi:battery-alert-variant-outline" : level === "maintenance" ? "mdi:wrench-outline" : "mdi:information-outline")}${rows.length} ${{ priority: "priorité", ready: "à récupérer", battery: "pile faible", maintenance: "entretien", info: "en service" }[level]}${rows.length > 1 && level === "priority" ? "s" : ""}</button>` : A;
     })}</div>` : A;
   }
   _noticeGroups() {
@@ -5130,14 +5678,14 @@ var HomePlanCard = class extends i4 {
     this._noticeEquipmentKey = group.key;
   }
   _noticeRow(n7) {
-    return b2`<button data-notice=${n7.key} class=${"hpf-notice-row " + n7.level + (n7.critical ? " is-critical" : "")} @click=${() => this._more(n7.entity)}>${icon3(n7.icon)}<span><strong>${n7.label}</strong><span class="hpf-notice-reason">${n7.details.join(" · ")}</span><small>${n7.location.floor_name} · ${n7.location.room_name}</small></span>${icon3("chevron-right")}</button>`;
+    return b2`<button data-notice=${n7.key} class=${"hpf-notice-row " + n7.level + (n7.critical ? " is-critical" : "")} @click=${() => this._more(n7.entity)}>${icon4(n7.icon)}<span><strong>${n7.label}</strong><span class="hpf-notice-reason">${n7.details.join(" · ")}</span><small>${n7.location.floor_name} · ${n7.location.room_name}</small></span>${icon4("chevron-right")}</button>`;
   }
   _noticeSheet(rooms, close) {
     if (this._noticeEquipmentKey) {
       const group = this._noticeGroups().find((g2) => g2.key === this._noticeEquipmentKey);
       return b2`<section class="hpf-sheet hpf-notice-sheet" role="region" aria-label="Signalements de l’appareil" @keydown=${(e6) => {
         if (e6.key === "Escape") this._close();
-      }}><div class="hpf-sheet-head"><div><h3>${group?.label || "Équipement"}</h3><span class="hpf-sheet-sub">${group ? `${group.notices.length} signalement${group.notices.length > 1 ? "s" : ""} · ${group.location.room_name}` : "Plus aucun signalement en cours"}</span></div>${close()}</div><div class="hpf-notice-list">${group?.notices.map((n7) => this._noticeRow(n7))}</div><button class="hpf-quick-room" @click=${(e6) => this._openNotices("priority", e6.currentTarget)}>Tous les signalements${icon3("chevron-right")}</button></section>`;
+      }}><div class="hpf-sheet-head"><div><h3>${group?.label || "Équipement"}</h3><span class="hpf-sheet-sub">${group ? `${group.notices.length} signalement${group.notices.length > 1 ? "s" : ""} · ${group.location.room_name}` : "Plus aucun signalement en cours"}</span></div>${close()}</div><div class="hpf-notice-list">${group?.notices.map((n7) => this._noticeRow(n7))}</div><button class="hpf-quick-room" @click=${(e6) => this._openNotices("priority", e6.currentTarget)}>Tous les signalements${icon4("chevron-right")}</button></section>`;
     }
     const all = this._notices(rooms), floor = this._noticeFloor || "", room = this._noticeRoom || "", level = this._noticeFilter || "priority", scoped = all.filter((n7) => (!floor || n7.location.floor_id === floor) && (!room || n7.location.room === room)), shown = scoped.filter((n7) => n7.level === level);
     const floors = new Map(all.map((n7) => [n7.location.floor_id, n7.location.floor_name])), roomOptions = new Map(all.filter((n7) => !floor || n7.location.floor_id === floor).map((n7) => [n7.location.room, n7.location.room_name]));
@@ -5145,7 +5693,7 @@ var HomePlanCard = class extends i4 {
     if (room && !roomOptions.has(room)) roomOptions.set(room, rooms.find((r6) => r6.id === room)?.name || "Pièce sélectionnée");
     return b2`<section class="hpf-sheet hpf-notice-sheet" role="region" aria-label="Signalements" @keydown=${(e6) => {
       if (e6.key === "Escape") this._close();
-    }}><div class="hpf-sheet-head"><h3>À suivre</h3>${close()}</div><div class="hpf-notice-tabs" role="group" aria-label="Niveau de signalement">${NOTICE_LEVELS.map((l3) => b2`<button data-notice-level=${l3} aria-pressed=${level === l3} @click=${() => this._noticeFilter = l3}>${{ priority: "Priorités", ready: "À récupérer", battery: "Piles", maintenance: "Entretien", info: "Infos" }[l3]}<span>${scoped.filter((n7) => n7.level === l3).length}</span></button>`)}</div><div class="hpf-notice-filters"><label>Niveau<select aria-label="Niveau de la maison" .value=${floor} @change=${(e6) => {
+    }}><div class="hpf-sheet-head"><h3>À suivre</h3>${close()}</div><div class="hpf-notice-tabs" role="group" aria-label="Niveau de signalement">${NOTICE_LEVELS.map((l4) => b2`<button data-notice-level=${l4} aria-pressed=${level === l4} @click=${() => this._noticeFilter = l4}>${{ priority: "Priorités", ready: "À récupérer", battery: "Piles", maintenance: "Entretien", info: "Infos" }[l4]}<span>${scoped.filter((n7) => n7.level === l4).length}</span></button>`)}</div><div class="hpf-notice-filters"><label>Niveau<select aria-label="Niveau de la maison" .value=${floor} @change=${(e6) => {
       this._noticeFloor = e6.target.value;
       this._noticeRoom = "";
     }}><option value="">Tous les niveaux</option>${[...floors].map(([id, name]) => b2`<option value=${id}>${name}</option>`)}</select></label><label>Pièce<select aria-label="Pièce des signalements" .value=${room} @change=${(e6) => this._noticeRoom = e6.target.value}><option value="">Toutes les pièces</option>${[...roomOptions].map(([id, name]) => b2`<option value=${id}>${name}</option>`)}</select></label></div><div class="hpf-notice-list">${shown.map((n7) => this._noticeRow(n7))}${!shown.length ? b2`<p class="hpf-empty">Aucun signalement en cours dans cette catégorie.</p>` : A}</div></section>`;
@@ -5376,7 +5924,7 @@ var HomePlanCard = class extends i4 {
   }
   _cover(entity, name) {
     const s6 = this._state(entity), p4 = this._coverValue(entity), f4 = s6?.attributes?.supported_features || 0, policy = this._policy(entity), screen = policy.kind === "screen", max = policy.max_position || 100, disabled = !s6 || s6.state === "unavailable" || this._busy.has(entity);
-    return b2`<div class="hpf-cover" data-entity=${entity}><div class="hpf-cover-caption">${this._entityIcon(entity, screen ? "mdi:projector-screen-outline" : void 0)}<span>${name || this._name(entity)}</span><output>${this._coverLabel(entity)}</output><button class="hpf-cover-info" aria-label=${"Détails de " + this._name(entity)} @click=${() => this._more(entity)}>${icon3("settings")}</button></div><div class="hpf-position-control"><span class=${"hpf-cover-preview " + (screen ? "is-screen" : "")} style=${`--closed:${p4 === null ? 50 : 100 - p4}%`} aria-hidden="true"></span><div><input aria-label=${(screen ? "Déploiement de " : "Fermeture de ") + (name || this._name(entity))} type="range" min="0" max=${screen ? max : 100} aria-valuetext=${this._coverLabel(entity)} .value=${String(p4 === null ? 50 : screen ? p4 : 100 - p4)} ?disabled=${disabled || p4 === null || !(f4 & 4)} @change=${(e6) => this._send(entity, "cover.set_cover_position", { position: screen ? Number(e6.target.value) : 100 - Number(e6.target.value) })}><div class="hpf-range-labels"><span>${screen ? "Rentré" : "Ouvert"}</span><span>${screen ? `Course limitée à ${max} %` : "Fermé"}</span></div></div></div><div class="hpf-cover-actions"><button ?disabled=${disabled || !(f4 & (max < 100 || policy.invert_position ? 4 : 1))} @click=${() => this._send(entity, "cover.open_cover")}>${icon3(screen ? "chevron-down" : "chevron-up")}${screen ? "Déployer" : "Ouvrir"}</button><button ?disabled=${disabled || !(f4 & 8)} @click=${() => this._send(entity, "cover.stop_cover")}>${icon3("square")}Arrêter</button><button ?disabled=${disabled || !(f4 & (policy.invert_position ? 4 : 2))} @click=${() => this._send(entity, "cover.close_cover")}>${icon3(screen ? "chevron-up" : "chevron-down")}${screen ? "Rentrer" : "Fermer"}</button></div>${this._coverPresets([entity])}</div>`;
+    return b2`<div class="hpf-cover" data-entity=${entity}><div class="hpf-cover-caption">${this._entityIcon(entity, screen ? "mdi:projector-screen-outline" : void 0)}<span>${name || this._name(entity)}</span><output>${this._coverLabel(entity)}</output><button class="hpf-cover-info" aria-label=${"Détails de " + this._name(entity)} @click=${() => this._more(entity)}>${icon4("settings")}</button></div><div class="hpf-position-control"><span class=${"hpf-cover-preview " + (screen ? "is-screen" : "")} style=${`--closed:${p4 === null ? 50 : 100 - p4}%`} aria-hidden="true"></span><div><input aria-label=${(screen ? "Déploiement de " : "Fermeture de ") + (name || this._name(entity))} type="range" min="0" max=${screen ? max : 100} aria-valuetext=${this._coverLabel(entity)} .value=${String(p4 === null ? 50 : screen ? p4 : 100 - p4)} ?disabled=${disabled || p4 === null || !(f4 & 4)} @change=${(e6) => this._send(entity, "cover.set_cover_position", { position: screen ? Number(e6.target.value) : 100 - Number(e6.target.value) })}><div class="hpf-range-labels"><span>${screen ? "Rentré" : "Ouvert"}</span><span>${screen ? `Course limitée à ${max} %` : "Fermé"}</span></div></div></div><div class="hpf-cover-actions"><button ?disabled=${disabled || !(f4 & (max < 100 || policy.invert_position ? 4 : 1))} @click=${() => this._send(entity, "cover.open_cover")}>${icon4(screen ? "chevron-down" : "chevron-up")}${screen ? "Déployer" : "Ouvrir"}</button><button ?disabled=${disabled || !(f4 & 8)} @click=${() => this._send(entity, "cover.stop_cover")}>${icon4("square")}Arrêter</button><button ?disabled=${disabled || !(f4 & (policy.invert_position ? 4 : 2))} @click=${() => this._send(entity, "cover.close_cover")}>${icon4(screen ? "chevron-up" : "chevron-down")}${screen ? "Rentrer" : "Fermer"}</button></div>${this._coverPresets([entity])}</div>`;
   }
   async _groupAction(ids, entity, action, data = {}) {
     if (entity && this._busy.has(entity)) return;
@@ -5397,10 +5945,10 @@ var HomePlanCard = class extends i4 {
     if (ids.length < 2 && !entity) return A;
     if (!ids.length) return A;
     const actions = domain === "light" ? [["turn_on", "Tout allumer", "lightbulb"], ["turn_off", "Tout éteindre", "lightbulb"]] : [["open_cover", "Tout ouvrir", "chevron-up"], ["stop_cover", "Tout arrêter", "square"], ["close_cover", "Tout fermer", "chevron-down"]];
-    return b2`<div class="hpf-group" data-group=${domain} data-room-group=${domain === "light" ? "lights" : "covers"}><div class="hpf-group-caption"><strong>${label}</strong><span>${ids.length} ${domain === "light" ? "lumières" : "volets"}</span>${entity ? b2`<button class="hpf-group-info" data-group-info=${domain} aria-label=${"Détails du groupe " + label} @click=${() => this._more(entity)}>${icon3("settings")}</button>` : A}</div><div class=${"hpf-group-actions " + (domain === "light" ? "two" : "")}>${actions.map(([action, label2, i7]) => b2`<button ?disabled=${entity && this._busy.has(entity) || ids.every((id) => {
+    return b2`<div class="hpf-group" data-group=${domain} data-room-group=${domain === "light" ? "lights" : "covers"}><div class="hpf-group-caption"><strong>${label}</strong><span>${ids.length} ${domain === "light" ? "lumières" : "volets"}</span>${entity ? b2`<button class="hpf-group-info" data-group-info=${domain} aria-label=${"Détails du groupe " + label} @click=${() => this._more(entity)}>${icon4("settings")}</button>` : A}</div><div class=${"hpf-group-actions " + (domain === "light" ? "two" : "")}>${actions.map(([action, label2, i7]) => b2`<button ?disabled=${entity && this._busy.has(entity) || ids.every((id) => {
       const s6 = this._state(id);
       return !known3(s6) || this._busy.has(id);
-    })} @click=${() => this._groupAction(ids, entity, action)}>${icon3(i7)}${label2}</button>`)}</div>${domain === "cover" ? this._coverPresets(ids, entity) : A}</div>`;
+    })} @click=${() => this._groupAction(ids, entity, action)}>${icon4(i7)}${label2}</button>`)}</div>${domain === "cover" ? this._coverPresets(ids, entity) : A}</div>`;
   }
   _opening(entity, name) {
     const s6 = this._state(entity);
@@ -5420,12 +5968,12 @@ var HomePlanCard = class extends i4 {
         </span>
       </button>
       <button class="hpf-light-info hpf-cover-info" data-light-info=${id}
-        aria-label=${"Détails de " + name} @click=${() => this._more(id)}>${icon3("settings")}</button>
+        aria-label=${"Détails de " + name} @click=${() => this._more(id)}>${icon4("settings")}</button>
     </div>`;
   }
   _mediaControl(id) {
-    const v3 = this._media(id), action = v3.active ? "turn_off" : "turn_on", command = mediaCommand(id, action, (e6) => this._state(e6), this._config.media_options);
-    return b2`<div class="hpf-media-control" data-media=${id}>${this._entityIcon(id)}<span><strong>${this._name(id)}</strong><small>${v3.label}</small></span><button data-media-power=${id} ?disabled=${!command || this._busy.has(command.entity)} @click=${() => this._send(id, "media_player." + action)} aria-label=${(v3.active ? v3.policy.off_service ? "Passer en mode Art : " : "Éteindre : " : "Allumer : ") + this._name(id)}>${icon3("mdi:power")}${v3.active ? v3.policy.off_service ? "Mode Art" : "Éteindre" : "Allumer"}</button><button class="hpf-cover-info" aria-label=${"Détails de " + this._name(id)} @click=${() => this._more(v3.policy.command_entity || id)}>${icon3("settings")}</button></div>`;
+    const v3 = this._media(id), action = v3.active ? "turn_off" : "turn_on", command2 = mediaCommand(id, action, (e6) => this._state(e6), this._config.media_options);
+    return b2`<div class="hpf-media-control" data-media=${id}>${this._entityIcon(id)}<span><strong>${this._name(id)}</strong><small>${v3.label}</small></span><button data-media-power=${id} ?disabled=${!command2 || this._busy.has(command2.entity)} @click=${() => this._send(id, "media_player." + action)} aria-label=${(v3.active ? v3.policy.off_service ? "Passer en mode Art : " : "Éteindre : " : "Allumer : ") + this._name(id)}>${icon4("mdi:power")}${v3.active ? v3.policy.off_service ? "Mode Art" : "Éteindre" : "Allumer"}</button><button class="hpf-cover-info" aria-label=${"Détails de " + this._name(id)} @click=${() => this._more(v3.policy.command_entity || id)}>${icon4("settings")}</button></div>`;
   }
   _equipment(id) {
     if (id.startsWith("media_player.")) return this._mediaControl(id);
@@ -5443,11 +5991,11 @@ var HomePlanCard = class extends i4 {
       if (!groups.has(key)) groups.set(key, { key, name, ids: [] });
       groups.get(key).ids.push(id);
     }
-    return b2`<div class="hpf-equipment-groups">${[...groups.values()].sort((a3, b3) => a3.name.localeCompare(b3.name)).map((g2) => b2`<details class="hpf-equipment-group"><summary>${this._entityIcon(g2.ids[0])}<span><strong>${g2.name}</strong><small>${g2.ids.length} information${g2.ids.length > 1 ? "s" : ""}</small></span>${icon3("chevron-down")}</summary>${g2.ids.map((id) => this._equipment(id))}</details>`)}</div>`;
+    return b2`<div class="hpf-equipment-groups">${[...groups.values()].sort((a3, b3) => a3.name.localeCompare(b3.name)).map((g2) => b2`<details class="hpf-equipment-group"><summary>${this._entityIcon(g2.ids[0])}<span><strong>${g2.name}</strong><small>${g2.ids.length} information${g2.ids.length > 1 ? "s" : ""}</small></span>${icon4("chevron-down")}</summary>${g2.ids.map((id) => this._equipment(id))}</details>`)}</div>`;
   }
   _sheet(rooms) {
     const r6 = rooms.find((r7) => r7.id === this._selected), a3 = this._apertures().find((a4) => a4.id === this._quick);
-    const close = () => b2`<button class="hpf-close" data-close aria-label="Revenir au plan" @click=${this._close}>${icon3("x")}</button>`;
+    const close = () => b2`<button class="hpf-close" data-close aria-label="Revenir au plan" @click=${this._close}>${icon4("x")}</button>`;
     if (this._floorClimate) return this._climateFloorSheet(rooms, close);
     if (this._floorCovers || this._floorLights) {
       const lights2 = this._floorLights, groups = lights2 ? this._lightGroups(rooms) : this._coverGroups(rooms), group = groups.find((g2) => g2.id === this._floorGroup) || groups[0], ids = group.ids;
@@ -5477,16 +6025,16 @@ var HomePlanCard = class extends i4 {
         ${!a3 && this._climates(r6).length ? b2`<button class="hpf-climate-shortcut" data-room-climate @click=${() => {
       this._roomPanel = "climate";
       this._equipmentTab = false;
-    }}>${icon3("mdi:thermostat")}<span>Chauffage<strong>${this._climates(r6).map((id) => {
+    }}>${icon4("mdi:thermostat")}<span>Chauffage<strong>${this._climates(r6).map((id) => {
       const i7 = climateInfo(this._state(id));
       return i7.target === null ? i7.label : this._degree(i7.target) + " · " + i7.label;
-    }).join(" · ")}</strong></span>${icon3("chevron-right")}</button>` : A}
+    }).join(" · ")}</strong></span>${icon4("chevron-right")}</button>` : A}
         ${!a3 ? this._groupControls(lights, "Éclairages", "light", this._roomGroupEntity(r6, "lights")) : A}
         ${!a3 && lights.length ? b2`<div class="hpf-device-grid">${c4(lights, (id) => id, (id) => this._light(id))}</div>` : A}
         ${!a3 ? this._groupControls(shutters, "Volets de la pièce", "cover", this._roomGroupEntity(r6, "covers")) : A}
         ${c4(covered, (id) => id, (id) => this._cover(id))}${opening.map((id) => this._opening(id))}
-        ${a3?.command_entity ? b2`<div class="hpf-cover"><div class="hpf-cover-caption">${this._entityIcon(a3.command_entity)}<span>Porte motorisée</span></div><p class="hpf-sheet-sub">État physique non suivi · commande par impulsion</p><button class="hpf-device" data-command=${a3.command_entity} ?disabled=${!this._state(a3.command_entity) || this._state(a3.command_entity)?.state === "unavailable" || this._busy.has(a3.command_entity)} @click=${() => this._send(a3.command_entity, "switch.turn_on")}>${icon3("door-open")}Actionner la porte</button><button class="hpf-more" @click=${() => this._more(a3.command_entity)}>${icon3("settings")}Détails de l’équipement${icon3("chevron-right")}</button></div>` : A}
-        ${!a3 ? b2`<div class="hpf-favorites">${favorite.map((id) => this._equipment(id))}</div>` : b2`<button class="hpf-quick-room" @click=${(e6) => this._select(r6, e6.currentTarget)}>${icon3(r6.icon)}Voir la pièce${icon3("chevron-right")}</button>`}
+        ${a3?.command_entity ? b2`<div class="hpf-cover"><div class="hpf-cover-caption">${this._entityIcon(a3.command_entity)}<span>Porte motorisée</span></div><p class="hpf-sheet-sub">État physique non suivi · commande par impulsion</p><button class="hpf-device" data-command=${a3.command_entity} ?disabled=${!this._state(a3.command_entity) || this._state(a3.command_entity)?.state === "unavailable" || this._busy.has(a3.command_entity)} @click=${() => this._send(a3.command_entity, "switch.turn_on")}>${icon4("door-open")}Actionner la porte</button><button class="hpf-more" @click=${() => this._more(a3.command_entity)}>${icon4("settings")}Détails de l’équipement${icon4("chevron-right")}</button></div>` : A}
+        ${!a3 ? b2`<div class="hpf-favorites">${favorite.map((id) => this._equipment(id))}</div>` : b2`<button class="hpf-quick-room" @click=${(e6) => this._select(r6, e6.currentTarget)}>${icon4(r6.icon)}Voir la pièce${icon4("chevron-right")}</button>`}
       `}
       ${!this._entities(r6).length ? b2`<p class="hpf-empty">Aucun équipement associé. Ajoutez-les dans l’éditeur de la carte.</p>` : A}
     </section>`;
@@ -5548,8 +6096,8 @@ var HomePlanCard = class extends i4 {
     if (!id) return b2`<section class="hpf-scene-control"><strong>${this._roomScene?.hotspots.find((h5) => h5.key === key)?.label || "Composant"}</strong><p>Associer un équipement dans Modifier la carte → Pièce 2D / 3D.</p></section>`;
     if (this._lightMarkers.get(id)?.hidden) return A;
     const s6 = this._state(id), domain = id.split(".")[0], label = this._roomScene?.hotspots.find((h5) => h5.key === key)?.label || this._name(id);
-    return b2`<section class="hpf-scene-control" aria-label=${label} data-focused-equipment=${key}><div class="hpf-scene-control-title"><strong>${label}</strong><button aria-label="Fermer la commande sélectionnée" @click=${() => this._activeHotspot = null}>${icon3("x")}</button></div>
-      ${domain === "light" ? b2`${this._light(id)}${known3(s6) && s6.attributes?.supported_color_modes?.some((m3) => !["onoff", "unknown"].includes(m3)) ? b2`<label class="hpf-brightness">Luminosité<output>${s6.state === "on" && Number.isFinite(s6.attributes.brightness) ? Math.round(s6.attributes.brightness / 255 * 100) + " %" : "Éteint"}</output><input type="range" min="1" max="100" .value=${String(Math.round((s6.attributes.brightness || 128) / 255 * 100))} aria-label=${"Luminosité " + label} ?disabled=${this._busy.has(id)} @change=${(e6) => this._send(id, "light.turn_on", { brightness_pct: Number(e6.target.value) })}></label>` : A}<button class="hpf-more" @click=${() => this._more(id)}>${icon3("settings")}Couleurs et détails${icon3("chevron-right")}</button>` : domain === "cover" ? renderCover(id) : domain === "climate" ? this._thermostat(id) : domain === "binary_sensor" ? this._opening(id) : domain === "device_tracker" ? b2`<p class="hpf-sheet-sub">${known3(s6) ? s6.state === "home" ? "Équipement détecté sur le réseau" : "Équipement non détecté sur le réseau" : "Détection réseau indisponible"}</p>${this._equipment(id)}` : domain === "media_player" ? this._mediaControl(id) : this._equipment(id)}
+    return b2`<section class="hpf-scene-control" aria-label=${label} data-focused-equipment=${key}><div class="hpf-scene-control-title"><strong>${label}</strong><button aria-label="Fermer la commande sélectionnée" @click=${() => this._activeHotspot = null}>${icon4("x")}</button></div>
+      ${domain === "light" ? b2`${this._light(id)}${known3(s6) && s6.attributes?.supported_color_modes?.some((m3) => !["onoff", "unknown"].includes(m3)) ? b2`<label class="hpf-brightness">Luminosité<output>${s6.state === "on" && Number.isFinite(s6.attributes.brightness) ? Math.round(s6.attributes.brightness / 255 * 100) + " %" : "Éteint"}</output><input type="range" min="1" max="100" .value=${String(Math.round((s6.attributes.brightness || 128) / 255 * 100))} aria-label=${"Luminosité " + label} ?disabled=${this._busy.has(id)} @change=${(e6) => this._send(id, "light.turn_on", { brightness_pct: Number(e6.target.value) })}></label>` : A}<button class="hpf-more" @click=${() => this._more(id)}>${icon4("settings")}Couleurs et détails${icon4("chevron-right")}</button>` : domain === "cover" ? renderCover(id) : domain === "climate" ? this._thermostat(id) : domain === "binary_sensor" ? this._opening(id) : domain === "device_tracker" ? b2`<p class="hpf-sheet-sub">${known3(s6) ? s6.state === "home" ? "Équipement détecté sur le réseau" : "Équipement non détecté sur le réseau" : "Détection réseau indisponible"}</p>${this._equipment(id)}` : domain === "media_player" ? this._mediaControl(id) : this._equipment(id)}
     </section>`;
   }
   _roomPlan(r6, mode = "inline") {
@@ -5559,7 +6107,7 @@ var HomePlanCard = class extends i4 {
   _sceneEquipment(r6) {
     const category = (id) => ({ light: 0, media_player: 1, device_tracker: 1, cover: 2, binary_sensor: 2 })[id?.split(".")[0]] ?? 3;
     const items = this._roomScene.hotspots.filter((h5) => r6.scene_entities?.[h5.key] && !this._lightMarkers.get(r6.scene_entities[h5.key])?.hidden).sort((a3, b3) => category(r6.scene_entities[a3.key]) - category(r6.scene_entities[b3.key]) || (a3.label || this._name(r6.scene_entities[a3.key])).localeCompare(b3.label || this._name(r6.scene_entities[b3.key]), "fr"));
-    return b2`<div class="hpf-scene-equipment" role="group" aria-label="Équipements représentés">${items.map((h5) => b2`<button data-scene-equipment=${h5.key} aria-pressed=${this._activeHotspot === h5.key} @click=${() => this._activeHotspot = h5.key}>${icon3(h5.icon)}<span>${h5.label || this._name(r6.scene_entities[h5.key])}</span></button>`)}</div>`;
+    return b2`<div class="hpf-scene-equipment" role="group" aria-label="Équipements représentés">${items.map((h5) => b2`<button data-scene-equipment=${h5.key} aria-pressed=${this._activeHotspot === h5.key} @click=${() => this._activeHotspot = h5.key}>${icon4(h5.icon)}<span>${h5.label || this._name(r6.scene_entities[h5.key])}</span></button>`)}</div>`;
   }
   _cyclePreview(rooms, delta) {
     const candidates = rooms.filter((r6) => this._photo(r6));
@@ -5574,8 +6122,8 @@ var HomePlanCard = class extends i4 {
     if (r6.compact_controls) return compactRoom(this, r6, { illustration, photo });
     return b2`<ha-card><section class="hpf-home hpf-room-workspace" aria-label=${"Explorer " + r6.name} @keydown=${(e6) => {
       if (e6.key === "Escape") this._close();
-    }}><header class="hpf-explorer-head">${this._config.room_only ? A : b2`<button data-room-back @click=${this._close} aria-label="Revenir au plan">${icon3("mdi:arrow-left")}</button>`}<div><span class="hpf-explorer-level">${this._config.floor || this._model.floor}</span><h2>${r6.name}</h2></div><span class="hpf-explorer-temp">${this._temperature(r6) ? this._temperatureText(r6) : ""}</span>${this._roomSummary(r6)}${this._preferencesButton(r6)}</header>
-      <div class="hpf-explorer-layout"><div class="hpf-room-visual"><div class="hpf-visual-tabs" role="group" aria-label="Vue de la pièce">${tabs.map(([mode, label]) => b2`<button aria-pressed=${view2 === mode} data-room-view=${mode} @click=${() => this._roomView = mode}>${mode === "3d" ? icon3("mdi:cube-outline") : A}${label}</button>`)}</div>
+    }}><header class="hpf-explorer-head">${this._config.room_only ? A : b2`<button data-room-back @click=${this._close} aria-label="Revenir au plan">${icon4("mdi:arrow-left")}</button>`}<div><span class="hpf-explorer-level">${this._config.floor || this._model.floor}</span><h2>${r6.name}</h2></div><span class="hpf-explorer-temp">${this._temperature(r6) ? this._temperatureText(r6) : ""}</span>${this._roomSummary(r6)}${this._preferencesButton(r6)}</header>
+      <div class="hpf-explorer-layout"><div class="hpf-room-visual"><div class="hpf-visual-tabs" role="group" aria-label="Vue de la pièce">${tabs.map(([mode, label]) => b2`<button aria-pressed=${view2 === mode} data-room-view=${mode} @click=${() => this._roomView = mode}>${mode === "3d" ? icon4("mdi:cube-outline") : A}${label}</button>`)}</div>
         ${["3d", "2d"].includes(view2) && this._roomScene ? b2`<home-plan-room-scene .scene=${this._roomScene} .signals=${this._sceneSignals(r6)} .environment=${this._sceneEnvironment(r6)} .mode=${view2} .activeKey=${this._activeHotspot} @room-equipment-selected=${(e6) => {
       this._activeHotspot = e6.detail.key;
     }}></home-plan-room-scene>` : view2 === "3d" ? b2`<div class="hpf-room-flat" role="status">${this._sceneError || "Préparation de la pièce…"}${this._sceneError ? b2`<button @click=${() => this._roomView = "2d"}>Afficher le plan 2D</button>` : A}</div>` : view2 === "2d" ? this._roomPlan(r6) : b2`<div class="hpf-explorer-photo"><img src=${view2 === "photos" ? photo : illustration} alt=${(view2 === "photos" ? "Photo de " : "Illustration de ") + r6.name}>${view2 === "photos" && r6.photos?.length > 1 ? b2`<div class="hpf-gallery-controls"><button aria-label="Photo précédente" @click=${() => this._photos = { ...this._photos, [r6.id]: ((this._photos[r6.id] || 0) + r6.photos.length - 1) % r6.photos.length }}>‹</button><span>${(this._photos[r6.id] || 0) + 1} / ${r6.photos.length}</span><button aria-label="Photo suivante" @click=${() => this._photos = { ...this._photos, [r6.id]: ((this._photos[r6.id] || 0) + 1) % r6.photos.length }}>›</button></div>` : A}</div>`}
@@ -5628,7 +6176,7 @@ var HomePlanCard = class extends i4 {
     if (cancel || this._zoom > 1) return;
     const dx = e6.clientX - g2.x, dy = e6.clientY - g2.y;
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && performance.now() - g2.time < 900) {
-      const levels2 = planLevels(this._rootConfig), i7 = levels2.findIndex((l3) => l3.id === this._level), next = levels2[i7 + (dx < 0 ? 1 : -1)];
+      const levels2 = planLevels(this._rootConfig), i7 = levels2.findIndex((l4) => l4.id === this._level), next = levels2[i7 + (dx < 0 ? 1 : -1)];
       if (next) this._switchLevel(next.id);
     }
   }
@@ -5691,12 +6239,12 @@ var HomePlanCard = class extends i4 {
     <div class=${"hpf-map " + (this.editMode ? "is-editing" : "")} style=${`aspect-ratio:${b3[2]}/${b3[3]};transform:translate(${this.editMode ? 0 : this._pan[0]}px,${this.editMode ? 0 : this._pan[1]}px) scale(${this.editMode ? 1 : this._zoom})`}>
       <svg class="hpf-drawing" viewBox=${b3.join(" ")} role="img" aria-label=${"Plan du " + (this._config.floor || this._model.floor || "niveau")}><title>Pièces et équipements</title><defs>${rooms.map((r6, i7) => w`<clipPath id=${"hpf-room-" + this._instance + "-" + i7} clipPathUnits="objectBoundingBox"><path d=${r6.path || `M${r6.x} ${r6.y}h${r6.w}v${r6.h}h${-r6.w}Z`} transform=${`scale(${1 / r6.w} ${1 / r6.h}) translate(${-r6.x} ${-r6.y})`}/></clipPath>`)}</defs>${rooms.map((r6) => w`<path class=${`hpf-room-floor ${this._lights(r6).some((id) => this._state(id)?.state === "on") ? "is-lit" : ""} ${r6.id === this._selected ? "is-selected" : ""} ${this._matches(r6) ? "" : "is-muted"}`} d=${r6.path || ""}/>`)}${o6(this._model.artwork)}</svg>
       ${c4(rooms, (r6) => r6.id, (r6) => {
-      const [x2, y3, w2, h5] = [r6.x, r6.y, r6.w, r6.h], l3 = r6.label || [x2 + w2 / 2, y3 + h5 / 2], temp = this._temperature(r6), opens = this._openings(r6).some((id) => this._state(id)?.state === "on"), problems = this._problems(r6);
+      const [x2, y3, w2, h5] = [r6.x, r6.y, r6.w, r6.h], l4 = r6.label || [x2 + w2 / 2, y3 + h5 / 2], temp = this._temperature(r6), opens = this._openings(r6).some((id) => this._state(id)?.state === "on"), problems = this._problems(r6);
       return b2`<button class=${`hpf-zone ${opens ? "has-opening" : ""} ${this._matches(r6) ? "" : "is-muted"}`} style=${`left:${pct(x2, 0)}%;top:${pct(y3, 1)}%;width:${w2 / b3[2] * 100}%;height:${h5 / b3[3] * 100}%;clip-path:url(#hpf-room-${this._instance}-${rooms.indexOf(r6)})`} aria-label=${r6.name + ", " + this._status(r6)} aria-pressed=${r6.id === this._selected} @pointerenter=${(e6) => {
         if (e6.pointerType === "mouse" && this._photo(r6)) this._previewRoom = r6.id;
       }} @focus=${() => {
         if (this._photo(r6)) this._previewRoom = r6.id;
-      }} @click=${(e6) => this._select(r6, e6.currentTarget)}><span class="hpf-room-name" ?hidden=${r6.hide_label} style=${`left:${(l3[0] - x2) / w2 * 100}%;top:${(l3[1] - y3) / h5 * 100}%`}><strong><span class="hpf-name-full">${r6.short || r6.name}</span><span class="hpf-name-micro">${r6.micro || r6.short || r6.name}</span>${opens || problems.length ? b2`<span class=${"hpf-room-alert " + (problems.length ? "hpf-problem" : "")}>!</span>` : A}</strong>${temp ? this._climateMapReading(r6) : this._lights(r6).some((id) => this._state(id)?.state === "on") ? b2`<span class="hpf-dot"></span>` : A}</span></button>`;
+      }} @click=${(e6) => this._select(r6, e6.currentTarget)}><span class="hpf-room-name" ?hidden=${r6.hide_label} style=${`left:${(l4[0] - x2) / w2 * 100}%;top:${(l4[1] - y3) / h5 * 100}%`}><strong><span class="hpf-name-full">${r6.short || r6.name}</span><span class="hpf-name-micro">${r6.micro || r6.short || r6.name}</span>${opens || problems.length ? b2`<span class=${"hpf-room-alert " + (problems.length ? "hpf-problem" : "")}>!</span>` : A}</strong>${temp ? this._climateMapReading(r6) : this._lights(r6).some((id) => this._state(id)?.state === "on") ? b2`<span class="hpf-dot"></span>` : A}</span></button>`;
     })}
       <svg class="hpf-aperture-layer" viewBox=${b3.join(" ")} aria-hidden="true">${apertures.map((a3) => {
       const s6 = a3.segment;
@@ -5706,7 +6254,7 @@ var HomePlanCard = class extends i4 {
     })}</svg>
       ${apertures.filter((a3) => a3.cover_entity || a3.command_entity || a3.opening_entity).map((a3) => {
       const p4 = a3.control || [(a3.segment[0] + a3.segment[2]) / 2, (a3.segment[1] + a3.segment[3]) / 2], o9 = this._state(a3.opening_entity), c6 = this._state(a3.cover_entity), r6 = rooms.find((r7) => r7.id === a3.room);
-      return b2`<button data-aperture=${a3.id} class=${`hpf-aperture ${a3.cover_entity ? "has-cover" : ""} ${this._mode === "covers" ? "show-value" : ""} ${o9?.state === "on" ? "is-open" : ""} ${r6 && this._matches(r6) ? "" : "is-muted"}`} style=${pointStyle(p4)} aria-label=${a3.name + (a3.cover_entity ? ", " + this._coverLabel(a3.cover_entity) : "")} @pointerdown=${(e6) => this._dragStart(e6, "aperture", a3)} @pointermove=${this._dragMove} @pointerup=${(e6) => this._dragEnd(e6)} @pointercancel=${(e6) => this._dragEnd(e6, true)} @keydown=${(e6) => this._editKey(e6, "aperture", a3)} @click=${(e6) => this._aperture(a3, e6.currentTarget)} data-edit-selected=${this._editSelection === "aperture:" + a3.id}><span class="hpf-aperture-mark">${icon3(a3.cover_entity ? "blinds" : o9?.state === "off" ? "door-closed" : "door-open")}${a3.cover_entity ? b2`<span>${this._coverValue(a3.cover_entity) === 0 ? "Fermé" : this._coverValue(a3.cover_entity) === 100 ? "Ouvert" : this._coverValue(a3.cover_entity) !== null ? this._coverValue(a3.cover_entity) + " %" : "?"}</span>` : A}</span></button>`;
+      return b2`<button data-aperture=${a3.id} class=${`hpf-aperture ${a3.cover_entity ? "has-cover" : ""} ${this._mode === "covers" ? "show-value" : ""} ${o9?.state === "on" ? "is-open" : ""} ${r6 && this._matches(r6) ? "" : "is-muted"}`} style=${pointStyle(p4)} aria-label=${a3.name + (a3.cover_entity ? ", " + this._coverLabel(a3.cover_entity) : "")} @pointerdown=${(e6) => this._dragStart(e6, "aperture", a3)} @pointermove=${this._dragMove} @pointerup=${(e6) => this._dragEnd(e6)} @pointercancel=${(e6) => this._dragEnd(e6, true)} @keydown=${(e6) => this._editKey(e6, "aperture", a3)} @click=${(e6) => this._aperture(a3, e6.currentTarget)} data-edit-selected=${this._editSelection === "aperture:" + a3.id}><span class="hpf-aperture-mark">${icon4(a3.cover_entity ? "blinds" : o9?.state === "off" ? "door-closed" : "door-open")}${a3.cover_entity ? b2`<span>${this._coverValue(a3.cover_entity) === 0 ? "Fermé" : this._coverValue(a3.cover_entity) === 100 ? "Ouvert" : this._coverValue(a3.cover_entity) !== null ? this._coverValue(a3.cover_entity) + " %" : "?"}</span>` : A}</span></button>`;
     })}
       ${markers.filter((m3) => this._markerVisible(m3)).map((m3) => {
       const state = this._state(m3.entity), light = m3.entity.startsWith("light."), group = m3.noticeGroup, level = group?.level, alert = level === "priority";
@@ -5714,7 +6262,7 @@ var HomePlanCard = class extends i4 {
     })}
 
     </div>
-      ${!this.editMode && selected && this._model.preview ? b2`<div class="hpf-photo-shortcut hpf-scene-entry" style=${`left:${pct(this._model.preview.x, 0)}%;top:${pct(this._model.preview.y, 1)}%;width:${this._model.preview.w / b3[2] * 100}%;height:${this._model.preview.h / b3[3] * 100}%`}><button class="hpf-preview-image" data-preview-open @click=${(e6) => this._select(selected, e6.currentTarget)} aria-label=${"Explorer " + selected.name}><img src=${this._photo(selected)} alt=""><span class="hpf-entry-label">Explorer la pièce ${icon3("mdi:arrow-expand-all")}</span></button><div class="hpf-preview-navigation">${previews.length > 1 ? b2`<button data-preview-prev aria-label="Pièce précédente" @click=${() => this._cyclePreview(rooms, -1)}>‹</button>` : A}<button data-preview-name @click=${(e6) => this._select(selected, e6.currentTarget)} aria-label=${"Explorer " + selected.name}>${selected.short || selected.name}</button>${previews.length > 1 ? b2`<button data-preview-next aria-label="Pièce suivante" @click=${() => this._cyclePreview(rooms, 1)}>›</button>` : A}</div></div>` : A}
+      ${!this.editMode && selected && this._model.preview ? b2`<div class="hpf-photo-shortcut hpf-scene-entry" style=${`left:${pct(this._model.preview.x, 0)}%;top:${pct(this._model.preview.y, 1)}%;width:${this._model.preview.w / b3[2] * 100}%;height:${this._model.preview.h / b3[3] * 100}%`}><button class="hpf-preview-image" data-preview-open @click=${(e6) => this._select(selected, e6.currentTarget)} aria-label=${"Explorer " + selected.name}><img src=${this._photo(selected)} alt=""><span class="hpf-entry-label">Explorer la pièce ${icon4("mdi:arrow-expand-all")}</span></button><div class="hpf-preview-navigation">${previews.length > 1 ? b2`<button data-preview-prev aria-label="Pièce précédente" @click=${() => this._cyclePreview(rooms, -1)}>‹</button>` : A}<button data-preview-name @click=${(e6) => this._select(selected, e6.currentTarget)} aria-label=${"Explorer " + selected.name}>${selected.short || selected.name}</button>${previews.length > 1 ? b2`<button data-preview-next aria-label="Pièce suivante" @click=${() => this._cyclePreview(rooms, 1)}>›</button>` : A}</div></div>` : A}
       ${!this.editMode ? b2`<div class="hpf-plan-camera" role="group" aria-label="Zoom du plan"><button data-plan-zoom="out" aria-label="Réduire le plan" ?disabled=${this._zoom <= 1} @click=${() => this._planZoom(-0.3)}>−</button><button data-plan-zoom="reset" aria-label="Recentrer le plan" @click=${() => {
       this._zoom = 1;
       this._pan = [0, 0];
@@ -5731,11 +6279,11 @@ var HomePlanCard = class extends i4 {
     if (this.editMode) return b2`<ha-card><section class="hpf-home hpf-placement">${this._map(rooms)}<div class="hpf-placement-caption">Glisser un repère · flèches du clavier pour ajuster</div></section></ha-card>`;
     if (this._isRoomWorkspace()) return b2`${this._roomWorkspace(rooms)}${this._prefs ? preferenceDrawer(this) : A}`;
     const climateRows = this._climateRows(rooms), hasClimate = climateRows.length > 0, heatConflicts = climateRows.filter((r6) => r6.info.status === "conflict").length;
-    return b2`<ha-card><section class="hpf-home" aria-label="Plan et commandes de la maison"><header class="hpf-head"><div class="hpf-heading"><span class="hpf-home-mark">${icon3("house")}</span><div><h2>${this._config.name || "Maison"}</h2><span class="hpf-floor-name">${this._config.floor || this._model.floor}</span></div></div>${this._levelSelector()}</header>
-      <div class="hpf-tools"><div class="hpf-glance"><button data-light-count aria-pressed=${this._mode === "lights"} @click=${() => this._mode = this._mode === "lights" ? "" : "lights"}>${icon3("lightbulb")}${lights.length} lumière${lights.length > 1 ? "s" : ""}</button><button data-open-count aria-pressed=${this._mode === "openings"} @click=${() => this._mode = this._mode === "openings" ? "" : "openings"}>${icon3("door-open")}${open.length} ouverture${open.length > 1 ? "s" : ""}${unknown.length ? " · " + unknown.length + " ?" : ""}</button></div><div class="hpf-view" role="group" aria-label="Présentation"><button aria-pressed=${this._view === "plan"} @click=${() => this._view = "plan"}>Plan</button><button aria-pressed=${this._view === "rooms"} @click=${() => this._view = "rooms"}>Pièces</button></div></div>
+    return b2`<ha-card><section class="hpf-home" aria-label="Plan et commandes de la maison"><header class="hpf-head"><div class="hpf-heading"><span class="hpf-home-mark">${icon4("house")}</span><div><h2>${this._config.name || "Maison"}</h2><span class="hpf-floor-name">${this._config.floor || this._model.floor}</span></div></div>${this._levelSelector()}</header>
+      <div class="hpf-tools"><div class="hpf-glance"><button data-light-count aria-pressed=${this._mode === "lights"} @click=${() => this._mode = this._mode === "lights" ? "" : "lights"}>${icon4("lightbulb")}${lights.length} lumière${lights.length > 1 ? "s" : ""}</button><button data-open-count aria-pressed=${this._mode === "openings"} @click=${() => this._mode = this._mode === "openings" ? "" : "openings"}>${icon4("door-open")}${open.length} ouverture${open.length > 1 ? "s" : ""}${unknown.length ? " · " + unknown.length + " ?" : ""}</button></div><div class="hpf-view" role="group" aria-label="Présentation"><button aria-pressed=${this._view === "plan"} @click=${() => this._view = "plan"}>Plan</button><button aria-pressed=${this._view === "rooms"} @click=${() => this._view = "rooms"}>Pièces</button></div></div>
       <div class="hpf-modebar" role="group" aria-label="Informations sur le plan">${MODES2.map(([mode, i7, rawLabel]) => {
       const climate = mode === "temperature" && hasClimate, label = climate ? "Chauffage" : rawLabel;
-      return b2`<button data-mode=${mode} aria-pressed=${this._mode === mode} aria-label=${label} @click=${() => this._mode = mode}>${icon3(climate ? "mdi:thermostat" : i7)}${mode === "openings" || climate ? b2`<span class="hpf-mode-long">${label}</span><span class="hpf-mode-short">${climate ? "Chauff." : "Ouv."}</span>` : label}</button>`;
+      return b2`<button data-mode=${mode} aria-pressed=${this._mode === mode} aria-label=${label} @click=${() => this._mode = mode}>${icon4(climate ? "mdi:thermostat" : i7)}${mode === "openings" || climate ? b2`<span class="hpf-mode-long">${label}</span><span class="hpf-mode-short">${climate ? "Chauff." : "Ouv."}</span>` : label}</button>`;
     })}</div>
       ${this._mode === "lights" ? b2`<button class="hpf-floor-covers" data-floor-lights @click=${(e6) => {
       this._opener = e6.currentTarget;
@@ -5747,8 +6295,8 @@ var HomePlanCard = class extends i4 {
       this._floorGroup = "current";
       this._showAlerts = false;
       this._focusSheet();
-    }}>${icon3("lightbulb")}Toutes les lumières du niveau · ${this._lightGroups(rooms)[0].ids.length}${icon3("chevron-right")}</button>` : A}
-      ${this._mode === "temperature" && hasClimate ? b2`<button class="hpf-floor-covers" data-floor-climate @click=${(e6) => this._openFloorClimate(e6.currentTarget)}>${icon3("mdi:thermostat")}Chauffage du niveau · ${this._climateRows(rooms).length} zones${icon3("chevron-right")}</button>` : A}
+    }}>${icon4("lightbulb")}Toutes les lumières du niveau · ${this._lightGroups(rooms)[0].ids.length}${icon4("chevron-right")}</button>` : A}
+      ${this._mode === "temperature" && hasClimate ? b2`<button class="hpf-floor-covers" data-floor-climate @click=${(e6) => this._openFloorClimate(e6.currentTarget)}>${icon4("mdi:thermostat")}Chauffage du niveau · ${this._climateRows(rooms).length} zones${icon4("chevron-right")}</button>` : A}
       ${this._mode === "covers" ? b2`<button class="hpf-floor-covers" data-floor-covers @click=${(e6) => {
       this._opener = e6.currentTarget;
       this._selected = null;
@@ -5759,12 +6307,12 @@ var HomePlanCard = class extends i4 {
       this._floorGroup = "current";
       this._showAlerts = false;
       this._focusSheet();
-    }}>${icon3("blinds")}Tous les volets du niveau · ${this._windowCovers(rooms).length}${icon3("chevron-right")}</button>` : A}
-      ${!rooms.length ? b2`<div class="hpf-empty">Ajoutez un plan local et ses pièces dans l’éditeur de la carte.</div>` : this._view === "plan" ? this._map(rooms) : b2`<div class="hpf-room-grid">${rooms.filter((r6) => this._matches(r6)).map((r6) => b2`<button class=${"hpf-room-tile " + (this._problems(r6).length ? "has-opening" : "")} data-room=${r6.id} @click=${(e6) => this._select(r6, e6.currentTarget)}>${icon3(r6.icon)}<strong>${r6.name}</strong><small>${this._status(r6)}</small></button>`)}</div>`}
-      ${this._view === "plan" ? b2`<div class="hpf-map-legend"><span class="opening-key">${icon3("door-open")}Ouverture physique</span><span class="cover-key">${icon3("blinds")}${this._mode === "covers" ? "Volet · % d’ouverture" : "Toucher pour commander"}</span></div>` : A}
+    }}>${icon4("blinds")}Tous les volets du niveau · ${this._windowCovers(rooms).length}${icon4("chevron-right")}</button>` : A}
+      ${!rooms.length ? b2`<div class="hpf-empty">Ajoutez un plan local et ses pièces dans l’éditeur de la carte.</div>` : this._view === "plan" ? this._map(rooms) : b2`<div class="hpf-room-grid">${rooms.filter((r6) => this._matches(r6)).map((r6) => b2`<button class=${"hpf-room-tile " + (this._problems(r6).length ? "has-opening" : "")} data-room=${r6.id} @click=${(e6) => this._select(r6, e6.currentTarget)}>${icon4(r6.icon)}<strong>${r6.name}</strong><small>${this._status(r6)}</small></button>`)}</div>`}
+      ${this._view === "plan" ? b2`<div class="hpf-map-legend"><span class="opening-key">${icon4("door-open")}Ouverture physique</span><span class="cover-key">${icon4("blinds")}${this._mode === "covers" ? "Volet · % d’ouverture" : "Toucher pour commander"}</span></div>` : A}
       <footer class="hpf-notice-footer" aria-label="Résumé des signalements"><span class="hpf-footer-copy" aria-live="polite">${!this._notices(rooms).length ? heatConflicts ? `${heatConflicts} retour${heatConflicts > 1 ? "s" : ""} de chauffage à vérifier` : unknown.length ? `${unknown.length} état${unknown.length > 1 ? "s" : ""} d’ouverture inconnu${unknown.length > 1 ? "s" : ""}` : "Rien à signaler" : A}</span>${NOTICE_LEVELS.map((level) => {
       const rows = this._notices(rooms).filter((n7) => n7.level === level);
-      return rows.length ? b2`<button data-alerts=${level === "priority" ? "" : A} data-notice-summary=${level} class=${"hpf-notice-chip " + level + (rows.some((n7) => n7.critical) ? " is-critical" : "")} @click=${(e6) => this._openNotices(level, e6.currentTarget)}>${icon3(level === "priority" ? "circle-alert" : level === "ready" ? "mdi:check-circle-outline" : level === "battery" ? "mdi:battery-alert-variant-outline" : level === "maintenance" ? "mdi:wrench-outline" : "mdi:information-outline")}<span>${{ priority: "Alertes", ready: "À récupérer", battery: "Piles", maintenance: "Entretien", info: "Actifs" }[level]}</span><strong>${rows.length}</strong></button>` : A;
+      return rows.length ? b2`<button data-alerts=${level === "priority" ? "" : A} data-notice-summary=${level} class=${"hpf-notice-chip " + level + (rows.some((n7) => n7.critical) ? " is-critical" : "")} @click=${(e6) => this._openNotices(level, e6.currentTarget)}>${icon4(level === "priority" ? "circle-alert" : level === "ready" ? "mdi:check-circle-outline" : level === "battery" ? "mdi:battery-alert-variant-outline" : level === "maintenance" ? "mdi:wrench-outline" : "mdi:information-outline")}<span>${{ priority: "Alertes", ready: "À récupérer", battery: "Piles", maintenance: "Entretien", info: "Actifs" }[level]}</span><strong>${rows.length}</strong></button>` : A;
     })}</footer>
       ${this._sheet(rooms)}${this._feedback ? b2`<div class="hpf-state" role="status" aria-live="polite">${this._feedback}</div>` : A}${this._registryError ? b2`<div class="hpf-state">${this._registryError}</div>` : A}${this._error ? b2`<div class="hpf-state is-error" role="alert">${this._error}</div>` : A}
     </section></ha-card>`;
@@ -5825,7 +6373,7 @@ var HomePlanCardEditor = class extends i4 {
   }
   setConfig(config) {
     this._rootConfig = validateConfig(config);
-    if (!planLevels(this._rootConfig).some((l3) => l3.id === this._level)) this._level = "primary";
+    if (!planLevels(this._rootConfig).some((l4) => l4.id === this._level)) this._level = "primary";
     this._config = levelConfig(this._rootConfig, this._level);
     if (!this._config.rooms.some((r6) => r6.id === this._room)) this._room = this._config.rooms[0]?.id || "";
   }
@@ -5839,11 +6387,11 @@ var HomePlanCardEditor = class extends i4 {
     this.requestUpdate();
   }
   _change(patch) {
-    const local = {}, shared = {};
-    for (const [k2, v3] of Object.entries(patch)) (LEVEL_FIELDS.includes(k2) ? local : shared)[k2] = v3;
-    let root = { ...this._rootConfig, ...shared };
+    const local = {}, shared2 = {};
+    for (const [k2, v3] of Object.entries(patch)) (LEVEL_FIELDS.includes(k2) ? local : shared2)[k2] = v3;
+    let root = { ...this._rootConfig, ...shared2 };
     if (this._level === "primary") root = { ...root, ...local };
-    else root = { ...root, levels: root.levels.map((l3) => l3.id === this._level ? { ...l3, ...local } : l3) };
+    else root = { ...root, levels: root.levels.map((l4) => l4.id === this._level ? { ...l4, ...local } : l4) };
     this._rootConfig = root;
     this._config = levelConfig(root, this._level);
     this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: copy(root) }, bubbles: true, composed: true }));
@@ -5878,7 +6426,7 @@ var HomePlanCardEditor = class extends i4 {
           ${[-1, 1].map((step) => b2`<button type="button" data-step=${step}
             aria-label=${(step < 0 ? "Monter · " : "Descendre · ") + sectionLabels[key]}
             ?disabled=${i7 + step < 0 || i7 + step >= order.length} @click=${() => move2(key, step)}>
-            ${icon3(step < 0 ? "chevron-up" : "chevron-down")}
+            ${icon4(step < 0 ? "chevron-up" : "chevron-down")}
           </button>`)}
         </li>`)}
       </ol>
@@ -5919,8 +6467,8 @@ var HomePlanCardEditor = class extends i4 {
   _allMarkers() {
     const map = new Map((this._baseModel?.markers || []).map((m3) => [m3.id, m3]));
     for (const m3 of this._config.markers) map.set(m3.id, { ...map.get(m3.id), ...m3 });
-    const preview = this.renderRoot.querySelector("home-plan-card");
-    for (const m3 of preview?._model ? preview._mapMarkers(preview._rooms()) : []) {
+    const preview2 = this.renderRoot.querySelector("home-plan-card");
+    for (const m3 of preview2?._model ? preview2._mapMarkers(preview2._rooms()) : []) {
       if (m3.generated && !map.has(m3.id)) map.set(m3.id, { id: m3.id, room: m3.room, entity: m3.entity, name: m3.name, point: m3.point, notification_only: true });
     }
     return [...map.values()];
@@ -5975,10 +6523,10 @@ var HomePlanCardEditor = class extends i4 {
     this._apertureId = "";
   }
   _placeLights() {
-    const preview = this.renderRoot.querySelector("home-plan-card"), r6 = preview?._rooms().find((r7) => r7.id === this._room);
+    const preview2 = this.renderRoot.querySelector("home-plan-card"), r6 = preview2?._rooms().find((r7) => r7.id === this._room);
     if (!r6) return;
-    const existing = new Set(this._allMarkers().map((m3) => m3.entity)), ids = preview._lights(r6).filter((id) => !existing.has(id));
-    const markers = ids.map((entity, i7) => ({ id: "light-" + entity.replaceAll(".", "-"), room: r6.id, entity, name: preview._name(entity), point: [(r6.label?.[0] || r6.x + r6.w / 2) + (i7 - (ids.length - 1) / 2) * 35, (r6.label?.[1] || r6.y + r6.h / 2) - 40] }));
+    const existing = new Set(this._allMarkers().map((m3) => m3.entity)), ids = preview2._lights(r6).filter((id) => !existing.has(id));
+    const markers = ids.map((entity, i7) => ({ id: "light-" + entity.replaceAll(".", "-"), room: r6.id, entity, name: preview2._name(entity), point: [(r6.label?.[0] || r6.x + r6.w / 2) + (i7 - (ids.length - 1) / 2) * 35, (r6.label?.[1] || r6.y + r6.h / 2) - 40] }));
     this._change({ markers: [...this._config.markers, ...markers] });
     if (markers.length) this._marker = markers[0].id;
   }
@@ -5990,7 +6538,7 @@ var HomePlanCardEditor = class extends i4 {
       change(e6.detail.value);
     }}></ha-form>`;
     return b2`<div class="fields">
-      ${planLevels(this._rootConfig || this._config).length > 1 ? b2`<label>Niveau<select data-editor-level .value=${this._level} @change=${(e6) => this._switchLevel(e6.target.value)}>${planLevels(this._rootConfig).map((l3) => b2`<option value=${l3.id}>${l3.name}</option>`)}</select></label>` : A}
+      ${planLevels(this._rootConfig || this._config).length > 1 ? b2`<label>Niveau<select data-editor-level .value=${this._level} @change=${(e6) => this._switchLevel(e6.target.value)}>${planLevels(this._rootConfig).map((l4) => b2`<option value=${l4.id}>${l4.name}</option>`)}</select></label>` : A}
       <label>Pièce<select .value=${this._room} @change=${(e6) => {
       this._room = e6.target.value;
       this._marker = "";
@@ -6048,14 +6596,24 @@ var HomePlanCardEditor = class extends i4 {
       ...m3.off_deadline_entity && !value.off_deadline_entity ? { off_deadline_entity: null } : {}
     }))}
         ${m3.schedule ? b2`<details><summary>Horaires et prolongation</summary>
-          ${form(m3.schedule, ["weekday_entity", "weekend_entity", "off_entity", "extension_entity", "script_entity"].map((name) => ({
+          ${form(m3.schedule, [
+      "weekday_entity",
+      "weekend_entity",
+      "off_entity",
+      "extension_entity",
+      "script_entity",
+      ...["enabled_entity", "vacation_entity", "vacation_mode_entity"].filter((k2) => m3.schedule[k2])
+    ].map((name) => ({
       name,
       required: true,
-      selector: { entity: { filter: { domain: name === "script_entity" ? "script" : "input_datetime" } } }
+      selector: { entity: { filter: { domain: name === "script_entity" ? "script" : ["enabled_entity", "vacation_mode_entity"].includes(name) ? "input_boolean" : "input_datetime" } } }
     })), {
       weekday_entity: "Allumage en semaine",
       weekend_entity: "Allumage le week-end",
       off_entity: "Extinction",
+      enabled_entity: "Programme actif",
+      vacation_mode_entity: "Mode vacances",
+      vacation_entity: "Allumage en vacances",
       extension_entity: "Extinction exceptionnelle (date et heure)",
       script_entity: "Script de prolongation"
     }, (value) => {

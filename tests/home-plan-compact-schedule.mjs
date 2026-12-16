@@ -84,6 +84,36 @@ assert.equal(next.progress, 100*600/1010);
 assert.equal(read(sunday, 'unknown').title, 'Horaire indisponible');
 assert.equal(read(sunday, 'unavailable').canExtend, false);
 
+const managed = {
+  ...schedule, enabled_entity:'input_boolean.demo_enabled',
+  vacation_mode_entity:'input_boolean.demo_break', vacation_entity:'input_datetime.demo_break_start',
+};
+function holiday(when, changes={}, lit=true) {
+  const values = {...base,[managed.enabled_entity]:'on',[managed.vacation_mode_entity]:'on',
+    [managed.vacation_entity]:'10:00:00',...changes};
+  return scheduledLight({lit, schedule:managed, status:label, getState:id=>({state:values[id]}),
+    timeZone:'Europe/Paris', now:new Date(when)});
+}
+for(const day of [sunday,'2025-02-10T14:00:00Z']) {
+  assert.deepEqual(holiday(day).timeline.periods,[{from:36000,to:75600}]);
+  assert.equal(holiday(day).progress,600/11);
+  assert.equal(holiday(day,{[managed.enabled_entity]:'off'}),null);
+  assert.equal(holiday(day,{[managed.vacation_mode_entity]:'off'}).timeline.periods[0].from,
+    day===sunday?32400:25200);
+  for(const key of ['enabled_entity','vacation_mode_entity','vacation_entity']){
+    const invalid=holiday(day,{[managed[key]]:'unavailable'});
+    assert.ok(!invalid.timeline && !invalid.canExtend && !invalid.extended);
+  }
+}
+assert.equal(holiday('2025-02-09T08:30:00Z').canExtend,false,'before the holiday start');
+const holidayCarry=holiday('2025-02-09T23:10:00Z',lateShift);
+assert.deepEqual(holidayCarry.timeline.periods,[{from:0,to:1200},{from:36000,to:85800}]);
+assert.equal(holidayCarry.extended,true);
+const noReply=holiday(sunday,shifted,null);
+assert.equal(noReply.title,'Plages prévues');
+assert.deepEqual(noReply.timeline.periods,[{from:36000,to:77400}]);
+assert.ok(!noReply.targetTime && !noReply.countdown && !noReply.extended && !noReply.canExtend);
+
 const windows=[
   ['2025-02-09T18:15:00+01:00','2025-02-10T07:10:00+01:00'],
   ['2025-02-09T08:00:00+01:00','2025-02-09T11:00:00+01:00'],
@@ -91,6 +121,7 @@ const windows=[
 const program=(when,lit=false,data=JSON.stringify(windows),zone='Europe/Paris')=>
   lightProgram(data,lit,zone,new Date(when));
 const nextWindow=program(sunday);
+assert.deepEqual(program(sunday,null),{title:'Plages prévues',timeline:nextWindow.timeline});
 assert.equal(nextWindow.title,'Début prévu à 18 h 15');
 assert.equal(nextWindow.countdown,'Dans 3 h 15');
 assert.deepEqual(nextWindow.timeline.periods,[{from:28800,to:39600},{from:65700,to:112200}]);

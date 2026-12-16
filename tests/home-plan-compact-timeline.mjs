@@ -256,8 +256,66 @@ try {
     assert.equal(await modeOf(ordinary),'desactive');
     assert.equal(await ordinary.locator('.timeline').count(),0);
   }
-  await update({'sensor.windows':windows,'light.lamp':state('unavailable')});
-  assert.equal(await grid.locator('article.warn .timeline').count(),0);
+  const setRoom=cfg=>page.evaluate(async cfg=>{card.setConfig(cfg);await card.updateComplete;},cfg);
+  const forecastTile=grid.locator('article').filter({has:page.locator('[data-light-info="light.lamp"]')});
+  await update({'sensor.windows':windows});
+  for(const mode of ['detaille','micro-barre','arriere-plan','desactive']){
+    native.rooms[0].timeline_mode=mode;
+    await setRoom(native);
+    for (const value of ['unavailable','unknown',null]) {
+      await update({'light.lamp':value===null?null:state(value)});
+      assert.equal(await forecastTile.locator('.time-period').count(), mode==='desactive'?0:2);
+      assert.match(await forecastTile.innerText(),/Indisponible/);
+      assert.doesNotMatch(await forecastTile.innerText(),/Éteint|Allumé|Début prévu|Fin prévue|Dans /);
+      assert.equal(await forecastTile.locator('.switch,.pill').count(),0);
+      assert.equal(await modeOf(forecastTile),mode);
+      assert.match(await compact.locator('[data-room-summary=lights]').textContent(),/1 indisponible/);
+    }
+    await update({'sensor.windows':state('[]')});
+    assert.equal(await forecastTile.locator('.timeline').count(),0,'no stale periods after a programme is removed');
+    await update({'light.lamp':state('on'),'sensor.windows':windows});
+    assert.equal(await forecastTile.locator('.switch').count(),1);
+    assert.doesNotMatch(await forecastTile.innerText(),/Indisponible/);
+  }
+  const managed=structuredClone(native);
+  managed.rooms[0].timeline_mode='micro-barre';
+  managed.rooms[0].light_group='light.test_group';
+  managed.markers[0].hide_when_unavailable=false;
+  Object.assign(managed.markers[0].schedule,{
+    enabled_entity:'input_boolean.test_enable',vacation_mode_entity:'input_boolean.test_vacation',
+    vacation_entity:'input_datetime.test_vacation',
+  });
+  const members={entity_id:['light.lamp','light.festive']};
+  await update({
+    'light.test_group':state('on',members),'input_boolean.test_enable':state('on'),
+    'input_boolean.test_vacation':state('on'),'input_datetime.test_vacation':state('09:30:00'),
+  });
+  await setRoom(managed);
+  assert.match(await label(),/09:30 – 22:00/);
+  await update({'input_boolean.test_enable':state('off')});
+  assert.equal(await tile.locator('.timeline,[data-schedule-operation]').count(),0);
+  assert.match(await tile.innerText(),/Programme désactivé/);
+  await update({'input_boolean.test_enable':state('on'),'input_boolean.test_vacation':state('off')});
+  assert.match(await label(),/08:30 – 22:00/);
+  await update({'light.festive':state('unavailable'),'sensor.status':state('unavailable'),
+    [schedule.extension_entity]:state('2025-02-08 22:30:00')});
+  assert.equal(await grid.locator('.warn .time-period').count(),1);
+  assert.equal(await grid.locator('.warn .switch,[data-schedule-operation]').count(),0);
+  await update({'light.test_group':state('unavailable',members)});
+  assert.match(await compact.locator('.group-fault').innerText(),/Groupe indisponible/);
+  assert.equal(await forecastTile.locator('.time-period').count(),2);
+  await update({'light.test_group':state('unavailable')}); // HA also lost the member list.
+  assert.equal(await grid.locator('.time-period').count(),3);
+  assert.equal(await grid.locator('.switch,[data-schedule-operation]').count(),0);
+  assert.equal(await compact.locator('[data-group="light"] button:enabled').count(),0);
+  assert.doesNotMatch(await compact.locator('[data-room-summary=lights]').textContent(),/Début prévu|Fin prévue/);
+  await update({'light.test_group':state('on',members),...states});
+  assert.equal(await compact.locator('.group-fault').count(),0);
+  assert.equal(await grid.locator('.switch').count(),2);
+  await update({'light.test_group':state('unavailable')});
+  await setRoom(managed);
+  assert.equal(await grid.locator('.time-period').count(),0,'never reuse a previous dashboard’s members');
+  await setRoom(config);
   await update(states);
   assert.deepEqual(await page.evaluate(()=>calls),[],'no equipment action during display, clock or controls refresh');
   // Hiding the drawing must never remove or change the extension controls.

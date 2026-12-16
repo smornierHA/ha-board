@@ -47,30 +47,34 @@ const usable = state => !!state && !['unknown', 'unavailable'].includes(state.st
 const available = (card,id) => usable(card._state(id)) && !card._busy.has(id);
 const primary = (card,room,kind) => card._roomGroupEntity(room,kind);
 
-function lightState(card,room,id,marker,now) {
-  const state = card._state(id), lit = state?.state === 'on';
+function lightState(card,room,id,marker,now,forecastOnly) {
+  const state = card._state(id);
   const name = marker?.name || card._name(id), schedule = marker?.schedule;
   const timeZone=card.hass?.config?.time_zone;
-  const known=usable(state), program=room.light_programs?.[id];
+  // Keep the schedule separate from the device's last response. Null is not
+  // "off": it cannot be used to predict a next activation or enable an action.
+  const known=!forecastOnly && ['on','off'].includes(state?.state), program=room.light_programs?.[id];
+  const lit=known ? state.state==='on' : null;
   const deadline=lit && marker?.off_deadline_entity && card._state(marker.off_deadline_entity);
   const event = schedule ? scheduledLight({
-    lit, schedule, status:card._state(marker.status_entity)?.state,
+    lit, schedule, status:known ? card._state(marker.status_entity)?.state : undefined,
     getState:key=>card._state(key), timeZone, now,
   }) : marker?.off_deadline_entity ? offDeadline(deadline,timeZone,now)
-    : known && program ? lightProgram(card._state(program)?.state,lit,timeZone,now) : null;
+    : program ? lightProgram(card._state(program)?.state,lit,timeZone,now) : null;
   const custom = marker?.icon || state?.attributes?.icon;
   const symbol = custom === 'mdi:pine-tree' ? icon('pine') :
     custom === 'mdi:desk-lamp' ? icon('desk') : custom === 'mdi:lamp' || !custom ? icon('lamp') :
       card._entityIcon(id,custom);
-  const mode=known && event?.timeline ? card._timelineMode(room,id,marker) : 'desactive';
-  return {id,lit,name,event,symbol,schedule,known,mode,status:card._lightMarkers.get(id)?.status};
+  const mode=event?.timeline ? card._timelineMode(room,id,marker) : 'desactive';
+  const status = schedule && !event && known ? 'Programme désactivé' : card._lightMarkers.get(id)?.status;
+  return {id,lit,name,event,symbol,schedule,known,mode,status,forecastOnly};
 }
 
 function summary(card,room,lights,shutters,openings) {
   if(!lights.length && !shutters.length && !openings.length) return nothing;
   const lit = lights.filter(l=>l.lit).length, unavailable = lights.filter(l=>!l.known).length;
   // Keep the extension target in the header when other lights publish forecasts.
-  const events=lights.filter(l=>l.event && (!l.event.timeline?.forecast || l.event.targetTime));
+  const events=lights.filter(l=>l.known && l.event && (!l.event.timeline?.forecast || l.event.targetTime));
   const event = events.find(l=>l.event.failed)?.event || events.find(l=>l.schedule && l.lit)?.event ||
     events.find(l=>l.lit)?.event || events[0]?.event;
   const details = kind => {
@@ -166,7 +170,7 @@ function view(card,room,photo,illustration) {
 
 function scheduleControl(card,light) {
   const {event,schedule}=light;
-  if(!event || !(event.canExtend || event.extended)) return nothing;
+  if(!light.known || !event || !(event.canExtend || event.extended)) return nothing;
   const operation = event.extended?'cancel':'extend';
   const id = schedule.script_entity;
   return html`<button class="pill" data-schedule-operation=${operation}
@@ -201,7 +205,7 @@ function timer(card,light) {
 
 function lightTile(card,light) {
   const {id,known,lit,event,name,symbol,status,mode,schedule}=light;
-  const short=known && !!event?.timeline && mode!=='detaille';
+  const short=!!event?.timeline && mode!=='detaille';
   // Recurring schedules keep room for extension/cancel. Dated deadlines can
   // share a row with an ordinary light unless the detailed view is selected.
   const wide=event && (schedule || !short);
@@ -210,7 +214,7 @@ function lightTile(card,light) {
   const hint=short?[event.title,event.countdown].filter(Boolean).join(' · '):'';
   const labels = event?.failed && event.targetTime?
     `${lit?'Allumé':'Éteint'} · ${/^Extinction /i.test(event.title)?'arrêt':'allumage'} prévu à ${event.targetTime}` :
-    known ? (lit?'Allumé':'Éteint') : 'Indisponible';
+    known ? (lit?'Allumé':'Éteint') : light.forecastOnly?'État incertain':'Indisponible';
   const info = html`<button class="device light-info" data-light-info=${id}
      title=${'Détails de '+name+(hint?' · '+hint:'')}
      aria-label=${short?[name,labels,hint].join(' · '):nothing}
@@ -232,15 +236,16 @@ function lightTile(card,light) {
   const action=known && mode!=='detaille'?scheduleControl(card,light):nothing;
   return html`<article class=${'tile scheduled '+style} data-timeline-mode=${mode}>
     <div class="line">${info}<div class="quick">${action}${toggle}</div></div>
-    ${known && !short?timer(card,light):rail}
+    ${!short && (known || event.timeline)?timer(card,light):rail}
   </article>`;
 }
 
 function lightControls(card,room,lights) {
   if(!lights.length) return nothing;
-  const ids = lights.map(l=>l.id).filter(id=>available(card,id));
+  const ids = lights.filter(l=>l.known && available(card,l.id)).map(l=>l.id);
   const group = primary(card,room,'lights');
-  const watch = lights.some(l=>l.known && (l.event?.timeline || l.event?.countdown && !l.schedule));
+  const groupOffline=room.light_group && !usable(card._state(room.light_group));
+  const watch = lights.some(l=>l.event?.timeline || l.event?.countdown && !l.schedule);
   return html`<section data-room-group="lights" aria-label="Éclairages" ${watch?ref(timelineClock):nothing}>
     <div class="line"><h3>Éclairages</h3>
       ${lights.length>1 ? html`<div class="group" data-group="light">
@@ -249,6 +254,7 @@ function lightControls(card,room,lights) {
           @click=${()=>card._groupAction(ids,group,action)}>${icon(symbol)}${label}</button>`)}
       </div>`:nothing}
     </div>
+    ${groupOffline?html`<div class="inline group-fault" role="status">${icon('warn')}Groupe indisponible</div>`:nothing}
     <div class="lights" data-density=${lights.length>=5?"dense":"normal"}>${repeat(lights,l=>l.id,l=>lightTile(card,l))}</div>
   </section>`;
 }
@@ -372,13 +378,35 @@ function commands(card,room,lights,shutters,screens,openings) {
     : sections[key]);
 }
 
+// A temporarily unavailable HA group may lose its member list. Keep only the
+// identities of previously visible, programmed lights, never states or hours.
+// Such rows are read-only and never expand the set of controllable entities.
+const visiblePrograms=new WeakMap();
+function roomLights(card,room,markers) {
+  const ids=card._lights(room), group=room.light_group;
+  if(group) {
+    const source=card._state(group), last=visiblePrograms.get(card);
+    if(!usable(source) && ids.length===1 && ids[0]===group &&
+       last?.config===card._config && last.room===room.id && last.user===card.hass?.user?.id) {
+      const previous=last.ids.filter(id=>!card._lightMarkers.get(id)?.hidden);
+      if(previous.length) return {ids:previous,forecastOnly:true};
+    }
+    if(source?.attributes?.entity_id?.length) {
+      const programmed=ids.filter(id=>room.light_programs?.[id] || markers.get(id)?.schedule);
+      visiblePrograms.set(card,{config:card._config,room:room.id,user:card.hass?.user?.id,ids:programmed});
+    }
+  }
+  return {ids,forecastOnly:false};
+}
+
 export function compactRoom(card,room,{illustration,photo}) {
   const markers = new Map(card._markers().filter(m=>m.room===room.id && !m.notification_only)
     .map(m=>[m.entity,m]));
-  const ids = new Set(card._lights(room));
+  const current = roomLights(card,room,markers);
+  const ids = new Set(current.ids);
   const ordered = [...new Set([...markers.keys(),...ids])].filter(id=>ids.has(id));
   const now=new Date();
-  const lights = ordered.map(id=>lightState(card,room,id,markers.get(id),now))
+  const lights = ordered.map(id=>lightState(card,room,id,markers.get(id),now,current.forecastOnly))
     .sort((a,b)=>Number(!!b.event)-Number(!!a.event));
   const shutters = card._windowCovers([room]);
   const screens = card._covers(room).filter(id=>card._policy(id).kind==='screen');

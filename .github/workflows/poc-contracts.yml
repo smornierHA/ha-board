@@ -52,6 +52,9 @@ jobs:
           PYTHONPATH="$RUNNER_TEMP/light-deps" python3.12 tests/scheduled_light_test.py -v
           PYTHONPATH="$RUNNER_TEMP/light-deps" python3.12 tests/light_observer_test.py -v
           PYTHONPATH="$RUNNER_TEMP/light-deps" python3.12 tests/native_lighting_test.py -v
+          PYTHONPATH="$RUNNER_TEMP/light-deps" python3.12 tests/shared_lighting_test.py -v
+          PYTHONPATH="$RUNNER_TEMP/light-deps" python3.12 tests/seasonal_lighting_test.py -v
+          PYTHONPATH="$RUNNER_TEMP/light-deps" python3.12 tests/presence_trial_test.py -v
       - name: Home Plan frozen bundle and fictitious browser contracts
         run: |
           node scripts/build_home_plan.mjs
@@ -64,6 +67,7 @@ jobs:
           CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-compact-order.mjs
           CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-compact-timeline.mjs
           CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-preferences.mjs
+          CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-hours.mjs
           CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-compact-status.mjs
           CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-compact-motors.mjs
           CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-compact-extras.mjs

@@ -147,3 +147,49 @@ dialog.hp-pref {
   .hp-pref nav {margin-top:4px}
   .hp-pref .pref-foot p {margin-top:4px}
 }
+/* Shared HA clocks use an isolated draft. Keep the existing drawer and its
+   sticky actions usable at phone widths with the virtual keyboard open. */
+.hp-pref [data-pref-hours]{color:var(--accent);font-size:13px;padding:0 10px}
+.hp-pref [data-pref-hours] ha-icon{--mdc-icon-size:16px}
+.hp-pref .hour-field{display:flex;flex-direction:column;flex:1;gap:6px;color:var(--muted);font-size:13px;width:100%}
+.hp-pref .hour-field :is(select,input){font:600 14px/1.3 system-ui;color:white;width:100%;min-height:44px;background:#1f1d27;border-radius:12px;padding:8px 10px;border:1px solid var(--line)}
+.hp-pref .hour-field input{font-size:16px;font-weight:600;letter-spacing:-.02em}
+.hp-pref input:focus-visible{outline:2px solid var(--accent)}
+.hp-pref .hour-field strong{display:flex;align-items:center;color:var(--gold);font-size:20px;min-height:44px}
+.hp-pref .hour-row,.hp-pref .hour-step,.hp-pref .hour-review{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.hp-pref .hour-review{font-size:13px;flex-wrap:wrap;margin:5px 0}
+.hp-pref .hour-review span{color:var(--gold);font-variant-numeric:tabular-nums}
+.hp-pref section.hour-slot,.hp-pref .hour-preview,.hp-pref .hour-slot{background:#ffffff08;padding:14px;border:1px solid var(--line);border-radius:17px;margin-top:13px}
+.hp-pref .hour-preview{background:#17151e88;font-variant-numeric:tabular-nums}
+.hp-pref .hour-preview b{color:var(--gold);font-size:14px}
+.hp-pref .hour-preview small,.hp-pref .hour-step small{color:var(--muted);font-size:12px}
+.hp-pref .hour-band{position:relative;margin:21px 2px 13px;height:5px;background:linear-gradient(to right,#78709a,#aaa0bf 30%,#bb9774 43%,#cda675 63%,#8880a4 75%);border-radius:7px}
+.hp-pref .hour-band i{position:absolute;height:5px;background:var(--gold);box-shadow:0 0 9px #ffcd7066;border-radius:5px}
+.hp-pref .hour-band i:after{content:'';position:absolute;right:-2px;top:-3px;border-radius:50%;width:7px;height:7px;background:#39303c;border:2px solid var(--gold)}
+.hp-pref .hour-band b{position:absolute;bottom:-3px;width:2px;height:21px;background:linear-gradient(transparent,white)}
+.hp-pref .hour-band b:after{content:'';position:absolute;bottom:2px;left:-3px;width:8px;height:8px;border-radius:50%;background:white;box-shadow:0 0 0 2px #4e4256}
+.hp-pref .hour-slot h3{display:flex;align-items:center;gap:7px;font-size:15px}
+.hp-pref .hour-slot ha-icon{color:var(--gold);--mdc-icon-size:18px}
+.hp-pref .hour-step>div{display:flex;align-items:center;background:#211e2a;border-radius:12px}
+.hp-pref .hour-step input{color:white;background:none;border:0;text-align:center;width:50px;min-height:42px;font:600 17px system-ui;appearance:textfield}
+.hp-pref .hour-step input::-webkit-inner-spin-button{appearance:none}
+.hp-pref .hour-step button,.hp-pref button.hour-switch{min-width:44px;padding:0;background:none;border:0;font-size:18px}
+.hp-pref .hour-switch i{width:42px;height:25px;border-radius:17px;background:#696577;padding:4px}
+.hp-pref .hour-switch i:after{content:'';display:block;width:17px;height:17px;border-radius:50%;background:#fff}
+.hp-pref .hour-switch[aria-checked=true] i{background:var(--accent)}
+.hp-pref .hour-switch[aria-checked=true] i:after{transform:translateX(17px);background:#342840}
+.hp-pref .hour-line{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.hp-pref .hour-save:enabled{color:#2e243b;background:var(--accent)}
+.hp-pref .hour-save{flex:1.75!important;font-weight:650}
+.hp-pref .hour-save:enabled:hover{background:#eee5ff}
+.hp-pref .hour-error{color:#ffb6b0}
+@media(max-width:450px){
+  .hp-pref .pref-top:has([data-pref-hours]) h2{font-size:17px}
+  .hp-pref [data-pref-hours] ha-icon,.hp-pref .pref-top:has([data-pref-hours]) h2 ha-icon{display:none}
+  .hp-pref .pref-top:has([data-pref-hours]){gap:4px}
+  .hp-pref .pref-top [data-pref-yaml],.hp-pref [data-pref-hours]{padding:0 7px;font-size:12px}
+  .hp-pref .pref-pickers:has(.hour-field){flex-direction:row}
+  .hp-pref section.hour-slot,.hp-pref .hour-preview{padding:10px}
+  .hp-pref .hour-step button{min-width:39px}
+  .hp-pref .hour-step input{width:39px}
+}

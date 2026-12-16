@@ -1,5 +1,31 @@
 # Automatisations d’éclairage et frise prévisionnelle
 
+## Horaires partagés et observation · 0.18.0-rc.7
+
+Les trois générateurs fonctionnent hors ligne. Conserver hors Git les entrées et sorties personnalisées. Les exemples utilisent des entités fictives.
+
+```sh
+python3 scripts/shared_lighting.py examples/native-lighting.json
+python3 scripts/seasonal_lighting.py PROFIL_SAISON.json
+python3 scripts/presence_trial.py PROFIL_PRESENCE.json
+```
+
+1. Avant intervention, relever la configuration des seules règles, du script, des capteurs et des cartes concernés. Vérifier la révision du tableau de bord, sa ressource et les actions en cours. Choisir une fenêtre hors échéance.
+2. Pour les horaires partagés, créer les assistants manquants de `helpers` d’après leur `config`. Contrôler chaque identifiant et initialiser les seuls nouveaux assistants à leur `value`. Une nouvelle génération doit préserver les réglages existants. `settings` associe `weekday`, `weekend` et `vacation` aux champs du [tiroir](HOME-PLAN.md). Les deux capteurs du soir calculent chacun leur date avec le décalage choisi. Le coucher suit le calendrier du lendemain.
+3. Pour l’éclairage saisonnier, fournir les configurations natives existantes `automation`, `sensor`, `script` et les identifiants distincts `enabled`, `vacation_mode`, `vacation`. Initialiser le mode vacances à désactivé et préserver la date exceptionnelle. Les horaires habituels et les reprises de l’extinction restent en place.
+4. Mettre à jour uniquement les modèles et les règles qui changent par les interfaces Home Assistant, en conservant leurs identités. Comparer les prochaines échéances avant et après. Conserver une seule source de commande par usage. Ajouter les liaisons des cartes, remplacer la référence de la ressource autonome et vérifier son empreinte puis la lecture du tiroir. Ne pas déclencher les règles pour les tester.
+5. Les validations de la carte s’ajoutent aux permissions du serveur. L’enregistrement est séquentiel. En cas de conflit ou de réponse incertaine, relire chaque champ avant toute nouvelle tentative. Une écriture déjà confirmée reste acquise.
+
+### Observation indépendante
+
+Le profil de présence décrit `name`, `occupancy`, `illuminance`, `timezone` et `start` (date ISO locale avec décalage et secondes entières). Créer deux assistants de sélection et une nouvelle automatisation avec les identifiants attendus. La simulation exige 20 s de présence et 60 s sous 100 lx, se réarme à 150 lx et simule un arrêt après 5 min d’absence. Une mesure indisponible suspend la décision. Après 168 h la règle se désactive elle-même. Contrôler journal et traces avant de décider de la suite.
+
+### Retour arrière de cette version
+
+Relever les changements opérés depuis la migration. Rétablir la ressource précédente et retirer les seules liaisons ajoutées aux cartes. Restaurer les versions précédentes des règles, modèles et du script par leurs identifiants d’origine. Conserver les horaires saisis entre-temps dans un relevé privé et vérifier les échéances. Laisser les anciens moteurs externes désactivés. Si nécessaire, arrêter uniquement le nouvel observateur. Garder les assistants tant que leurs dépendances ne sont pas vérifiées.
+
+## Référence antérieure
+
 Ce générateur hors ligne transforme un profil local en objets de configuration pour les interfaces natives de Home Assistant. Il ne communique pas avec la maison. Les seules données suivies dans Git sont fictives.
 
 ```sh

@@ -1,3 +1,7 @@
+## Plan · horaires partagés du 16 décembre 2026
+
+Vérifier sur les prochaines traces le réveil, le coucher, le décalage solaire, les extinctions et l’absence de double déclenchement à minuit. À la première modification souhaitée, comparer le résultat sur deux écrans. Conclure séparément les deux essais à blanc. Avant toute bascule avec présence, vérifier les faux positifs, les périodes sans mesure, l’affectation des lampes et le respect des usages manuels. Pour les équipements MQTT à état supposé, exiger un retour indépendant et un lien opérationnel avant d’automatiser.
+
 ## Plan · plages natives du 14 décembre 2026
 
 Contrôler le premier coucher, l’arrêt de minuit et le cycle matinal sur les traces natives. Vérifier le retour en soirée, la conservation des usages manuels, les jours sans école et les sources indisponibles. L’observation indépendante se poursuit sans bascule de ses commandes. Recalibrer le décalage solaire après comparaison en conditions saisonnières différentes.

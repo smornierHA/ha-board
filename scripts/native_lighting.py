@@ -55,7 +55,9 @@ def change(lights, desired, guards=()):
     ]
 
 
-def compile_profile(p):
+def compile_profile(p, *, timing=None):
+    """Optional live time sources replace only start guards and event clocks."""
+    timing = timing or {}
     def template(s):
         return re.sub(r"@(\w+)@", lambda m: str(p[m[1]]), s.strip())
 
@@ -205,12 +207,13 @@ def compile_profile(p):
     active = state(p["selector"], p["scene_name"])
     asleep_off = state(p["asleep"], "off")
     dark = state("sun.sun", "below_horizon")
-    after_dusk = {"condition": "sun", "after": "sunset", "after_offset": solar_event["offset"]}
+    after_dusk = timing.get("after_dusk", {
+        "condition": "sun", "after": "sunset", "after_offset": solar_event["offset"]})
     room_off = state(p["room"], "off")
-    ready = [home, dark, after_dusk, before_bed, asleep_off, room_off,
+    ready = [*timing.get("night_guards", ()), home, dark, after_dusk, before_bed, asleep_off, room_off,
              state(p["night"], "off")]
     ok = "{{ " + repr(p["night"]) + " | reject('is_state','on') | list | count == 0 }}"
-    private = automation(2, [solar_event, arrive, leave, at("day", p["end"])], [
+    private = automation(2, [timing.get("night_event", solar_event), arrive, leave, at("day", p["end"])], [
         {"choose": [
             route("Départ ou absence confirmée", [away, cause("away", "day", "evening")],
                   change(p["night"] + p["extras"], "off", [away])),
@@ -238,12 +241,21 @@ def compile_profile(p):
              "(trigger.from_state is defined and trigger.from_state is not none and "
              "trigger.from_state.state not in ['unknown','unavailable','home',''])) }}"}]
     all_lights = [p["accent"], *p["ambience"]]
+    morning_guards = timing.get("morning_guards", ())
+    accent_guards = timing.get("accent_guards", ())
+    # A configured stop is mutually exclusive with the native midnight fallback.
+    stops = [at("midnight", "00:00:00")]
+    if "stop" in timing:
+        stops.append(at("custom_stop", timing["stop"]))
     living = automation(3, [at("open", p["opened"]), at("close", p["closed"]),
-                             solar_event, at("midnight", "00:00:00")], [
+                             timing.get("accent_event", solar_event), *stops], [
         {"choose": [
-            route("Ambiance du matin", [cause("open")], change(all_lights, "on")),
-            route("Lampe du soir", [cause("evening")], change([p["accent"]], "on")),
-            route("Fin du matin ou du soir", [cause("close", "midnight")], change(all_lights, "off")),
+            route("Ambiance du matin", [cause("open"), *morning_guards],
+                  change(all_lights, "on", morning_guards)),
+            route("Lampe du soir", [cause("evening"), *accent_guards],
+                  change([p["accent"]], "on", accent_guards)),
+            route("Fin du matin ou du soir", [cause("close", *(event["id"] for event in stops))],
+                  change(all_lights, "off")),
         ]},
     ], "Une seule cible par lampe, sans groupe imbriqué. Les lampes indisponibles sont consignées dans les traces.")
     return {"sensors": sensors, "automations": [anchor, sleep, private, living]}

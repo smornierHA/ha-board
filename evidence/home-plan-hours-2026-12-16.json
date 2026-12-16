@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-16",
+  "version": "0.18.0-rc.7",
+  "channel": "standalone",
+  "bundle_sha256": "8d7d750ba8244ed03ba4db6f7f9523f07047bd99937118c9cee9289905552779",
+  "byte_count": 499261,
+  "deployment": {
+    "bundle_readback_matches": true,
+    "resource_replaced_in_place": true,
+    "unrelated_resources_unchanged": 42,
+    "updated_cards": 4,
+    "added_dashboard_bindings": 12,
+    "dashboard_readback_matches": true,
+    "shared_controls_added": 24,
+    "additional_dusk_sensors": 2
+  },
+  "verification": {
+    "isolated_browser_room_layout_cases": 6,
+    "live_browser_drawer_read_only": [
+      "daily profile",
+      "dated extension control",
+      "evening solar offset",
+      "group cutoff"
+    ],
+    "native_screenshot_failed": true,
+    "live_editor_writes_tested": false,
+    "simulated_editor_acknowledgements": true,
+    "occupancy_trial_started": true,
+    "live_test_commands_to_lights": 0
+  },
+  "scope": "No personal profiles, entity identifiers, locations, schedules, logs or screenshots included."
+}

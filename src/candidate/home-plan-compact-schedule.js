@@ -53,6 +53,13 @@ function eventText(status) {
 
 export function scheduledLight({lit, status, schedule={}, getState, timeZone, now=new Date()}) {
   const read = id => id ? getState(id)?.state : undefined;
+  const enabled = schedule.enabled_entity ? read(schedule.enabled_entity) : 'on';
+  if (enabled === 'off') return null;
+  const vacationMode = schedule.vacation_mode_entity ? read(schedule.vacation_mode_entity) : 'off';
+  const vacation = vacationMode === 'on' ? timeSeconds(read(schedule.vacation_entity)) : NaN;
+  if (enabled !== 'on' || (vacationMode !== 'off' && !Number.isFinite(vacation))) {
+    return {title:'Horaire indisponible'};
+  }
   const weekday = timeSeconds(read(schedule.weekday_entity));
   const weekend = timeSeconds(read(schedule.weekend_entity));
   const off = timeSeconds(read(schedule.off_entity));
@@ -62,6 +69,7 @@ export function scheduledLight({lit, status, schedule={}, getState, timeZone, no
   const clock = wallSeconds(now, timeZone);
   const today = Math.floor(clock / DAY)*DAY;
   const start = day => {
+    if (vacationMode === 'on') return day + vacation;
     const dow = new Date(day*1000).getUTCDay();
     return day + (dow === 0 || dow === 6 ? weekend : weekday);
   };
@@ -79,14 +87,15 @@ export function scheduledLight({lit, status, schedule={}, getState, timeZone, no
   // Draw today's programme independently of actual state. An early manual
   // switch-off must not turn tomorrow's next activation into today's start.
   let timeline;
-  if(timeZone && Number.isFinite(clock) && !invalid.has(status) && !event.failed && !event.pending &&
+  if(timeZone && Number.isFinite(clock) && (!invalid.has(status) || lit===null) && !event.failed && !event.pending &&
     start(today) < today + off && Number.isFinite(exception)) {
     const periods = [];
     if (finish(today-DAY) > today) periods.push({from:0,to:finish(today-DAY)-today});
     periods.push({from:start(today)-today,to:finish(today)-today});
     timeline={today, cursor:clock-today, periods};
   }
-  return {...event, baseTime, progress, extended, canExtend, timeline};
+  if(lit===null) return timeline ? {title:'Plages prévues', timeline} : null;
+  return {...event, baseTime, progress, extended:extended && !invalid.has(status), canExtend, timeline};
 }
 
 function clockLabel(offset) {
@@ -134,7 +143,7 @@ export function lightProgram(state, lit, timeZone, now=new Date()) {
   if(!periods.length && !Number.isFinite(next))return null;
   const timeline={today,cursor:clock-today,periods,forecast:true};
   // Manual changes never rewrite a planned period or invent a next action.
-  if(!Number.isFinite(next))return {title:'Plages prévues',timeline};
+  if(lit===null || !Number.isFinite(next))return {title:'Plages prévues',timeline};
   const target=offset(next), targetTime=clockLabel(target);
   const title=(lit?'Fin prévue':'Début prévu')+(target>=DAY?' demain':'')+' à '+targetTime;
   return {title,targetTime,countdown:remainingText(next,now),timeline};

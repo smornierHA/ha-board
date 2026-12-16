@@ -45,6 +45,7 @@
   "school_end": "07:10",
   "home_end": "10:10",
   "regular_bed": "21:10",
+  "rest_bed": "22:05",
   "work_on": "06:00",
   "work_off": "08:00",
   "rest_on": "08:10",
