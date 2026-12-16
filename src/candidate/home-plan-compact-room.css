@@ -72,6 +72,10 @@
 .hp-compact .warn .well,.hp-compact .warn .state{color:var(--rose)}
 .hp-compact .warn .state{font-weight:640}
 .hp-compact .warn .state svg{width:15px;height:15px;stroke-width:2}
+.hp-compact .group-fault{color:var(--rose);font-size:13px;font-weight:600;gap:6px;margin:6px 0}
+.hp-compact .group-fault svg{width:16px;height:16px}
+.hp-compact .warn .time-period{background:#ffdfb4;box-shadow:none}
+.hp-compact .warn.brief :is(.sky-haze,.sky-arc){opacity:.28}
 .hp-compact .switch{flex:none;display:inline-grid;align-items:center;min-height:44px;width:45px;padding:0;justify-content:stretch;position:relative}
 .hp-compact .switch:before,.hp-compact .switch:after{content:'';display:block;grid-area:1/1}
 .hp-compact .switch:before{width:45px;height:26px;border-radius:20px;background:#585662}

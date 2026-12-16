@@ -1,3 +1,7 @@
+## Plan · horaires partagés du 16 décembre 2026
+
+La version autonome **0.18.0-rc.7** centralise les heures et les activations dans les assistants Home Assistant. Chaque navigateur garde ses choix d’affichage. La frise distingue programme et état observé. Un essai de présence indépendant n’agit sur aucune lampe. Le dépôt public accueille les sources, des profils fictifs et une preuve expurgée. Les associations d’appareils, agendas réels, captures et journaux restent privés. La distribution HACS ne change pas.
+
 ## Plan · plages natives du 14 décembre 2026
 
 La version autonome **0.18.0-rc.6** lit les plages datées de plusieurs lampes sans dépendre de leur marqueur. Le dépôt public accueille le générateur et un profil fictif pour les règles natives. Les identifiants domestiques, les horaires de la famille, les exports de flux et les journaux restent privés. La distribution HACS ne change pas.

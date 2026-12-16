@@ -1,3 +1,37 @@
+## Horaires partagés · 0.18.0-rc.7
+
+L’engrenage des pièces programmées donne accès à **Horaires** aux administrateurs de Home Assistant. Le bouton **Affichage** ramène aux préférences locales. Ces dernières restent propres au navigateur. Les heures de la maison sont lues dans Home Assistant et transmises par des appels de service ciblés, uniquement après confirmation.
+
+Les trois onglets permettent de préparer un profil sans l’activer. Pour les règles de chambre et de séjour, le calendrier choisit le profil. Pour le repère quotidien, le mode vacances est indépendant. La modification d’une heure passée ne rejoue pas le créneau. La pause suspend les allumages, tout en préservant les extinctions de sécurité. Le repère quotidien conserve sa prolongation datée et son annulation. Une prolongation encore active doit être annulée avant de modifier la fin.
+
+Les réglages suivent les règles réellement installées. L’ambiance du matin et l’arrêt du soir sont collectifs. La lampe du soir a son propre décalage. Les membres d’une même scène restent synchronisés. Une lampe momentanément indisponible garde son programme visible avec un état incertain. Ses commandes restent bloquées. Un repère saisonnier explicitement masqué conserve sa règle de visibilité.
+
+### Raccordement
+
+Utiliser le [guide des règles et du retour arrière](NATIVE-LIGHTING.md). Pour une pièce, copier dans `rooms[].lighting_hours` les champs de `settings.bedroom` ou `settings.living` fournis par le générateur et ajouter `kind: bedroom` ou `kind: living`. Ajouter pour cette dernière la clé `accent` avec la lumière du soir. Les valeurs sont des identifiants, jamais des heures dupliquées dans le tableau de bord. Conserver les associations `light_programs`.
+
+Exemple fictif d’un repère quotidien équipé de son programme partagé.
+
+```yaml
+markers:
+  - id: reading
+    point: [20, 45]
+    entity: light.example_reading
+    room: example
+    status_entity: sensor.example_next
+    schedule:
+      weekday_entity: input_datetime.example_week
+      weekend_entity: input_datetime.example_rest
+      vacation_entity: input_datetime.example_leave
+      vacation_mode_entity: input_boolean.example_leave
+      enabled_entity: input_boolean.example_active
+      off_entity: input_datetime.example_end
+      extension_entity: input_datetime.example_extension
+      script_entity: script.example_extend
+```
+
+Le formulaire vérifie les valeurs, les droits de session et la cohérence du brouillon avec les états reçus. Il attend le retour de chaque écriture avant de poursuivre. Une mise à jour sur plusieurs assistants reste séquentielle. En cas d’interruption, relire les changements confirmés avant de reprendre. Les droits et validations côté Home Assistant restent déterminants.
+
 ## Plages des automatisations natives · 0.18.0-rc.6
 
 Avec les commandes compactes, associer les lumières de la pièce à leurs capteurs dans `rooms[].light_programs`. Reprendre cette association sur la fiche directe et le plan de l’étage. Une lumière déjà présente dans la pièce peut afficher la frise sans repère. Ce réglage ne crée aucune lampe et ne modifie aucun groupe.

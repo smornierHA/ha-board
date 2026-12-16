@@ -1,3 +1,7 @@
+## Plan · horaires partagés du 16 décembre 2026
+
+Le [guide du tiroir](docs/HOME-PLAN.md) et la [procédure de migration](docs/NATIVE-LIGHTING.md) décrivent les [liaisons](src/candidate/home-plan-hours.js), les [horaires partagés](scripts/shared_lighting.py), le [programme saisonnier](scripts/seasonal_lighting.py) et [l’essai de présence](scripts/presence_trial.py). Voir les [contrats du tiroir](tests/home-plan-hours.mjs), la [provenance](candidates/home-plan/provenance.json) et le [contrôle de déploiement](evidence/home-plan-hours-2026-12-16.json).
+
 ## Plan · plages natives du 14 décembre 2026
 
 Le [guide des automatisations](docs/NATIVE-LIGHTING.md) complète le [guide du plan](docs/HOME-PLAN.md). Le [générateur](scripts/native_lighting.py), le [profil fictif](examples/native-lighting.json) et les [contrats](tests/native_lighting_test.py) fixent la référence reproductible de la version 0.18.0-rc.6.

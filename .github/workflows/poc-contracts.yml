@@ -52,22 +52,39 @@ jobs:
           PYTHONPATH="$RUNNER_TEMP/light-deps" python3.12 tests/scheduled_light_test.py -v
           PYTHONPATH="$RUNNER_TEMP/light-deps" python3.12 tests/light_observer_test.py -v
           PYTHONPATH="$RUNNER_TEMP/light-deps" python3.12 tests/native_lighting_test.py -v
-      - name: Home Plan frozen bundle and fictitious browser contracts
+          PYTHONPATH="$RUNNER_TEMP/light-deps" python3.12 tests/shared_lighting_test.py -v
+          PYTHONPATH="$RUNNER_TEMP/light-deps" python3.12 tests/seasonal_lighting_test.py -v
+          PYTHONPATH="$RUNNER_TEMP/light-deps" python3.12 tests/presence_trial_test.py -v
+      - name: Home Plan frozen bundle
         run: |
           node scripts/build_home_plan.mjs
           git diff --exit-code -- candidates/home-plan/home-plan-card.js
-          node tests/home-plan-browser.mjs
-          node tests/home-plan-room-explorer.mjs
-          node tests/home-plan-object-interaction.mjs
-          CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-room-groups.mjs
-          CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-compact-room.mjs
-          CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-compact-order.mjs
-          CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-compact-timeline.mjs
-          CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-preferences.mjs
-          CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-compact-status.mjs
-          CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-compact-motors.mjs
-          CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-compact-extras.mjs
-          CHROME_BIN="$(command -v google-chrome)" node tests/home-plan-compact-scene.mjs
+      - name: Home Plan · browser
+        run: timeout --kill-after=5s 110s node tests/home-plan-browser.mjs
+      - name: Home Plan · room-explorer
+        run: timeout --kill-after=5s 110s node tests/home-plan-room-explorer.mjs
+      - name: Home Plan · object-interaction
+        run: timeout --kill-after=5s 110s node tests/home-plan-object-interaction.mjs
+      - name: Home Plan · room-groups
+        run: CHROME_BIN="$(command -v google-chrome)" timeout --kill-after=5s 110s node tests/home-plan-room-groups.mjs
+      - name: Home Plan · compact-room
+        run: CHROME_BIN="$(command -v google-chrome)" timeout --kill-after=5s 110s node tests/home-plan-compact-room.mjs
+      - name: Home Plan · compact-order
+        run: CHROME_BIN="$(command -v google-chrome)" timeout --kill-after=5s 110s node tests/home-plan-compact-order.mjs
+      - name: Home Plan · compact-timeline
+        run: CHROME_BIN="$(command -v google-chrome)" timeout --kill-after=5s 110s node tests/home-plan-compact-timeline.mjs
+      - name: Home Plan · preferences
+        run: CHROME_BIN="$(command -v google-chrome)" timeout --kill-after=5s 110s node tests/home-plan-preferences.mjs
+      - name: Home Plan · hours
+        run: CHROME_BIN="$(command -v google-chrome)" timeout --kill-after=5s 110s node tests/home-plan-hours.mjs
+      - name: Home Plan · compact-status
+        run: CHROME_BIN="$(command -v google-chrome)" timeout --kill-after=5s 110s node tests/home-plan-compact-status.mjs
+      - name: Home Plan · compact-motors
+        run: CHROME_BIN="$(command -v google-chrome)" timeout --kill-after=5s 110s node tests/home-plan-compact-motors.mjs
+      - name: Home Plan · compact-extras
+        run: CHROME_BIN="$(command -v google-chrome)" timeout --kill-after=5s 110s node tests/home-plan-compact-extras.mjs
+      - name: Home Plan · compact-scene
+        run: CHROME_BIN="$(command -v google-chrome)" timeout --kill-after=5s 110s node tests/home-plan-compact-scene.mjs
       - name: Historical address adapter contracts
         run: node tests/history-address-adapter.mjs
       - name: Build and test HACS entrypoint

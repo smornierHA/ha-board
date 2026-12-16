@@ -1,3 +1,7 @@
+## Plan · horaires partagés du 16 décembre 2026
+
+La ressource autonome **0.18.0-rc.7** est installée et relue à l’identique. Après l’échec de la capture intégrée, le contrôle dans Chrome sur l’instance active a confirmé le tiroir, les valeurs du programme quotidien, la prolongation proposée, le décalage solaire et l’arrêt commun. La fermeture sans enregistrer a préservé les horaires. La validation des écritures et des pannes a utilisé des états simulés. Le nouvel observateur fonctionne sans cible lumineuse. Voir le [relevé expurgé](../evidence/home-plan-hours-2026-12-16.json) et la [procédure inverse](NATIVE-LIGHTING.md). Les contrôles GitHub sont à lire sur la combinaison proposée en PR.
+
 ## Plan · plages natives du 14 décembre 2026
 
 La révision `753aa21` du candidat **0.18.0-rc.6** est installée et relue sur Home Assistant Core 2026.12.2. Les deux contrôles GitHub ont réussi sur la combinaison `e475d4e`. Les automatisations natives sont actives et les anciennes commandes ciblées sont désactivées. Les vues de pièce vérifiées dans le navigateur affichent les plages de la journée et les échéances du lendemain. Aucun ordre de test aux lampes. Les prochaines échéances réelles restent à observer. [Relevé de contrôle](../evidence/home-plan-native-2026-12-14.json) et [procédure inverse](NATIVE-LIGHTING.md).

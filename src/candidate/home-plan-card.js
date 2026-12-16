@@ -5,6 +5,7 @@ import { repeat } from 'lit-html/directives/repeat.js';
 import { unsafeSVG } from 'lit-html/directives/unsafe-svg.js';
 import preferenceStyles from './home-plan-preference-drawer.css';
 import {preferenceDrawer} from './home-plan-preference-drawer.js';
+import {validateHours,validateExtras} from './home-plan-hours.js';
 import {PreferenceStore,PreferenceDraft,displayRoom,modeFor,validatePreferences} from './home-plan-preferences.js';
 import productStyles from './home-plan-card.css';
 import compactStyles from './home-plan-compact-room.css';
@@ -20,7 +21,7 @@ import {exactGroup,roomGroupSummary} from './home-plan-room-groups.js';
 import './home-plan-room-editor.js';
 import './home-plan-pc-setup.js';
 
-export const VERSION = '0.18.0-rc.6';
+export const VERSION = '0.18.0-rc.7';
 const ENTITY = /^[a-z_]+\.[a-z0-9_]+$/;
 const BAD = new Set(['unknown', 'unavailable']);
 const ALERT_CLASSES = new Set(['smoke','gas','moisture','problem','tamper','battery','safety']);
@@ -82,6 +83,7 @@ export function validateConfig(config) {
       if(item.entity&&!validEntity(item.entity))throw Error('Équipement de repère invalide.');
       if(key==='markers' && item.hide_when_unavailable!==undefined && typeof item.hide_when_unavailable!=='boolean')throw Error('Visibilité de repère invalide.');
       if(key==='rooms')validatePreferences(item,'room');
+      if(key==='rooms')validateHours(item);
       if(key==='rooms' && item.light_programs!==undefined) {
         const map=item.light_programs;
         if(!map || typeof map!=='object' || Array.isArray(map) ||
@@ -98,6 +100,7 @@ export function validateConfig(config) {
       if(key==='markers' && item.schedule!=null){
         if(!item.entity?.startsWith('light.') || !item.status_entity?.startsWith('sensor.'))throw Error('Le repère programmé nécessite une lumière et son capteur de suivi.');
         const schedule=item.schedule;
+        validateExtras(schedule);
         if(!['weekday_entity','weekend_entity','off_entity','extension_entity'].every(k=>validEntity(schedule[k]) && schedule[k].startsWith('input_datetime.')) ||
           !validEntity(schedule.script_entity) || !schedule.script_entity.startsWith('script.'))throw Error('Les quatre horaires et le script de prolongation sont requis.');
       }
@@ -207,10 +210,10 @@ export class HomePlanCard extends LitElement {
   disconnectedCallback(){this._preferenceStore.disconnect();if(this._prefs)this._finishPreferences();this._cancelScene();this._gesture=null;this._resetHeatPending();this._drag=null;this._epoch++;this._modelRequest?.abort();this._modelRequest=null;this._modelLoading=false;this._registryLoading=false;this._unsubs.splice(0).forEach(fn=>fn());clearTimeout(this._feedbackTimer);this._pulseTimers.forEach(clearTimeout);this._pulseTimers.clear();this._busy=new Set();super.disconnectedCallback();}
   willUpdate(){
     this._preferenceStore.sync();
-    if(this._prefs&&(this.editMode||!this._isRoomWorkspace()))this._finishPreferences();
+    if(this._prefs&&(this.editMode||!this._isRoomWorkspace()||(this._prefs.hours&&!this._prefs.hours.active)))this._finishPreferences();
   }
   updated(changed){if(changed.has('hass')){this._reconcileHeatPending();this.toggleAttribute('dark',!!this.hass?.themes?.darkMode);if(!this._registryLoaded&&!this._registryLoading)this._startRegistry();}}
-  shouldUpdate(changed){if(changed.size===1&&changed.has('hass')){const old=changed.get('hass');if(old&&old.user?.id===this.hass?.user?.id&&old.config===this.hass?.config&&old.entities===this.hass?.entities&&old.devices===this.hass?.devices&&old.themes===this.hass?.themes&&old.locale===this.hass?.locale&&[...this._observed].every(id=>old.states?.[id]===this.hass?.states?.[id]))return false;}return true;}
+  shouldUpdate(changed){if(changed.size===1&&changed.has('hass')){const old=changed.get('hass');if(old&&old.user?.id===this.hass?.user?.id&&old.user?.is_admin===this.hass?.user?.is_admin&&old.config===this.hass?.config&&old.entities===this.hass?.entities&&old.devices===this.hass?.devices&&old.themes===this.hass?.themes&&old.locale===this.hass?.locale&&[...this._observed].every(id=>old.states?.[id]===this.hass?.states?.[id]))return false;}return true;}
   _startRoom(){
     if(!this._config.start_room)return;
     const r=this._rooms().find(r=>r.id===this._config.start_room);
@@ -780,9 +783,12 @@ export class HomePlanCardEditor extends LitElement {
           ...(m.status_entity && !value.status_entity?{status_entity:null}:{}),
           ...(m.off_deadline_entity && !value.off_deadline_entity?{off_deadline_entity:null}:{})}))}
         ${m.schedule ? html`<details><summary>Horaires et prolongation</summary>
-          ${form(m.schedule,['weekday_entity','weekend_entity','off_entity','extension_entity','script_entity'].map(name=>({
-            name,required:true,selector:{entity:{filter:{domain:name==='script_entity'?'script':'input_datetime'}}}
+          ${form(m.schedule,['weekday_entity','weekend_entity','off_entity','extension_entity','script_entity',
+            ...['enabled_entity','vacation_entity','vacation_mode_entity'].filter(k=>m.schedule[k])].map(name=>({
+            name,required:true,selector:{entity:{filter:{domain:name==='script_entity'?'script':
+              ['enabled_entity','vacation_mode_entity'].includes(name)?'input_boolean':'input_datetime'}}}
           })),{weekday_entity:'Allumage en semaine',weekend_entity:'Allumage le week-end',off_entity:'Extinction',
+            enabled_entity:'Programme actif',vacation_mode_entity:'Mode vacances',vacation_entity:'Allumage en vacances',
             extension_entity:'Extinction exceptionnelle (date et heure)',script_entity:'Script de prolongation'},value=>{
             if(Object.keys(m.schedule).every(key=>validEntity(value[key])))this._markerChange({schedule:value});
           })}
