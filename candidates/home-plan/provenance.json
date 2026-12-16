@@ -47,8 +47,8 @@
       "sha256": "307db15cd68fa81f5ff8e94a4ae196dc456b894ae3e19e1f90acecab412ef9c4"
     },
     ".github/workflows/poc-contracts.yml": {
-      "bytes": 6001,
-      "sha256": "dfb20c2a31d2af07f6ef2c08776de0c283a18978666df261d09e9fe3ecd2a51d"
+      "bytes": 6909,
+      "sha256": "09e304c980130c1ad5ee1a48eaf60a77ef6dd6a4964e80fd2e5afc9168bfde92"
     },
     "src/candidate/home-plan-climate.js": {
       "bytes": 3048,
