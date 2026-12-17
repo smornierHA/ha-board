@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-17",
+  "version": "0.18.0-rc.8",
+  "base_commit": "25ae1075c7cd275f8d0e31dd80cd1c159208f200",
+  "bundle_sha256": "9ec4300013fb268379a171e568474d631932484e4bc464bb824edce41b41f852",
+  "phase": "pre-deployment",
+  "home_plan_suites": 25,
+  "lighting_unit_tests": 116,
+  "result": "passed",
+  "coverage": [
+    "mobile and desktop",
+    "shared versus individual ownership",
+    "outages and concurrent edits",
+    "calendar profiles and solar offsets",
+    "switch verification and manual relight",
+    "scene pairs and timed extension"
+  ],
+  "live_dispatch_tests": false,
+  "personal_data": false
+}

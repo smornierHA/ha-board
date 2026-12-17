@@ -1,3 +1,16 @@
+## Programmes par lumière · 0.18.0-rc.8
+
+Dans une pièce, ouvrir l’engrenage puis **Horaires** avec un compte administrateur. Sélectionner la pièce et la lampe. Le catalogue associe les lumières individuelles du plan et des zones Home Assistant, sans compter une deuxième fois les groupes. **Ajouter une lumière** permet de rattacher une lumière sans pièce au programme. Son affectation dans le registre des appareils reste intacte.
+
+- Choisir **Semaine**, **Week-end** ou **Vacances**, puis **Ajouter une plage**. Chaque profil accepte 24 plages au maximum. Chaque borne peut être fixe, au lever ou au coucher du soleil, avec un décalage de ±360 minutes. La mention « +1 j » signale une fin le lendemain.
+- Régler l’allumage simple, la luminosité ou le blanc variable selon le matériel. Une scène de la pièce peut modifier plusieurs appareils. Seule la lumière programmée reçoit l’extinction en fin de plage.
+- Utiliser **Copier** pour remplacer les profils sélectionnés, puis vérifier les horaires sur la frise. Le curseur simule l’heure sans commander d’appareil. Les conflits entre plages actives, y compris au changement de jour, empêchent la validation.
+- Enregistrer puis confirmer pour partager les modifications sur les écrans. En cas de conflit, recharger et vérifier les valeurs avant toute nouvelle écriture. Un horaire passé ne se rejoue pas. Une pause individuelle suspend également les extinctions et laisse l’état physique inchangé.
+- **Réglages communs** conserve les assistants des règles historiques. Une première personnalisation transfère la lampe au moteur individuel. Pour une scène de nuit indivisible, les deux membres sont transférés ensemble. Des plages dissociées passent à l’allumage simple. Le mode individuel n’hérite plus des conditions communes de présence, de retour ou de coupure collective. **Rétablir les horaires d’origine** rend la main aux règles communes.
+- La prolongation du repère saisonnier reste liée à la fin habituelle. Annuler la prolongation en cours avant une modification. Les lampes en état supposé peuvent être consultées et préparées en pause. L’activation exige un retour d’état fiable.
+
+Avec le registre installé, chaque modification de programme actualise la frise de la lampe, dans le mode d’affichage choisi sur cet écran. La vue de la journée utilise le profil du calendrier de la maison. Les prévisions restent distinctes de la disponibilité et de l’état observé.
+
 ## Horaires partagés · 0.18.0-rc.7
 
 L’engrenage des pièces programmées donne accès à **Horaires** aux administrateurs de Home Assistant. Le bouton **Affichage** ramène aux préférences locales. Ces dernières restent propres au navigateur. Les heures de la maison sont lues dans Home Assistant et transmises par des appels de service ciblés, uniquement après confirmation.

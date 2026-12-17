@@ -1,3 +1,7 @@
+## Plan · programmes individuels du 17 décembre 2026
+
+La candidate **0.18.0-rc.8** a passé les 25 suites Home Plan et les 116 tests Python d’éclairage en local. Les scénarios de modification et de panne reposent sur des appareils fictifs. L’état de la CI et de la recette sur instance est suivi dans la PR. Voir la [preuve locale](../evidence/home-plan-programs-2026-12-17.json).
+
 ## Plan · horaires partagés du 16 décembre 2026
 
 La ressource autonome **0.18.0-rc.7** est installée et relue à l’identique. Après l’échec de la capture intégrée, le contrôle dans Chrome sur l’instance active a confirmé le tiroir, les valeurs du programme quotidien, la prolongation proposée, le décalage solaire et l’arrêt commun. La fermeture sans enregistrer a préservé les horaires. La validation des écritures et des pannes a utilisé des états simulés. Le nouvel observateur fonctionne sans cible lumineuse. Voir le [relevé expurgé](../evidence/home-plan-hours-2026-12-16.json) et la [procédure inverse](NATIVE-LIGHTING.md). Les contrôles GitHub sont à lire sur la combinaison proposée en PR.

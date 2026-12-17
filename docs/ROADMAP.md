@@ -1,3 +1,7 @@
+## Plan · programmes individuels du 17 décembre 2026
+
+Après installation, contrôler le premier changement volontaire sur deux écrans puis la première trace à échéance. Revoir les chevauchements saisonniers quand le soleil se décale, les retours d’état indépendants et les programmes tiers avant toute nouvelle bascule. Prévoir une synchronisation contrôlée des autorisations lors des ajouts de lampes ou de scènes.
+
 ## Plan · horaires partagés du 16 décembre 2026
 
 Vérifier sur les prochaines traces le réveil, le coucher, le décalage solaire, les extinctions et l’absence de double déclenchement à minuit. À la première modification souhaitée, comparer le résultat sur deux écrans. Conclure séparément les deux essais à blanc. Avant toute bascule avec présence, vérifier les faux positifs, les périodes sans mesure, l’affectation des lampes et le respect des usages manuels. Pour les équipements MQTT à état supposé, exiger un retour indépendant et un lien opérationnel avant d’automatiser.

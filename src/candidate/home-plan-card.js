@@ -4,6 +4,7 @@ import { svg, nothing } from 'lit-html';
 import { repeat } from 'lit-html/directives/repeat.js';
 import { unsafeSVG } from 'lit-html/directives/unsafe-svg.js';
 import preferenceStyles from './home-plan-preference-drawer.css';
+import programStyles from './home-plan-program.css';
 import {preferenceDrawer} from './home-plan-preference-drawer.js';
 import {validateHours,validateExtras} from './home-plan-hours.js';
 import {PreferenceStore,PreferenceDraft,displayRoom,modeFor,validatePreferences} from './home-plan-preferences.js';
@@ -21,7 +22,7 @@ import {exactGroup,roomGroupSummary} from './home-plan-room-groups.js';
 import './home-plan-room-editor.js';
 import './home-plan-pc-setup.js';
 
-export const VERSION = '0.18.0-rc.7';
+export const VERSION = '0.18.0-rc.8';
 const ENTITY = /^[a-z_]+\.[a-z0-9_]+$/;
 const BAD = new Set(['unknown', 'unavailable']);
 const ALERT_CLASSES = new Set(['smoke','gas','moisture','problem','tamper','battery','safety']);
@@ -158,7 +159,7 @@ function validateModel(model) {
 
 export class HomePlanCard extends LitElement {
   static properties={hass:{},editMode:{type:Boolean},_config:{state:true},_model:{state:true},_registry:{state:true},_registryError:{state:true},_selected:{state:true},_quick:{state:true},_view:{state:true},_mode:{state:true},_error:{state:true},_feedback:{state:true},_busy:{state:true},_photoMode:{state:true},_photos:{state:true},_showAlerts:{state:true},_noticeFilter:{state:true},_compactNotice:{state:true},_noticeFloor:{state:true},_noticeRoom:{state:true},_noticeEquipmentKey:{state:true},_floorCovers:{state:true},_floorLights:{state:true},_floorClimate:{state:true},_heatPending:{state:true},_heatBatchChoice:{state:true},_floorGroup:{state:true},_equipmentTab:{state:true},_editSelection:{state:true},_zoom:{state:true},_pan:{state:true},_roomPanel:{state:true},_roomView:{state:true},_roomScene:{state:true},_sceneError:{state:true},_activeHotspot:{state:true},_previewRoom:{state:true}};
-  static styles=[unsafeCSS(productStyles),unsafeCSS(compactStyles),unsafeCSS(compactMotors),unsafeCSS(compactScene),unsafeCSS(compactExtras),unsafeCSS(preferenceStyles),css`
+  static styles=[unsafeCSS(productStyles),unsafeCSS(compactStyles),unsafeCSS(compactMotors),unsafeCSS(compactScene),unsafeCSS(compactExtras),unsafeCSS(preferenceStyles),unsafeCSS(programStyles),css`
     :host{--ha-card-border-width:0} .hpf-home{max-width:none;border-radius:var(--ha-card-border-radius,24px);box-shadow:none;background:var(--ha-card-background,var(--card-background-color,#fff));--hp-paper:var(--ha-card-background,var(--card-background-color,#fff));--hp-ink:var(--primary-text-color);--hp-secondary:var(--secondary-text-color)}
     ha-icon{--mdc-icon-size:18px;width:18px;height:18px;display:inline-flex;flex-shrink:0}button{cursor:pointer}button:focus-visible{outline:2px solid var(--hp-blue);outline-offset:2px}
     .hpf-home-mark ha-icon{--mdc-icon-size:22px;width:22px;height:22px}.hpf-glance ha-icon{--mdc-icon-size:15px;width:15px;height:15px}.hpf-modebar ha-icon{--mdc-icon-size:19px;width:19px;height:19px}.hpf-cover-actions ha-icon,.hpf-aperture ha-icon{--mdc-icon-size:14px;width:14px;height:14px}

@@ -1,4 +1,4 @@
-/* HA-BOARD Home Plan 0.18.0-rc.7 | Lit incorporated | see THIRD-PARTY-NOTICES.md
+/* HA-BOARD Home Plan 0.18.0-rc.8 | Lit incorporated | see THIRD-PARTY-NOTICES.md
 BSD 3-Clause License
 
 Copyright (c) 2017 Google LLC. All rights reserved.
@@ -910,6 +910,9 @@ dialog.hp-pref {
 }
 `;
 
+// src/candidate/home-plan-program.css
+var home_plan_program_default = '/* The shared schedule editor lives inside the existing native preferences dialog. */\ndialog.hp-program {\n  --accent:#ffd387; --muted:#c4c1d3; --pg-well:#191923; --pg-warn:#ffb5ab;\n  width:min(1090px,100vw); background:#20202a; font-variant-numeric:tabular-nums;\n}\n.hp-program .pref-head {background:linear-gradient(110deg,#34313f,#292934)}\n.hp-program .pref-body {padding:0}\n.hp-program .pref-foot {background:#292934}\n.hp-program .pref-body :is(button,input,select) {border-radius:11px}\n.hp-program .pref-body :is(input,select) {accent-color:var(--accent);font:inherit;color:inherit}\n.hp-program .pref-body :is(select,input:not([type=range],[type=checkbox])) {\n  background:var(--pg-well);padding:0 12px;border:1px solid #ffffff24;min-height:44px;width:100%;\n}\n.hp-program .pref-body ha-icon {--mdc-icon-size:19px;width:19px;height:19px;flex:none}\n.hp-program .pref-body :is(b,strong,h3,h4) {font-weight:620;letter-spacing:-.02em}\n.hp-program .pref-body h4 {margin:0;font-size:16px}\n.hp-program .pref-body h3 {scroll-margin-top:16px}\n.hp-program .pref-body small {color:var(--muted);font-size:12px}\n.hp-program .pref-body p {margin:0}\n.hp-program .pg-row {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.hp-program .pg-layout {display:grid;grid-template-columns:30% minmax(0,1fr);min-height:100%}\n.hp-program .pg-side {\n  display:flex;flex-direction:column;gap:16px;padding:20px 16px;\n  background:#262630;border-right:1px solid var(--line);\n}\n.hp-program .pg-side select {font-size:16px;flex:none;font-weight:600;min-height:50px}\n.hp-program .pg-label {\n  color:var(--muted);text-transform:uppercase;letter-spacing:.11em;font-size:11.5px;\n  font-weight:650;padding-inline:5px;\n}\n.hp-program .pg-lamps,.hp-program .pg-slots {display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}\n.hp-program .pg-lamp {\n  border:1px solid transparent;border-radius:15px;display:flex;align-items:center;\n  gap:4px;padding-right:7px;background:#ffffff05;\n}\n.hp-program .pg-lamp[data-selected] {color:#ffe0a6;border-color:#ffca786b;background:linear-gradient(115deg,#514130,#3f3530)}\n.hp-program .pg-lamp[data-selected] small {color:inherit}\n.hp-program .pg-lamp .pg-pick {\n  flex:1;text-align:left;justify-content:flex-start;gap:10px;padding:11px 5px 11px 10px;\n  background:none;border:0;overflow-wrap:anywhere;\n}\n.hp-program .pg-pick small {display:block;margin-top:3px}\n.hp-program .pg-icon {\n  color:var(--muted);display:grid;place-items:center;flex:none;background:#ffffff0b;\n  width:40px;height:40px;border-radius:13px;\n}\n.hp-program .pg-icon ha-icon {--mdc-icon-size:22px;width:22px;height:22px}\n.hp-program .pg-icon[data-enabled],.hp-program .pg-add {\n  background:#ffcb7616;color:var(--accent);border-color:#ffd48640;\n}\n.hp-program .pg-legend {\n  margin-top:auto;padding:13px;background:#abaff30b;color:var(--muted);font-size:13px;\n  border-radius:14px;display:flex;align-items:flex-start;gap:9px;\n}\n.hp-program .pg-main {padding:22px var(--pad);display:grid;align-content:start;gap:16px;overflow-wrap:anywhere}\n.hp-program .pg-title {display:flex;gap:13px;align-items:center}\n.hp-program .pg-title .pg-icon {height:59px;width:59px;border-radius:18px;border:1px solid #ffffff0f}\n.hp-program .pg-title .pg-icon[data-enabled] {background:radial-gradient(#fac57640,transparent 71%),#352f2d}\n.hp-program .pg-title ha-icon {--mdc-icon-size:31px;width:31px;height:31px}\n.hp-program .pg-title h3 {font-size:clamp(20px,2.2vw,26px);line-height:1.2}\n.hp-program .pg-title p {margin-top:5px}\n.hp-program .pg-title b,.hp-program .pg-highlight {color:var(--accent)}\n.hp-program .pg-profile,.hp-program .pg-tabs,.hp-program .pg-tools {display:flex;align-items:center;gap:10px}\n.hp-program .pg-tabs {gap:3px;background:#171721;flex:1;padding:4px;border-radius:14px;border:1px solid var(--line)}\n.hp-program .pg-tabs button {\n  min-height:40px;flex:1;padding-inline:4px;border:0;border-radius:10px;background:none;\n  color:var(--muted);white-space:nowrap;font-size:13px;font-weight:570;\n}\n.hp-program .pg-tabs button[aria-pressed=true] {color:white;background:#464351}\n.hp-program .pg-tabs small {background:#ffffff0d;font-size:11px;padding:2px 6px;border-radius:7px}\n.hp-program .pg-tabs [aria-pressed=true] small {color:var(--accent);background:#ffce7f1a}\n.hp-program .pg-graph {\n  position:relative;border:1px solid #acb6ed27;overflow:hidden;padding:14px 19px;\n  border-radius:17px;background:linear-gradient(#1d223d,#25273e 65%,#212133);\n}\n.hp-program .pg-graph h4 {font-size:15px}\n.hp-program .pg-graph .pg-status {\n  border-radius:24px;padding:5px 10px;background:#1117286b;font-size:12px;\n  display:inline-flex;align-items:center;gap:6px;max-width:100%;\n}\n.hp-program .pg-status ha-icon {--mdc-icon-size:16px;width:16px;height:16px}\n.hp-program .pg-plot {position:relative;height:112px;margin:6px 6px 0}\n.hp-program .pg-plot svg {position:absolute;inset:0;width:100%;height:100%;overflow:visible;stroke:none}\n.hp-program .pg-plot input {position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize}\n.hp-program .pg-plot:focus-within {outline:2px dashed var(--accent);outline-offset:3px;border-radius:5px}\n.hp-program .pg-star {position:absolute;background:white;border-radius:50%;width:2px;height:2px;box-shadow:0 0 4px #a5aaff}\n.hp-program .pg-sun {\n  position:absolute;border-radius:50%;top:14%;width:14px;height:14px;transform:translate(-50%,-50%);\n  background:#ffe4a0;box-shadow:0 0 0 5px #ffe4a01a,0 0 16px 7px #f7bd6077;\n}\n.hp-program .pg-event {\n  position:absolute;bottom:40%;transform:translateX(-50%);white-space:nowrap;\n  font-size:12px;color:#ffe0b7;text-shadow:0 1px 5px #1c1c2a;\n}\n.hp-program .pg-band {height:5px;position:absolute;inset:auto 0 9px;border-radius:8px;background:#aeb8ef30}\n.hp-program .pg-band i {position:absolute;height:100%;border-radius:8px;box-shadow:0 0 10px #ffc56555;background:#ffd281}\n.hp-program .pg-band i:before,.hp-program .pg-band i:after {\n  content:"";position:absolute;top:50%;width:8px;height:8px;border-radius:50%;transform:translate(-50%,-50%);\n  background:#ffd681;\n}\n.hp-program .pg-band i:after {left:100%;background:#353046;border:2px solid #ffd681;width:6px;height:6px}\n.hp-program .pg-band[data-paused] i {opacity:.4}\n.hp-program .pg-pointer {position:absolute;top:22px;bottom:2px;width:1.5px;transform:translateX(-50%);background:white}\n.hp-program .pg-pointer:before {\n  content:"";position:absolute;bottom:3px;left:50%;transform:translateX(-50%);\n  background:#fff;border-radius:50%;height:12px;width:12px;box-shadow:0 0 0 4px #ffffff24;\n}\n.hp-program .pg-clock {position:absolute;top:0;transform:translateX(-50%);background:#fff;color:#252439;border-radius:7px;padding:3px 7px;font-size:12px}\n.hp-program .pg-ticks {display:flex;justify-content:space-between;font-size:11px;color:#c2c5dc}\n.hp-program .pg-hint {margin-top:7px;font-size:12px;color:var(--muted)}\n.hp-program .pg-slot {\n  border-radius:15px;border:1px solid #ffffff15;background:#2c2c38;\n  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px;\n}\n.hp-program .pg-slot .pg-time {\n  display:flex;justify-content:flex-start;gap:10px;text-align:left;background:none;border:0;\n  padding:4px 7px;min-height:55px;overflow-wrap:anywhere;\n}\n.hp-program .pg-time strong {font-size:17px}\n.hp-program .pg-time small {display:block;margin-top:3px}\n.hp-program .pg-time em {font-size:12px;font-style:normal;color:#d9ceff;white-space:nowrap}\n.hp-program .pg-time .pg-action {display:inline-flex;align-items:center;gap:6px;color:var(--muted);margin-left:auto;font-size:13px;max-width:40%}\n.hp-program .pg-time .pg-action ha-icon {--mdc-icon-size:16px;width:16px;height:16px}\n.hp-program .pg-slot[data-paused] .pg-time {color:var(--muted)}\n.hp-program .pg-tools {gap:1px}\n.hp-program .pg-tools button {border:none;background:none;width:42px;padding:0;color:var(--muted)}\n.hp-program .pg-tools [data-program-remove]:hover:enabled,.hp-program .pg-danger {\n  background:#ff796b1a;color:var(--pg-warn);border-color:#ff867c36;\n}\n.hp-program .pg-empty {border:1px dashed #ffffff33;border-radius:15px;text-align:center;padding:24px 12px}\n.hp-program .pg-empty p {margin-top:5px}\n.hp-program .pg-empty ha-icon {color:var(--accent);display:block;margin:0 auto 8px}\n.hp-program .pg-box {\n  display:grid;gap:15px;background:#ffffff05;border-radius:16px;border:1px solid var(--line);padding:17px;\n}\n.hp-program .pg-box fieldset {margin:0;padding:0;border:0}\n.hp-program .pg-box legend {padding:0 0 7px;font-weight:600}\n.hp-program .pg-inputs,.hp-program .pg-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}\n.hp-program .pg-choices button[aria-pressed=true] {border-color:#ffd48677;color:var(--accent);background:#ffcb7616}\n.hp-program .pg-shift {display:flex;gap:6px;align-items:center}\n.hp-program .pg-shift select {flex:1 1 98px}\n.hp-program .pg-shift input[type=number] {flex:1 1 66px;padding:0 6px;min-width:58px}\n.hp-program .pg-box input[type=range] {width:100%;height:31px;margin:4px 0 0;cursor:ew-resize}\n.hp-program .pg-box input[type=checkbox] {width:20px;height:20px;flex:none}\n.hp-program .pg-check {display:flex;align-items:center;gap:8px;cursor:pointer;min-height:44px}\n.hp-program .pg-check small {margin-left:auto}\n.hp-program .pg-summary {padding:12px;border-radius:12px;background:#ffcd700e;border:1px solid #ffcf8327}\n.hp-program .pg-summary strong {color:var(--accent);font-size:19px}\n.hp-program .pg-summary p {margin-top:4px}\n.hp-program .pg-summary[data-invalid],.hp-program .pg-alert {color:var(--pg-warn);background:#ff796b11;border-color:#ff867c36}\n.hp-program .pg-alert {font-size:13px;border-radius:11px;padding:12px}\n.hp-program .pg-return {display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}\n.hp-program .pg-accept:enabled,.hp-program .pg-accept:enabled:hover {\n  background:var(--accent);color:#2c2212;font-weight:630;\n}\n.hp-program .pref-foot .pref-buttons {justify-content:flex-end}\n.hp-program .pref-foot button {border-radius:13px;flex:0 1 auto}\n.hp-program .pref-foot {display:flex;align-items:center;justify-content:space-between;gap:14px}\n.hp-program .pref-foot p {text-align:left;margin:0;font-size:12px;overflow:auto;max-height:17dvh}\n.hp-program .pref-foot .pref-buttons {flex:none}\n@media(min-width:761px) {\n  .hp-program .pg-layout {height:100%}\n  .hp-program :is(.pg-side,.pg-main) {overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}\n}\n@media(max-width:1020px) {\n  .hp-program .pg-layout {grid-template-columns:minmax(250px,31%) minmax(0,1fr)}\n  .hp-program .pg-side {padding-inline:10px}\n  .hp-program .pg-main {padding:16px}\n  .hp-program .pg-time .pg-icon,.hp-program .pg-copy-text {display:none}\n  .hp-program .pg-slot .pg-time {flex-direction:column;align-items:start;gap:3px}\n  .hp-program .pg-time .pg-action {margin-left:0;max-width:none;font-size:12px}\n  .hp-program .pg-graph {padding:12px}\n}\n@media(max-width:870px) {\n  .hp-program .pg-tabs small {display:none}\n  .hp-program .pg-inputs {grid-template-columns:minmax(0,1fr)}\n  .hp-program .pg-lamp .pg-pick {padding:8px 0 8px 6px;gap:7px}\n  .hp-program .pg-time strong {font-size:15px}\n}\n@media(max-width:760px) {\n  .hp-program .pg-layout {display:block}\n  .hp-program .pg-layout[data-editing] .pg-side {display:none}\n  .hp-program .pg-side {padding:12px;gap:9px;border-right:none;border-bottom:1px solid var(--line)}\n  .hp-program .pg-side select {min-height:45px}\n  .hp-program .pg-lamps {gap:4px}\n  .hp-program .pg-lamp .pg-pick {padding-block:5px}\n  .hp-program .pg-pick .pg-icon {width:32px;height:32px;border-radius:11px}\n  .hp-program .pg-pick .pg-meta {display:flex;gap:2px 9px;justify-content:space-between;align-items:baseline;flex:1;flex-wrap:wrap}\n  .hp-program .pg-pick small {margin:0;font-size:11px}\n  .hp-program .pg-legend {display:none}\n  .hp-program .pg-main {padding:16px 12px;gap:13px}\n  .hp-program .pg-box {padding:13px;gap:12px}\n  .hp-program .pg-box :is(select,input) {font-size:16px}\n  .hp-program .pg-slot {gap:4px;padding-inline:5px}\n  .hp-program .pg-event {font-size:11px}\n  .hp-program .pref-foot {display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding-top:10px}\n  .hp-program .pref-foot p {text-align:center}\n  .hp-program .pref-foot button {flex:1}\n  .hp-program .pg-title .pg-icon {width:48px;height:48px}\n  .hp-program .pg-profile {gap:6px}\n  .hp-program [data-program-copy] {padding:0;width:44px;flex:none}\n}\n@media(max-width:400px) {\n  .hp-program .pg-title .pg-icon,.hp-program .pg-choices ha-icon {display:none}\n  .hp-program .pg-tabs button {font-size:12px;padding-inline:2px}\n  .hp-program .pg-time strong {font-size:14px}\n  .hp-program .pg-slot .pg-tools button {width:37px;min-width:37px}\n  .hp-program .pg-slot .hour-switch i {flex:none;scale:.84}\n  .hp-program .pg-add,.hp-program .pg-choices button,.hp-program .pg-return button {font-size:13px;padding:4px 9px}\n  .hp-program .pg-return {gap:6px}\n}\n@media(max-height:500px) {\n  .hp-program .pref-foot {padding-block:5px;gap:4px}\n}\n';
+
 // src/candidate/home-plan-compact-status.js
 var levels = [
   ["priority", "alert-circle-outline", (n7) => n7 > 1 ? "alertes" : "alerte"],
@@ -923,11 +926,11 @@ function occupancy(card, room) {
   const id = room.presence_entity;
   if (!id || room.excluded_entities?.includes(id)) return A;
   const state = card._state(id)?.state;
-  const label = state === "on" ? "Présence détectée" : state === "off" ? "Aucune présence" : "Présence indisponible";
+  const label2 = state === "on" ? "Présence détectée" : state === "off" ? "Aucune présence" : "Présence indisponible";
   const style = state === "on" ? "occupied" : state === "off" ? "vacant" : "missing";
   return b2`<button data-room-presence=${id} class=${"room-chip " + style}
       title=${card._name(id)} @click=${() => card._more(id)}>
-    ${glyph("motion-sensor")}<span aria-live="polite">${label}</span>
+    ${glyph("motion-sensor")}<span aria-live="polite">${label2}</span>
   </button>`;
 }
 function roomStatus(card, room) {
@@ -945,15 +948,15 @@ function roomStatus(card, room) {
   return b2`<div class="room-status">
     <div class="room-signals" role="group" aria-label="Présence et signalements">
       ${presence}
-      ${levels.map(([level, icon5, label]) => {
-    const count = notices.filter((n7) => n7.level === level).length;
-    if (!count) return A;
+      ${levels.map(([level, icon6, label2]) => {
+    const count2 = notices.filter((n7) => n7.level === level).length;
+    if (!count2) return A;
     return b2`<button class=${"room-chip " + level} data-room-notice=${level}
           aria-expanded=${selected === level} aria-controls=${panel}
           @click=${() => {
       card._compactNotice = selected === level ? null : { room: room.id, level };
     }}>
-          ${glyph(icon5)}${count} ${label(count)}
+          ${glyph(icon6)}${count2} ${label2(count2)}
         </button>`;
   })}
     </div>
@@ -984,8 +987,8 @@ function climateInfo(state) {
   const modes2 = Array.isArray(a3.hvac_modes) ? a3.hvac_modes.filter((x2) => ["heat", "auto", "off"].includes(x2)) : [];
   const stopped = state?.state === "off", enabled = available2 ? !stopped : null, action = a3.hvac_action, conflict = available2 && stopped && ["heating", "cooling"].includes(action);
   const status = !available2 ? "unavailable" : conflict ? "conflict" : stopped ? "off" : action === "heating" ? "heating" : action === "cooling" ? "cooling" : ["idle", "off"].includes(action) ? "idle" : "enabled";
-  const label = { unavailable: state?.state === "unknown" ? "État inconnu" : "Indisponible", conflict: "Éteint · À vérifier", off: "Éteint", heating: "Activé · En chauffe", cooling: "Activé · Refroidit", idle: "Activé · Au repos", enabled: "Activé · Activité inconnue" }[status];
-  return { available: available2, enabled, current: available2 ? current : null, target: available2 ? target : null, min, max, step, presets, modes: modes2, status, label, preset: a3.preset_mode, action, canSet: available2 && !!(f4 & 1) && target !== null && min !== null && max !== null && max > min };
+  const label2 = { unavailable: state?.state === "unknown" ? "État inconnu" : "Indisponible", conflict: "Éteint · À vérifier", off: "Éteint", heating: "Activé · En chauffe", cooling: "Activé · Refroidit", idle: "Activé · Au repos", enabled: "Activé · Activité inconnue" }[status];
+  return { available: available2, enabled, current: available2 ? current : null, target: available2 ? target : null, min, max, step, presets, modes: modes2, status, label: label2, preset: a3.preset_mode, action, canSet: available2 && !!(f4 & 1) && target !== null && min !== null && max !== null && max > min };
 }
 function climateCommand(state, action, data = {}) {
   const info = climateInfo(state);
@@ -1013,7 +1016,7 @@ function mediaPolicy(id, options2 = []) {
   return options2.find((p4) => p4.entity === id || p4.aliases?.includes(id)) || {};
 }
 function mediaPresentation(id, getState, options2 = []) {
-  const policy = mediaPolicy(id, options2), source = policy.state_entity || id, s6 = getState(source), available2 = known(s6), art = available2 && isArtMode(s6), active = available2 && !art && ["on", "playing", "paused", "buffering"].includes(s6.state);
+  const policy = mediaPolicy(id, options2), source2 = policy.state_entity || id, s6 = getState(source2), available2 = known(s6), art = available2 && isArtMode(s6), active = available2 && !art && ["on", "playing", "paused", "buffering"].includes(s6.state);
   return { policy, state: s6, available: available2, art, active, label: !available2 ? s6?.state === "unavailable" ? "Indisponible" : "État inconnu" : art ? "Mode Art" : active ? "En service" : "Éteint" };
 }
 function mediaCommand(id, action, getState, options2 = []) {
@@ -1027,23 +1030,23 @@ function mediaCommand(id, action, getState, options2 = []) {
 // src/candidate/home-plan-compact-extras.js
 function contact(card, id) {
   const value = card._state(id)?.state;
-  const label = value === "on" ? "Ouverte" : value === "off" ? "Fermée" : value === "unavailable" ? "Indisponible" : "État inconnu";
+  const label2 = value === "on" ? "Ouverte" : value === "off" ? "Fermée" : value === "unavailable" ? "Indisponible" : "État inconnu";
   const tone = value === "on" ? "open" : value === "off" ? "closed" : "missing";
   return b2`<button class=${"extra-contact " + tone} data-opening=${id}
     @click=${() => card._more(id)}>
     ${card._entityIcon(id)}
-    <span><b>${card._name(id)}</b><small>${label}</small></span>
+    <span><b>${card._name(id)}</b><small>${label2}</small></span>
   </button>`;
 }
 function heating(card, ids, first) {
-  const labels = ids.map((id) => {
+  const labels2 = ids.map((id) => {
     const info = climateInfo(card._state(id));
     return info.target === null ? info.label : "Consigne " + card._degree(info.target) + " · " + info.label;
   });
   return b2`<details class="extra-heating" data-room-group="climate" ?open=${first || card._mode === "temperature"}>
     <summary data-room-climate>
       <ha-icon icon="mdi:thermostat" aria-hidden="true"></ha-icon>
-      <span><b>Chauffage</b><small>${labels.join(" / ")}</small></span>
+      <span><b>Chauffage</b><small>${labels2.join(" / ")}</small></span>
       <ha-icon icon="mdi:chevron-down" aria-hidden="true"></ha-icon>
     </summary>
     ${c4(ids, (id) => id, (id) => card._thermostat(id, ids.length > 1))}
@@ -1212,15 +1215,15 @@ function dateSeconds(text3) {
 }
 function eventText(status) {
   const text3 = String(status || "").trim().replace(/\s+/gu, " ");
-  const [label, detail = ""] = text3.split(/\s*·\s*/);
+  const [label2, detail = ""] = text3.split(/\s*·\s*/);
   const target = /(?:^|\s)(\d|[01]\d|2[0-3]):([0-5]\d)\b/.exec(text3);
   const targetTime = target ? hourText(target[1], target[2]) : "";
-  const pending = /en cours/i.test(label);
-  const failed = /non confirm/i.test(label);
+  const pending = /en cours/i.test(label2);
+  const failed = /non confirm/i.test(label2);
   const duration = /^dans (\d+) (?:h (\d\d)|min)$/i.exec(detail);
   const minutes = duration ? duration[2] ? +duration[1] * 60 + Number(duration[2]) : +duration[1] : 0;
   return {
-    title: invalid.has(status) ? "Horaire indisponible" : label.replace(/\d{1,2}:\d\d/, targetTime),
+    title: invalid.has(status) ? "Horaire indisponible" : label2.replace(/\d{1,2}:\d\d/, targetTime),
     countdown: pending || failed || !duration ? "" : "D" + detail.slice(1),
     targetTime,
     pending,
@@ -1228,42 +1231,42 @@ function eventText(status) {
     minutes
   };
 }
-function scheduledLight({ lit, status, schedule = {}, getState, timeZone, now = /* @__PURE__ */ new Date() }) {
+function scheduledLight({ lit, status, schedule: schedule2 = {}, getState, timeZone, now = /* @__PURE__ */ new Date() }) {
   const read2 = (id) => id ? getState(id)?.state : void 0;
-  const enabled = schedule.enabled_entity ? read2(schedule.enabled_entity) : "on";
+  const enabled = schedule2.enabled_entity ? read2(schedule2.enabled_entity) : "on";
   if (enabled === "off") return null;
-  const vacationMode = schedule.vacation_mode_entity ? read2(schedule.vacation_mode_entity) : "off";
-  const vacation = vacationMode === "on" ? timeSeconds(read2(schedule.vacation_entity)) : NaN;
+  const vacationMode = schedule2.vacation_mode_entity ? read2(schedule2.vacation_mode_entity) : "off";
+  const vacation = vacationMode === "on" ? timeSeconds(read2(schedule2.vacation_entity)) : NaN;
   if (enabled !== "on" || vacationMode !== "off" && !Number.isFinite(vacation)) {
     return { title: "Horaire indisponible" };
   }
-  const weekday = timeSeconds(read2(schedule.weekday_entity));
-  const weekend = timeSeconds(read2(schedule.weekend_entity));
-  const off = timeSeconds(read2(schedule.off_entity));
-  const exception = dateSeconds(read2(schedule.extension_entity));
-  const script = read2(schedule.script_entity);
+  const weekday = timeSeconds(read2(schedule2.weekday_entity));
+  const weekend = timeSeconds(read2(schedule2.weekend_entity));
+  const off = timeSeconds(read2(schedule2.off_entity));
+  const exception = dateSeconds(read2(schedule2.extension_entity));
+  const script = read2(schedule2.script_entity);
   const { minutes, ...event } = eventText(status);
-  const clock2 = wallSeconds(now, timeZone);
-  const today = Math.floor(clock2 / DAY) * DAY;
+  const clock3 = wallSeconds(now, timeZone);
+  const today = Math.floor(clock3 / DAY) * DAY;
   const start = (day) => {
     if (vacationMode === "on") return day + vacation;
     const dow = new Date(day * 1e3).getUTCDay();
     return day + (dow === 0 || dow === 6 ? weekend : weekday);
   };
   const finish = (day) => day + off + (exception === day + off + EXTRA ? EXTRA : 0);
-  const carry = exception === today - DAY + off + EXTRA && clock2 < exception;
-  const extended = carry || exception === today + off + EXTRA && clock2 < exception;
+  const carry = exception === today - DAY + off + EXTRA && clock3 < exception;
+  const extended = carry || exception === today + off + EXTRA && clock3 < exception;
   const baseTime = Number.isFinite(off) ? hourText(Math.floor(off / 3600), String(Math.floor(off / 60) % 60).padStart(2, "0")) : "";
-  const canExtend = !!lit && !extended && !event.failed && !event.pending && minutes > 0 && Number.isFinite(exception) && script === "off" && clock2 < today + off && clock2 >= start(today);
-  const onset = lit ? carry ? today - DAY : today : clock2 < start(today) ? today : today + DAY;
+  const canExtend = !!lit && !extended && !event.failed && !event.pending && minutes > 0 && Number.isFinite(exception) && script === "off" && clock3 < today + off && clock3 >= start(today);
+  const onset = lit ? carry ? today - DAY : today : clock3 < start(today) ? today : today + DAY;
   const seconds = lit ? finish(onset) - start(onset) : start(onset) - finish(onset - DAY);
   const progress = seconds > 0 && minutes > 0 && !event.failed && !event.pending ? Math.min(100, 100 * minutes * 60 / seconds) : 0;
   let timeline2;
-  if (timeZone && Number.isFinite(clock2) && (!invalid.has(status) || lit === null) && !event.failed && !event.pending && start(today) < today + off && Number.isFinite(exception)) {
+  if (timeZone && Number.isFinite(clock3) && (!invalid.has(status) || lit === null) && !event.failed && !event.pending && start(today) < today + off && Number.isFinite(exception)) {
     const periods = [];
     if (finish(today - DAY) > today) periods.push({ from: 0, to: finish(today - DAY) - today });
     periods.push({ from: start(today) - today, to: finish(today) - today });
-    timeline2 = { today, cursor: clock2 - today, periods };
+    timeline2 = { today, cursor: clock3 - today, periods };
   }
   if (lit === null) return timeline2 ? { title: "Plages prévues", timeline: timeline2 } : null;
   return { ...event, baseTime, progress, extended: extended && !invalid.has(status), canExtend, timeline: timeline2 };
@@ -1290,9 +1293,9 @@ function lightProgram(state, lit, timeZone, now = /* @__PURE__ */ new Date()) {
     return null;
   }
   if (!Array.isArray(pairs)) return null;
-  const clock2 = wallSeconds(now, timeZone);
-  if (!Number.isFinite(clock2)) return null;
-  const today = Math.floor(clock2 / DAY) * DAY;
+  const clock3 = wallSeconds(now, timeZone);
+  if (!Number.isFinite(clock3)) return null;
+  const today = Math.floor(clock3 / DAY) * DAY;
   const offset = (stamp) => wallSeconds(new Date(stamp), timeZone) - today;
   const periods = [];
   let next = Infinity;
@@ -1309,26 +1312,26 @@ function lightProgram(state, lit, timeZone, now = /* @__PURE__ */ new Date()) {
   periods.sort((a3, b3) => a3.from - b3.from);
   if (periods.some((p4, i7) => i7 && p4.from < periods[i7 - 1].to)) return null;
   if (!periods.length && !Number.isFinite(next)) return null;
-  const timeline2 = { today, cursor: clock2 - today, periods, forecast: true };
+  const timeline2 = { today, cursor: clock3 - today, periods, forecast: true };
   if (lit === null || !Number.isFinite(next)) return { title: "Plages prévues", timeline: timeline2 };
   const target = offset(next), targetTime = clockLabel(target);
-  const title = (lit ? "Fin prévue" : "Début prévu") + (target >= DAY ? " demain" : "") + " à " + targetTime;
-  return { title, targetTime, countdown: remainingText(next, now), timeline: timeline2 };
+  const title2 = (lit ? "Fin prévue" : "Début prévu") + (target >= DAY ? " demain" : "") + " à " + targetTime;
+  return { title: title2, targetTime, countdown: remainingText(next, now), timeline: timeline2 };
 }
 function offDeadline(state, timeZone, now = /* @__PURE__ */ new Date()) {
   if (!timeZone || invalid.has(state?.state)) return null;
   const attr = state.attributes;
   const stamp = attr?.has_date && attr.has_time && Number.isFinite(attr.timestamp) ? attr.timestamp * 1e3 : instant(state.state);
-  const clock2 = wallSeconds(now, timeZone);
-  const today = Math.floor(clock2 / DAY) * DAY;
-  if (!Number.isFinite(clock2) || !Number.isFinite(stamp) || stamp <= now.getTime()) return null;
-  const cursor = clock2 - today, end = wallSeconds(new Date(stamp), timeZone) - today;
+  const clock3 = wallSeconds(now, timeZone);
+  const today = Math.floor(clock3 / DAY) * DAY;
+  if (!Number.isFinite(clock3) || !Number.isFinite(stamp) || stamp <= now.getTime()) return null;
+  const cursor = clock3 - today, end = wallSeconds(new Date(stamp), timeZone) - today;
   if (end >= 2 * DAY) return null;
   const targetTime = clockLabel(end);
-  const title = (end >= DAY ? "Extinction demain à " : "Extinction à ") + targetTime;
+  const title2 = (end >= DAY ? "Extinction demain à " : "Extinction à ") + targetTime;
   const countdown = remainingText(stamp, now);
   const timeline2 = end > cursor ? { today, cursor, periods: [{ from: cursor, to: end }], remaining: true } : null;
-  return { title, targetTime, countdown, timeline: timeline2 };
+  return { title: title2, targetTime, countdown, timeline: timeline2 };
 }
 
 // src/candidate/home-plan-solar.js
@@ -1454,8 +1457,8 @@ function timeRail(card, light) {
   const skyLabel = solar ? (solar.estimated ? "Soleil estimé" : "Soleil") + " · Lever " + time(solar.rise) + " · Coucher " + time(solar.set) : "Horaires solaires indisponibles";
   const ranges = periods.map(shortPeriod).join(" et ");
   const scheduled = remaining ? "Extinction prévue à " + time(periods[0].to) + (periods[0].to >= DAY3 ? " demain" : "") : forecast ? ranges ? "Plages prévues " + ranges : "Aucune plage aujourd’hui" : "Programme " + ranges;
-  const label = [name, "Heure locale " + time(cursor), scheduled, skyLabel].join(" · ");
-  return b2`<div class="timeline" role="img" aria-label=${label} title=${label}>
+  const label2 = [name, "Heure locale " + time(cursor), scheduled, skyLabel].join(" · ");
+  return b2`<div class="timeline" role="img" aria-label=${label2} title=${label2}>
       <div class="day-band" aria-hidden="true">
         ${solar && !micro ? sky(solar, !detailed) : A}
         <div class="time-rail" style=${micro && solar ? "--rise:" + pc(solar.rise) + ";--set:" + pc(solar.set) : A}>
@@ -1483,404 +1486,6 @@ function timeline(card, light, operation, clockIcon) {
   </div>`;
 }
 
-// src/candidate/home-plan-compact-room.js
-var sectionLabels = Object.freeze({
-  lights: "Éclairages",
-  covers: "Volets et écrans",
-  openings: "Ouvertures",
-  favorites: "Accès rapides",
-  media: "Multimédia",
-  climate: "Chauffage"
-});
-function sectionOrder(preferences = []) {
-  const keys = Array.isArray(preferences) ? preferences : [];
-  return [.../* @__PURE__ */ new Set([...keys, ...Object.keys(sectionLabels)])].filter((key) => typeof key === "string" && Object.hasOwn(sectionLabels, key));
-}
-var glyphs = {
-  layers: w`<path d="M2 7.5 12 2l10 5.5L12 13zM2 12l10 5.5L22 12M2 16.5 12 22l10-5.5"/>`,
-  thermo: w`<path d="M9 13.2V5a3 3 0 0 1 6 0v8.2a5 5 0 1 1-6 0ZM12 9v8"/><circle cx="12" cy="17" r="1" fill="currentColor"/>`,
-  bulb: w`<path d="M8.5 16v-1.6C8.5 12.6 5 12 5 8.5a7 7 0 0 1 14 0c0 3.5-3.5 4.1-3.5 5.9V16ZM9 19h6m-5 3h4"/>`,
-  clock: w`<circle cx="12" cy="12" r="9"/><path d="M12 6.7V12l3.5 2"/>`,
-  warn: w`<path d="M10.2 4.5a2.1 2.1 0 0 1 3.6 0l8 13.5a2 2 0 0 1-1.8 3H4a2 2 0 0 1-1.8-3zM12 10v4m0 3v.1"/>`,
-  shadeIcon: w`<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 7h18M3 11h18M12 11v10"/>`,
-  door: w`<path d="M3 21h18M5 21V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v17M15 12.5h.2"/>`,
-  photoIcon: w`<path d="M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/>`,
-  planIcon: w`<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 13h7V3m-1 10v3m5-7h7m-6 6h6"/>`,
-  full: w`<path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/>`,
-  close: w`<path d="m6 6 12 12M18 6 6 18"/>`,
-  pine: w`<path d="M12 2 6.7 8.5h2.7l-4.8 5.3h3.2L3.5 19H20.5l-4.3-5.2h3.2l-4.8-5.3h2.7ZM12 19v3"/>`,
-  desk: w`<path d="M3 11a9 8 0 0 1 18 0c-1.5 2-4.5 2-6 0a4 4 0 0 1-6 0c-1.5 2-4.5 2-6 0ZM11 13v2c0 3-2 4-4 6h10c-2-2-4-3-4-6v-2"/>`,
-  lamp: w`<path d="M7 3h10l4 11H3l4-11Zm5 11v7m-4 0h8M17 14v4"/>`,
-  projector: w`<rect x="2" y="3" width="20" height="3" rx="1"/><path d="M4 6v11h16V6M12 17v4m-2 0h4"/>`,
-  up: w`<path d="m6 15 6-6 6 6"/>`,
-  down: w`<path d="m6 9 6 6 6-6"/>`,
-  stop: w`<rect x="5" y="5" width="14" height="14" rx="2.5"/>`,
-  power: w`<path d="M12 2v10M6.5 5a9 9 0 1 0 11 0"/>`,
-  plus: w`<path d="M12 5v14M5 12h14"/>`,
-  resetIcon: w`<path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/>`,
-  back: w`<path d="M20 12H4m7-7-7 7 7 7"/>`
-};
-var icon = (name) => b2`<svg class="symbol" viewBox="0 0 24 24" aria-hidden="true">${glyphs[name]}</svg>`;
-var usable = (state) => !!state && !["unknown", "unavailable"].includes(state.state);
-var available = (card, id) => usable(card._state(id)) && !card._busy.has(id);
-var primary = (card, room, kind) => card._roomGroupEntity(room, kind);
-function lightState(card, room, id, marker, now, forecastOnly) {
-  const state = card._state(id);
-  const name = marker?.name || card._name(id), schedule = marker?.schedule;
-  const timeZone = card.hass?.config?.time_zone;
-  const known4 = !forecastOnly && ["on", "off"].includes(state?.state), program = room.light_programs?.[id];
-  const lit = known4 ? state.state === "on" : null;
-  const deadline = lit && marker?.off_deadline_entity && card._state(marker.off_deadline_entity);
-  const event = schedule ? scheduledLight({
-    lit,
-    schedule,
-    status: known4 ? card._state(marker.status_entity)?.state : void 0,
-    getState: (key) => card._state(key),
-    timeZone,
-    now
-  }) : marker?.off_deadline_entity ? offDeadline(deadline, timeZone, now) : program ? lightProgram(card._state(program)?.state, lit, timeZone, now) : null;
-  const custom = marker?.icon || state?.attributes?.icon;
-  const symbol = custom === "mdi:pine-tree" ? icon("pine") : custom === "mdi:desk-lamp" ? icon("desk") : custom === "mdi:lamp" || !custom ? icon("lamp") : card._entityIcon(id, custom);
-  const mode = event?.timeline ? card._timelineMode(room, id, marker) : "desactive";
-  const status = schedule && !event && known4 ? "Programme désactivé" : card._lightMarkers.get(id)?.status;
-  return { id, lit, name, event, symbol, schedule, known: known4, mode, status, forecastOnly };
-}
-function summary(card, room, lights, shutters, openings) {
-  if (!lights.length && !shutters.length && !openings.length) return A;
-  const lit = lights.filter((l4) => l4.lit).length, unavailable2 = lights.filter((l4) => !l4.known).length;
-  const events = lights.filter((l4) => l4.known && l4.event && (!l4.event.timeline?.forecast || l4.event.targetTime));
-  const event = events.find((l4) => l4.event.failed)?.event || events.find((l4) => l4.schedule && l4.lit)?.event || events.find((l4) => l4.lit)?.event || events[0]?.event;
-  const details = (kind) => {
-    const id = primary(card, room, kind) || kind === "openings" && openings.length === 1 && openings[0];
-    if (id) return card._more(id);
-    const target = card.renderRoot.querySelector(`[data-room-group="${kind}"]`);
-    target?.scrollIntoView({ block: "nearest" });
-  };
-  const contact2 = openings.length === 1 ? card._state(openings[0]) : null;
-  const opened = openings.filter((id) => card._state(id)?.state === "on").length;
-  const door = contact2?.attributes?.device_class === "door";
-  const unavailableCount = (ids) => ids.filter((id) => !usable(card._state(id))).length;
-  const tally = (ids, amount, noun) => {
-    const missing = unavailableCount(ids);
-    return b2`${amount}/${ids.length} ${noun}${missing ? b2`<span class="missing-count"> · ${missing} indispo.</span>` : A}`;
-  };
-  const openCount = shutters.filter((id) => usable(card._state(id)) && (card._coverValue(id) > 0 || card._coverValue(id) === null && ["opening", "open", "closing"].includes(card._state(id)?.state))).length;
-  return b2`<div class="summary" role="group" aria-label="Synthèse de la pièce">
-    ${!lights.length ? A : b2`<button data-room-summary="lights" class="s-stat" @click=${() => details("lights")}>
-      ${icon("bulb")}
-      <b>${lit}/${lights.length} allumées${unavailable2 ? b2`<span class="fault"> · ${unavailable2} indisponible${unavailable2 > 1 ? "s" : ""}</span><span class="narrow-fault" aria-hidden="true"> · ${unavailable2} indispo.</span>` : A}</b>
-      ${event ? b2`<span class=${"inline schedule" + (event.failed ? " failed" : "")}>${icon(event.failed ? "warn" : "clock")}${event.title}</span>` : b2`<span>Lumières</span>`}
-    </button>`}
-    ${!shutters.length ? A : b2`<button data-room-summary="covers" class="s-stat" @click=${() => details("covers")}>
-      ${icon("shadeIcon")}<span>${shutters.length === 1 ? "Volet" : "Volets"}</span>
-      <b>${shutters.length === 1 ? usable(card._state(shutters[0])) ? card._coverLabel(shutters[0]) : "Indisponible" : tally(shutters, openCount, "ouverts")}</b>
-    </button>`}
-    ${!openings.length ? A : b2`<button data-room-summary="openings" class="s-stat" @click=${() => details("openings")}>
-      ${icon("door")}<span>${door ? "Porte" : openings.length === 1 ? "Fenêtre" : "Ouvertures"}</span>
-      <b>${openings.length === 1 ? !usable(contact2) ? "Indisponible" : opened ? "Ouverte" : "Fermée" : tally(openings, opened, "ouvertes")}</b>
-    </button>`}
-  </div>`;
-}
-function view(card, room, photo, illustration) {
-  const kind = card._roomView;
-  const furnished = !!(room.scene_url || room.scene);
-  const is3d = furnished && kind === "3d";
-  const img = kind === "photos" ? photo : illustration;
-  const plan = !is3d && (kind === "2d" || !img);
-  const gallery = kind === "photos" && room.photos?.length > 1;
-  const slide = (offset) => {
-    const i7 = card._photos[room.id] || 0, n7 = room.photos.length;
-    card._photos = { ...card._photos, [room.id]: (i7 + offset + n7) % n7 };
-  };
-  const content = (mode) => plan ? b2`<div class="plan">${card._roomPlan(room, mode)}</div>` : b2`<div class="photo"><img alt=${"Photo de " + room.name} src=${img}></div>`;
-  const show = (e6) => e6.currentTarget.closest(".visual").querySelector("dialog").showModal();
-  const selector = b2`<div class="view-switch" role="group" aria-label="Vue de la pièce">
-    ${furnished ? b2`<button aria-pressed=${is3d} data-room-view="3d" @click=${() => card._roomView = "3d"}>
-      <ha-icon icon="mdi:cube-outline" aria-hidden="true"></ha-icon>3D</button>` : A}
-    ${illustration ? b2`<button aria-pressed=${!plan && !is3d && kind !== "photos"} data-room-view="illustration"
-      @click=${() => card._roomView = "illustration"}>${icon("photoIcon")}Photo</button>` : A}
-    <button aria-pressed=${plan} data-room-view="2d" @click=${() => card._roomView = "2d"}>${icon("planIcon")}Plan 2D</button>
-    ${photo && (photo !== illustration || room.photos?.length > 1) ? b2`<button
-      aria-pressed=${kind === "photos"} data-room-view="photos" @click=${() => card._roomView = "photos"}>Galerie</button>` : A}
-  </div>`;
-  const flat = () => b2`<div class="visual">
-    ${content()}
-    <div class="view-buttons">
-      ${furnished ? A : selector}
-      <button class="expand" aria-label="Agrandir le visuel" @click=${show}>${icon("full")}</button>
-    </div>
-    ${gallery ? b2`<div class="gallery">
-      <button aria-label="Photo précédente" @click=${() => slide(-1)}>‹</button>
-      <span>${(card._photos[room.id] || 0) + 1} / ${room.photos.length}</span>
-      <button aria-label="Photo suivante" @click=${() => slide(1)}>›</button>
-    </div>` : A}
-    <dialog aria-label=${"Agrandissement de " + room.name} @keydown=${(e6) => e6.stopPropagation()}
-      @click=${(e6) => {
-    if (e6.target === e6.currentTarget) e6.currentTarget.close();
-  }}>
-      ${content("expanded")}
-      <button class="expand" aria-label="Refermer le visuel" @click=${(e6) => e6.currentTarget.closest("dialog").close()}>${icon("close")}</button>
-    </dialog>
-  </div>`;
-  if (!furnished) return flat();
-  return b2`<div class="scene-column">
-    ${selector}
-    ${(is3d || plan) && card._roomScene ? b2`<home-plan-room-scene
-      .scene=${card._roomScene} .signals=${card._sceneSignals(room)}
-      .environment=${card._sceneEnvironment(room)} .mode=${is3d ? "3d" : "2d"}
-      .activeKey=${card._activeHotspot}
-      @room-equipment-selected=${(e6) => {
-    card._activeHotspot = e6.detail.key;
-  }}>
-    </home-plan-room-scene>` : is3d ? b2`<div class="scene-loading" role="status">
-      ${card._sceneError || "Préparation de la pièce…"}
-      ${card._sceneError ? b2`<button class="pill" @click=${() => card._roomView = "2d"}>Afficher le plan 2D</button>` : A}
-    </div>` : flat()}
-    ${card._roomScene ? b2`${card._sceneControl(room, (id) => motor(card, id, false))}${card._sceneEquipment(room)}` : A}
-  </div>`;
-}
-function scheduleControl(card, light) {
-  const { event, schedule } = light;
-  if (!light.known || !event || !(event.canExtend || event.extended)) return A;
-  const operation = event.extended ? "cancel" : "extend";
-  const id = schedule.script_entity;
-  return b2`<button class="pill" data-schedule-operation=${operation}
-    aria-label=${event.extended ? "Annuler la prolongation et revenir à " + event.baseTime : "Prolonger de 30 minutes ce soir"}
-    ?disabled=${!available(card, id) || card._state(id)?.state !== "off"}
-    @click=${() => card._send(id, "script.turn_on", { variables: { operation } })}>
-    ${icon(event.extended ? "resetIcon" : "plus")}${event.extended ? "Annuler" : "30 min"}
-  </button>`;
-}
-function timer(card, light) {
-  const { id, event, lit } = light;
-  if (!event) return A;
-  const retry = lit && /^Extinction /i.test(event.title) ? "light.turn_off" : !lit && /^Allumage /i.test(event.title) ? "light.turn_on" : null;
-  if (event.failed || event.pending) return b2`<div class="failed-alert" role="status">
-    <span class="inline">${icon(event.failed ? "warn" : "clock")}${event.title}</span>
-    ${event.failed && retry ? b2`<button class="pill" ?disabled=${!available(card, id)}
-      @click=${() => card._send(id, retry)}>${icon("resetIcon")}Réessayer</button>` : A}
-  </div>`;
-  if (event.timeline) return timeline(card, light, scheduleControl(card, light), icon("clock"));
-  return b2`<div class="timer">
-    <div class="legend"><span class="inline">${icon("clock")}${event.title}</span><strong>${event.countdown}</strong></div>
-    ${event.countdown && Number.isFinite(event.progress) ? b2`<div class="track" role="progressbar" aria-label="Temps restant"
-      aria-valuenow=${Math.round(event.progress)} aria-valuetext=${event.countdown}>
-      <span class="fill" style=${"width:" + event.progress + "%"}></span>
-    </div>` : A}
-  </div>`;
-}
-function lightTile(card, light) {
-  const { id, known: known4, lit, event, name, symbol, status, mode, schedule } = light;
-  const short = !!event?.timeline && mode !== "detaille";
-  const wide = event && (schedule || !short);
-  const target = short && event.targetTime ? event.targetTime.replace(" h ", ":") : "";
-  const verb = /^(Allumage|Début) /i.test(event?.title) ? "Dès " : /^(Extinction|Fin) /i.test(event?.title) ? "Fin " : "";
-  const hint = short ? [event.title, event.countdown].filter(Boolean).join(" · ") : "";
-  const labels = event?.failed && event.targetTime ? `${lit ? "Allumé" : "Éteint"} · ${/^Extinction /i.test(event.title) ? "arrêt" : "allumage"} prévu à ${event.targetTime}` : known4 ? lit ? "Allumé" : "Éteint" : light.forecastOnly ? "État incertain" : "Indisponible";
-  const info = b2`<button class="device light-info" data-light-info=${id}
-     title=${"Détails de " + name + (hint ? " · " + hint : "")}
-     aria-label=${short ? [name, labels, hint].join(" · ") : A}
-     @click=${() => card._more(id)}>
-    <span class=${"well" + (wide ? " pine" : "")}>${symbol}</span>
-    <span class="device-title"><b>${name}</b>
-      <span class="state">${known4 ? A : icon("warn")}${labels}
-        ${target ? b2`<span class="until">· <span>${verb}</span>${target}${/demain/i.test(event.title) ? " (+1 j)" : ""}</span>` : A}
-      </span>
-      ${status && !event ? b2`<span class="state">${status}</span>` : A}
-    </span>
-  </button>`;
-  const toggle2 = known4 ? b2`<button class="switch" role="switch" data-light=${id}
-    aria-label=${name} aria-checked=${lit} ?disabled=${card._busy.has(id)}
-    @click=${() => card._send(id, lit ? "light.turn_off" : "light.turn_on")}></button>` : A;
-  const style = (!known4 ? "warn" : event?.failed ? "lit failed" : lit ? "lit" : "") + (short ? " brief" : "");
-  const rail = short && mode !== "desactive" ? timeRail(card, light) : A;
-  if (!wide) return b2`<article class=${"tile compact device " + style} data-timeline-mode=${mode}>${info}${toggle2}${rail}</article>`;
-  const action = known4 && mode !== "detaille" ? scheduleControl(card, light) : A;
-  return b2`<article class=${"tile scheduled " + style} data-timeline-mode=${mode}>
-    <div class="line">${info}<div class="quick">${action}${toggle2}</div></div>
-    ${!short && (known4 || event.timeline) ? timer(card, light) : rail}
-  </article>`;
-}
-function lightControls(card, room, lights) {
-  if (!lights.length) return A;
-  const ids = lights.filter((l4) => l4.known && available(card, l4.id)).map((l4) => l4.id);
-  const group = primary(card, room, "lights");
-  const groupOffline = room.light_group && !usable(card._state(room.light_group));
-  const watch = lights.some((l4) => l4.event?.timeline || l4.event?.countdown && !l4.schedule);
-  return b2`<section data-room-group="lights" aria-label="Éclairages" ${watch ? n6(timelineClock) : A}>
-    <div class="line"><h3>Éclairages</h3>
-      ${lights.length > 1 ? b2`<div class="group" data-group="light">
-        ${[["turn_on", "Tout allumer", "bulb"], ["turn_off", "Tout éteindre", "power"]].map(([action, label, symbol]) => b2`<button
-          class="pill" ?disabled=${!ids.length || card._busy.has(group)}
-          @click=${() => card._groupAction(ids, group, action)}>${icon(symbol)}${label}</button>`)}
-      </div>` : A}
-    </div>
-    ${groupOffline ? b2`<div class="inline group-fault" role="status">${icon("warn")}Groupe indisponible</div>` : A}
-    <div class="lights" data-density=${lights.length >= 5 ? "dense" : "normal"}>${c4(lights, (l4) => l4.id, (l4) => lightTile(card, l4))}</div>
-  </section>`;
-}
-function positionFeedback(element, position, limit) {
-  const output = element.parentElement.querySelector("output");
-  element.style.setProperty("--pc", Math.max(0, Math.min(100, position / limit * 100)) + "%");
-  output.value = position + " %";
-}
-function motor(card, id, single) {
-  const state = card._state(id), features = state?.attributes?.supported_features || 0;
-  const policy = card._policy(id), screen = policy.kind === "screen", limit = policy.max_position || 100;
-  const position = card._coverValue(id);
-  const known4 = usable(state), active = known4 && !card.editMode && !card._busy.has(id);
-  const value = known4 && position !== null ? Math.min(position, limit) : 0;
-  const label = screen ? card._name(id) : single ? "Volet" : card._name(id);
-  const moving = ["opening", "closing"].includes(state?.state);
-  const feature = (action) => action === "stop_cover" ? 8 : policy.invert_position || action === "open_cover" && limit < 100 ? 4 : action === "open_cover" ? 1 : 2;
-  const up = screen ? "close_cover" : "open_cover", down = screen ? "open_cover" : "close_cover";
-  const actions = [[up, screen ? "Rentrer" : "Ouvrir", "up"], ["stop_cover", "Arrêter", "stop"], [down, screen ? "Déployer" : "Fermer", "down"]];
-  const atLimit = (action) => !moving && position !== null && (action === "close_cover" && position === 0 || action === "open_cover" && position >= limit);
-  return b2`<div class=${"motor" + (screen ? " projector" : "") + (known4 ? "" : " offline")} data-entity=${id}>
-    <div class="line"><button class="device" title=${"Détails de " + card._name(id)} @click=${() => card._more(id)}>
-      <span class="well">${icon(screen ? "projector" : "shadeIcon")}</span>
-      <span class="device-title"><b>${label}</b>
-        <span class="state">${known4 ? card._coverLabel(id) : b2`${icon("warn")}Indisponible`}${limit < 100 ? " · max. " + limit + " %" : ""}</span>
-      </span>
-    </button>
-    <div class="stepper">${actions.map(([action, text3, glyph2]) => b2`<button
-      class=${glyph2 + (moving ? " running" : "")} data-cover-action=${action}
-      aria-label=${text3 + " · " + label} title=${text3}
-      ?disabled=${!active || !(features & feature(action)) || atLimit(action)}
-      @click=${() => available(card, id) && card._send(id, "cover." + action)}>${icon(glyph2)}</button>`)}
-    </div></div>
-    <div class="slider"><input type="range" min="0" max=${limit} step="1" .value=${String(value)}
-      aria-label=${(screen ? "Déploiement de " : "Ouverture de ") + label} style=${"--pc:" + value / limit * 100 + "%"}
-      ?disabled=${!active || position === null || !(features & 4)}
-      @input=${(e6) => positionFeedback(e6.target, Number(e6.target.value), limit)}
-      @change=${(e6) => {
-    const target = Number(e6.target.value);
-    e6.target.value = String(value);
-    positionFeedback(e6.target, value, limit);
-    if (available(card, id)) card._send(id, "cover.set_cover_position", { position: target });
-  }}>
-      <output .value=${known4 && position !== null ? position + " %" : "—"}></output>
-    </div>
-  </div>`;
-}
-function coverControls(card, room, shutters, screens) {
-  if (!shutters.length && !screens.length) return A;
-  const title = [
-    shutters.length > 1 ? "Volets" : shutters.length ? "Volet" : "",
-    screens.length > 1 ? "écrans" : screens.length ? "écran" : ""
-  ].filter(Boolean).join(" et ");
-  const grouped = shutters.length > 1;
-  const group = grouped ? primary(card, room, "covers") : null;
-  const offline = shutters.filter((id) => !usable(card._state(id))).length;
-  const targets = (bit) => card.editMode || card._busy.has(group) ? [] : shutters.filter((id) => available(card, id) && card._state(id).attributes?.supported_features & bit);
-  const commands2 = [
-    ["open_cover", 1, "Tout ouvrir", "up"],
-    ["stop_cover", 8, "Tout arrêter", "stop"],
-    ["close_cover", 2, "Tout fermer", "down"]
-  ];
-  return b2`<section class="shades" data-room-group="covers" aria-label=${title}>
-    <div class="line"><h3>${title.charAt(0).toUpperCase() + title.slice(1)}</h3>
-      ${grouped && offline ? b2`<span class="shutter-alert inline">${icon("warn")}${offline} indisponible${offline > 1 ? "s" : ""}</span>` : A}
-    </div>
-    ${grouped ? b2`<div class="shutter-group" data-group="cover" role="group" aria-label="Commandes groupées des volets">
-      ${commands2.map(([action, bit, label, symbol]) => b2`<button class=${"pill " + symbol}
-        ?disabled=${!targets(bit).length} @click=${() => card._groupAction(targets(bit), group, action)}>
-        ${icon(symbol)}${label}</button>`)}
-      ${[25, 50, 75].map((position) => b2`<button data-cover-preset=${position}
-        aria-label=${"Ouvrir à " + position + " %"} title=${"Ouvrir à " + position + " %"}
-        aria-pressed=${shutters.every((id) => usable(card._state(id)) && card._coverValue(id) === position)}
-        ?disabled=${!targets(4).length}
-        @click=${() => card._groupAction(targets(4), group, "set_cover_position", { position })}>${position} %</button>`)}
-    </div>` : A}
-    <div class="motions">${c4([...shutters, ...screens], (id) => id, (id) => motor(card, id, shutters.length === 1))}</div>
-  </section>`;
-}
-function equipment(card, room, lights) {
-  const settings = new Set(lights.flatMap((l4) => l4.schedule ? [l4.schedule.weekday_entity, l4.schedule.weekend_entity, l4.schedule.off_entity] : []));
-  return b2`<details class="equipment">
-    <summary>Équipements et réglages</summary>
-    ${settings.size ? b2`<div class="settings">
-      ${Array.from(settings, (id) => b2`<button @click=${() => card._more(id)}>
-        <span>${card._name(id)}</span><b>${card._state(id)?.state?.slice(0, 5) || "—"}</b>
-      </button>`)}
-    </div>` : A}
-    ${card._equipmentGroups(room)}
-  </details>`;
-}
-function commands(card, room, lights, shutters, screens, openings) {
-  const extras = compactDevices(card, room, openings);
-  const sections = {
-    lights: lightControls(card, room, lights),
-    covers: coverControls(card, room, shutters, screens),
-    ...extras
-  };
-  if (!room.section_order?.length) {
-    const keys = Object.keys(extras);
-    return b2`${sections.lights}${sections.covers}
-      ${keys.length ? b2`<div class="room-extras">${c4(keys, (key) => key, (key) => extras[key])}</div>` : A}`;
-  }
-  const visible = sectionOrder(room.section_order).filter((key) => sections[key] && sections[key] !== A);
-  return c4(visible, (key) => room.id + "/" + key, (key) => extras[key] ? b2`<div class="room-extras">${sections[key]}</div>` : sections[key]);
-}
-var visiblePrograms = /* @__PURE__ */ new WeakMap();
-function roomLights(card, room, markers) {
-  const ids = card._lights(room), group = room.light_group;
-  if (group) {
-    const source = card._state(group), last2 = visiblePrograms.get(card);
-    if (!usable(source) && ids.length === 1 && ids[0] === group && last2?.config === card._config && last2.room === room.id && last2.user === card.hass?.user?.id) {
-      const previous = last2.ids.filter((id) => !card._lightMarkers.get(id)?.hidden);
-      if (previous.length) return { ids: previous, forecastOnly: true };
-    }
-    if (source?.attributes?.entity_id?.length) {
-      const programmed = ids.filter((id) => room.light_programs?.[id] || markers.get(id)?.schedule);
-      visiblePrograms.set(card, { config: card._config, room: room.id, user: card.hass?.user?.id, ids: programmed });
-    }
-  }
-  return { ids, forecastOnly: false };
-}
-function compactRoom(card, room, { illustration, photo }) {
-  const markers = new Map(card._markers().filter((m3) => m3.room === room.id && !m3.notification_only).map((m3) => [m3.entity, m3]));
-  const current = roomLights(card, room, markers);
-  const ids = new Set(current.ids);
-  const ordered = [.../* @__PURE__ */ new Set([...markers.keys(), ...ids])].filter((id) => ids.has(id));
-  const now = /* @__PURE__ */ new Date();
-  const lights = ordered.map((id) => lightState(card, room, id, markers.get(id), now, current.forecastOnly)).sort((a3, b3) => Number(!!b3.event) - Number(!!a3.event));
-  const shutters = card._windowCovers([room]);
-  const screens = card._covers(room).filter((id) => card._policy(id).kind === "screen");
-  const mapped = card._openings(room);
-  const openings = mapped.length ? mapped : (room.entities || []).filter((id) => id.startsWith("binary_sensor.") && ["door", "window", "opening", "garage_door"].includes(card._state(id)?.attributes?.device_class) && !room.excluded_entities?.includes(id));
-  const temperature = card._temperature(room);
-  return b2`<ha-card><section class=${"hpf-home hp-compact" + (room._spacious ? " hp-spacious" : "")} aria-label=${"Explorer " + room.name}
-    @keydown=${(e6) => {
-    if (e6.key === "Escape") card._close();
-  }}>
-    <div class="frame"><header>
-      <div class="title-group">
-        <div class="location inline">${card._config.room_only ? icon("layers") : b2`<button data-room-back
-           aria-label="Revenir au plan" @click=${() => card._close()}>${icon("back")}</button>`}
-          ${card._config.floor || card._config.level_name || card._model.floor}
-          ${card._preferencesButton(room)}
-        </div>
-        <div class="room-title"><h2>${room.name}</h2>${temperature ? b2`<button class="temp" @click=${() => card._more(temperature)}>
-          ${icon("thermo")}${usable(card._state(temperature)) ? card._temperatureText(room) : "—"}
-        </button>` : A}</div>
-      </div>
-      ${summary(card, room, lights, shutters, openings)}
-    </header>
-    ${roomStatus(card, room)}
-    <div class="layout">
-      ${view(card, room, photo, illustration)}
-      <aside ?data-ordered=${!!room.section_order?.length}>
-        ${commands(card, room, lights, shutters, screens, openings)}
-      </aside>
-    </div>
-    ${equipment(card, room, lights)}
-    ${card._feedback ? b2`<div class="compact-feedback" role="status" aria-live="polite">${card._feedback}</div>` : A}
-    ${card._error ? b2`<div role="alert">${card._error}</div>` : A}
-    </div>
-  </section></ha-card>`;
-}
-
 // src/candidate/home-plan-hours.js
 var profiles = { weekday: "Semaine", weekend: "Week-end", vacation: "Vacances" };
 var clock = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
@@ -1889,7 +1494,7 @@ var minute = (v3) => clock.test(v3) ? Number(v3.slice(0, 2)) * 60 + Number(v3.sl
 var valid = (s6, d3) => typeof s6 === "string" && s6.startsWith(d3 + ".") && /^[a-z_]+\.[a-z0-9_]+$/.test(s6);
 function fields(rule) {
   const result = [];
-  const add = (id, label, domain = "input_datetime", min = 1, max = 659) => result.push({ id, label, domain, min, max });
+  const add = (id, label2, domain = "input_datetime", min = 1, max = 659) => result.push({ id, label: label2, domain, min, max });
   for (const [key, name] of Object.entries(profiles)) {
     const row = rule[key] || {};
     switch (rule.kind) {
@@ -2128,6 +1733,691 @@ var HoursDraft = class {
   }
 };
 
+// src/candidate/home-plan-program-model.js
+var REGISTER = "input_select.home_plan_programmes";
+var CYCLE = "input_text.home_plan_cycle";
+var KEY = "home_plan_programmes";
+var HEADER = "Home Plan v1";
+var isLamp = (id) => /^light\.[a-z0-9_]+$/.test(id) && id !== "light.all";
+var fixed = (n7) => ({ kind: "fixed", n: n7 });
+var slot = (a3, b3, enabled, scene) => ({ a: a3, b: b3, enabled, action: scene ? "stars" : "bulb", value: scene || null });
+var days = ["weekday", "weekend", "vacation"];
+var copy = (o9) => JSON.parse(JSON.stringify(o9));
+var check2 = (condition) => {
+  if (!condition) throw Error("Registre de programmation invalide.");
+};
+var cycleIndex = (r6) => r6?.kind === "day" ? 5 : r6?.kind === "bedroom" ? 4 : 3;
+var blank = () => ({ profiles: [[], [], []], active: false });
+var cache = /* @__PURE__ */ new WeakMap();
+function decode(options2) {
+  check2(Array.isArray(options2) && options2[0] === HEADER && new Set(options2).size === options2.length);
+  const individual = /* @__PURE__ */ new Map(), links = /* @__PURE__ */ new Map(), metadata = [], allowed = /* @__PURE__ */ new Set();
+  for (const row of options2.slice(1)) {
+    check2(typeof row === "string" && row.length <= 255);
+    const [tag, id, ...v3] = row.split("|");
+    if (tag === "M") {
+      check2(id === String(metadata.length));
+      metadata.push(v3.join("|"));
+      continue;
+    }
+    check2(isLamp(id));
+    if (tag === "W") {
+      allowed.add(id);
+      continue;
+    }
+    if (tag === "A") {
+      check2(v3.length === 1 && v3[0]);
+      links.set(id, v3[0]);
+      continue;
+    }
+    if (tag === "L") {
+      check2(v3.length === 1 && ["0", "1"].includes(v3[0]) && !individual.has(id));
+      individual.set(id, { ...blank(), active: v3[0] === "1" });
+      continue;
+    }
+    const [p4, i7, k2, a3, t6, b3, action, value, en] = v3;
+    const dest = individual.get(id)?.profiles[p4];
+    const edge = (x2, n7) => /^-?\d{1,4}$/.test(n7) && (x2 === "fixed" ? +n7 >= 0 && +n7 < 1440 : ["set", "rise"].includes(x2) && Math.abs(+n7) <= 360);
+    check2(tag === "P" && v3.length === 9 && /^[012]$/.test(p4) && dest && i7 === String(dest.length) && dest.length < 24 && edge(k2, a3) && edge(t6, b3) && ["0", "1"].includes(en) && (action === "bulb" && value === "" || action === "stars" && /^scene\.[a-z0-9_]+$/.test(value) || ["temp", "sun"].includes(action) && /^\d{1,5}$/.test(value)));
+    dest.push({
+      a: { kind: k2, n: +a3 },
+      b: { kind: t6, n: +b3 },
+      action,
+      value: action === "stars" ? value : value === "" ? null : +value,
+      enabled: en === "1"
+    });
+  }
+  const meta = metadata.length ? JSON.parse(metadata.join("")) : {};
+  return { individual, links, allowed, meta };
+}
+function register(card) {
+  const entity = card._state(REGISTER);
+  if (!entity) return null;
+  if (!cache.has(entity)) {
+    try {
+      cache.set(entity, decode(entity.attributes?.options));
+    } catch {
+      cache.set(entity, null);
+    }
+  }
+  return cache.get(entity);
+}
+function inherited(rule, read2, id) {
+  const origin = blank();
+  if (!rule) return origin;
+  const time3 = (entity) => fixed(minute(String(read2(entity)).slice(0, 5)));
+  const enabled = (entity) => read2(entity) === "on";
+  origin.profiles = days.map((key) => {
+    if (rule.kind === "day")
+      return [slot(time3(rule[key].start), time3(rule.stop), true)];
+    const dusk = { kind: "set", n: Number(read2(rule.offset)) };
+    if (rule.kind === "bedroom") return [slot(dusk, time3(rule[key].end), true, rule.scene)];
+    const list = [slot(time3(rule[key].start), time3(rule[key].end), enabled(rule.morning_enabled))];
+    if (rule.accent === id) list.push(slot(dusk, time3(rule.stop), enabled(rule.evening_enabled)));
+    return list;
+  });
+  origin.active = rule.kind === "living" ? origin.profiles.some((list) => list.some((s6) => s6.enabled)) : enabled(rule.enabled);
+  return origin;
+}
+function clock2(card, now = /* @__PURE__ */ new Date()) {
+  const cfg = card.hass?.config;
+  const seconds = wallSeconds(now, cfg?.time_zone);
+  const today = Math.floor(seconds / 86400) * 86400;
+  const solar = daylight(cfg, card._state("sun.sun")?.attributes, today);
+  let snapshot = [];
+  try {
+    snapshot = JSON.parse(card._state(CYCLE)?.state?.replace(/^v1:/, ""));
+  } catch {
+  }
+  const day = (offset) => {
+    if (!Number.isFinite(today)) return void 0;
+    const date = new Date((today + offset * 86400) * 1e3).toISOString().slice(0, 10);
+    return Array.isArray(snapshot) && snapshot.find((d3) => Array.isArray(d3) && d3[0] === date);
+  };
+  const current = day(0), previous = day(-1);
+  const sunKey = (n7, key) => Number.isInteger(current?.[n7]) && current[n7] >= 0 ? current[n7] : Number.isFinite(solar?.[key]) ? Math.floor(solar[key] / 60) : null;
+  return { today, seconds, current, previous, sun: { rise: sunKey(1, "rise"), set: sunKey(2, "set") } };
+}
+function catalog(p4) {
+  const card = p4.card, hass = card.hass, reg = card._registry || {};
+  const data = register(card);
+  const { sun: sun2, current } = clock2(card);
+  const byArea = /* @__PURE__ */ new Map(), owner = /* @__PURE__ */ new Map(), rooms = [], scenes = [], linkable = [];
+  const revisions = [card._state(REGISTER)?.attributes?.options, current];
+  const read2 = (id) => {
+    const state = card._state(id)?.state;
+    revisions.push([id, state]);
+    return state;
+  };
+  const addRoom = (id, name, area_id) => {
+    const r6 = { id, name, area_id, lights: [] };
+    rooms.push(r6);
+    if (area_id) byArea.set(area_id, r6);
+    return r6;
+  };
+  for (const r6 of p4.rooms) {
+    const room = addRoom(r6.id, r6.name || r6.id, r6.area_id);
+    for (const id of [...card._lights(r6), ...card._markers().filter((m3) => m3.room === r6.id).map((m3) => m3.entity)])
+      if (isLamp(id)) owner.set(id, room);
+  }
+  for (const area of Object.values(reg.areas || {})) {
+    if (!byArea.has(area.area_id)) addRoom("area-" + area.area_id, area.name, area.area_id);
+  }
+  const areaFor = (id) => {
+    const row = reg.entities?.[id] || hass.entities?.[id] || {};
+    return row.area_id || reg.devices?.[row.device_id]?.area_id || hass.devices?.[row.device_id]?.area_id;
+  };
+  const ids = /* @__PURE__ */ new Set([...owner.keys(), ...Object.keys(hass.states || {}).filter(isLamp)]);
+  for (const id of Object.keys(hass.states || {})) {
+    if (!/^scene\.[a-z0-9_]+$/.test(id) || id === "scene.all") continue;
+    if (data?.meta.scenes && !data.meta.scenes.includes(id)) continue;
+    const area_id = areaFor(id);
+    if (area_id && hass.states[id].state !== "unavailable") scenes.push({ id, name: card._name(id), area_id });
+  }
+  for (const id of ids) {
+    const item = reg.entities?.[id], state = card._state(id), a3 = state?.attributes || {};
+    if (!state || Array.isArray(a3.entity_id) || Array.isArray(a3.group_entities) || item?.disabled_by || item?.entity_category || item?.platform === "group" || item?.hidden_by && !owner.has(id)) continue;
+    const area_id = areaFor(id) || owner.get(id)?.area_id;
+    const ref = data?.links.get(id);
+    const room = byArea.get(area_id) || owner.get(id) || byArea.get(ref) || rooms.find((r6) => r6.id === ref);
+    const rule = data?.meta.rules?.[id], custom = data?.individual.get(id);
+    const origin = inherited(rule, read2, id);
+    const modes2 = a3.supported_color_modes || [];
+    const cap = modes2.includes("color_temp") ? "temp" : modes2.some((m3) => !["onoff", "unknown"].includes(m3)) ? "dim" : "simple";
+    const blocked = a3.assumed_state ? "État supposé. Activation suspendue en attente d’un retour fiable." : data?.allowed.size && !data.allowed.has(id) ? "Lumière à autoriser dans le moteur Home Assistant." : rule?.kind === "day" && String(read2(rule.extension)).slice(0, 10) === current?.[0] ? "Prolongation datée en cours. Vérifiez la tuile avant de changer de programme." : "";
+    const note2 = blocked || (custom ? "Programme individuel · indépendant des réglages communs." : rule?.kind === "bedroom" ? "Scène de nuit liée à deux lampes. Présence, retour et coucher gérés par la règle commune." : data?.meta.bedroom?.includes(id) ? "Extinction commune en cas d’absence. Un programme individuel remplace cette règle." : rule?.kind === "living" ? "Ambiance commune avec arrêt du soir et coupure à minuit. Une personnalisation remplace ces arrêts pour cette lampe." : rule?.kind === "day" ? "Programme saisonnier avec prolongation. Le bouton +30 min reste lié à la fin habituelle." : "");
+    const light = {
+      id,
+      name: card._name(id) || id,
+      icon: a3.icon || "mdi:lightbulb-outline",
+      roomId: room?.id,
+      area_id,
+      state: state.state,
+      cap,
+      minK: a3.min_color_temp_kelvin || 2e3,
+      maxK: a3.max_color_temp_kelvin || 6500,
+      note: note2,
+      blocked,
+      pair: rule?.pair,
+      season: rule?.kind === "day",
+      origin,
+      custom: !!custom,
+      ...copy(custom || origin)
+    };
+    if (room) room.lights.push(light);
+    else linkable.push(light);
+  }
+  return {
+    rooms,
+    scenes,
+    linkable,
+    sun: sun2,
+    now: localClock(card).now,
+    stamp: JSON.stringify(revisions),
+    error: !data ? "Registre indisponible. Rechargez les horaires." : !current ? "Calendrier du jour indisponible. Réessayez dans une minute." : ""
+  };
+}
+function encode(old, changes, rooms) {
+  const touched = new Set(changes.map((l4) => l4.id));
+  const options2 = old.filter((row) => !["P", "L", "A"].includes(row.split("|")[0]) || !touched.has(row.split("|")[1]));
+  for (const l4 of changes) {
+    if (!l4.custom) continue;
+    if (!l4.area_id) {
+      const room = rooms.find((r6) => r6.id === l4.roomId);
+      options2.push(["A", l4.id, room?.area_id || l4.roomId].join("|"));
+    }
+    options2.push(["L", l4.id, +l4.active].join("|"));
+    l4.profiles.forEach((list, p4) => list.forEach((s6, i7) => {
+      options2.push(["P", l4.id, p4, i7, s6.a.kind, s6.a.n, s6.b.kind, s6.b.n, s6.action, s6.value, +s6.enabled].join("|"));
+    }));
+  }
+  decode(options2);
+  return options2;
+}
+async function persist(h5) {
+  const { card } = h5;
+  const live = async () => {
+    const items = await bounded(card.hass.callWS({ type: "input_select/list" }), 4e3);
+    return items.find((item) => item.id === KEY)?.options;
+  };
+  const same = (x2, y3) => JSON.stringify(x2) === JSON.stringify(y3);
+  const original = card._state(REGISTER)?.attributes?.options;
+  check2(same(original, await live()) && h5.active && h5.saving && !h5.issue());
+  const options2 = encode(original, h5.changes, h5.rooms);
+  await bounded(card.hass.callWS({ type: "input_select/update", input_select_id: KEY, options: options2 }), 5500);
+  for (let n7 = 0; n7 < 36 && h5.active && !same(card._state(REGISTER)?.attributes?.options, options2); n7++)
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  check2(h5.active && same(card._state(REGISTER)?.attributes?.options, options2) && same(await live(), options2));
+}
+function hasOverride(card, id) {
+  return !!register(card)?.individual.has(id);
+}
+function extraPrograms(card, room) {
+  const data = register(card);
+  if (!data) return [];
+  return [...data.individual.keys()].filter((id) => {
+    const entity = card._registry?.entities?.[id] || card.hass?.entities?.[id];
+    if (entity?.disabled_by || entity?.hidden_by || room.excluded_entities?.includes(id) || card._lightMarkers.get(id)?.hidden || !card._state(id)) return false;
+    const area = entity?.area_id || card._registry?.devices?.[entity?.device_id]?.area_id || card.hass?.devices?.[entity?.device_id]?.area_id || data.links.get(id);
+    return !!area && (area === room.area_id || area === room.id);
+  });
+}
+function programEvent(card, id, lit, now, schedule2) {
+  const data = register(card), value = data?.individual.get(id);
+  if (!value) return void 0;
+  if (!value.active) return null;
+  const { today, seconds, current, previous } = clock2(card, now);
+  const rule = data.meta.rules?.[id], key = data.meta.bedroom?.includes(id) ? 4 : cycleIndex(rule);
+  if (!current || !Number.isInteger(current[key]) || current[key] < 0) return { title: "Profil indisponible" };
+  const periods = [], next = [];
+  const read2 = (key2) => card._state(key2)?.state;
+  const base = rule?.kind === "day" ? minute(String(read2(rule.stop)).slice(0, 5)) : NaN;
+  const baseTime = Number.isFinite(base) ? String(Math.floor(base / 60)).padStart(2, "0") + " h " + String(base % 60).padStart(2, "0") : "";
+  const after = new Date((today + (base + 30) * 60) * 1e3);
+  const exception = rule?.kind === "day" ? read2(rule.extension) : "";
+  const defer = Number.isFinite(base) && exception === after.toISOString().slice(0, 19).replace("T", " ");
+  let canExtend = false, extended = false;
+  const at = (e6, d3) => e6.kind === "fixed" ? e6.n : d3?.[e6.kind === "rise" ? 1 : 2] >= 0 ? d3[e6.kind === "rise" ? 1 : 2] + e6.n : NaN;
+  for (const [delta, d3] of [[-1, previous], [0, current]]) {
+    for (const s6 of value.profiles[d3?.[key]] || []) {
+      if (!s6.enabled) continue;
+      let a3 = at(s6.a, d3), b3 = at(s6.b, d3);
+      if (!(a3 >= 0 && a3 < 1440 && b3 >= 0 && b3 < 1440 && a3 !== b3)) continue;
+      if (b3 < a3) b3 = 1440 + at(s6.b, delta === -1 ? current : d3);
+      if (!Number.isFinite(b3)) continue;
+      const from = (a3 + delta * 1440) * 60;
+      let to = (b3 + delta * 1440) * 60;
+      if (to === base * 60) {
+        if (defer) to += 1800;
+        if (schedule2?.script_entity && lit !== null && read2(rule.enabled) === "on" && seconds - today < to) {
+          extended = defer;
+          const regularStart = minute(String(read2(rule[days[current[key]]].start)).slice(0, 5));
+          canExtend = !defer && lit && read2(schedule2.script_entity) === "off" && base <= 1409 && base >= 1080 && seconds - today >= Math.max(from, regularStart * 60) && /^\d{4}-\d\d-\d\d /.test(exception);
+        }
+      }
+      if (to <= 0) continue;
+      periods.push({ from: Math.max(0, from), to });
+      if (lit !== null && (lit ? to : from) > seconds - today) next.push(lit ? to : from);
+    }
+  }
+  periods.sort((a3, b3) => a3.from - b3.from);
+  if (!periods.length) return { title: "Aucune plage aujourd’hui" };
+  const timeline2 = { today, cursor: seconds - today, periods, forecast: true };
+  if (!next.length) return { title: "Plages prévues", timeline: timeline2, extended, baseTime };
+  const stamp = Math.min(...next);
+  const minutes = Math.ceil((stamp - timeline2.cursor) / 60);
+  const targetTime = String(Math.floor(stamp / 3600) % 24).padStart(2, "0") + " h " + String(Math.floor(stamp / 60) % 60).padStart(2, "0");
+  return {
+    timeline: timeline2,
+    extended,
+    baseTime,
+    canExtend: canExtend && !periods.some((p4) => p4.from >= base * 60 && p4.from < (base + 30) * 60),
+    title: (lit ? "Fin prévue" : "Début prévu") + (stamp >= 86400 ? " demain" : "") + " à " + targetTime,
+    targetTime,
+    countdown: "Dans " + (minutes < 60 ? minutes + " min" : Math.floor(minutes / 60) + " h " + String(minutes % 60).padStart(2, "0"))
+  };
+}
+
+// src/candidate/home-plan-compact-room.js
+var sectionLabels = Object.freeze({
+  lights: "Éclairages",
+  covers: "Volets et écrans",
+  openings: "Ouvertures",
+  favorites: "Accès rapides",
+  media: "Multimédia",
+  climate: "Chauffage"
+});
+function sectionOrder(preferences = []) {
+  const keys2 = Array.isArray(preferences) ? preferences : [];
+  return [.../* @__PURE__ */ new Set([...keys2, ...Object.keys(sectionLabels)])].filter((key) => typeof key === "string" && Object.hasOwn(sectionLabels, key));
+}
+var glyphs = {
+  layers: w`<path d="M2 7.5 12 2l10 5.5L12 13zM2 12l10 5.5L22 12M2 16.5 12 22l10-5.5"/>`,
+  thermo: w`<path d="M9 13.2V5a3 3 0 0 1 6 0v8.2a5 5 0 1 1-6 0ZM12 9v8"/><circle cx="12" cy="17" r="1" fill="currentColor"/>`,
+  bulb: w`<path d="M8.5 16v-1.6C8.5 12.6 5 12 5 8.5a7 7 0 0 1 14 0c0 3.5-3.5 4.1-3.5 5.9V16ZM9 19h6m-5 3h4"/>`,
+  clock: w`<circle cx="12" cy="12" r="9"/><path d="M12 6.7V12l3.5 2"/>`,
+  warn: w`<path d="M10.2 4.5a2.1 2.1 0 0 1 3.6 0l8 13.5a2 2 0 0 1-1.8 3H4a2 2 0 0 1-1.8-3zM12 10v4m0 3v.1"/>`,
+  shadeIcon: w`<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 7h18M3 11h18M12 11v10"/>`,
+  door: w`<path d="M3 21h18M5 21V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v17M15 12.5h.2"/>`,
+  photoIcon: w`<path d="M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/>`,
+  planIcon: w`<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 13h7V3m-1 10v3m5-7h7m-6 6h6"/>`,
+  full: w`<path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/>`,
+  close: w`<path d="m6 6 12 12M18 6 6 18"/>`,
+  pine: w`<path d="M12 2 6.7 8.5h2.7l-4.8 5.3h3.2L3.5 19H20.5l-4.3-5.2h3.2l-4.8-5.3h2.7ZM12 19v3"/>`,
+  desk: w`<path d="M3 11a9 8 0 0 1 18 0c-1.5 2-4.5 2-6 0a4 4 0 0 1-6 0c-1.5 2-4.5 2-6 0ZM11 13v2c0 3-2 4-4 6h10c-2-2-4-3-4-6v-2"/>`,
+  lamp: w`<path d="M7 3h10l4 11H3l4-11Zm5 11v7m-4 0h8M17 14v4"/>`,
+  projector: w`<rect x="2" y="3" width="20" height="3" rx="1"/><path d="M4 6v11h16V6M12 17v4m-2 0h4"/>`,
+  up: w`<path d="m6 15 6-6 6 6"/>`,
+  down: w`<path d="m6 9 6 6 6-6"/>`,
+  stop: w`<rect x="5" y="5" width="14" height="14" rx="2.5"/>`,
+  power: w`<path d="M12 2v10M6.5 5a9 9 0 1 0 11 0"/>`,
+  plus: w`<path d="M12 5v14M5 12h14"/>`,
+  resetIcon: w`<path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/>`,
+  back: w`<path d="M20 12H4m7-7-7 7 7 7"/>`
+};
+var icon = (name) => b2`<svg class="symbol" viewBox="0 0 24 24" aria-hidden="true">${glyphs[name]}</svg>`;
+var usable = (state) => !!state && !["unknown", "unavailable"].includes(state.state);
+var available = (card, id) => usable(card._state(id)) && !card._busy.has(id);
+var primary = (card, room, kind) => card._roomGroupEntity(room, kind);
+function lightState(card, room, id, marker, now, forecastOnly) {
+  const state = card._state(id);
+  const name = marker?.name || card._name(id), schedule2 = marker?.schedule;
+  const timeZone = card.hass?.config?.time_zone;
+  const known4 = !forecastOnly && ["on", "off"].includes(state?.state), program = room.light_programs?.[id];
+  const lit = known4 ? state.state === "on" : null;
+  const deadline = lit && marker?.off_deadline_entity && card._state(marker.off_deadline_entity);
+  const override = programEvent(card, id, lit, now, schedule2);
+  const event = override !== void 0 ? override : schedule2 ? scheduledLight({
+    lit,
+    schedule: schedule2,
+    status: known4 ? card._state(marker.status_entity)?.state : void 0,
+    getState: (key) => card._state(key),
+    timeZone,
+    now
+  }) : marker?.off_deadline_entity ? offDeadline(deadline, timeZone, now) : program ? lightProgram(card._state(program)?.state, lit, timeZone, now) : null;
+  const custom = marker?.icon || state?.attributes?.icon;
+  const symbol = custom === "mdi:pine-tree" ? icon("pine") : custom === "mdi:desk-lamp" ? icon("desk") : custom === "mdi:lamp" || !custom ? icon("lamp") : card._entityIcon(id, custom);
+  const mode = event?.timeline ? card._timelineMode(room, id, override ? { ...marker, individual: true } : marker) : "desactive";
+  const status = override !== void 0 ? !event ? "Programme en pause" : "" : schedule2 && !event && known4 ? "Programme désactivé" : card._lightMarkers.get(id)?.status;
+  return { id, lit, name, event, symbol, schedule: schedule2, known: known4, mode, status, forecastOnly };
+}
+function summary(card, room, lights, shutters, openings) {
+  if (!lights.length && !shutters.length && !openings.length) return A;
+  const lit = lights.filter((l4) => l4.lit).length, unavailable3 = lights.filter((l4) => !l4.known).length;
+  const events = lights.filter((l4) => l4.known && l4.event && (!l4.event.timeline?.forecast || l4.event.targetTime));
+  const event = events.find((l4) => l4.event.failed)?.event || events.find((l4) => l4.schedule && l4.lit)?.event || events.find((l4) => l4.lit)?.event || events[0]?.event;
+  const details = (kind) => {
+    const id = primary(card, room, kind) || kind === "openings" && openings.length === 1 && openings[0];
+    if (id) return card._more(id);
+    const target = card.renderRoot.querySelector(`[data-room-group="${kind}"]`);
+    target?.scrollIntoView({ block: "nearest" });
+  };
+  const contact2 = openings.length === 1 ? card._state(openings[0]) : null;
+  const opened = openings.filter((id) => card._state(id)?.state === "on").length;
+  const door = contact2?.attributes?.device_class === "door";
+  const unavailableCount = (ids) => ids.filter((id) => !usable(card._state(id))).length;
+  const tally = (ids, amount, noun) => {
+    const missing = unavailableCount(ids);
+    return b2`${amount}/${ids.length} ${noun}${missing ? b2`<span class="missing-count"> · ${missing} indispo.</span>` : A}`;
+  };
+  const openCount = shutters.filter((id) => usable(card._state(id)) && (card._coverValue(id) > 0 || card._coverValue(id) === null && ["opening", "open", "closing"].includes(card._state(id)?.state))).length;
+  return b2`<div class="summary" role="group" aria-label="Synthèse de la pièce">
+    ${!lights.length ? A : b2`<button data-room-summary="lights" class="s-stat" @click=${() => details("lights")}>
+      ${icon("bulb")}
+      <b>${lit}/${lights.length} allumées${unavailable3 ? b2`<span class="fault"> · ${unavailable3} indisponible${unavailable3 > 1 ? "s" : ""}</span><span class="narrow-fault" aria-hidden="true"> · ${unavailable3} indispo.</span>` : A}</b>
+      ${event ? b2`<span class=${"inline schedule" + (event.failed ? " failed" : "")}>${icon(event.failed ? "warn" : "clock")}${event.title}</span>` : b2`<span>Lumières</span>`}
+    </button>`}
+    ${!shutters.length ? A : b2`<button data-room-summary="covers" class="s-stat" @click=${() => details("covers")}>
+      ${icon("shadeIcon")}<span>${shutters.length === 1 ? "Volet" : "Volets"}</span>
+      <b>${shutters.length === 1 ? usable(card._state(shutters[0])) ? card._coverLabel(shutters[0]) : "Indisponible" : tally(shutters, openCount, "ouverts")}</b>
+    </button>`}
+    ${!openings.length ? A : b2`<button data-room-summary="openings" class="s-stat" @click=${() => details("openings")}>
+      ${icon("door")}<span>${door ? "Porte" : openings.length === 1 ? "Fenêtre" : "Ouvertures"}</span>
+      <b>${openings.length === 1 ? !usable(contact2) ? "Indisponible" : opened ? "Ouverte" : "Fermée" : tally(openings, opened, "ouvertes")}</b>
+    </button>`}
+  </div>`;
+}
+function view(card, room, photo, illustration) {
+  const kind = card._roomView;
+  const furnished = !!(room.scene_url || room.scene);
+  const is3d = furnished && kind === "3d";
+  const img = kind === "photos" ? photo : illustration;
+  const plan = !is3d && (kind === "2d" || !img);
+  const gallery = kind === "photos" && room.photos?.length > 1;
+  const slide = (offset) => {
+    const i7 = card._photos[room.id] || 0, n7 = room.photos.length;
+    card._photos = { ...card._photos, [room.id]: (i7 + offset + n7) % n7 };
+  };
+  const content = (mode) => plan ? b2`<div class="plan">${card._roomPlan(room, mode)}</div>` : b2`<div class="photo"><img alt=${"Photo de " + room.name} src=${img}></div>`;
+  const show = (e6) => e6.currentTarget.closest(".visual").querySelector("dialog").showModal();
+  const selector = b2`<div class="view-switch" role="group" aria-label="Vue de la pièce">
+    ${furnished ? b2`<button aria-pressed=${is3d} data-room-view="3d" @click=${() => card._roomView = "3d"}>
+      <ha-icon icon="mdi:cube-outline" aria-hidden="true"></ha-icon>3D</button>` : A}
+    ${illustration ? b2`<button aria-pressed=${!plan && !is3d && kind !== "photos"} data-room-view="illustration"
+      @click=${() => card._roomView = "illustration"}>${icon("photoIcon")}Photo</button>` : A}
+    <button aria-pressed=${plan} data-room-view="2d" @click=${() => card._roomView = "2d"}>${icon("planIcon")}Plan 2D</button>
+    ${photo && (photo !== illustration || room.photos?.length > 1) ? b2`<button
+      aria-pressed=${kind === "photos"} data-room-view="photos" @click=${() => card._roomView = "photos"}>Galerie</button>` : A}
+  </div>`;
+  const flat = () => b2`<div class="visual">
+    ${content()}
+    <div class="view-buttons">
+      ${furnished ? A : selector}
+      <button class="expand" aria-label="Agrandir le visuel" @click=${show}>${icon("full")}</button>
+    </div>
+    ${gallery ? b2`<div class="gallery">
+      <button aria-label="Photo précédente" @click=${() => slide(-1)}>‹</button>
+      <span>${(card._photos[room.id] || 0) + 1} / ${room.photos.length}</span>
+      <button aria-label="Photo suivante" @click=${() => slide(1)}>›</button>
+    </div>` : A}
+    <dialog aria-label=${"Agrandissement de " + room.name} @keydown=${(e6) => e6.stopPropagation()}
+      @click=${(e6) => {
+    if (e6.target === e6.currentTarget) e6.currentTarget.close();
+  }}>
+      ${content("expanded")}
+      <button class="expand" aria-label="Refermer le visuel" @click=${(e6) => e6.currentTarget.closest("dialog").close()}>${icon("close")}</button>
+    </dialog>
+  </div>`;
+  if (!furnished) return flat();
+  return b2`<div class="scene-column">
+    ${selector}
+    ${(is3d || plan) && card._roomScene ? b2`<home-plan-room-scene
+      .scene=${card._roomScene} .signals=${card._sceneSignals(room)}
+      .environment=${card._sceneEnvironment(room)} .mode=${is3d ? "3d" : "2d"}
+      .activeKey=${card._activeHotspot}
+      @room-equipment-selected=${(e6) => {
+    card._activeHotspot = e6.detail.key;
+  }}>
+    </home-plan-room-scene>` : is3d ? b2`<div class="scene-loading" role="status">
+      ${card._sceneError || "Préparation de la pièce…"}
+      ${card._sceneError ? b2`<button class="pill" @click=${() => card._roomView = "2d"}>Afficher le plan 2D</button>` : A}
+    </div>` : flat()}
+    ${card._roomScene ? b2`${card._sceneControl(room, (id) => motor(card, id, false))}${card._sceneEquipment(room)}` : A}
+  </div>`;
+}
+function scheduleControl(card, light) {
+  const { event, schedule: schedule2 } = light;
+  if (!light.known || !event || !(event.canExtend || event.extended)) return A;
+  const operation = event.extended ? "cancel" : "extend";
+  const id = schedule2.script_entity;
+  return b2`<button class="pill" data-schedule-operation=${operation}
+    aria-label=${event.extended ? "Annuler la prolongation et revenir à " + event.baseTime : "Prolonger de 30 minutes ce soir"}
+    ?disabled=${!available(card, id) || card._state(id)?.state !== "off"}
+    @click=${() => card._send(id, "script.turn_on", { variables: { operation } })}>
+    ${icon(event.extended ? "resetIcon" : "plus")}${event.extended ? "Annuler" : "30 min"}
+  </button>`;
+}
+function timer(card, light) {
+  const { id, event, lit } = light;
+  if (!event) return A;
+  const retry = lit && /^Extinction /i.test(event.title) ? "light.turn_off" : !lit && /^Allumage /i.test(event.title) ? "light.turn_on" : null;
+  if (event.failed || event.pending) return b2`<div class="failed-alert" role="status">
+    <span class="inline">${icon(event.failed ? "warn" : "clock")}${event.title}</span>
+    ${event.failed && retry ? b2`<button class="pill" ?disabled=${!available(card, id)}
+      @click=${() => card._send(id, retry)}>${icon("resetIcon")}Réessayer</button>` : A}
+  </div>`;
+  if (event.timeline) return timeline(card, light, scheduleControl(card, light), icon("clock"));
+  return b2`<div class="timer">
+    <div class="legend"><span class="inline">${icon("clock")}${event.title}</span><strong>${event.countdown}</strong></div>
+    ${event.countdown && Number.isFinite(event.progress) ? b2`<div class="track" role="progressbar" aria-label="Temps restant"
+      aria-valuenow=${Math.round(event.progress)} aria-valuetext=${event.countdown}>
+      <span class="fill" style=${"width:" + event.progress + "%"}></span>
+    </div>` : A}
+  </div>`;
+}
+function lightTile(card, light) {
+  const { id, known: known4, lit, event, name, symbol, status, mode, schedule: schedule2 } = light;
+  const short = !!event?.timeline && mode !== "detaille";
+  const wide = event && (schedule2 || !short);
+  const target = short && event.targetTime ? event.targetTime.replace(" h ", ":") : "";
+  const verb = /^(Allumage|Début) /i.test(event?.title) ? "Dès " : /^(Extinction|Fin) /i.test(event?.title) ? "Fin " : "";
+  const hint = short ? [event.title, event.countdown].filter(Boolean).join(" · ") : "";
+  const labels2 = event?.failed && event.targetTime ? `${lit ? "Allumé" : "Éteint"} · ${/^Extinction /i.test(event.title) ? "arrêt" : "allumage"} prévu à ${event.targetTime}` : known4 ? lit ? "Allumé" : "Éteint" : light.forecastOnly ? "État incertain" : "Indisponible";
+  const info = b2`<button class="device light-info" data-light-info=${id}
+     title=${"Détails de " + name + (hint ? " · " + hint : "")}
+     aria-label=${short ? [name, labels2, hint].join(" · ") : A}
+     @click=${() => card._more(id)}>
+    <span class=${"well" + (wide ? " pine" : "")}>${symbol}</span>
+    <span class="device-title"><b>${name}</b>
+      <span class="state">${known4 ? A : icon("warn")}${labels2}
+        ${target ? b2`<span class="until">· <span>${verb}</span>${target}${/demain/i.test(event.title) ? " (+1 j)" : ""}</span>` : A}
+      </span>
+      ${status && !event ? b2`<span class="state">${status}</span>` : A}
+    </span>
+  </button>`;
+  const toggle3 = known4 ? b2`<button class="switch" role="switch" data-light=${id}
+    aria-label=${name} aria-checked=${lit} ?disabled=${card._busy.has(id)}
+    @click=${() => card._send(id, lit ? "light.turn_off" : "light.turn_on")}></button>` : A;
+  const style = (!known4 ? "warn" : event?.failed ? "lit failed" : lit ? "lit" : "") + (short ? " brief" : "");
+  const rail = short && mode !== "desactive" ? timeRail(card, light) : A;
+  if (!wide) return b2`<article class=${"tile compact device " + style} data-timeline-mode=${mode}>${info}${toggle3}${rail}</article>`;
+  const action = known4 && mode !== "detaille" ? scheduleControl(card, light) : A;
+  return b2`<article class=${"tile scheduled " + style} data-timeline-mode=${mode}>
+    <div class="line">${info}<div class="quick">${action}${toggle3}</div></div>
+    ${!short && (known4 || event.timeline) ? timer(card, light) : rail}
+  </article>`;
+}
+function lightControls(card, room, lights) {
+  if (!lights.length) return A;
+  const ids = lights.filter((l4) => !l4.extra && l4.known && available(card, l4.id)).map((l4) => l4.id);
+  const group = primary(card, room, "lights");
+  const groupOffline = room.light_group && !usable(card._state(room.light_group));
+  const watch = lights.some((l4) => l4.event?.timeline || l4.event?.countdown && !l4.schedule);
+  return b2`<section data-room-group="lights" aria-label="Éclairages" ${watch ? n6(timelineClock) : A}>
+    <div class="line"><h3>Éclairages</h3>
+      ${lights.length > 1 ? b2`<div class="group" data-group="light">
+        ${[["turn_on", "Tout allumer", "bulb"], ["turn_off", "Tout éteindre", "power"]].map(([action, label2, symbol]) => b2`<button
+          class="pill" ?disabled=${!ids.length || card._busy.has(group)}
+          @click=${() => card._groupAction(ids, group, action)}>${icon(symbol)}${label2}</button>`)}
+      </div>` : A}
+    </div>
+    ${groupOffline ? b2`<div class="inline group-fault" role="status">${icon("warn")}Groupe indisponible</div>` : A}
+    <div class="lights" data-density=${lights.length >= 5 ? "dense" : "normal"}>${c4(lights, (l4) => l4.id, (l4) => lightTile(card, l4))}</div>
+  </section>`;
+}
+function positionFeedback(element, position, limit) {
+  const output = element.parentElement.querySelector("output");
+  element.style.setProperty("--pc", Math.max(0, Math.min(100, position / limit * 100)) + "%");
+  output.value = position + " %";
+}
+function motor(card, id, single) {
+  const state = card._state(id), features = state?.attributes?.supported_features || 0;
+  const policy = card._policy(id), screen = policy.kind === "screen", limit = policy.max_position || 100;
+  const position = card._coverValue(id);
+  const known4 = usable(state), active = known4 && !card.editMode && !card._busy.has(id);
+  const value = known4 && position !== null ? Math.min(position, limit) : 0;
+  const label2 = screen ? card._name(id) : single ? "Volet" : card._name(id);
+  const moving = ["opening", "closing"].includes(state?.state);
+  const feature = (action) => action === "stop_cover" ? 8 : policy.invert_position || action === "open_cover" && limit < 100 ? 4 : action === "open_cover" ? 1 : 2;
+  const up = screen ? "close_cover" : "open_cover", down = screen ? "open_cover" : "close_cover";
+  const actions2 = [[up, screen ? "Rentrer" : "Ouvrir", "up"], ["stop_cover", "Arrêter", "stop"], [down, screen ? "Déployer" : "Fermer", "down"]];
+  const atLimit = (action) => !moving && position !== null && (action === "close_cover" && position === 0 || action === "open_cover" && position >= limit);
+  return b2`<div class=${"motor" + (screen ? " projector" : "") + (known4 ? "" : " offline")} data-entity=${id}>
+    <div class="line"><button class="device" title=${"Détails de " + card._name(id)} @click=${() => card._more(id)}>
+      <span class="well">${icon(screen ? "projector" : "shadeIcon")}</span>
+      <span class="device-title"><b>${label2}</b>
+        <span class="state">${known4 ? card._coverLabel(id) : b2`${icon("warn")}Indisponible`}${limit < 100 ? " · max. " + limit + " %" : ""}</span>
+      </span>
+    </button>
+    <div class="stepper">${actions2.map(([action, text3, glyph2]) => b2`<button
+      class=${glyph2 + (moving ? " running" : "")} data-cover-action=${action}
+      aria-label=${text3 + " · " + label2} title=${text3}
+      ?disabled=${!active || !(features & feature(action)) || atLimit(action)}
+      @click=${() => available(card, id) && card._send(id, "cover." + action)}>${icon(glyph2)}</button>`)}
+    </div></div>
+    <div class="slider"><input type="range" min="0" max=${limit} step="1" .value=${String(value)}
+      aria-label=${(screen ? "Déploiement de " : "Ouverture de ") + label2} style=${"--pc:" + value / limit * 100 + "%"}
+      ?disabled=${!active || position === null || !(features & 4)}
+      @input=${(e6) => positionFeedback(e6.target, Number(e6.target.value), limit)}
+      @change=${(e6) => {
+    const target = Number(e6.target.value);
+    e6.target.value = String(value);
+    positionFeedback(e6.target, value, limit);
+    if (available(card, id)) card._send(id, "cover.set_cover_position", { position: target });
+  }}>
+      <output .value=${known4 && position !== null ? position + " %" : "—"}></output>
+    </div>
+  </div>`;
+}
+function coverControls(card, room, shutters, screens) {
+  if (!shutters.length && !screens.length) return A;
+  const title2 = [
+    shutters.length > 1 ? "Volets" : shutters.length ? "Volet" : "",
+    screens.length > 1 ? "écrans" : screens.length ? "écran" : ""
+  ].filter(Boolean).join(" et ");
+  const grouped = shutters.length > 1;
+  const group = grouped ? primary(card, room, "covers") : null;
+  const offline = shutters.filter((id) => !usable(card._state(id))).length;
+  const targets = (bit) => card.editMode || card._busy.has(group) ? [] : shutters.filter((id) => available(card, id) && card._state(id).attributes?.supported_features & bit);
+  const commands2 = [
+    ["open_cover", 1, "Tout ouvrir", "up"],
+    ["stop_cover", 8, "Tout arrêter", "stop"],
+    ["close_cover", 2, "Tout fermer", "down"]
+  ];
+  return b2`<section class="shades" data-room-group="covers" aria-label=${title2}>
+    <div class="line"><h3>${title2.charAt(0).toUpperCase() + title2.slice(1)}</h3>
+      ${grouped && offline ? b2`<span class="shutter-alert inline">${icon("warn")}${offline} indisponible${offline > 1 ? "s" : ""}</span>` : A}
+    </div>
+    ${grouped ? b2`<div class="shutter-group" data-group="cover" role="group" aria-label="Commandes groupées des volets">
+      ${commands2.map(([action, bit, label2, symbol]) => b2`<button class=${"pill " + symbol}
+        ?disabled=${!targets(bit).length} @click=${() => card._groupAction(targets(bit), group, action)}>
+        ${icon(symbol)}${label2}</button>`)}
+      ${[25, 50, 75].map((position) => b2`<button data-cover-preset=${position}
+        aria-label=${"Ouvrir à " + position + " %"} title=${"Ouvrir à " + position + " %"}
+        aria-pressed=${shutters.every((id) => usable(card._state(id)) && card._coverValue(id) === position)}
+        ?disabled=${!targets(4).length}
+        @click=${() => card._groupAction(targets(4), group, "set_cover_position", { position })}>${position} %</button>`)}
+    </div>` : A}
+    <div class="motions">${c4([...shutters, ...screens], (id) => id, (id) => motor(card, id, shutters.length === 1))}</div>
+  </section>`;
+}
+function equipment(card, room, lights) {
+  const settings = new Set(lights.flatMap((l4) => l4.schedule ? [l4.schedule.weekday_entity, l4.schedule.weekend_entity, l4.schedule.off_entity] : []));
+  return b2`<details class="equipment">
+    <summary>Équipements et réglages</summary>
+    ${settings.size ? b2`<div class="settings">
+      ${Array.from(settings, (id) => b2`<button @click=${() => card._more(id)}>
+        <span>${card._name(id)}</span><b>${card._state(id)?.state?.slice(0, 5) || "—"}</b>
+      </button>`)}
+    </div>` : A}
+    ${card._equipmentGroups(room)}
+  </details>`;
+}
+function commands(card, room, lights, shutters, screens, openings) {
+  const extras = compactDevices(card, room, openings);
+  const sections = {
+    lights: lightControls(card, room, lights),
+    covers: coverControls(card, room, shutters, screens),
+    ...extras
+  };
+  if (!room.section_order?.length) {
+    const keys2 = Object.keys(extras);
+    return b2`${sections.lights}${sections.covers}
+      ${keys2.length ? b2`<div class="room-extras">${c4(keys2, (key) => key, (key) => extras[key])}</div>` : A}`;
+  }
+  const visible = sectionOrder(room.section_order).filter((key) => sections[key] && sections[key] !== A);
+  return c4(visible, (key) => room.id + "/" + key, (key) => extras[key] ? b2`<div class="room-extras">${sections[key]}</div>` : sections[key]);
+}
+var visiblePrograms = /* @__PURE__ */ new WeakMap();
+function roomLights(card, room, markers) {
+  const ids = card._lights(room), group = room.light_group;
+  if (group) {
+    const source2 = card._state(group), last2 = visiblePrograms.get(card);
+    if (!usable(source2) && ids.length === 1 && ids[0] === group && last2?.config === card._config && last2.room === room.id && last2.user === card.hass?.user?.id) {
+      const previous = last2.ids.filter((id) => !card._lightMarkers.get(id)?.hidden);
+      if (previous.length) return { ids: previous, forecastOnly: true };
+    }
+    if (source2?.attributes?.entity_id?.length) {
+      const programmed = ids.filter((id) => room.light_programs?.[id] || markers.get(id)?.schedule || hasOverride(card, id));
+      visiblePrograms.set(card, { config: card._config, room: room.id, user: card.hass?.user?.id, ids: programmed });
+    }
+  }
+  return { ids, forecastOnly: false };
+}
+function compactRoom(card, room, { illustration, photo }) {
+  const markers = new Map(card._markers().filter((m3) => m3.room === room.id && !m3.notification_only).map((m3) => [m3.entity, m3]));
+  const current = roomLights(card, room, markers);
+  const ids = new Set(current.ids);
+  const extra = extraPrograms(card, room);
+  const ordered = [.../* @__PURE__ */ new Set([...markers.keys(), ...ids, ...extra])].filter((id) => ids.has(id) || extra.includes(id));
+  const now = /* @__PURE__ */ new Date();
+  const lights = ordered.map((id) => ({ ...lightState(card, room, id, markers.get(id), now, current.forecastOnly), extra: !ids.has(id) })).sort((a3, b3) => Number(!!b3.event) - Number(!!a3.event));
+  const shutters = card._windowCovers([room]);
+  const screens = card._covers(room).filter((id) => card._policy(id).kind === "screen");
+  const mapped = card._openings(room);
+  const openings = mapped.length ? mapped : (room.entities || []).filter((id) => id.startsWith("binary_sensor.") && ["door", "window", "opening", "garage_door"].includes(card._state(id)?.attributes?.device_class) && !room.excluded_entities?.includes(id));
+  const temperature = card._temperature(room);
+  return b2`<ha-card><section class=${"hpf-home hp-compact" + (room._spacious ? " hp-spacious" : "")} aria-label=${"Explorer " + room.name}
+    @keydown=${(e6) => {
+    if (e6.key === "Escape") card._close();
+  }}>
+    <div class="frame"><header>
+      <div class="title-group">
+        <div class="location inline">${card._config.room_only ? icon("layers") : b2`<button data-room-back
+           aria-label="Revenir au plan" @click=${() => card._close()}>${icon("back")}</button>`}
+          ${card._config.floor || card._config.level_name || card._model.floor}
+          ${card._preferencesButton(room)}
+        </div>
+        <div class="room-title"><h2>${room.name}</h2>${temperature ? b2`<button class="temp" @click=${() => card._more(temperature)}>
+          ${icon("thermo")}${usable(card._state(temperature)) ? card._temperatureText(room) : "—"}
+        </button>` : A}</div>
+      </div>
+      ${summary(card, room, lights, shutters, openings)}
+    </header>
+    ${roomStatus(card, room)}
+    <div class="layout">
+      ${view(card, room, photo, illustration)}
+      <aside ?data-ordered=${!!room.section_order?.length}>
+        ${commands(card, room, lights, shutters, screens, openings)}
+      </aside>
+    </div>
+    ${equipment(card, room, lights)}
+    ${card._feedback ? b2`<div class="compact-feedback" role="status" aria-live="polite">${card._feedback}</div>` : A}
+    ${card._error ? b2`<div role="alert">${card._error}</div>` : A}
+    </div>
+  </section></ha-card>`;
+}
+
 // node_modules/lit-html/directives/live.js
 var l3 = e4(class extends i5 {
   constructor(r6) {
@@ -2152,14 +2442,14 @@ var l3 = e4(class extends i5 {
 // src/candidate/home-plan-hours-view.js
 var icon2 = (n7) => b2`<ha-icon icon=${"mdi:" + n7} aria-hidden="true"></ha-icon>`;
 var locked = (h5) => h5.saving || h5.confirming || h5.reload;
-function toggle(h5, id, label) {
+function toggle(h5, id, label2) {
   const on = h5.values[id] === "on";
   return b2`<button type="button" class="hour-switch" data-hour=${id}
-    aria-label=${label} role="switch" aria-checked=${on} ?disabled=${locked(h5)}
+    aria-label=${label2} role="switch" aria-checked=${on} ?disabled=${locked(h5)}
     @click=${() => h5.set(id, on ? "off" : "on")}><i></i></button>`;
 }
-function timeInput(h5, id, label) {
-  return b2`<label class="hour-field">${label}
+function timeInput(h5, id, label2) {
+  return b2`<label class="hour-field">${label2}
     <input type="text" inputmode="numeric" required placeholder="HH:MM" maxlength="5" autocomplete="off"
       data-hour=${id} .value=${l3(h5.values[id] ?? "")}
       ?disabled=${locked(h5)} @focus=${(e6) => e6.target.select()}
@@ -2283,11 +2573,11 @@ function hoursBody(h5) {
       ${options2.map((t6, i7) => b2`<option value=${i7} .selected=${t6 === h5.target}>${t6.name}</option>`)}
     </select></label>
   </div>
-  <nav aria-label="Profil horaire">${Object.entries(profiles).map(([key, title]) => b2`<button
+  <nav aria-label="Profil horaire">${Object.entries(profiles).map(([key, title2]) => b2`<button
     data-hour-profile=${key} aria-pressed=${key === h5.profile} @click=${() => {
     h5.profile = key;
     h5.update();
-  }}>${title}</button>`)}</nav>
+  }}>${title2}</button>`)}</nav>
   ${preview(h5)}
   ${r6.kind === "day" ? daily(h5, r6, row) : shared(h5, r6, row)}
   <p>Changer d’onglet ou de profil ne change pas le calendrier de la maison. Les heures sont partagées. Une pause conserve l’arrêt de sécurité.</p>`;
@@ -2317,21 +2607,864 @@ async function applyExtra(h5) {
   }
 }
 function hoursFooter(h5) {
-  const issue = h5.saving ? "" : h5.issue(), review = h5.confirming || h5.extra;
+  const issue = h5.saving ? "" : h5.issue(), review2 = h5.confirming || h5.extra;
   return b2`<div class="pref-buttons">
     <button data-hour-discard ?disabled=${h5.saving}
       @click=${() => {
-    if (review) {
+    if (review2) {
       h5.extra = null;
       h5.confirming = false;
       h5.update();
     } else h5.select(h5.target);
-  }}>${review ? "Retour" : issue || h5.reload ? "Recharger" : "Annuler"}</button>
+  }}>${review2 ? "Retour" : issue || h5.reload ? "Recharger" : "Annuler"}</button>
     <button class="hour-save" data-hour-save ?disabled=${!!issue || h5.saving || h5.reload || !h5.extra && !h5.changes.length}
       @click=${() => h5.extra ? applyExtra(h5) : h5.save()}>
-      ${h5.saving ? "Enregistrement…" : review ? "Confirmer" : "Appliquer à la maison"}</button>
+      ${h5.saving ? "Enregistrement…" : review2 ? "Confirmer" : "Appliquer à la maison"}</button>
   </div>
   <p role="status" class=${issue || h5.reload ? "hour-error" : ""}>${h5.reload ? h5.message : issue || h5.message || (h5.changes.length ? "Appliquez ou annulez avant de changer de programme." : "Horaires Home Assistant · tous les écrans")}</p>`;
+}
+
+// src/candidate/home-plan-program-draft.js
+var clone = (x2) => JSON.parse(JSON.stringify(x2));
+var within = (n7, min, max) => Number.isInteger(n7) && n7 >= min && n7 <= max;
+var validId = (id) => typeof id === "string" && id !== "light.all" && /^light\.[a-z0-9_]+$/.test(id);
+var signature = (l4) => JSON.stringify([!!l4.custom, l4.roomId, l4.active, l4.profiles]);
+var labels = ["Semaine", "Week-end", "Vacances"];
+var hasSlots = (l4) => l4.profiles.some((list) => list.length);
+var solarMinute = (sun2, e6) => {
+  if (e6?.kind === "fixed") return e6.n;
+  return ["set", "rise"].includes(e6?.kind) && Number.isFinite(sun2?.[e6.kind]) && within(e6.n, -360, 360) ? Math.floor(sun2[e6.kind]) + e6.n : NaN;
+};
+var sameScene = (s6, t6) => t6.enabled && t6.action === "stars" && t6.value === s6.value && ["a", "b"].every((k2) => s6[k2].kind === t6[k2].kind && s6[k2].n === t6[k2].n);
+function eligibleScenes(light, scenes) {
+  if (light.noScenes || light.season) return [];
+  return scenes.filter((s6) => /^scene\.[a-z0-9_]+$/.test(s6.id) && s6.id !== "scene.all" && light.area_id && s6.area_id === light.area_id);
+}
+function actionError(light, s6, scenes) {
+  if (light.season && s6.action !== "bulb") return "La prise saisonnière prend en charge la marche et l’arrêt.";
+  switch (s6.action) {
+    case "bulb":
+      return s6.value === null ? "" : "Allumage simple sans paramètre.";
+    case "sun":
+      return ["dim", "temp"].includes(light.cap) && within(s6.value, 1, 100) ? "" : "Luminosité incompatible ou hors limites (1 à 100 %).";
+    case "temp":
+      return light.cap === "temp" && within(s6.value, light.minK, light.maxK) ? "" : "Température incompatible ou hors limites pour cette lumière.";
+    case "stars":
+      return eligibleScenes(light, scenes).some((x2) => x2.id === s6.value) ? "" : "Choisissez une scène disponible dans cette pièce.";
+    default:
+      return "Action inconnue.";
+  }
+}
+function validate(light, profiles3, sun2, scenes) {
+  if (!Array.isArray(profiles3) || profiles3.length !== 3) return "Trois profils sont nécessaires.";
+  let latestCarry = 0, earliestStart = 1440;
+  for (const [p4, slots] of profiles3.entries()) {
+    if (!Array.isArray(slots) || slots.length > 24) return "Maximum de 24 plages par profil.";
+    const active = [];
+    for (const [i7, s6] of slots.entries()) {
+      if (!s6 || typeof s6.enabled !== "boolean") return "Plage non valide.";
+      const a3 = solarMinute(sun2, s6.a), b3 = solarMinute(sun2, s6.b);
+      if (!within(a3, 0, 1439) || !within(b3, 0, 1439)) return "Horaire indisponible ou en dehors de la journée.";
+      if (a3 === b3) return "Choisissez deux horaires distincts.";
+      const error = actionError(light, s6, scenes);
+      if (error) return error;
+      if (["P", light.id, p4, i7, s6.a.kind, s6.a.n, s6.b.kind, s6.b.n, s6.action, s6.value, +s6.enabled].join("|").length > 255)
+        return "L’identifiant de la lumière ou de la scène est trop long.";
+      if (!s6.enabled) continue;
+      const end = a3 > b3 ? b3 + 1440 : b3;
+      if (active.some(([x2, y3]) => a3 < y3 && end > x2)) return labels[p4] + " · chevauchement avec une autre plage active.";
+      active.push([a3, end]);
+      latestCarry = Math.max(latestCarry, end - 1440);
+      earliestStart = Math.min(earliestStart, a3);
+    }
+  }
+  return latestCarry > earliestStart ? "Chevauchement entre une plage de nuit et le début du jour suivant." : "";
+}
+var ProgramDraft = class {
+  profile = 0;
+  editor = null;
+  message = "";
+  saving = false;
+  confirming = false;
+  reload = false;
+  constructor(p4, adapter = { catalog, persist }) {
+    this.p = p4;
+    this.card = p4.card;
+    this.user = this.card.hass?.user?.id;
+    this.adapter = adapter;
+    this.roomId = p4.roomId;
+    this.lightId = p4.scope === "light" ? p4.lightId : null;
+    this.read();
+  }
+  read() {
+    const source2 = this.adapter.catalog(this.p);
+    this.stamp = source2.stamp;
+    this.error = source2.error;
+    this.sun = source2.sun;
+    this.clock = source2.now;
+    this.sceneList = source2.scenes || [];
+    this.rooms = clone(source2.rooms);
+    this.linkable = clone(source2.linkable || []);
+    this.byId = /* @__PURE__ */ new Map();
+    this.original = /* @__PURE__ */ Object.create(null);
+    for (const room of this.rooms) {
+      room.lights = room.lights.filter((l4) => validId(l4.id)).map((l4) => {
+        if (!this.byId.has(l4.id)) {
+          this.byId.set(l4.id, l4);
+          this.original[l4.id] = clone(l4);
+        }
+        return this.byId.get(l4.id);
+      });
+    }
+    this.roomId = this.room?.id ?? this.rooms[0]?.id;
+    this.lightId = this.lights.find((l4) => l4.id === this.lightId)?.id ?? this.lights[0]?.id;
+    this.editor = null;
+    this.reload = this.confirming = false;
+  }
+  get active() {
+    const c6 = this.card;
+    return !!(c6.isConnected && c6._prefs === this.p && this.p.hours === this && c6.hass?.user?.is_admin && this.user && c6.hass.user.id === this.user && !c6.editMode);
+  }
+  get editable() {
+    return this.active && !this.saving && !this.confirming && !this.reload;
+  }
+  get room() {
+    return this.rooms.find((r6) => r6.id === this.roomId);
+  }
+  get lights() {
+    return this.room?.lights || [];
+  }
+  get light() {
+    return this.byId.get(this.lightId);
+  }
+  get slots() {
+    return this.light?.profiles[this.profile] || [];
+  }
+  get scenes() {
+    return this.light ? eligibleScenes(this.light, this.sceneList) : [];
+  }
+  get hasLegacy() {
+    return this.active && hourTargets(this.p).some((t6) => t6.room.id === this.roomId);
+  }
+  get changes() {
+    return [...this.byId.values()].filter((l4) => !this.original[l4.id] || signature(l4) !== signature(this.original[l4.id]));
+  }
+  get pairNotice() {
+    const pair = this.changes.filter((l4) => l4.pair);
+    if (!pair.length) return "";
+    return pair.some((l4) => l4.custom) ? "La scène commune est remplacée pour les deux lumières. Les plages désynchronisées utilisent un allumage simple." : "Les deux lumières reprennent la scène commune.";
+  }
+  update() {
+    this.card.requestUpdate();
+  }
+  notify(message, ok = false) {
+    this.message = message;
+    this.update();
+    return ok;
+  }
+  legacy() {
+    if (!this.editable || this.editor || this.changes.length || !this.hasLegacy) return;
+    this.p.openSharedHours();
+    const shared2 = this.p.hours;
+    const here = shared2.targets.filter((t6) => t6.room.id === this.roomId);
+    shared2.select(here.find((t6) => t6.marker?.entity === this.lightId) || here[0]);
+  }
+  selectRoom(id) {
+    if (!this.editable || this.editor || !this.rooms.some((r6) => r6.id === id)) return false;
+    this.roomId = id;
+    this.lightId = this.lights[0]?.id;
+    return this.notify("", true);
+  }
+  selectLight(id) {
+    if (!this.editable || this.editor || !this.lights.some((l4) => l4.id === id)) return false;
+    this.lightId = id;
+    return this.notify("", true);
+  }
+  selectProfile(i7) {
+    if (!this.editable || this.editor || !within(i7, 0, 2)) return false;
+    this.profile = i7;
+    return this.notify("", true);
+  }
+  setClock(n7) {
+    if (!this.active || !within(n7, 0, 1439)) return;
+    this.clock = n7;
+    this.update();
+  }
+  link(id) {
+    if (!this.editable || !this.room || !validId(id) || this.byId.has(id)) return false;
+    const i7 = this.linkable.findIndex((l5) => l5.id === id);
+    if (i7 < 0) return false;
+    const [l4] = this.linkable.splice(i7, 1);
+    l4.roomId = this.roomId;
+    l4.custom = true;
+    this.room.lights.push(l4);
+    this.byId.set(id, l4);
+    this.lightId = id;
+    return this.notify("Lumière ajoutée au brouillon.", true);
+  }
+  check(slot2, index) {
+    if (!this.light || !within(index, -1, this.slots.length - 1)) return "Plage introuvable.";
+    const list = this.slots.slice();
+    list[index === -1 ? list.length : index] = slot2;
+    const next = this.light.profiles.slice();
+    next[this.profile] = list;
+    return validate(this.light, next, this.sun, this.sceneList);
+  }
+  // A native whole-room scene cannot target just one of its members. Migrate
+  // both members together and never recall it for an unmatched inherited run.
+  modified() {
+    const l4 = this.light, other = this.byId.get(l4.pair);
+    const members = other ? [l4, other] : [l4];
+    if (members.every((m3) => {
+      const base = this.original[m3.id];
+      return base && !base.custom && signature({ ...m3, custom: false }) === signature(base);
+    })) {
+      for (const m3 of members) m3.custom = false;
+      return this.notify("Horaires inchangés.", true);
+    }
+    l4.custom = true;
+    if (other) {
+      other.custom = true;
+      for (const [member, peer] of [[l4, other], [other, l4]]) {
+        const shared2 = new Set(member.origin?.profiles.flat().filter((s6) => s6.action === "stars").map((s6) => s6.value));
+        member.profiles.forEach((list, p4) => {
+          for (const s6 of list) {
+            if (!member.active || !s6.enabled || s6.action !== "stars" || !shared2.has(s6.value)) continue;
+            if (peer.active && peer.profiles[p4].some((t6) => sameScene(s6, t6))) continue;
+            s6.action = "bulb";
+            s6.value = null;
+          }
+        });
+      }
+    }
+    return this.notify(this.pairNotice || "Modification dans le brouillon.", true);
+  }
+  put(slot2, index, activate) {
+    if (!this.editable) return false;
+    const error = this.check(slot2, index);
+    if (error) return this.notify(error);
+    const l4 = this.light;
+    if (!l4.active && (activate ?? !hasSlots(l4))) l4.active = true;
+    this.slots[index === -1 ? this.slots.length : index] = clone(slot2);
+    this.slots.sort((x2, y3) => solarMinute(this.sun, x2.a) - solarMinute(this.sun, y3.a));
+    return this.modified();
+  }
+  toggleLight(id) {
+    if (!this.selectLight(id)) return false;
+    if (!hasSlots(this.light)) return this.notify("Ajoutez une plage pour activer la programmation.");
+    this.light.active = !this.light.active;
+    return this.modified();
+  }
+  toggleSlot(i7) {
+    if (!within(i7, 0, this.slots.length - 1)) return false;
+    return this.put({ ...this.slots[i7], enabled: !this.slots[i7].enabled }, i7, false);
+  }
+  remove(i7) {
+    if (!this.editable || !within(i7, 0, this.slots.length - 1)) return false;
+    this.slots.splice(i7, 1);
+    if (!hasSlots(this.light)) this.light.active = false;
+    return this.modified();
+  }
+  checkCopy(targets) {
+    if (!this.light || !Array.isArray(targets) || !targets.length || !targets.every((i7) => within(i7, 0, 2) && i7 !== this.profile)) return "Choisissez un autre profil.";
+    return validate(
+      this.light,
+      this.light.profiles.map((list, i7) => targets.includes(i7) ? this.slots : list),
+      this.sun,
+      this.sceneList
+    );
+  }
+  copy(targets) {
+    if (!this.editable) return false;
+    const error = this.checkCopy(targets);
+    if (error) return this.notify(error);
+    for (const i7 of targets) this.light.profiles[i7] = clone(this.slots);
+    return this.modified();
+  }
+  restore() {
+    if (!this.editable || !this.light?.custom) return false;
+    const pair = [this.light, this.byId.get(this.light.pair)].filter(Boolean);
+    if (pair.some((l4) => !l4.origin)) return this.notify("Programme d’origine indisponible.");
+    for (const l4 of pair) {
+      l4.profiles = clone(l4.origin.profiles);
+      l4.active = l4.origin.active;
+      l4.custom = false;
+    }
+    return this.notify(this.pairNotice || "Horaires d’origine rétablis dans le brouillon.", true);
+  }
+  issue() {
+    if (!this.active) return "Session modifiée. Rouvrez les horaires.";
+    if (this.error) return this.error;
+    const live = this.adapter.catalog(this.p);
+    if (live.error) return live.error;
+    if (typeof this.stamp !== "string" || !this.stamp || live.stamp !== this.stamp)
+      return "Horaires modifiés sur un autre écran. Rechargez les valeurs.";
+    const allowed = new Map([...live.rooms.flatMap((r6) => r6.lights), ...live.linkable || []].map((l4) => [l4.id, l4]));
+    for (const l4 of this.changes) {
+      const source2 = allowed.get(l4.id);
+      if (!validId(l4.id) || !source2 || this.byId.get(l4.id) !== l4) return "Lumière introuvable. Rechargez les valeurs.";
+      if (source2.pair && this.byId.get(source2.pair)?.custom !== l4.custom) return "Scène commune incomplète.";
+      if (source2.season && source2.blocked) return source2.blocked;
+      if (!l4.custom) continue;
+      if (l4.active && source2.blocked) return source2.blocked;
+      const error = validate(source2, l4.profiles, live.sun, live.scenes || []);
+      if (error) return l4.name + " · " + error;
+    }
+    return "";
+  }
+  discard() {
+    if (!this.active || this.saving) return false;
+    this.read();
+    return this.notify("Horaires rechargés.", true);
+  }
+  unconfirm() {
+    if (!this.saving) {
+      this.confirming = false;
+      this.update();
+    }
+  }
+  async save() {
+    if (!this.active || this.editor || this.saving || this.reload || !this.changes.length) return;
+    const error = this.issue();
+    if (error) return this.notify(error);
+    if (!this.confirming) {
+      this.confirming = true;
+      this.update();
+      return;
+    }
+    this.saving = true;
+    this.notify("Enregistrement en cours…");
+    try {
+      await bounded(this.adapter.persist(this), 2e4);
+      if (!this.active) return;
+      this.read();
+      this.message = "Horaires confirmés par Home Assistant.";
+    } catch {
+      this.reload = true;
+      this.message = "Enregistrement non confirmé. Rechargez les horaires avant toute nouvelle tentative.";
+    } finally {
+      this.confirming = false;
+      this.saving = false;
+      if (this.active) this.update();
+    }
+  }
+};
+
+// src/candidate/home-plan-program-view.js
+var profiles2 = ["Semaine", "Week-end", "Vacances"];
+var keys = ["weekday", "weekend", "vacation"];
+var edges = { fixed: "Heure fixe", rise: "Lever du soleil", set: "Coucher du soleil" };
+var actions = {
+  bulb: ["Allumage simple", "lightbulb-outline"],
+  sun: ["Luminosité", "brightness-6"],
+  stars: ["Scène", "creation-outline"],
+  temp: ["Température", "thermometer"]
+};
+var icon3 = (name) => b2`<ha-icon aria-hidden="true" icon=${"mdi:" + name}></ha-icon>`;
+var lampIcon = (l4) => icon3(/^mdi:[a-z0-9-]+$/.test(l4.icon) ? l4.icon.slice(4) : "lightbulb-outline");
+var count = (list) => list.filter((s6) => s6.enabled).length;
+var plural = (n7) => n7 === 1 ? "1 plage" : n7 + " plages";
+var hasSlots2 = (l4) => l4.profiles.some((list) => list.length);
+var unavailable = (l4) => !["on", "off"].includes(l4.state);
+var locked2 = (h5) => !!(h5.saving || h5.reload || h5.confirming || h5.editor);
+var pad2 = (n7) => String(n7).padStart(2, "0");
+var time2 = (n7) => Number.isFinite(n7) ? pad2(Math.floor(n7 / 60) % 24) + ":" + pad2(n7 % 60) : "—";
+var pc2 = (m3) => m3 / 14.4 + "%";
+var validMinute = (m3) => Number.isInteger(m3) && m3 >= 0 && m3 < 1440;
+var solarTime = (n7) => Number.isFinite(n7) && n7 >= 0 && n7 < 1440 ? time2(Math.floor(n7)) : "—";
+var note = (l4) => l4.note ? b2`<p>${l4.note}</p>` : A;
+var toggle2 = (on, label2, run, disabled, id) => b2`
+  <button type="button" class="hour-switch" data-program-toggle=${id}
+    aria-label=${label2} title=${label2} role="switch" aria-checked=${on}
+    ?disabled=${disabled} @click=${run}><i></i></button>`;
+function title(h5, s6) {
+  if (s6.action === "sun") return s6.value + " %";
+  if (s6.action === "temp") return Number(s6.value).toLocaleString("fr-FR") + " K";
+  if (s6.action === "stars") return (h5.sceneList ?? h5.scenes).find((x2) => x2.id === s6.value)?.name || "Scène indisponible";
+  return actions[s6.action]?.[0] || "Action indisponible";
+}
+function source(edge) {
+  if (edge.kind === "fixed") return time2(edge.n);
+  return (edge.kind === "rise" ? "Lever" : "Coucher") + (edge.n === 0 ? "" : (edge.n < 0 ? " −" : " +") + Math.abs(edge.n) + " min");
+}
+function minute2(h5, e6) {
+  if (e6.kind === "fixed") return e6.n;
+  const anchor = h5.sun?.[e6.kind];
+  return Number.isFinite(anchor) ? Math.floor(anchor) + e6.n : NaN;
+}
+function bounds(h5, s6) {
+  const a3 = minute2(h5, s6.a), b3 = minute2(h5, s6.b);
+  if (!validMinute(a3) || !validMinute(b3) || a3 === b3) return null;
+  return [a3, b3 <= a3 ? b3 + 1440 : b3];
+}
+function label(h5, s6) {
+  const pair = bounds(h5, s6);
+  return pair ? time2(pair[0]) + " – " + time2(pair[1]) + (pair[1] >= 1440 ? " (+1 j)" : "") : source(s6.a) + " → " + source(s6.b);
+}
+function pieces(h5, s6) {
+  const pair = bounds(h5, s6);
+  if (!pair) return [];
+  const [a3, b3] = pair;
+  return b3 > 1440 ? [[a3, 1440], [0, b3 - 1440]] : [pair];
+}
+async function focusAfter(h5, host, selector, opener) {
+  await h5.card?.updateComplete;
+  if (!host?.isConnected) return;
+  const el = opener?.isConnected && !opener.disabled ? opener : host.querySelector(selector) || host.querySelector(".pg-title h3");
+  el?.focus({ preventScroll: true });
+  el?.scrollIntoView({ block: el.matches("h3") ? "start" : "nearest" });
+}
+function openEditor(h5, event, editor2) {
+  if (locked2(h5)) return;
+  h5.message = "";
+  h5.editor = { ...editor2, host: event.currentTarget.closest("dialog"), opener: event.currentTarget };
+  h5.update();
+  focusAfter(h5, h5.editor.host, "[data-program-editor]");
+}
+function cancelProgramEditor(h5) {
+  const e6 = h5.editor;
+  if (!e6 || h5.saving) return;
+  h5.editor = null;
+  h5.update();
+  focusAfter(h5, e6.host, "[data-program-add]", e6.opener);
+}
+function lampStatus(h5, l4) {
+  if (!hasSlots2(l4)) return "Sans programme";
+  if (!l4.active) return "En pause";
+  const n7 = count(l4.profiles[h5.profile]);
+  return n7 ? plural(n7) : "Aucune plage active";
+}
+function sidebar(h5) {
+  const guard = locked2(h5);
+  const pick = (event, l4, switching) => {
+    const host = event.currentTarget.closest("dialog");
+    if (switching && hasSlots2(l4)) {
+      h5.toggleLight(l4.id);
+      return;
+    }
+    h5.selectLight(l4.id);
+    if (switching && h5.light?.id === l4.id && !hasSlots2(h5.light)) edit(h5, event, -1);
+    else focusAfter(h5, host, ".pg-title h3");
+  };
+  return b2`<aside class="pg-side" aria-label="Lumières par pièce">
+    <span class="pg-label">Pièce</span>
+    <select aria-label="Choisir une pièce" data-program-room ?disabled=${guard || h5.rooms.length < 2}
+      @change=${(e6) => h5.selectRoom(e6.target.value)}>
+      ${h5.rooms.map((r6) => b2`<option value=${r6.id} .selected=${r6.id === h5.roomId}>${r6.name}</option>`)}
+    </select>
+    <div class="pg-row"><span class="pg-label">Lumières</span><small>${h5.lights.length}</small></div>
+    <div class="pg-lamps">
+      ${h5.lights.map((l4) => b2`<div class="pg-lamp" ?data-selected=${l4.id === h5.light?.id}>
+        <button type="button" class="pg-pick" data-program-light=${l4.id}
+          ?disabled=${guard} aria-pressed=${l4.id === h5.light?.id} @click=${(e6) => pick(e6, l4, false)}>
+          <span class="pg-icon" ?data-enabled=${l4.active}>${lampIcon(l4)}</span>
+          <span class="pg-meta"><b>${l4.name}</b><small>${lampStatus(h5, l4)}${unavailable(l4) ? " · Indispo." : ""}</small></span>
+        </button>
+        ${toggle2(
+    l4.active,
+    (l4.active ? "Suspendre" : "Activer") + " la programmation de " + l4.name,
+    (e6) => pick(e6, l4, true),
+    guard,
+    l4.id
+  )}
+      </div>`)}
+    </div>
+    ${h5.linkable?.length ? b2`<button data-program-link ?disabled=${guard}
+      @click=${(e6) => openEditor(h5, e6, { kind: "link", id: "" })}>${icon3("plus")}Ajouter une lumière</button>` : A}
+    ${h5.hasLegacy ? b2`<button data-program-legacy ?disabled=${guard || !!h5.changes.length}
+      @click=${() => h5.legacy()}>${icon3("tune-variant")}Réglages communs</button>` : A}
+    <div class="pg-legend">${icon3("information-outline")}
+      <span>Les interrupteurs règlent la programmation. Enregistrez pour appliquer les changements sur tous les écrans.</span>
+    </div>
+  </aside>`;
+}
+function selection(h5) {
+  const l4 = h5.light;
+  return b2`
+    <div class="pg-title">
+      <span class="pg-icon" ?data-enabled=${l4.active}>${lampIcon(l4)}</span>
+      <div><h3 tabindex="-1">${l4.name}</h3>
+        <p><b>${l4.active ? "Programmation active" : hasSlots2(l4) ? "Programmation en pause" : "Sans programme"}</b>
+          · ${l4.cap === "temp" ? "Blanc variable" : l4.cap === "dim" ? "Intensité variable" : "Marche / arrêt"}</p>
+      </div>
+    </div>
+    ${unavailable(l4) ? b2`<div class="pg-alert">${icon3("alert-circle-outline")} État de la lumière indisponible. Les horaires restent visibles.</div>` : A}
+    ${note(l4)}
+    <div class="pg-profile">
+      <div class="pg-tabs" role="group" aria-label="Profil de journée">
+        ${profiles2.map((p4, i7) => b2`<button data-hour-profile=${keys[i7]} aria-pressed=${h5.profile === i7} ?disabled=${locked2(h5)}
+          @click=${() => h5.selectProfile(i7)}>${p4}<small>${count(l4.profiles[i7])}</small></button>`)}
+      </div>
+      <button data-program-copy aria-label="Copier vers un autre profil" title="Copier vers un autre profil"
+        ?disabled=${locked2(h5) || !h5.slots.length}
+        @click=${(e6) => openEditor(h5, e6, { kind: "copy", targets: /* @__PURE__ */ new Set() })}>
+        ${icon3("content-copy")}<span class="pg-copy-text">Copier</span>
+      </button>
+    </div>`;
+}
+var stars2 = Array.from({ length: 46 }, (_2, i7) => ({ x: i7 * 41.758 % 100, y: i7 * 128.726 % 71 + 3 }));
+function daylight2(sun2) {
+  if (!sun2 || !Number.isFinite(sun2.rise) || !Number.isFinite(sun2.set) || sun2.rise < 0 || sun2.set >= 1440 || sun2.set <= sun2.rise) return A;
+  const r6 = sun2.rise, s6 = sun2.set, mid = (r6 + s6) / 2;
+  const path = `M0 72 Q${r6 * 0.77} 87 ${r6} 64 Q${mid} -36 ${s6} 64 Q${s6 + (1440 - s6) * 0.4} 87 1440 72`;
+  return b2`
+    ${stars2.map(({ x: x2, y: y3 }, i7) => x2 < r6 / 14.4 || x2 > s6 / 14.4 ? b2`<i class="pg-star"
+      style=${`left:${x2}%;top:${y3}%;opacity:${0.15 + i7 % 5 * 0.1}`}></i>` : A)}
+    <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="pg-haze" x2="0" y2="1">
+          <stop stop-color="#f8be70" stop-opacity=".38"/><stop offset="1" stop-color="#f3a45e" stop-opacity=".02"/>
+        </linearGradient>
+        <linearGradient id="pg-line">
+          <stop stop-color="#5965a6"/><stop offset=${pc2(r6)} stop-color="#c5a5c4"/>
+          <stop offset=${pc2(mid)} stop-color="#ffe294"/><stop offset=${pc2(s6)} stop-color="#eab88d"/>
+          <stop offset="1" stop-color="#5965a6"/>
+        </linearGradient>
+      </defs>
+      <path d="M0 64H1440" stroke="#c3ccff44" vector-effect="non-scaling-stroke" stroke-dasharray="3 5"/>
+      <path d=${path + " L1440 90 H0 Z"} fill="url(#pg-haze)"/>
+      <path d=${path} stroke="url(#pg-line)" fill="none" stroke-width="1.7" vector-effect="non-scaling-stroke"/>
+      <path d=${`M${r6} 64V89M${s6} 64V89`} stroke="#fdd79c" vector-effect="non-scaling-stroke" stroke-dasharray="3 3"/>
+    </svg>
+    <i class="pg-sun" style=${"left:" + pc2(mid)}></i>
+    ${[r6, s6].map((x2, i7) => b2`<span class="pg-event"
+      style=${"left:clamp(23px," + pc2(x2 + (i7 ? 135 : -135)) + ",100% - 23px)"}>${time2(Math.floor(x2))}</span>`)}`;
+}
+function preview2(h5) {
+  const clock3 = h5.clock, now = validMinute(clock3), pos = pc2(clock3);
+  const list = h5.slots.filter((s6) => s6.enabled);
+  const runs = list.flatMap((s6) => pieces(h5, s6).map(([a3, b3]) => ({ a: a3, b: b3, s: s6 })));
+  const current = h5.light.active && now && runs.find(({ a: a3, b: b3 }) => a3 <= clock3 && clock3 < b3)?.s;
+  const unknown = list.some((s6) => !bounds(h5, s6));
+  const status = !hasSlots2(h5.light) ? "Sans programme" : !h5.light.active ? "En pause" : !now ? "Heure indisponible" : current ? title(h5, current) : unknown ? "Aperçu incomplet" : "Hors plage";
+  return b2`<div>
+    <div class="pg-graph" role="group" aria-label="Aperçu de la programmation">
+      <div class="pg-row">
+        <h4>Aperçu sur 24 h</h4>
+        <span class="pg-status ${current ? "pg-highlight" : ""}">
+          ${icon3(actions[current?.action]?.[1] || "lightbulb-outline")}${status}
+        </span>
+      </div>
+      <div class="pg-plot">
+        <div aria-hidden="true">
+          ${daylight2(h5.sun)}
+          <div class="pg-band" ?data-paused=${!h5.light.active}>
+            ${runs.map(({ a: a3, b: b3 }) => b2`<i style=${"left:" + pc2(a3) + ";width:" + pc2(b3 - a3)}></i>`)}
+          </div>
+          ${now ? b2`<i class="pg-pointer" style=${"left:" + pos}></i>
+            <b class="pg-clock" style=${"left:clamp(19px," + pos + ",100% - 19px)"}>${time2(clock3)}</b>` : A}
+        </div>
+        <input data-program-clock type="range" min="0" max="1439" step="1" .value=${String(now ? clock3 : 0)}
+          aria-label="Simuler une heure de la journée" aria-valuetext=${time2(clock3) + " · " + status}
+          @input=${(e6) => h5.setClock(e6.target.valueAsNumber)}>
+      </div>
+      <div class="pg-ticks">${[0, 6, 12, 18, 24].map((t6) => b2`<span>${t6} h</span>`)}</div>
+    </div>
+    <div class="pg-row pg-hint"><span>Déplacez le curseur pour simuler l’heure.</span>
+      <span>Lever ${solarTime(h5.sun?.rise)} · coucher ${solarTime(h5.sun?.set)}</span>
+    </div>
+  </div>`;
+}
+function slotRow(h5, s6, i7) {
+  const pair = bounds(h5, s6);
+  const clock3 = pair ? time2(pair[0]) + " → " + time2(pair[1]) : "Heure indisponible";
+  const solar = [s6.a, s6.b].filter((e6) => e6.kind !== "fixed").map(source).join(" → ");
+  const description = label(h5, s6);
+  const glyph2 = s6.a.kind === "set" ? "weather-sunset-down" : s6.a.kind === "rise" ? "weather-sunset-up" : "clock-outline";
+  return b2`<div class="pg-slot" ?data-paused=${!s6.enabled}>
+    <button class="pg-time" ?disabled=${locked2(h5)} aria-label=${"Modifier la plage de " + description}
+      @click=${(e6) => edit(h5, e6, i7)}>
+      <span class="pg-icon" ?data-enabled=${s6.enabled}>${icon3(glyph2)}</span>
+      <span><strong>${clock3}</strong> ${pair?.[1] >= 1440 ? b2`<em>+1 j</em>` : A}
+        <small>${s6.enabled ? solar || "Heures fixes" : "Plage en pause"}</small>
+      </span>
+      <span class="pg-action">${icon3(actions[s6.action]?.[1] || "alert")}${title(h5, s6)}</span>
+    </button>
+    <div class="pg-tools">
+      ${toggle2(s6.enabled, (s6.enabled ? "Suspendre" : "Activer") + " la plage " + description, () => h5.toggleSlot(i7), locked2(h5), i7)}
+      <button data-program-edit=${i7} ?disabled=${locked2(h5)} title="Modifier" aria-label=${"Modifier " + description}
+        @click=${(e6) => edit(h5, e6, i7)}>${icon3("pencil-outline")}</button>
+      <button data-program-remove=${i7} ?disabled=${locked2(h5)} title="Supprimer" aria-label=${"Supprimer " + description}
+        @click=${(e6) => openEditor(h5, e6, { kind: "delete", slot: s6, index: i7 })}>${icon3("trash-can-outline")}</button>
+    </div>
+  </div>`;
+}
+function blankSlot(h5) {
+  const slot2 = (a3, b3) => ({ a: { kind: "fixed", n: a3 }, b: { kind: "fixed", n: b3 }, action: "bulb", value: null, enabled: true });
+  for (const [a3, b3] of [[420, 510], [1020, 1320], [720, 780], [30, 90]]) {
+    const s6 = slot2(a3, b3);
+    if (!h5.check(s6, -1)) return s6;
+  }
+  for (let n7 = 0; n7 < 1440; n7 += 15) {
+    const s6 = slot2(n7, (n7 + 15) % 1440);
+    if (!h5.check(s6, -1)) return s6;
+  }
+  return slot2(720, 780);
+}
+function edit(h5, event, index) {
+  if (locked2(h5) || !h5.light) return;
+  const slot2 = index < 0 ? blankSlot(h5) : structuredClone(h5.slots[index]);
+  const display = {}, sign = {};
+  for (const k2 of ["a", "b"]) {
+    const e6 = slot2[k2];
+    display[k2] = e6.kind === "fixed" ? time2(e6.n) : String(Math.abs(e6.n));
+    sign[k2] = e6.n < 0 ? -1 : 1;
+  }
+  openEditor(h5, event, { kind: "slot", slot: slot2, index, display, sign, activate: h5.light.active || !hasSlots2(h5.light) });
+}
+function edgeField(h5, k2) {
+  const { slot: slot2, sign, display } = h5.editor, edge = slot2[k2], start = k2 === "a";
+  const label2 = start ? "début" : "fin";
+  const changeKind = (kind) => {
+    const resolved = minute2(h5, edge);
+    edge.kind = kind;
+    edge.n = kind === "fixed" && validMinute(resolved) ? resolved : 0;
+    display[k2] = kind === "fixed" ? time2(edge.n) : "0";
+    sign[k2] = 1;
+    h5.update();
+  };
+  const setOffset = (raw) => {
+    display[k2] = raw;
+    edge.n = /^\d{1,3}$/.test(raw) ? Number(raw) * sign[k2] : NaN;
+    h5.update();
+  };
+  const setTime = (raw) => {
+    const v3 = /^\d{4}$/.test(raw) ? raw.slice(0, 2) + ":" + raw.slice(2) : raw;
+    display[k2] = v3;
+    edge.n = /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v3) ? Number(v3.slice(0, 2)) * 60 + Number(v3.slice(3)) : NaN;
+    h5.update();
+  };
+  return b2`<fieldset>
+    <legend>${start ? "Début · allumage" : "Fin · extinction"}</legend>
+    <div class="pg-inputs">
+      <select aria-label=${"Repère de " + label2} data-program-kind=${k2}
+        @change=${(e6) => changeKind(e6.target.value)}>
+        ${Object.entries(edges).map(([id, name]) => b2`<option value=${id} .selected=${edge.kind === id}>${name}</option>`)}
+      </select>
+      ${edge.kind === "fixed" ? b2`<input type="text" aria-label=${"Heure de " + label2} data-program-time=${k2}
+        placeholder="HH:MM" inputmode="numeric" autocomplete="off" maxlength="5" required
+        .value=${display[k2]} @focus=${(e6) => e6.target.select()} @input=${(e6) => setTime(e6.target.value)}
+        @blur=${(e6) => {
+    const v3 = e6.target.value;
+    if (/^\d:\d\d$/.test(v3)) setTime("0" + v3);
+    else if (/^\d{3}$/.test(v3)) setTime("0" + v3);
+  }}>` : b2`<div class="pg-shift">
+        <select aria-label=${"Sens du décalage · " + label2} data-program-sign=${k2}
+          @change=${(e6) => {
+    sign[k2] = Number(e6.target.value);
+    setOffset(display[k2]);
+  }}>
+          <option value="-1" .selected=${sign[k2] === -1}>Avant</option>
+          <option value="1" .selected=${sign[k2] === 1}>Après</option>
+        </select>
+        <input type="number" aria-label=${"Décalage en minutes · " + label2} data-program-offset=${k2}
+          inputmode="numeric" required step="1" min="0" max="360" .value=${display[k2]}
+          @input=${(e6) => setOffset(e6.target.value)}><small>min</small>
+      </div>`}
+    </div>
+  </fieldset>`;
+}
+function actionFields(h5) {
+  const l4 = h5.light, s6 = h5.editor.slot;
+  const available2 = ["bulb"];
+  if (l4.cap === "dim" || l4.cap === "temp") available2.push("sun");
+  if (h5.scenes.length) available2.push("stars");
+  if (l4.cap === "temp") available2.push("temp");
+  const min = l4.minK ?? 2e3, max = l4.maxK ?? 6500;
+  const pick = (kind) => {
+    if (s6.action === kind) return;
+    s6.action = kind;
+    s6.value = { bulb: null, sun: 65, temp: Math.min(max, Math.max(min, 3e3)), stars: h5.scenes[0]?.id }[kind];
+    h5.update();
+  };
+  const isTemp = s6.action === "temp", lo = isTemp ? min : 1, hi = isTemp ? max : 100;
+  return b2`<fieldset>
+    <legend>Action au début de la plage</legend>
+    <div class="pg-choices">
+      ${available2.map((a3) => b2`<button data-program-action=${a3} aria-pressed=${s6.action === a3}
+        @click=${() => pick(a3)}>${icon3(actions[a3][1])}${actions[a3][0]}</button>`)}
+    </div>
+  </fieldset>
+  ${s6.action === "stars" ? b2`
+    <label>Scène
+      <select aria-label="Scène" data-program-scene @change=${(e6) => {
+    s6.value = e6.target.value;
+    h5.update();
+  }}>
+        ${h5.scenes.some((x2) => x2.id === s6.value) ? A : b2`<option value="" selected disabled>Scène indisponible</option>`}
+        ${h5.scenes.map((x2) => b2`<option value=${x2.id} .selected=${x2.id === s6.value}>${x2.name}</option>`)}
+      </select>
+    </label>
+    <p>La scène peut agir sur plusieurs équipements. À la fin de la plage, seule cette lumière reçoit l’ordre d’extinction.</p>` : isTemp || s6.action === "sun" ? b2`
+      <label>
+        <span class="pg-row"><span>${isTemp ? "Température de couleur" : "Luminosité"}</span><b class="pg-highlight">${title(h5, s6)}</b></span>
+        <input data-program-value type="range" min=${lo} max=${hi} step="1" .value=${String(s6.value)}
+          aria-label=${isTemp ? "Température de couleur" : "Luminosité"} aria-valuetext=${title(h5, s6)}
+          @input=${(e6) => {
+    s6.value = e6.target.valueAsNumber;
+    h5.update();
+  }}>
+        <small class="pg-row"><span>${isTemp ? "Chaud · " + lo + " K" : "1 %"}</span><span>${isTemp ? "Froid · " + hi + " K" : "100 %"}</span></small>
+      </label>` : b2`<p>La lumière s’allumera avec son réglage habituel.</p>`}`;
+}
+function slotError(h5) {
+  const { slot: s6, index } = h5.editor;
+  for (const e6 of [s6.a, s6.b]) {
+    if (e6.kind === "fixed" && !validMinute(e6.n)) return "Saisissez une heure entre 00:00 et 23:59.";
+    if (e6.kind !== "fixed" && (!Number.isInteger(e6.n) || Math.abs(e6.n) > 360)) return "Choisissez un décalage de 0 à 360 minutes.";
+  }
+  return h5.check(s6, index);
+}
+function slotEditor(h5, issue) {
+  const e6 = h5.editor, s6 = e6.slot, pair = bounds(h5, s6);
+  const minutes = pair && pair[1] - pair[0];
+  return b2`
+    <div class="pg-summary" ?data-invalid=${!!issue} aria-live="polite">
+      ${issue || b2`<strong>${label(h5, s6)}</strong>
+        <p>${title(h5, s6)}${pair ? " · " + Math.floor(minutes / 60) + " h " + pad2(minutes % 60) : " · Soleil indisponible"}${!s6.enabled ? " · En pause" : ""}</p>`}
+    </div>
+    ${edgeField(h5, "a")}${edgeField(h5, "b")}
+    <p>Lever ${solarTime(h5.sun?.rise)} · coucher ${solarTime(h5.sun?.set)}.
+      Si la fin précède le début, elle passe au lendemain.</p>
+    ${actionFields(h5)}
+    <div>
+      <label class="pg-check"><input type="checkbox" data-program-enabled .checked=${s6.enabled}
+        @change=${(ev) => {
+    s6.enabled = ev.target.checked;
+    h5.update();
+  }}>Activer cette plage</label>
+      ${h5.light.active ? A : b2`<label class="pg-check"><input type="checkbox" data-program-activate
+        .checked=${e6.activate} @change=${(ev) => {
+    e6.activate = ev.target.checked;
+    h5.update();
+  }}>Activer la programmation de cette lumière</label>`}
+    </div>`;
+}
+function copyEditor(h5, e6) {
+  return b2`<p>Choisissez les profils à remplacer avec les plages du profil ${profiles2[h5.profile]}.
+      La copie inclut les plages en pause.</p>
+    ${profiles2.map((name, i7) => i7 === h5.profile ? A : b2`
+      <label class="pg-check">
+        <input data-program-destination=${keys[i7]} type="checkbox" .checked=${e6.targets.has(i7)}
+          @change=${(ev) => {
+    if (ev.target.checked) e6.targets.add(i7);
+    else e6.targets.delete(i7);
+    h5.update();
+  }}>
+        ${name}<small>${plural(h5.light.profiles[i7].length)}</small>
+      </label>`)}`;
+}
+function editor(h5) {
+  const e6 = h5.editor;
+  const [heading, ok] = {
+    slot: e6.index < 0 ? ["Ajouter une plage", "Ajouter"] : ["Modifier la plage", "Valider"],
+    copy: ["Copier les plages", "Copier et remplacer"],
+    delete: ["Supprimer la plage ?", "Supprimer"],
+    restore: ["Rétablir les horaires d’origine ?", "Rétablir"],
+    link: ["Ajouter une lumière", "Ajouter"]
+  }[e6.kind];
+  const slot2 = e6.kind === "slot", copy3 = e6.kind === "copy", link = e6.kind === "link";
+  const error = slot2 ? slotError(h5) : copy3 && e6.targets.size ? h5.checkCopy?.([...e6.targets]) : "";
+  const disabled = !!error || h5.saving || h5.reload || copy3 && !e6.targets.size || link && !h5.linkable.some((x2) => x2.id === e6.id);
+  const apply = () => {
+    if (disabled || h5.editor !== e6) return;
+    const result = {
+      slot: () => h5.put(e6.slot, e6.index, e6.activate),
+      copy: () => h5.copy([...e6.targets]),
+      delete: () => h5.remove(e6.index),
+      restore: () => h5.restore(),
+      link: () => h5.link(e6.id)
+    }[e6.kind]();
+    if (result !== false) cancelProgramEditor(h5);
+  };
+  return b2`<div class="pg-box">
+    <div><h3 tabindex="-1" data-program-editor=${e6.kind}>${heading}</h3>
+      <p>${link ? h5.rooms.find((x2) => x2.id === h5.roomId)?.name : h5.light.name + " · " + profiles2[h5.profile]}</p>
+    </div>
+    ${slot2 ? slotEditor(h5, error) : copy3 ? copyEditor(h5, e6) : link ? b2`
+      <label>Lumière existante
+        <select data-program-link-id @change=${(ev) => {
+    e6.id = ev.target.value;
+    h5.update();
+  }}>
+          <option value="" disabled .selected=${!e6.id}>Choisir une lumière</option>
+          ${h5.linkable.map((l4) => b2`<option value=${l4.id} .selected=${l4.id === e6.id}>${l4.name}</option>`)}
+        </select>
+      </label>` : e6.kind === "delete" ? b2`<p>${label(h5, e6.slot)} · ${title(h5, e6.slot)}. Les autres profils resteront inchangés.</p>` : b2`<p>Les trois profils personnalisés de cette lumière seront remplacés par leurs horaires d’origine.
+          ${h5.light.pair ? "Les deux lumières reprendront leur scène commune." : ""}</p>`}
+    ${!slot2 && error ? b2`<div class="pg-alert" role="alert">${error}</div>` : A}
+    <div class="pg-return">
+      <button data-program-cancel @click=${() => cancelProgramEditor(h5)}>Annuler</button>
+      <button data-program-accept class=${["delete", "restore"].includes(e6.kind) ? "pg-danger" : "pg-accept"}
+        ?disabled=${disabled} @click=${apply}>${ok}</button>
+    </div>
+  </div>`;
+}
+function review(h5) {
+  return b2`<div class="pg-main">
+    <h3 data-program-review tabindex="-1">Confirmer les horaires</h3>
+    <p>Ces changements s’appliqueront sur tous les écrans. Les heures passées ne seront pas rejouées.</p>
+    ${h5.changes.some((l4) => l4.custom) ? b2`<p>Le programme individuel remplace la règle commune. La pause suspend aussi ses extinctions et laisse la lampe dans son état actuel.</p>` : A}
+    ${h5.pairNotice ? b2`<div class="pg-alert">${h5.pairNotice}</div>` : A}
+    ${h5.changes.map((l4) => b2`<div class="pg-box">
+      <div class="pg-row"><h4>${l4.name}</h4>
+        <b class="pg-highlight">${l4.active ? "Programmation active" : hasSlots2(l4) ? "En pause" : "Sans programme"}</b>
+      </div>
+      ${l4.profiles.map((list, i7) => b2`<div>
+        <b>${profiles2[i7]}</b>
+        ${list.length ? list.map((s6) => b2`<p>${source(s6.a)} → ${source(s6.b)}
+          ${bounds(h5, s6)?.[1] >= 1440 ? " (+1 j)" : ""} · ${title(h5, s6)}${s6.enabled ? "" : " · En pause"}</p>`) : b2`<p>Aucune plage</p>`}
+      </div>`)}
+    </div>`)}
+  </div>`;
+}
+function schedule(h5) {
+  if (!h5.light) return b2`<div class="pg-empty">${icon3("lightbulb-outline")}
+    <strong>Aucune lumière déclarée dans cette pièce.</strong>
+    ${h5.linkable?.length ? b2`<p>Choisissez « Ajouter une lumière » pour préparer son programme.</p>` : A}
+  </div>`;
+  return b2`${selection(h5)}${preview2(h5)}
+    <div class="pg-row">
+      <h4>Créneaux <small>${h5.slots.length}</small></h4>
+      <button data-program-add class="pg-add" ?disabled=${locked2(h5)}
+        @click=${(e6) => edit(h5, e6, -1)}>${icon3("plus")}Ajouter une plage</button>
+    </div>
+    <div class="pg-slots">
+      ${h5.slots.length ? h5.slots.map((s6, i7) => slotRow(h5, s6, i7)) : b2`<div class="pg-empty">
+        ${icon3("calendar-clock")}<strong>Ce profil n’a pas encore de plage.</strong>
+        <p>Choisissez une heure fixe, le lever ou le coucher du soleil.</p>
+      </div>`}
+    </div>
+    ${h5.slots.length ? b2`<p>${h5.light.active ? "Extinction en fin de plage. Le repère +1 j indique le lendemain." : "Les plages sont conservées. Réactivez la programmation avec l’interrupteur de la lumière."}</p>` : A}
+    ${h5.light.custom ? b2`<div><button data-program-restore ?disabled=${locked2(h5)}
+      @click=${(e6) => openEditor(h5, e6, { kind: "restore" })}>${icon3("restore")}Rétablir les horaires d’origine</button></div>` : A}`;
+}
+function programBody(h5) {
+  if (h5.confirming) return review(h5);
+  return b2`<div class="pg-layout" ?data-editing=${!!h5.editor}>
+    ${sidebar(h5)}
+    <div class="pg-main">${h5.editor ? editor(h5) : schedule(h5)}</div>
+  </div>`;
+}
+function programFooter(h5) {
+  const issue = h5.saving || h5.editor ? "" : h5.issue();
+  const status = h5.reload ? h5.message : issue || h5.message || (h5.editor ? "Les modifications restent dans le brouillon." : h5.changes.length ? "Modifications en attente sur " + h5.changes.length + " lumière" + (h5.changes.length > 1 ? "s" : "") + "." : "Horaires Home Assistant · tous les écrans");
+  const reviewDraft = (ev) => {
+    const dialog = ev.currentTarget.closest("dialog");
+    const confirm = h5.confirming;
+    h5.save();
+    if (!confirm) focusAfter(h5, dialog, "[data-program-review]");
+  };
+  return b2`<p role="status" class=${h5.reload || issue ? "hour-error" : ""}>${status}</p>
+    ${h5.editor ? A : b2`<div class="pref-buttons">
+      <button data-hour-discard ?disabled=${h5.saving}
+        @click=${() => h5.confirming ? h5.unconfirm() : h5.discard()}>
+        ${h5.confirming ? "Retour" : h5.reload || !h5.changes.length ? "Recharger" : "Annuler"}
+      </button>
+      <button data-hour-save class="pg-accept"
+        ?disabled=${!!issue || h5.saving || h5.reload || !h5.changes.length}
+        @click=${reviewDraft}>${h5.saving ? "Enregistrement…" : h5.confirming ? "Confirmer" : "Enregistrer"}</button>
+    </div>`}`;
 }
 
 // src/candidate/home-plan-preference-drawer.js
@@ -2346,7 +3479,7 @@ var modes = {
   "micro-barre": "Micro-barre",
   desactive: "Désactivé"
 };
-var icon3 = (name) => b2`<ha-icon icon=${"mdi:" + name} aria-hidden="true"></ha-icon>`;
+var icon4 = (name) => b2`<ha-icon icon=${"mdi:" + name} aria-hidden="true"></ha-icon>`;
 function sample(mode, large = false) {
   const sky2 = mode === "detaille" || mode === "arriere-plan";
   return b2`<span aria-hidden="true" class="pref-art" data-style=${mode} ?data-large=${large}>
@@ -2354,10 +3487,10 @@ function sample(mode, large = false) {
       <svg viewBox="0 0 300 50" preserveAspectRatio="none">
         <path d="M92 49Q156 -31 220 49" stroke-dasharray="2 4" vector-effect="non-scaling-stroke" />
       </svg>
-      ${large ? b2`${icon3("weather-night")}${icon3("white-balance-sunny")}${icon3("weather-night")}` : A}
+      ${large ? b2`${icon4("weather-night")}${icon4("white-balance-sunny")}${icon4("weather-night")}` : A}
     </span>` : A}
     ${large ? b2`<span class="pref-example">
-      ${icon3("lightbulb-outline")}<b>Lampe</b><span>Allumée · Fin à 21 h</span>
+      ${icon4("lightbulb-outline")}<b>Lampe</b><span>Allumée · Fin à 21 h</span>
     </span>` : A}
     ${mode !== "desactive" ? b2`<span class="pref-rail"><i></i></span>` : A}
     ${large && mode === "detaille" ? b2`<span class="pref-ticks">
@@ -2393,11 +3526,11 @@ function controls(card, p4) {
             ?disabled=${!p4.local("timeline_mode")} @click=${() => p4.clear("timeline_mode")}>Style initial</button>
         </div>
         <div class="pref-choices" role="group" aria-label="Style de frise">
-          ${Object.entries(modes).map(([key, label]) => b2`
+          ${Object.entries(modes).map(([key, label2]) => b2`
             <button data-pref-mode=${key} aria-pressed=${p4.mode === key}
               @click=${() => p4.set("timeline_mode", key)}>
               ${sample(key)}
-              <span>${label}${p4.mode === key ? icon3("check") : A}</span>
+              <span>${label2}${p4.mode === key ? icon4("check") : A}</span>
             </button>`)}
         </div>
         <p class="pref-source">${p4.source("timeline_mode")}</p>
@@ -2406,7 +3539,7 @@ function controls(card, p4) {
       ${single ? A : layoutControls(card, p4)}
     ` : b2`<p>${single ? "Aucune lumière dans cette pièce." : "Aucune pièce disponible."}</p>`}
     <section>
-      <button data-pref-reset @click=${() => p4.reset()}>${icon3("restore")}Réinitialiser au YAML</button>
+      <button data-pref-reset @click=${() => p4.reset()}>${icon4("restore")}Réinitialiser au YAML</button>
       <p>Rétablit les valeurs d’origine pour la maison, les pièces et les lumières de ce navigateur. Enregistrer pour confirmer.</p>
     </section>
   `;
@@ -2421,7 +3554,7 @@ async function move(card, key, step, button) {
   if (row?.isConnected) (button.disabled ? row.querySelector("button:enabled") : button)?.focus();
 }
 function layoutControls(card, p4) {
-  const clear = (key, label) => p4.local(key) ? b2`<button data-pref-clear=${key} aria-label=${label}
+  const clear = (key, label2) => p4.local(key) ? b2`<button data-pref-clear=${key} aria-label=${label2}
     @click=${() => p4.clear(key)}>Rétablir</button>` : A;
   return b2`
     <section>
@@ -2459,7 +3592,7 @@ function yaml(p4) {
     <p>Extrait des préférences en cours à intégrer aux réglages existants. La copie et l’enregistrement local préservent le YAML d’origine.</p>
     <textarea data-pref-code rows="12" aria-label="YAML des préférences" readonly
       spellcheck="false" .value=${p4.yaml}></textarea>
-    <button data-pref-copy @click=${() => p4.copy()}>${icon3("content-copy")}Copier le YAML</button>
+    <button data-pref-copy @click=${() => p4.copy()}>${icon4("content-copy")}Copier le YAML</button>
   `;
 }
 function containKeys(event) {
@@ -2478,8 +3611,15 @@ function preferenceDrawer(card) {
   if (!p4) return A;
   const h5 = p4.hours;
   const canEdit = card.hass?.user?.is_admin && (!h5 || h5.active);
+  const universal = !!card._state(REGISTER);
+  const programs = h5 instanceof ProgramDraft;
   const cancel = () => {
+    if (programs && h5.editor) return cancelProgramEditor(h5);
     if (!h5?.saving) p4.cancel();
+  };
+  p4.openSharedHours = () => {
+    p4.hours = new HoursDraft(p4);
+    card.requestUpdate();
   };
   const changeView = (event, apply) => {
     const body = event.currentTarget.closest("dialog").querySelector(".pref-body");
@@ -2487,7 +3627,7 @@ function preferenceDrawer(card) {
     body.scrollTop = 0;
   };
   return b2`
-    <dialog class="hp-pref" aria-label="Préférences" @keydown=${containKeys}
+    <dialog class=${programs ? "hp-pref hp-program" : "hp-pref"} aria-label="Préférences" @keydown=${containKeys}
       @cancel=${(e6) => {
     e6.preventDefault();
     e6.stopPropagation();
@@ -2501,13 +3641,13 @@ function preferenceDrawer(card) {
   }}>
       <div class="pref-head">
         <div class="pref-top">
-          <h2>${icon3("cog-outline")}${h5 ? "Horaires" : "Préférences"}</h2>
-          ${!p4.showYaml && canEdit && hourTargets(p4).length ? b2`
-            <button data-pref-hours aria-pressed=${!!h5} ?disabled=${!!(h5?.saving || h5?.changes.length || h5?.extra)}
+          <h2>${icon4("cog-outline")}${h5 ? "Horaires" : "Préférences"}</h2>
+          ${!p4.showYaml && canEdit && (universal || hourTargets(p4).length) ? b2`
+            <button data-pref-hours aria-pressed=${!!h5} ?disabled=${!!(h5?.saving || h5?.changes.length || h5?.extra || h5?.editor)}
               @click=${(e6) => changeView(e6, () => {
-    p4.hours = h5 ? null : new HoursDraft(p4);
+    p4.hours = universal && !programs ? new ProgramDraft(p4) : h5 ? null : new HoursDraft(p4);
     card.requestUpdate();
-  })}>${icon3(h5 ? "tune" : "clock-outline")}${h5 ? "Affichage" : "Horaires"}</button>` : A}
+  })}>${icon4(h5 ? "tune" : "clock-outline")}${h5 ? universal && !programs ? "Par lumière" : "Affichage" : "Horaires"}</button>` : A}
           ${h5 ? A : b2`<button data-pref-yaml aria-pressed=${p4.showYaml} @click=${(e6) => changeView(e6, () => p4.toggleYaml())}>
             ${p4.showYaml ? "Retour" : "YAML"}
           </button>`}
@@ -2516,18 +3656,18 @@ function preferenceDrawer(card) {
           </button>
         </div>
         ${p4.showYaml || h5 ? A : b2`<nav aria-label="Portée des préférences">
-          ${Object.entries(scopes).map(([key, [label, symbol]]) => b2`
+          ${Object.entries(scopes).map(([key, [label2, symbol]]) => b2`
             <button data-pref-scope=${key} aria-pressed=${p4.scope === key} @click=${(e6) => changeView(e6, () => p4.select(key))}>
-              ${icon3(symbol)}${label}
+              ${icon4(symbol)}${label2}
             </button>`)}
         </nav>`}
       </div>
-      <div class="pref-body">${h5 ? canEdit ? hoursBody(h5) : "Session terminée." : p4.showYaml ? yaml(p4) : controls(card, p4)}</div>
+      <div class="pref-body">${h5 ? canEdit ? programs ? programBody(h5) : hoursBody(h5) : "Session terminée." : p4.showYaml ? yaml(p4) : controls(card, p4)}</div>
       <div class="pref-foot">
-        ${h5 ? canEdit ? hoursFooter(h5) : A : b2`
+        ${h5 ? canEdit ? programs ? programFooter(h5) : hoursFooter(h5) : A : b2`
         <div class="pref-buttons">
           <button data-pref-cancel @click=${() => p4.cancel()}>Annuler</button>
-          <button data-pref-save @click=${() => p4.save()}>${icon3("check")}Enregistrer</button>
+          <button data-pref-save @click=${() => p4.save()}>${icon4("check")}Enregistrer</button>
         </div>
         <p role="status">${p4.message || "Préférences propres à ce navigateur."}</p>
         `}
@@ -2651,7 +3791,7 @@ function displayRoom(cfg, room, data) {
   return { ...room, compact_controls: modern, _spacious: modern && compact === false, section_order: order };
 }
 function modeFor(cfg, room, id, marker, data) {
-  if (!marker?.schedule && !marker?.off_deadline_entity && !room.light_programs?.[id]) return "desactive";
+  if (!marker?.individual && !marker?.schedule && !marker?.off_deadline_entity && !room.light_programs?.[id]) return "desactive";
   return data.lights[roomKey(cfg, room, id)]?.[MODE] ?? marker?.[MODE] ?? room.light_timeline_modes?.[id] ?? data.rooms[roomKey(cfg, room)]?.[MODE] ?? room[MODE] ?? data.home[MODE] ?? cfg[MODE] ?? "arriere-plan";
 }
 function optionsAt(scope, data, cfg, room, id, marker) {
@@ -2687,7 +3827,7 @@ function fragment(card, rooms, data) {
   if (cfg.preferences_id) lines.push("preferences_id: " + JSON.stringify(cfg.preferences_id));
   emit({ [MODE]: "arriere-plan", ...filter(cfg), ...data.home }, "");
   const nested = card._level !== "primary";
-  const pad2 = nested ? "    " : "";
+  const pad3 = nested ? "    " : "";
   const start = lines.length;
   const markerLines = [];
   for (const r6 of rooms) {
@@ -2698,20 +3838,20 @@ function fragment(card, rooms, data) {
       const m3 = markers.find((m4) => m4.room === r6.id && m4.entity === id && !m4.notification_only);
       const mode = data.lights[roomKey(cfg, r6, id)]?.[MODE] ?? m3?.[MODE];
       if (!valid2(MODE, mode)) continue;
-      if (m3?.id) markerLines.push(pad2 + "  - id: " + JSON.stringify(m3.id), pad2 + "    timeline_mode: " + mode);
+      if (m3?.id) markerLines.push(pad3 + "  - id: " + JSON.stringify(m3.id), pad3 + "    timeline_mode: " + mode);
       else manual[id] = mode;
     }
     const pairs = Object.entries(manual).filter(([id, m3]) => /^light\.[a-z0-9_]+$/.test(id) && valid2(MODE, m3));
     if (!Object.keys(options2).length && !pairs.length) continue;
-    if (lines.length === start) lines.push(pad2 + "rooms:");
-    lines.push(pad2 + "  - id: " + JSON.stringify(r6.id));
-    emit(options2, pad2 + "    ");
+    if (lines.length === start) lines.push(pad3 + "rooms:");
+    lines.push(pad3 + "  - id: " + JSON.stringify(r6.id));
+    emit(options2, pad3 + "    ");
     if (pairs.length) {
-      lines.push(pad2 + "    light_timeline_modes:");
-      for (const [id, m3] of pairs) lines.push(pad2 + "      " + id + ": " + m3);
+      lines.push(pad3 + "    light_timeline_modes:");
+      for (const [id, m3] of pairs) lines.push(pad3 + "      " + id + ": " + m3);
     }
   }
-  if (markerLines.length) lines.push(pad2 + "markers:", ...markerLines);
+  if (markerLines.length) lines.push(pad3 + "markers:", ...markerLines);
   if (nested && lines.length > start) lines.splice(start, 0, "levels:", "  - id: " + JSON.stringify(card._level));
   return lines.join("\n") + "\n";
 }
@@ -2733,7 +3873,7 @@ var PreferenceDraft = class {
     const byId = new Map(this.card._markers().filter((m3) => m3.room === this.roomId && !m3.notification_only).map((m3) => [m3.entity, m3]));
     this.lights = this.card._lights(this.room).map((id) => {
       const m3 = byId.get(id);
-      return { id, name: m3?.name || this.card._name(id), programmed: !!(m3?.schedule || m3?.off_deadline_entity || this.room.light_programs?.[id]) };
+      return { id, name: m3?.name || this.card._name(id), programmed: !!(m3?.schedule || m3?.off_deadline_entity || this.room.light_programs?.[id] || hasOverride(this.card, id)) };
     });
     this.lightId = this.lights.find((l4) => l4.id === lightId)?.id || this.lights[0]?.id;
     this.marker = byId.get(this.lightId);
@@ -3354,13 +4494,13 @@ function ruleNotice(rule, getState) {
   if (rule.level === "ignore") return null;
   const equipment2 = getState(rule.entity);
   if (rule.level === "info" && rule.entity?.startsWith("vacuum.") && (!known2(equipment2) || ["docked", "charging"].includes(equipment2.state) || equipment2.attributes?.docked === true || text2(equipment2.attributes?.docked) === "true")) return null;
-  const source = rule.state_entity || rule.entity;
-  if (rule.level === "info" && source.startsWith("media_player.") && isArtMode(getState(source))) return null;
-  const condition = { ...rule, entity: source };
+  const source2 = rule.state_entity || rule.entity;
+  if (rule.level === "info" && source2.startsWith("media_player.") && isArtMode(getState(source2))) return null;
+  const condition = { ...rule, entity: source2 };
   if (rule.states === void 0 && rule.below === void 0 && rule.above === void 0) condition.states = rule.level === "info" ? [...ACTIVE] : [...POSITIVE];
   if (conditionMatches(condition, getState) !== true) return null;
   if (rule.unless && conditionMatches(rule.unless, getState) !== false) return null;
-  const sourceState = getState(source), value = rule.attribute ? sourceState?.attributes?.[rule.attribute] : sourceState?.state;
+  const sourceState = getState(source2), value = rule.attribute ? sourceState?.attributes?.[rule.attribute] : sourceState?.state;
   const numericDetail = rule.below !== void 0 || rule.above !== void 0 ? ` · ${value}${sourceState?.attributes?.unit_of_measurement ? " " + sourceState.attributes.unit_of_measurement : ""}` : "";
   return { level: rule.level || "maintenance", kind: rule.kind || rule.id, detail: (rule.message || rule.label || "À vérifier") + numericDetail, icon: rule.icon || (rule.level === "info" ? "mdi:power" : rule.level === "priority" ? "mdi:alert-circle-outline" : "mdi:wrench-outline"), critical: rule.critical === true || rule.level === "priority" && CRITICAL.has(sourceState?.attributes?.device_class) };
 }
@@ -3478,12 +4618,12 @@ var TYPES = /* @__PURE__ */ new Set(["ring", "lamp", "lines", "blocks", "backlig
 function roomLighting(scene, signals = {}, environment = {}) {
   const solar = solarDaylight(environment.sun), windows = scene.objects.filter((o9) => o9.type === "window");
   let area = 0, transmission = 0;
-  const daylight2 = [];
+  const daylight3 = [];
   for (const o9 of windows) {
     const weight = o9.size[0] * o9.size[1], opening2 = o9.cover ? coverOpening(signals[o9.cover]) : 1, pass = opening2 ?? 0.55;
     area += weight;
     transmission += pass * weight;
-    daylight2.push({ key: "window", kind: "daylight", at: worldPoint(o9, [0, 0, 0.2]), rgb: [1, 0.94, 0.81], intensity: solar.level * pass * 0.72, radius: Math.max(...scene.size) * 0.9 });
+    daylight3.push({ key: "window", kind: "daylight", at: worldPoint(o9, [0, 0, 0.2]), rgb: [1, 0.94, 0.81], intensity: solar.level * pass * 0.72, radius: Math.max(...scene.size) * 0.9 });
   }
   const opening = area ? transmission / area : 1, admitted = solar.level * (0.1 + 0.9 * opening), ambientStrength = 0.23 + 0.38 * admitted;
   const ambient = mix([0.61, 0.72, 1], [1, 0.98, 0.94], solar.level).map((v3) => v3 * ambientStrength), direct = 0.065 + 0.32 * solar.level * opening;
@@ -3508,7 +4648,7 @@ function roomLighting(scene, signals = {}, environment = {}) {
     grouped.set(h5.key, { points: [at], radius: 2.1, power: 0.85 });
   }
   const lamps = [...grouped].map(([key, g2]) => ({ key, kind: "lamp", at: g2.points[0].map((_2, i7) => g2.points.reduce((sum, p4) => sum + p4[i7], 0) / g2.points.length), rgb: lightColor(signals[key]), radius: g2.radius, intensity: g2.power * lightLevel(signals[key]) ** 0.85 * (1 + 0.65 * (1 - admitted)) }));
-  const sources = [...daylight2.filter((s6) => s6.intensity > 1e-3).slice(0, 2), ...lamps.sort((a3, b3) => b3.intensity - a3.intensity)].slice(0, 8);
+  const sources = [...daylight3.filter((s6) => s6.intensity > 1e-3).slice(0, 2), ...lamps.sort((a3, b3) => b3.intensity - a3.intensity)].slice(0, 8);
   const background = mix([21, 32, 49], [232, 232, 224], clamp(admitted * 0.88 + lamps.reduce((sum, l4) => sum + l4.intensity, 0) * 0.045));
   return { daylight: solar.level, opening, label: solar.label, solarKnown: solar.known, ambient, direct, sources, background: background.map(Math.round) };
 }
@@ -3681,9 +4821,9 @@ var Mesh = class {
   }
   cylinder(x2, y3, z2, r6, h5, color, segments = 24) {
     for (let i7 = 0; i7 < segments; i7++) {
-      const a3 = i7 / segments * Math.PI * 2, b3 = (i7 + 1) / segments * Math.PI * 2, pa = [x2 + Math.cos(a3) * r6, y3 - h5 / 2, z2 + Math.sin(a3) * r6], pb = [x2 + Math.cos(b3) * r6, y3 - h5 / 2, z2 + Math.sin(b3) * r6], pc2 = [pb[0], y3 + h5 / 2, pb[2]], pd = [pa[0], y3 + h5 / 2, pa[2]];
-      this.face(pa, pb, pc2, pd, color);
-      this.face([x2, y3 + h5 / 2, z2], pd, pc2, [x2, y3 + h5 / 2, z2], color);
+      const a3 = i7 / segments * Math.PI * 2, b3 = (i7 + 1) / segments * Math.PI * 2, pa = [x2 + Math.cos(a3) * r6, y3 - h5 / 2, z2 + Math.sin(a3) * r6], pb = [x2 + Math.cos(b3) * r6, y3 - h5 / 2, z2 + Math.sin(b3) * r6], pc3 = [pb[0], y3 + h5 / 2, pb[2]], pd = [pa[0], y3 + h5 / 2, pa[2]];
+      this.face(pa, pb, pc3, pd, color);
+      this.face([x2, y3 + h5 / 2, z2], pd, pc3, [x2, y3 + h5 / 2, z2], color);
       this.face([x2, y3 - h5 / 2, z2], pb, pa, [x2, y3 - h5 / 2, z2], color);
     }
   }
@@ -4189,13 +5329,13 @@ var HomePlanRoomScene = class extends i4 {
       canvas.width = cw;
       canvas.height = ch;
     }
-    const signature = JSON.stringify([this.scene, this.signals, this.editMode]);
-    if (signature !== this._signature) {
+    const signature2 = JSON.stringify([this.scene, this.signals, this.editMode]);
+    if (signature2 !== this._signature) {
       const vertices = this._geometry();
       gl.bindBuffer(gl.ARRAY_BUFFER, this._buffer);
       gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
       this._count = vertices.length / 15;
-      this._signature = signature;
+      this._signature = signature2;
       this._shadowDirty = true;
     }
     const span = Math.max(...this.scene.size) * 1.48 / this._cameraZoom(box), eye = [Math.sin(this.yaw) * 12 * Math.cos(this.pitch), 12 * Math.sin(this.pitch), Math.cos(this.yaw) * 12 * Math.cos(this.pitch)], vp = multiply(ortho(span * box.width / box.height, span), lookAt(eye, [0, 0.65, 0])), lp = multiply(ortho(11, 11), lookAt([-3.5, 8, 4.5], [0, 0, 0]));
@@ -4451,7 +5591,7 @@ if (!customElements.get("home-plan-room-scene")) customElements.define("home-pla
 
 // src/candidate/home-plan-room-groups.js
 var ENTITY = /^[a-z_]+\.[a-z0-9_]+$/;
-var unavailable = (s6) => !s6 || ["unknown", "unavailable"].includes(s6.state);
+var unavailable2 = (s6) => !s6 || ["unknown", "unavailable"].includes(s6.state);
 function expandGroup(entity, getState, domain = entity?.split(".")[0]) {
   const found = /* @__PURE__ */ new Set(), seen = /* @__PURE__ */ new Set(), path = /* @__PURE__ */ new Set();
   let complete = true;
@@ -4481,25 +5621,25 @@ function exactGroup(entity, ids, getState) {
   return complete && leaves.length === ids.length && leaves.every((id) => ids.includes(id));
 }
 function roomGroupSummary(kind, ids, getState, position) {
-  let count = 0, unknown = 0;
+  let count2 = 0, unknown = 0;
   const unique = [...new Set(ids)];
   for (const id of unique) {
     const s6 = getState(id);
-    if (unavailable(s6)) {
+    if (unavailable2(s6)) {
       unknown++;
       continue;
     }
     if (kind === "covers") {
       const p4 = position?.(id);
       if (typeof p4 === "number" && Number.isFinite(p4)) {
-        if (p4 > 0) count++;
-      } else if (["open", "opening", "closing"].includes(s6.state)) count++;
+        if (p4 > 0) count2++;
+      } else if (["open", "opening", "closing"].includes(s6.state)) count2++;
       else if (s6.state !== "closed") unknown++;
-    } else if (s6.state === "on") count++;
+    } else if (s6.state === "on") count2++;
     else if (s6.state !== "off") unknown++;
   }
   const noun = { lights: "allumées", covers: "ouverts", openings: "ouvertes" }[kind];
-  return { count, total: unique.length, unknown, active: count > 0, text: unknown === unique.length ? "État inconnu" : `${count}/${unique.length} ${noun}${unknown ? " · " + unknown + " indispo." : ""}` };
+  return { count: count2, total: unique.length, unknown, active: count2 > 0, text: unknown === unique.length ? "État inconnu" : `${count2}/${unique.length} ${noun}${unknown ? " · " + unknown + " indispo." : ""}` };
 }
 
 // src/candidate/home-plan-room-editor.js
@@ -4529,9 +5669,9 @@ var HomePlanRoomEditor = class extends i4 {
   }
   async _load() {
     if (!this.isConnected || !this.room) return;
-    const source = this.room.scene || this.room.scene_url;
-    if (source === this._source) return;
-    this._source = source;
+    const source2 = this.room.scene || this.room.scene_url;
+    if (source2 === this._source) return;
+    this._source = source2;
     this._abort?.abort();
     const abort = new AbortController();
     this._abort = abort;
@@ -4620,7 +5760,7 @@ var HomePlanRoomEditor = class extends i4 {
     this._save(scene);
   }
   render() {
-    const scene = this._scene, o9 = scene?.objects[this._index], keys = scene?.hotspots || [], markers = this._view === "2d" && this._target === "markers", key = this._binding || o9?.select || o9?.bind || keys[0]?.key, h5 = keys.find((h6) => h6.key === key), plan = h5 ? roomPlanAnchor(scene, h5) : [0, 0];
+    const scene = this._scene, o9 = scene?.objects[this._index], keys2 = scene?.hotspots || [], markers = this._view === "2d" && this._target === "markers", key = this._binding || o9?.select || o9?.bind || keys2[0]?.key, h5 = keys2.find((h6) => h6.key === key), plan = h5 ? roomPlanAnchor(scene, h5) : [0, 0];
     return b2`<div class="panel">
    <p class="intro">Choisir <strong>Meubles 2D</strong> pour le mobilier ou <strong>Équipements 2D</strong> pour les icônes. Glisser sur le plan, ou utiliser les flèches du clavier par pas de 5 cm (Maj : 1 cm pour les repères). Cliquer sur <strong>Enregistrer</strong> dans l’éditeur Home Assistant pour conserver les réglages.</p>
    <div class="toolbar" role="group" aria-label="Configuration de la pièce">
@@ -4660,7 +5800,7 @@ var HomePlanRoomEditor = class extends i4 {
       this._moveMarker(e6.detail.key, e6.detail.plan);
     }}></home-plan-room-scene>
     ${markers ? b2`
-     <label>Repère d’équipement<select data-room-marker-picker .value=${key || ""} @change=${(e6) => this._binding = e6.target.value}>${keys.map((k2) => b2`<option value=${k2.key}>${k2.label}</option>`)}</select></label>
+     <label>Repère d’équipement<select data-room-marker-picker .value=${key || ""} @change=${(e6) => this._binding = e6.target.value}>${keys2.map((k2) => b2`<option value=${k2.key}>${k2.label}</option>`)}</select></label>
      ${h5 ? b2`<div class="grid">${[0, 1].map((i7) => b2`<label>Position ${i7 ? "Y" : "X"} du repère (m)<input data-room-marker-field=${i7} type="number" step="0.01" .value=${String(plan[i7])} @change=${(e6) => {
       const next = [...plan];
       next[i7] = Number(e6.target.value);
@@ -4675,7 +5815,7 @@ var HomePlanRoomEditor = class extends i4 {
     }}>${scene.objects.map((obj, i7) => !obj.locked ? b2`<option value=${String(i7)}>${obj.label || obj.id || obj.type}</option>` : A)}</select></label>
      ${o9 ? b2`<h4>${o9.label || o9.id || o9.type}</h4>${o9.locked ? b2`<p class="status">Élément d’architecture conservé. Choisir un meuble ou un équipement.</p>` : b2`
       <label class="check"><input type="checkbox" .checked=${this._group} @change=${(e6) => this._group = e6.target.checked}>Déplacer / faire pivoter l’ensemble associé ${o9.group ? "(" + o9.group + ")" : ""}</label>
-      <div class="grid">${[["at", 0, "Position X (m)"], ["at", 2, "Position Y du plan (m)"], ["at", 1, "Hauteur au sol (m)"], ["size", 0, "Largeur (m)"], ["size", 2, "Profondeur (m)"], ["size", 1, "Hauteur (m)"]].map(([field, i7, label]) => b2`<label>${label}<input data-object-field=${field + "-" + i7} type="number" step="0.05" .value=${String(o9[field][i7])} @change=${(e6) => this._value(field, i7, e6.target.value)}></label>`)}
+      <div class="grid">${[["at", 0, "Position X (m)"], ["at", 2, "Position Y du plan (m)"], ["at", 1, "Hauteur au sol (m)"], ["size", 0, "Largeur (m)"], ["size", 2, "Profondeur (m)"], ["size", 1, "Hauteur (m)"]].map(([field, i7, label2]) => b2`<label>${label2}<input data-object-field=${field + "-" + i7} type="number" step="0.05" .value=${String(o9[field][i7])} @change=${(e6) => this._value(field, i7, e6.target.value)}></label>`)}
        <label>Rotation (°)<input data-object-rotation type="number" step="5" .value=${String(o9.rotation || 0)} @change=${(e6) => {
       if (Number.isFinite(Number(e6.target.value))) this._patch({ rotation: Number(e6.target.value) });
     }}></label>
@@ -4684,7 +5824,7 @@ var HomePlanRoomEditor = class extends i4 {
       </div>`}` : A}
     `}
     <h4>Association Home Assistant</h4>
-    ${!markers ? b2`<label>Composant<select data-room-binding-key .value=${key || ""} @change=${(e6) => this._binding = e6.target.value}>${keys.map((k2) => b2`<option value=${k2.key}>${k2.label}</option>`)}</select></label>` : A}
+    ${!markers ? b2`<label>Composant<select data-room-binding-key .value=${key || ""} @change=${(e6) => this._binding = e6.target.value}>${keys2.map((k2) => b2`<option value=${k2.key}>${k2.label}</option>`)}</select></label>` : A}
     ${key ? b2`
      <ha-form .hass=${this.hass} .data=${{ entity: this.room.scene_entities?.[key] || "" }} .schema=${[{ name: "entity", selector: { entity: {} } }]} .computeLabel=${() => h5?.label || "Équipement"} @value-changed=${(e6) => {
       e6.stopPropagation();
@@ -4710,22 +5850,22 @@ var TYPE = "custom:home-plan-card";
 var SETUP = "custom:home-plan-pc-setup";
 var idOK = (v3) => typeof v3 === "string" && /^[a-f0-9]{32}$/.test(v3);
 var fold = (v3) => String(v3 || "").trim().toLocaleLowerCase("fr");
-function validatePCProfiles(profiles2) {
-  if (!Array.isArray(profiles2) || !profiles2.length || profiles2.length > 4) throw Error("Profils PC invalides.");
-  const keys = /* @__PURE__ */ new Set(), names = /* @__PURE__ */ new Set(), logins = /* @__PURE__ */ new Set();
-  for (const p4 of profiles2) {
-    if (!p4 || typeof p4.room_id !== "string" || !/^[-a-z0-9_]{1,60}$/.test(p4.room_id) || typeof p4.name !== "string" || !p4.name.trim() || p4.name.length > 80 || typeof p4.username !== "string" || !/^[a-z0-9_.-]{3,60}$/.test(p4.username) || p4.user_id && !idOK(p4.user_id) || keys.has(p4.room_id) || names.has(fold(p4.name)) || logins.has(p4.username)) throw Error("Profil PC invalide ou dupliqué.");
-    keys.add(p4.room_id);
+function validatePCProfiles(profiles3) {
+  if (!Array.isArray(profiles3) || !profiles3.length || profiles3.length > 4) throw Error("Profils PC invalides.");
+  const keys2 = /* @__PURE__ */ new Set(), names = /* @__PURE__ */ new Set(), logins = /* @__PURE__ */ new Set();
+  for (const p4 of profiles3) {
+    if (!p4 || typeof p4.room_id !== "string" || !/^[-a-z0-9_]{1,60}$/.test(p4.room_id) || typeof p4.name !== "string" || !p4.name.trim() || p4.name.length > 80 || typeof p4.username !== "string" || !/^[a-z0-9_.-]{3,60}$/.test(p4.username) || p4.user_id && !idOK(p4.user_id) || keys2.has(p4.room_id) || names.has(fold(p4.name)) || logins.has(p4.username)) throw Error("Profil PC invalide ou dupliqué.");
+    keys2.add(p4.room_id);
     names.add(fold(p4.name));
     logins.add(p4.username);
   }
-  return profiles2;
+  return profiles3;
 }
-function arrangePersonalRoomSections(config, profiles2, { viewIndex = 0, removeSetup = false } = {}) {
-  validatePCProfiles(profiles2);
+function arrangePersonalRoomSections(config, profiles3, { viewIndex = 0, removeSetup = false } = {}) {
+  validatePCProfiles(profiles3);
   const next = structuredClone(config), view2 = next.views?.[viewIndex];
   if (!Array.isArray(view2?.sections)) throw Error("Vue Aperçu introuvable.");
-  const chosen = profiles2.map((p4) => {
+  const chosen = profiles3.map((p4) => {
     const matches = view2.sections.flatMap((s6) => s6.cards || []).filter((c6) => c6.type === TYPE && c6.room_only === true && c6.start_room === p4.room_id);
     if (matches.length !== 1) throw Error("Une seule carte personnelle est requise par pièce.");
     return { profile: p4, card: matches[0] };
@@ -4819,7 +5959,7 @@ var HomePlanPCSetup = class extends i4 {
       const users = await this.hass.callWS({ type: "config/auth/list" });
       if (!Array.isArray(users)) throw Error("Liste des utilisateurs indisponible.");
       for (const { profile: p4, password } of secrets) if (!this._hasLogin(this._existing(p4, users)) && (password.length < 12 || password.length > 128)) throw Error("Choisis un mot de passe de 12 à 128 caractères pour chaque nouveau compte.");
-      const profiles2 = [];
+      const profiles3 = [];
       for (const secret of secrets) {
         const p4 = secret.profile;
         let user = this._existing(p4, users);
@@ -4834,11 +5974,11 @@ var HomePlanPCSetup = class extends i4 {
           user.credentials = [...user.credentials || [], { type: "homeassistant" }];
           user.username = p4.username;
         }
-        profiles2.push({ ...p4, user_id: user.id });
+        profiles3.push({ ...p4, user_id: user.id });
       }
-      const latest = await this.hass.callWS({ type: "lovelace/config" }), next = arrangePersonalRoomSections(latest, profiles2, { viewIndex: this._config.view_index || 0, removeSetup: true });
-      const check2 = await this.hass.callWS({ type: "lovelace/config" });
-      if (JSON.stringify(latest) !== JSON.stringify(check2)) throw Error("Les comptes sont prêts ; Aperçu a changé. Relance l’association pour conserver ces modifications.");
+      const latest = await this.hass.callWS({ type: "lovelace/config" }), next = arrangePersonalRoomSections(latest, profiles3, { viewIndex: this._config.view_index || 0, removeSetup: true });
+      const check3 = await this.hass.callWS({ type: "lovelace/config" });
+      if (JSON.stringify(latest) !== JSON.stringify(check3)) throw Error("Les comptes sont prêts ; Aperçu a changé. Relance l’association pour conserver ces modifications.");
       await this.hass.callWS({ type: "lovelace/config/save", config: next });
       this._done = true;
       this._users = users;
@@ -4891,20 +6031,20 @@ var HomePlanPCSetupEditor = class extends i4 {
   }
   render() {
     if (!this._config) return A;
-    return b2`<p>Associer les comptes PC aux cartes personnelles déjà présentes dans Aperçu. Les mots de passe ne font jamais partie de la configuration.</p>${this._config.profiles.map((p4, i7) => b2`<fieldset><legend>Compte ${i7 + 1}</legend>${[["name", "Nom du compte"], ["username", "Identifiant de connexion"], ["room_id", "Identifiant de la pièce"]].map(([key, label]) => b2`<label>${label}<input .value=${p4[key] || ""} @change=${(e6) => this._change(i7, key, e6.target.value.trim())}></label>`)}</fieldset>`)}${this._error ? b2`<p class="error" role="alert">${this._error}</p>` : A}<a href="https://github.com/smornierHA/ha-board/blob/feat/plan-room-setup-20261031/docs/HOME-PLAN.md" target="_blank" rel="noopener noreferrer">Guide des comptes PC</a>`;
+    return b2`<p>Associer les comptes PC aux cartes personnelles déjà présentes dans Aperçu. Les mots de passe ne font jamais partie de la configuration.</p>${this._config.profiles.map((p4, i7) => b2`<fieldset><legend>Compte ${i7 + 1}</legend>${[["name", "Nom du compte"], ["username", "Identifiant de connexion"], ["room_id", "Identifiant de la pièce"]].map(([key, label2]) => b2`<label>${label2}<input .value=${p4[key] || ""} @change=${(e6) => this._change(i7, key, e6.target.value.trim())}></label>`)}</fieldset>`)}${this._error ? b2`<p class="error" role="alert">${this._error}</p>` : A}<a href="https://github.com/smornierHA/ha-board/blob/feat/plan-room-setup-20261031/docs/HOME-PLAN.md" target="_blank" rel="noopener noreferrer">Guide des comptes PC</a>`;
   }
 };
 if (!customElements.get("home-plan-pc-setup-editor")) customElements.define("home-plan-pc-setup-editor", HomePlanPCSetupEditor);
 
 // src/candidate/home-plan-card.js
-var VERSION = "0.18.0-rc.7";
+var VERSION = "0.18.0-rc.8";
 var ENTITY2 = /^[a-z_]+\.[a-z0-9_]+$/;
 var BAD2 = /* @__PURE__ */ new Set(["unknown", "unavailable"]);
 var OPEN_CLASSES = /* @__PURE__ */ new Set(["door", "window", "opening", "garage_door"]);
 var MODES2 = [["", "home", "Pièces"], ["lights", "lightbulb", "Lumières"], ["temperature", "thermometer", "Temp."], ["openings", "door-open", "Ouvertures"], ["covers", "blinds", "Volets"]];
 var ICON = { home: "mdi:home-outline", house: "mdi:home-outline", lightbulb: "mdi:lightbulb-outline", thermometer: "mdi:thermometer", "door-open": "mdi:door-open", blinds: "mdi:blinds-horizontal", sofa: "mdi:sofa-outline", waves: "mdi:pool", sun: "mdi:white-balance-sunny", armchair: "mdi:seat-outline", bath: "mdi:bathtub-outline", "washing-machine": "mdi:washing-machine", "cooking-pot": "mdi:countertop-outline", utensils: "mdi:silverware-fork-knife", "briefcase-business": "mdi:desk", "bed-double": "mdi:bed-outline", "door-closed": "mdi:door-closed", x: "mdi:close", "chevron-right": "mdi:chevron-right", "chevron-up": "mdi:chevron-up", "chevron-down": "mdi:chevron-down", square: "mdi:stop", "shield-check": "mdi:shield-check-outline", "circle-alert": "mdi:alert-circle-outline", tv: "mdi:television", bot: "mdi:robot-vacuum", refrigerator: "mdi:fridge-outline", "panels-top-left": "mdi:window-closed-variant", smoke: "mdi:smoke-detector-variant", plus: "mdi:plus", settings: "mdi:cog-outline" };
-var icon4 = (name) => b2`<ha-icon icon=${ICON[name] || name || "mdi:circle-small"} aria-hidden="true"></ha-icon>`;
-var copy = (value) => structuredClone(value);
+var icon5 = (name) => b2`<ha-icon icon=${ICON[name] || name || "mdi:circle-small"} aria-hidden="true"></ha-icon>`;
+var copy2 = (value) => structuredClone(value);
 var cardInstance = 0;
 var LEVEL_FIELDS = ["floor", "level_name", "model", "model_url", "rooms", "apertures", "markers"];
 function planLevels(config) {
@@ -4942,7 +6082,7 @@ function coverText(state) {
 }
 function validateConfig(config) {
   if (!config || typeof config !== "object") throw Error("Configuration du plan requise.");
-  const result = copy(config);
+  const result = copy2(config);
   validatePreferences(result, "home");
   for (const key of ["rooms", "apertures", "markers", "cover_options", "cover_groups", "notification_rules"]) {
     if (result[key] !== void 0 && !Array.isArray(result[key])) throw Error(`${key} doit être une liste.`);
@@ -4980,9 +6120,9 @@ function validateConfig(config) {
       }
       if (key === "markers" && item.schedule != null) {
         if (!item.entity?.startsWith("light.") || !item.status_entity?.startsWith("sensor.")) throw Error("Le repère programmé nécessite une lumière et son capteur de suivi.");
-        const schedule = item.schedule;
-        validateExtras(schedule);
-        if (!["weekday_entity", "weekend_entity", "off_entity", "extension_entity"].every((k2) => validEntity(schedule[k2]) && schedule[k2].startsWith("input_datetime.")) || !validEntity(schedule.script_entity) || !schedule.script_entity.startsWith("script.")) throw Error("Les quatre horaires et le script de prolongation sont requis.");
+        const schedule2 = item.schedule;
+        validateExtras(schedule2);
+        if (!["weekday_entity", "weekend_entity", "off_entity", "extension_entity"].every((k2) => validEntity(schedule2[k2]) && schedule2[k2].startsWith("input_datetime.")) || !validEntity(schedule2.script_entity) || !schedule2.script_entity.startsWith("script.")) throw Error("Les quatre horaires et le script de prolongation sont requis.");
       }
       if (item.excluded_entities && (!Array.isArray(item.excluded_entities) || item.excluded_entities.some((e6) => !validEntity(e6)))) throw Error("Liste d’exclusions invalide.");
       if (item.climate_entities && (!Array.isArray(item.climate_entities) || item.climate_entities.some((e6) => !validEntity(e6) || !e6.startsWith("climate.")))) throw Error("Thermostats invalides.");
@@ -5043,11 +6183,11 @@ function validateModel(model) {
     if (!r6.id || seen.has(r6.id)) throw Error("Identifiant de pièce absent ou dupliqué.");
     seen.add(r6.id);
   }
-  return { ...copy(model), artwork: sanitizeArtwork(model.artwork) };
+  return { ...copy2(model), artwork: sanitizeArtwork(model.artwork) };
 }
 var HomePlanCard = class extends i4 {
   static properties = { hass: {}, editMode: { type: Boolean }, _config: { state: true }, _model: { state: true }, _registry: { state: true }, _registryError: { state: true }, _selected: { state: true }, _quick: { state: true }, _view: { state: true }, _mode: { state: true }, _error: { state: true }, _feedback: { state: true }, _busy: { state: true }, _photoMode: { state: true }, _photos: { state: true }, _showAlerts: { state: true }, _noticeFilter: { state: true }, _compactNotice: { state: true }, _noticeFloor: { state: true }, _noticeRoom: { state: true }, _noticeEquipmentKey: { state: true }, _floorCovers: { state: true }, _floorLights: { state: true }, _floorClimate: { state: true }, _heatPending: { state: true }, _heatBatchChoice: { state: true }, _floorGroup: { state: true }, _equipmentTab: { state: true }, _editSelection: { state: true }, _zoom: { state: true }, _pan: { state: true }, _roomPanel: { state: true }, _roomView: { state: true }, _roomScene: { state: true }, _sceneError: { state: true }, _activeHotspot: { state: true }, _previewRoom: { state: true } };
-  static styles = [r(home_plan_card_default), r(home_plan_compact_room_default), r(home_plan_compact_motors_default), r(home_plan_compact_scene_default), r(home_plan_compact_extras_default), r(home_plan_preference_drawer_default), i`
+  static styles = [r(home_plan_card_default), r(home_plan_compact_room_default), r(home_plan_compact_motors_default), r(home_plan_compact_scene_default), r(home_plan_compact_extras_default), r(home_plan_preference_drawer_default), r(home_plan_program_default), i`
     :host{--ha-card-border-width:0} .hpf-home{max-width:none;border-radius:var(--ha-card-border-radius,24px);box-shadow:none;background:var(--ha-card-background,var(--card-background-color,#fff));--hp-paper:var(--ha-card-background,var(--card-background-color,#fff));--hp-ink:var(--primary-text-color);--hp-secondary:var(--secondary-text-color)}
     ha-icon{--mdc-icon-size:18px;width:18px;height:18px;display:inline-flex;flex-shrink:0}button{cursor:pointer}button:focus-visible{outline:2px solid var(--hp-blue);outline-offset:2px}
     .hpf-home-mark ha-icon{--mdc-icon-size:22px;width:22px;height:22px}.hpf-glance ha-icon{--mdc-icon-size:15px;width:15px;height:15px}.hpf-modebar ha-icon{--mdc-icon-size:19px;width:19px;height:19px}.hpf-cover-actions ha-icon,.hpf-aperture ha-icon{--mdc-icon-size:14px;width:14px;height:14px}
@@ -5064,7 +6204,7 @@ var HomePlanCard = class extends i4 {
   _preferenceStore = new PreferenceStore(this);
   _preferencesButton(room) {
     return this.editMode ? A : b2`<button data-preferences type="button" aria-label="Préférences d’affichage"
-      aria-haspopup="dialog" title="Préférences d’affichage" @click=${() => this._openPreferences(room)}>${icon4("mdi:cog-outline")}</button>`;
+      aria-haspopup="dialog" title="Préférences d’affichage" @click=${() => this._openPreferences(room)}>${icon5("mdi:cog-outline")}</button>`;
   }
   async _openPreferences(room) {
     if (this._prefs || this.editMode) return;
@@ -5426,19 +6566,19 @@ var HomePlanCard = class extends i4 {
     return candidates.find((id) => exactGroup(id, ids, (e6) => this._state(e6))) || (ids.length === 1 ? ids[0] : null);
   }
   _roomSummary(r6) {
-    return b2`<div class="hpf-room-summary" role="group" aria-label="Synthèse de la pièce">${[["lights", "Lumières", "mdi:lightbulb-outline"], ["covers", "Volets", "mdi:blinds-horizontal"], ["openings", "Fenêtres", "mdi:window-closed-variant"]].map(([kind, label, i7]) => {
+    return b2`<div class="hpf-room-summary" role="group" aria-label="Synthèse de la pièce">${[["lights", "Lumières", "mdi:lightbulb-outline"], ["covers", "Volets", "mdi:blinds-horizontal"], ["openings", "Fenêtres", "mdi:window-closed-variant"]].map(([kind, label2, i7]) => {
       const ids = kind === "lights" ? this._lights(r6) : kind === "covers" ? this._windowCovers([r6]) : this._openings(r6);
       if (!ids.length) return A;
-      if (kind === "openings" && ids.some((id) => this._state(id)?.attributes?.device_class === "door")) label = "Ouvertures";
+      if (kind === "openings" && ids.some((id) => this._state(id)?.attributes?.device_class === "door")) label2 = "Ouvertures";
       const entity = this._roomGroupEntity(r6, kind), v3 = roomGroupSummary(kind, ids, (e6) => this._state(e6), (id) => this._coverValue(id));
-      return b2`<button class=${kind + (v3.active ? " is-active" : "") + (v3.unknown ? " has-unknown" : "")} data-room-summary=${kind} aria-label=${label + " : " + v3.text} title=${v3.text} @click=${() => {
+      return b2`<button class=${kind + (v3.active ? " is-active" : "") + (v3.unknown ? " has-unknown" : "")} data-room-summary=${kind} aria-label=${label2 + " : " + v3.text} title=${v3.text} @click=${() => {
         if (entity) this._more(entity);
         else {
           this._roomPanel = "commands";
           this._equipmentTab = false;
           this.updateComplete.then(() => this.renderRoot.querySelector('[data-room-group="' + kind + '"]')?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
         }
-      }}>${icon4(i7)}<span><strong>${label}</strong><small>${v3.text}</small></span></button>`;
+      }}>${icon5(i7)}<span><strong>${label2}</strong><small>${v3.text}</small></span></button>`;
     })}</div>`;
   }
   _climates(r6) {
@@ -5548,15 +6688,15 @@ var HomePlanCard = class extends i4 {
   }
   _climateMapReading(r6) {
     const infos = this._climates(r6).map((id) => climateInfo(this._state(id))), active = infos.some((i7) => i7.status === "heating"), conflict = infos.some((i7) => i7.status === "conflict"), targets = [...new Set(infos.map((i7) => i7.target).filter((t6) => t6 !== null))];
-    return b2`<small class=${"hpf-temperature-reading " + (conflict ? "is-conflict" : active ? "is-heating" : "")}>${active || conflict ? icon4(conflict ? "mdi:alert-circle-outline" : "mdi:fire") : A}${this._temperatureMapText(r6)}</small>${this._mode === "temperature" && infos.length ? b2`<small class="hpf-heat-map-target" aria-label=${targets.length === 1 ? "Consigne " + this._degree(targets[0]) : "Plusieurs thermostats"}>${targets.length === 1 ? "→ " + this._degree(targets[0]) : targets.length > 1 ? "Consignes multiples" : "Consigne inconnue"}</small>` : A}`;
+    return b2`<small class=${"hpf-temperature-reading " + (conflict ? "is-conflict" : active ? "is-heating" : "")}>${active || conflict ? icon5(conflict ? "mdi:alert-circle-outline" : "mdi:fire") : A}${this._temperatureMapText(r6)}</small>${this._mode === "temperature" && infos.length ? b2`<small class="hpf-heat-map-target" aria-label=${targets.length === 1 ? "Consigne " + this._degree(targets[0]) : "Plusieurs thermostats"}>${targets.length === 1 ? "→ " + this._degree(targets[0]) : targets.length > 1 ? "Consignes multiples" : "Consigne inconnue"}</small>` : A}`;
   }
   _thermostat(id, showName = true) {
     const s6 = this._state(id), info = climateInfo(s6), pending = this._heatPending.get(id), base = pending?.status === "sent" ? pending.target : info.target, disabled = this._busy.has(id) || !info.canSet;
     return b2`<article class=${"hpf-thermostat " + info.status} data-thermostat=${id}>
-      <div class="hpf-thermostat-head"><span>${this._entityIcon(id, "mdi:thermostat")}<strong>${showName ? this._name(id) : "Thermostat"}</strong></span><button class="hpf-cover-info" aria-label=${"Détails du thermostat " + this._name(id)} @click=${() => this._more(id)}>${icon4("settings")}</button></div>
-      <div class=${"hpf-heat-status " + info.status}>${icon4(info.status === "conflict" ? "mdi:alert-circle-outline" : info.status === "heating" ? "mdi:fire" : info.enabled ? "mdi:power" : "mdi:power-off")}${info.label}</div>
+      <div class="hpf-thermostat-head"><span>${this._entityIcon(id, "mdi:thermostat")}<strong>${showName ? this._name(id) : "Thermostat"}</strong></span><button class="hpf-cover-info" aria-label=${"Détails du thermostat " + this._name(id)} @click=${() => this._more(id)}>${icon5("settings")}</button></div>
+      <div class=${"hpf-heat-status " + info.status}>${icon5(info.status === "conflict" ? "mdi:alert-circle-outline" : info.status === "heating" ? "mdi:fire" : info.enabled ? "mdi:power" : "mdi:power-off")}${info.label}</div>
       <div class="hpf-heat-modes" style=${"--preset-count:" + Math.max(1, info.modes.length)} role="group" aria-label="Activation du chauffage">${info.modes.map((value) => b2`<button data-heat-mode=${value} aria-pressed=${s6?.state === value} ?disabled=${!info.available || this._busy.has(id)} @click=${() => this._climateMode(id, "set_hvac_mode", value)}>${modeLabel(value)}</button>`)}</div>
-      <div class="hpf-thermostat-dial"><button data-heat-minus aria-label="Baisser la consigne" ?disabled=${disabled || base === null || base <= info.min} @click=${() => this._changeClimate(id, -1)}>${icon4("mdi:minus")}</button><div><span class="hpf-heat-setpoint-label">Consigne ${pending?.status === "sent" ? "demandée" : ""}</span><output data-setpoint>${this._degree(base)}</output></div><button data-heat-plus aria-label="Augmenter la consigne" ?disabled=${disabled || base === null || base >= info.max} @click=${() => this._changeClimate(id, 1)}>${icon4("mdi:plus")}</button></div>
+      <div class="hpf-thermostat-dial"><button data-heat-minus aria-label="Baisser la consigne" ?disabled=${disabled || base === null || base <= info.min} @click=${() => this._changeClimate(id, -1)}>${icon5("mdi:minus")}</button><div><span class="hpf-heat-setpoint-label">Consigne ${pending?.status === "sent" ? "demandée" : ""}</span><output data-setpoint>${this._degree(base)}</output></div><button data-heat-plus aria-label="Augmenter la consigne" ?disabled=${disabled || base === null || base >= info.max} @click=${() => this._changeClimate(id, 1)}>${icon5("mdi:plus")}</button></div>
       <div class="hpf-heat-measurement">Mesurée par le thermostat <strong>${this._degree(info.current)}</strong><span>Pas de ${this._degree(info.step)}</span></div>
       ${pending ? b2`<p class="hpf-heat-pending" role="status">${pending.status === "sent" ? "En attente du retour de l’équipement" : "Demande " + this._degree(pending.target) + " sans retour confirmé"}</p>` : A}
       ${info.status === "conflict" ? b2`<p class="hpf-heat-conflict">Mode Éteint, mais une activité est signalée par l’équipement.</p>` : A}
@@ -5570,13 +6710,13 @@ var HomePlanCard = class extends i4 {
     }}><div class="hpf-sheet-head"><div><h3>${r6.name}</h3><span class="hpf-sheet-sub">Chauffage</span></div>${close()}</div><button class="hpf-more" data-room-commands @click=${() => {
       this._roomPanel = "commands";
       this._equipmentTab = false;
-    }}>${icon4("mdi:arrow-left")}Toutes les commandes de la pièce</button>${c4(this._climates(r6), (id) => id, (id) => this._thermostat(id, this._climates(r6).length > 1))}<button class="hpf-quick-room" @click=${() => this._openFloorClimate(this._opener)}>${icon4("mdi:thermostat")}Tous les chauffages du niveau${icon4("chevron-right")}</button><button class="hpf-more" data-climate-other @click=${() => this._equipmentTab = true}>Autres équipements de la pièce${icon4("chevron-right")}</button></section>`;
+    }}>${icon5("mdi:arrow-left")}Toutes les commandes de la pièce</button>${c4(this._climates(r6), (id) => id, (id) => this._thermostat(id, this._climates(r6).length > 1))}<button class="hpf-quick-room" @click=${() => this._openFloorClimate(this._opener)}>${icon5("mdi:thermostat")}Tous les chauffages du niveau${icon5("chevron-right")}</button><button class="hpf-more" data-climate-other @click=${() => this._equipmentTab = true}>Autres équipements de la pièce${icon5("chevron-right")}</button></section>`;
   }
   _climateFloorSheet(rooms, close) {
-    const rows = this._climateRows(rooms), choices = this._heatChoices(rows), choice = choices.find((c6) => c6.key === this._heatBatchChoice), unavailable2 = rows.filter((r6) => !r6.info.available).length;
+    const rows = this._climateRows(rooms), choices = this._heatChoices(rows), choice = choices.find((c6) => c6.key === this._heatBatchChoice), unavailable3 = rows.filter((r6) => !r6.info.available).length;
     return b2`<section class="hpf-sheet hpf-climate-sheet" role="region" aria-label="Chauffage du niveau" @keydown=${(e6) => {
       if (e6.key === "Escape") this._close();
-    }}><div class="hpf-sheet-head"><div><h3>Chauffage</h3><span class="hpf-sheet-sub">${this._config.floor || this._model.floor} · ${rows.length} zones</span></div>${close()}</div><div class="hpf-heat-overview"><span>${rows.filter((r6) => r6.info.enabled === true).length} activé${rows.filter((r6) => r6.info.enabled === true).length > 1 ? "s" : ""}</span><span>${rows.filter((r6) => r6.info.status === "heating").length} en chauffe</span>${rows.some((r6) => r6.info.status === "conflict") ? b2`<span class="hpf-danger">${rows.filter((r6) => r6.info.status === "conflict").length} à vérifier</span>` : A}${unavailable2 ? b2`<span>${unavailable2} indisponible${unavailable2 > 1 ? "s" : ""}</span>` : A}</div><div class="hpf-heat-room-list">${rows.map(({ id, room, info }) => b2`<button data-climate-room=${room.id} class=${"hpf-heat-room " + info.status} @click=${(e6) => this._select(room, e6.currentTarget)}>${icon4("mdi:thermostat")}<span><strong>${room.name}</strong><small>${info.label}</small></span><span class="hpf-heat-room-values"><strong>${this._temperatureMapText(room)}</strong><small>→ ${this._degree(info.target)}</small></span>${icon4("chevron-right")}</button>`)}</div>${choices.length ? b2`<details class="hpf-heat-batch"><summary>Réglage pour tout le niveau</summary><label>Choisir une action<select data-climate-batch-choice .value=${this._heatBatchChoice || ""} @change=${(e6) => this._heatBatchChoice = e6.target.value}><option value="">Choisir…</option>${["set_hvac_mode", "set_preset_mode"].map((action) => b2`<optgroup label=${action === "set_hvac_mode" ? "Activation" : "Profils du thermostat"}>${choices.filter((c6) => c6.action === action).map((c6) => b2`<option value=${c6.key}>${c6.label}</option>`)}</optgroup>`)}</select></label><p>${rows.length - unavailable2} zone${rows.length - unavailable2 > 1 ? "s" : ""} disponible${rows.length - unavailable2 > 1 ? "s" : ""} · les consignes restent propres à chaque pièce.</p><button data-climate-batch-apply ?disabled=${!choice} @click=${() => this._climateBatch(rows, choice)}>Appliquer ${choice?.label || "le réglage"} au niveau</button></details>` : A}</section>`;
+    }}><div class="hpf-sheet-head"><div><h3>Chauffage</h3><span class="hpf-sheet-sub">${this._config.floor || this._model.floor} · ${rows.length} zones</span></div>${close()}</div><div class="hpf-heat-overview"><span>${rows.filter((r6) => r6.info.enabled === true).length} activé${rows.filter((r6) => r6.info.enabled === true).length > 1 ? "s" : ""}</span><span>${rows.filter((r6) => r6.info.status === "heating").length} en chauffe</span>${rows.some((r6) => r6.info.status === "conflict") ? b2`<span class="hpf-danger">${rows.filter((r6) => r6.info.status === "conflict").length} à vérifier</span>` : A}${unavailable3 ? b2`<span>${unavailable3} indisponible${unavailable3 > 1 ? "s" : ""}</span>` : A}</div><div class="hpf-heat-room-list">${rows.map(({ id, room, info }) => b2`<button data-climate-room=${room.id} class=${"hpf-heat-room " + info.status} @click=${(e6) => this._select(room, e6.currentTarget)}>${icon5("mdi:thermostat")}<span><strong>${room.name}</strong><small>${info.label}</small></span><span class="hpf-heat-room-values"><strong>${this._temperatureMapText(room)}</strong><small>→ ${this._degree(info.target)}</small></span>${icon5("chevron-right")}</button>`)}</div>${choices.length ? b2`<details class="hpf-heat-batch"><summary>Réglage pour tout le niveau</summary><label>Choisir une action<select data-climate-batch-choice .value=${this._heatBatchChoice || ""} @change=${(e6) => this._heatBatchChoice = e6.target.value}><option value="">Choisir…</option>${["set_hvac_mode", "set_preset_mode"].map((action) => b2`<optgroup label=${action === "set_hvac_mode" ? "Activation" : "Profils du thermostat"}>${choices.filter((c6) => c6.action === action).map((c6) => b2`<option value=${c6.key}>${c6.label}</option>`)}</optgroup>`)}</select></label><p>${rows.length - unavailable3} zone${rows.length - unavailable3 > 1 ? "s" : ""} disponible${rows.length - unavailable3 > 1 ? "s" : ""} · les consignes restent propres à chaque pièce.</p><button data-climate-batch-apply ?disabled=${!choice} @click=${() => this._climateBatch(rows, choice)}>Appliquer ${choice?.label || "le réglage"} au niveau</button></details>` : A}</section>`;
   }
   _notices(rooms = this._rooms()) {
     if (this._noticeCache) return this._noticeCache;
@@ -5623,7 +6763,7 @@ var HomePlanCard = class extends i4 {
     const list = this._roomNotices(r6);
     return list.length ? b2`<div class="hpf-room-notices">${NOTICE_LEVELS.map((level) => {
       const rows = list.filter((n7) => n7.level === level);
-      return rows.length ? b2`<button class=${"hpf-notice-chip " + level} @click=${(e6) => this._openNotices(level, e6.currentTarget, r6.id)}>${icon4(level === "priority" ? "circle-alert" : level === "ready" ? "mdi:check-circle-outline" : level === "battery" ? "mdi:battery-alert-variant-outline" : level === "maintenance" ? "mdi:wrench-outline" : "mdi:information-outline")}${rows.length} ${{ priority: "priorité", ready: "à récupérer", battery: "pile faible", maintenance: "entretien", info: "en service" }[level]}${rows.length > 1 && level === "priority" ? "s" : ""}</button>` : A;
+      return rows.length ? b2`<button class=${"hpf-notice-chip " + level} @click=${(e6) => this._openNotices(level, e6.currentTarget, r6.id)}>${icon5(level === "priority" ? "circle-alert" : level === "ready" ? "mdi:check-circle-outline" : level === "battery" ? "mdi:battery-alert-variant-outline" : level === "maintenance" ? "mdi:wrench-outline" : "mdi:information-outline")}${rows.length} ${{ priority: "priorité", ready: "à récupérer", battery: "pile faible", maintenance: "entretien", info: "en service" }[level]}${rows.length > 1 && level === "priority" ? "s" : ""}</button>` : A;
     })}</div>` : A;
   }
   _noticeGroups() {
@@ -5678,14 +6818,14 @@ var HomePlanCard = class extends i4 {
     this._noticeEquipmentKey = group.key;
   }
   _noticeRow(n7) {
-    return b2`<button data-notice=${n7.key} class=${"hpf-notice-row " + n7.level + (n7.critical ? " is-critical" : "")} @click=${() => this._more(n7.entity)}>${icon4(n7.icon)}<span><strong>${n7.label}</strong><span class="hpf-notice-reason">${n7.details.join(" · ")}</span><small>${n7.location.floor_name} · ${n7.location.room_name}</small></span>${icon4("chevron-right")}</button>`;
+    return b2`<button data-notice=${n7.key} class=${"hpf-notice-row " + n7.level + (n7.critical ? " is-critical" : "")} @click=${() => this._more(n7.entity)}>${icon5(n7.icon)}<span><strong>${n7.label}</strong><span class="hpf-notice-reason">${n7.details.join(" · ")}</span><small>${n7.location.floor_name} · ${n7.location.room_name}</small></span>${icon5("chevron-right")}</button>`;
   }
   _noticeSheet(rooms, close) {
     if (this._noticeEquipmentKey) {
       const group = this._noticeGroups().find((g2) => g2.key === this._noticeEquipmentKey);
       return b2`<section class="hpf-sheet hpf-notice-sheet" role="region" aria-label="Signalements de l’appareil" @keydown=${(e6) => {
         if (e6.key === "Escape") this._close();
-      }}><div class="hpf-sheet-head"><div><h3>${group?.label || "Équipement"}</h3><span class="hpf-sheet-sub">${group ? `${group.notices.length} signalement${group.notices.length > 1 ? "s" : ""} · ${group.location.room_name}` : "Plus aucun signalement en cours"}</span></div>${close()}</div><div class="hpf-notice-list">${group?.notices.map((n7) => this._noticeRow(n7))}</div><button class="hpf-quick-room" @click=${(e6) => this._openNotices("priority", e6.currentTarget)}>Tous les signalements${icon4("chevron-right")}</button></section>`;
+      }}><div class="hpf-sheet-head"><div><h3>${group?.label || "Équipement"}</h3><span class="hpf-sheet-sub">${group ? `${group.notices.length} signalement${group.notices.length > 1 ? "s" : ""} · ${group.location.room_name}` : "Plus aucun signalement en cours"}</span></div>${close()}</div><div class="hpf-notice-list">${group?.notices.map((n7) => this._noticeRow(n7))}</div><button class="hpf-quick-room" @click=${(e6) => this._openNotices("priority", e6.currentTarget)}>Tous les signalements${icon5("chevron-right")}</button></section>`;
     }
     const all = this._notices(rooms), floor = this._noticeFloor || "", room = this._noticeRoom || "", level = this._noticeFilter || "priority", scoped = all.filter((n7) => (!floor || n7.location.floor_id === floor) && (!room || n7.location.room === room)), shown = scoped.filter((n7) => n7.level === level);
     const floors = new Map(all.map((n7) => [n7.location.floor_id, n7.location.floor_name])), roomOptions = new Map(all.filter((n7) => !floor || n7.location.floor_id === floor).map((n7) => [n7.location.room, n7.location.room_name]));
@@ -5924,7 +7064,7 @@ var HomePlanCard = class extends i4 {
   }
   _cover(entity, name) {
     const s6 = this._state(entity), p4 = this._coverValue(entity), f4 = s6?.attributes?.supported_features || 0, policy = this._policy(entity), screen = policy.kind === "screen", max = policy.max_position || 100, disabled = !s6 || s6.state === "unavailable" || this._busy.has(entity);
-    return b2`<div class="hpf-cover" data-entity=${entity}><div class="hpf-cover-caption">${this._entityIcon(entity, screen ? "mdi:projector-screen-outline" : void 0)}<span>${name || this._name(entity)}</span><output>${this._coverLabel(entity)}</output><button class="hpf-cover-info" aria-label=${"Détails de " + this._name(entity)} @click=${() => this._more(entity)}>${icon4("settings")}</button></div><div class="hpf-position-control"><span class=${"hpf-cover-preview " + (screen ? "is-screen" : "")} style=${`--closed:${p4 === null ? 50 : 100 - p4}%`} aria-hidden="true"></span><div><input aria-label=${(screen ? "Déploiement de " : "Fermeture de ") + (name || this._name(entity))} type="range" min="0" max=${screen ? max : 100} aria-valuetext=${this._coverLabel(entity)} .value=${String(p4 === null ? 50 : screen ? p4 : 100 - p4)} ?disabled=${disabled || p4 === null || !(f4 & 4)} @change=${(e6) => this._send(entity, "cover.set_cover_position", { position: screen ? Number(e6.target.value) : 100 - Number(e6.target.value) })}><div class="hpf-range-labels"><span>${screen ? "Rentré" : "Ouvert"}</span><span>${screen ? `Course limitée à ${max} %` : "Fermé"}</span></div></div></div><div class="hpf-cover-actions"><button ?disabled=${disabled || !(f4 & (max < 100 || policy.invert_position ? 4 : 1))} @click=${() => this._send(entity, "cover.open_cover")}>${icon4(screen ? "chevron-down" : "chevron-up")}${screen ? "Déployer" : "Ouvrir"}</button><button ?disabled=${disabled || !(f4 & 8)} @click=${() => this._send(entity, "cover.stop_cover")}>${icon4("square")}Arrêter</button><button ?disabled=${disabled || !(f4 & (policy.invert_position ? 4 : 2))} @click=${() => this._send(entity, "cover.close_cover")}>${icon4(screen ? "chevron-up" : "chevron-down")}${screen ? "Rentrer" : "Fermer"}</button></div>${this._coverPresets([entity])}</div>`;
+    return b2`<div class="hpf-cover" data-entity=${entity}><div class="hpf-cover-caption">${this._entityIcon(entity, screen ? "mdi:projector-screen-outline" : void 0)}<span>${name || this._name(entity)}</span><output>${this._coverLabel(entity)}</output><button class="hpf-cover-info" aria-label=${"Détails de " + this._name(entity)} @click=${() => this._more(entity)}>${icon5("settings")}</button></div><div class="hpf-position-control"><span class=${"hpf-cover-preview " + (screen ? "is-screen" : "")} style=${`--closed:${p4 === null ? 50 : 100 - p4}%`} aria-hidden="true"></span><div><input aria-label=${(screen ? "Déploiement de " : "Fermeture de ") + (name || this._name(entity))} type="range" min="0" max=${screen ? max : 100} aria-valuetext=${this._coverLabel(entity)} .value=${String(p4 === null ? 50 : screen ? p4 : 100 - p4)} ?disabled=${disabled || p4 === null || !(f4 & 4)} @change=${(e6) => this._send(entity, "cover.set_cover_position", { position: screen ? Number(e6.target.value) : 100 - Number(e6.target.value) })}><div class="hpf-range-labels"><span>${screen ? "Rentré" : "Ouvert"}</span><span>${screen ? `Course limitée à ${max} %` : "Fermé"}</span></div></div></div><div class="hpf-cover-actions"><button ?disabled=${disabled || !(f4 & (max < 100 || policy.invert_position ? 4 : 1))} @click=${() => this._send(entity, "cover.open_cover")}>${icon5(screen ? "chevron-down" : "chevron-up")}${screen ? "Déployer" : "Ouvrir"}</button><button ?disabled=${disabled || !(f4 & 8)} @click=${() => this._send(entity, "cover.stop_cover")}>${icon5("square")}Arrêter</button><button ?disabled=${disabled || !(f4 & (policy.invert_position ? 4 : 2))} @click=${() => this._send(entity, "cover.close_cover")}>${icon5(screen ? "chevron-up" : "chevron-down")}${screen ? "Rentrer" : "Fermer"}</button></div>${this._coverPresets([entity])}</div>`;
   }
   async _groupAction(ids, entity, action, data = {}) {
     if (entity && this._busy.has(entity)) return;
@@ -5941,14 +7081,14 @@ var HomePlanCard = class extends i4 {
     const screen = ids.length === 1 && this._policy(ids[0]).kind === "screen", max = screen ? this._policy(ids[0]).max_position || 100 : 100, enabled = ids.some((id) => known3(this._state(id)) && this._state(id).attributes.supported_features & 4 && !this._busy.has(id)) && (!entity || !this._busy.has(entity));
     return b2`<div class="hpf-cover-presets" role="group" aria-label=${screen ? "Déploiement rapide" : "Ouverture rapide"}><span>${screen ? "Déployer à" : "Ouvrir à"}</span>${[25, 50, 75].filter((p4) => p4 <= max).map((p4) => b2`<button data-cover-preset=${p4} aria-label=${(screen ? "Déployer à " : "Ouvrir à ") + p4 + " %"} aria-pressed=${ids.every((id) => this._coverValue(id) !== null && Math.abs(this._coverValue(id) - p4) < 1)} ?disabled=${!enabled} @click=${() => this._groupAction(ids, entity, "set_cover_position", { position: p4 })}>${p4} %</button>`)}</div>`;
   }
-  _groupControls(ids, label, domain = "cover", entity = null) {
+  _groupControls(ids, label2, domain = "cover", entity = null) {
     if (ids.length < 2 && !entity) return A;
     if (!ids.length) return A;
-    const actions = domain === "light" ? [["turn_on", "Tout allumer", "lightbulb"], ["turn_off", "Tout éteindre", "lightbulb"]] : [["open_cover", "Tout ouvrir", "chevron-up"], ["stop_cover", "Tout arrêter", "square"], ["close_cover", "Tout fermer", "chevron-down"]];
-    return b2`<div class="hpf-group" data-group=${domain} data-room-group=${domain === "light" ? "lights" : "covers"}><div class="hpf-group-caption"><strong>${label}</strong><span>${ids.length} ${domain === "light" ? "lumières" : "volets"}</span>${entity ? b2`<button class="hpf-group-info" data-group-info=${domain} aria-label=${"Détails du groupe " + label} @click=${() => this._more(entity)}>${icon4("settings")}</button>` : A}</div><div class=${"hpf-group-actions " + (domain === "light" ? "two" : "")}>${actions.map(([action, label2, i7]) => b2`<button ?disabled=${entity && this._busy.has(entity) || ids.every((id) => {
+    const actions2 = domain === "light" ? [["turn_on", "Tout allumer", "lightbulb"], ["turn_off", "Tout éteindre", "lightbulb"]] : [["open_cover", "Tout ouvrir", "chevron-up"], ["stop_cover", "Tout arrêter", "square"], ["close_cover", "Tout fermer", "chevron-down"]];
+    return b2`<div class="hpf-group" data-group=${domain} data-room-group=${domain === "light" ? "lights" : "covers"}><div class="hpf-group-caption"><strong>${label2}</strong><span>${ids.length} ${domain === "light" ? "lumières" : "volets"}</span>${entity ? b2`<button class="hpf-group-info" data-group-info=${domain} aria-label=${"Détails du groupe " + label2} @click=${() => this._more(entity)}>${icon5("settings")}</button>` : A}</div><div class=${"hpf-group-actions " + (domain === "light" ? "two" : "")}>${actions2.map(([action, label3, i7]) => b2`<button ?disabled=${entity && this._busy.has(entity) || ids.every((id) => {
       const s6 = this._state(id);
       return !known3(s6) || this._busy.has(id);
-    })} @click=${() => this._groupAction(ids, entity, action)}>${icon4(i7)}${label2}</button>`)}</div>${domain === "cover" ? this._coverPresets(ids, entity) : A}</div>`;
+    })} @click=${() => this._groupAction(ids, entity, action)}>${icon5(i7)}${label3}</button>`)}</div>${domain === "cover" ? this._coverPresets(ids, entity) : A}</div>`;
   }
   _opening(entity, name) {
     const s6 = this._state(entity);
@@ -5968,12 +7108,12 @@ var HomePlanCard = class extends i4 {
         </span>
       </button>
       <button class="hpf-light-info hpf-cover-info" data-light-info=${id}
-        aria-label=${"Détails de " + name} @click=${() => this._more(id)}>${icon4("settings")}</button>
+        aria-label=${"Détails de " + name} @click=${() => this._more(id)}>${icon5("settings")}</button>
     </div>`;
   }
   _mediaControl(id) {
     const v3 = this._media(id), action = v3.active ? "turn_off" : "turn_on", command2 = mediaCommand(id, action, (e6) => this._state(e6), this._config.media_options);
-    return b2`<div class="hpf-media-control" data-media=${id}>${this._entityIcon(id)}<span><strong>${this._name(id)}</strong><small>${v3.label}</small></span><button data-media-power=${id} ?disabled=${!command2 || this._busy.has(command2.entity)} @click=${() => this._send(id, "media_player." + action)} aria-label=${(v3.active ? v3.policy.off_service ? "Passer en mode Art : " : "Éteindre : " : "Allumer : ") + this._name(id)}>${icon4("mdi:power")}${v3.active ? v3.policy.off_service ? "Mode Art" : "Éteindre" : "Allumer"}</button><button class="hpf-cover-info" aria-label=${"Détails de " + this._name(id)} @click=${() => this._more(v3.policy.command_entity || id)}>${icon4("settings")}</button></div>`;
+    return b2`<div class="hpf-media-control" data-media=${id}>${this._entityIcon(id)}<span><strong>${this._name(id)}</strong><small>${v3.label}</small></span><button data-media-power=${id} ?disabled=${!command2 || this._busy.has(command2.entity)} @click=${() => this._send(id, "media_player." + action)} aria-label=${(v3.active ? v3.policy.off_service ? "Passer en mode Art : " : "Éteindre : " : "Allumer : ") + this._name(id)}>${icon5("mdi:power")}${v3.active ? v3.policy.off_service ? "Mode Art" : "Éteindre" : "Allumer"}</button><button class="hpf-cover-info" aria-label=${"Détails de " + this._name(id)} @click=${() => this._more(v3.policy.command_entity || id)}>${icon5("settings")}</button></div>`;
   }
   _equipment(id) {
     if (id.startsWith("media_player.")) return this._mediaControl(id);
@@ -5991,11 +7131,11 @@ var HomePlanCard = class extends i4 {
       if (!groups.has(key)) groups.set(key, { key, name, ids: [] });
       groups.get(key).ids.push(id);
     }
-    return b2`<div class="hpf-equipment-groups">${[...groups.values()].sort((a3, b3) => a3.name.localeCompare(b3.name)).map((g2) => b2`<details class="hpf-equipment-group"><summary>${this._entityIcon(g2.ids[0])}<span><strong>${g2.name}</strong><small>${g2.ids.length} information${g2.ids.length > 1 ? "s" : ""}</small></span>${icon4("chevron-down")}</summary>${g2.ids.map((id) => this._equipment(id))}</details>`)}</div>`;
+    return b2`<div class="hpf-equipment-groups">${[...groups.values()].sort((a3, b3) => a3.name.localeCompare(b3.name)).map((g2) => b2`<details class="hpf-equipment-group"><summary>${this._entityIcon(g2.ids[0])}<span><strong>${g2.name}</strong><small>${g2.ids.length} information${g2.ids.length > 1 ? "s" : ""}</small></span>${icon5("chevron-down")}</summary>${g2.ids.map((id) => this._equipment(id))}</details>`)}</div>`;
   }
   _sheet(rooms) {
     const r6 = rooms.find((r7) => r7.id === this._selected), a3 = this._apertures().find((a4) => a4.id === this._quick);
-    const close = () => b2`<button class="hpf-close" data-close aria-label="Revenir au plan" @click=${this._close}>${icon4("x")}</button>`;
+    const close = () => b2`<button class="hpf-close" data-close aria-label="Revenir au plan" @click=${this._close}>${icon5("x")}</button>`;
     if (this._floorClimate) return this._climateFloorSheet(rooms, close);
     if (this._floorCovers || this._floorLights) {
       const lights2 = this._floorLights, groups = lights2 ? this._lightGroups(rooms) : this._coverGroups(rooms), group = groups.find((g2) => g2.id === this._floorGroup) || groups[0], ids = group.ids;
@@ -6025,16 +7165,16 @@ var HomePlanCard = class extends i4 {
         ${!a3 && this._climates(r6).length ? b2`<button class="hpf-climate-shortcut" data-room-climate @click=${() => {
       this._roomPanel = "climate";
       this._equipmentTab = false;
-    }}>${icon4("mdi:thermostat")}<span>Chauffage<strong>${this._climates(r6).map((id) => {
+    }}>${icon5("mdi:thermostat")}<span>Chauffage<strong>${this._climates(r6).map((id) => {
       const i7 = climateInfo(this._state(id));
       return i7.target === null ? i7.label : this._degree(i7.target) + " · " + i7.label;
-    }).join(" · ")}</strong></span>${icon4("chevron-right")}</button>` : A}
+    }).join(" · ")}</strong></span>${icon5("chevron-right")}</button>` : A}
         ${!a3 ? this._groupControls(lights, "Éclairages", "light", this._roomGroupEntity(r6, "lights")) : A}
         ${!a3 && lights.length ? b2`<div class="hpf-device-grid">${c4(lights, (id) => id, (id) => this._light(id))}</div>` : A}
         ${!a3 ? this._groupControls(shutters, "Volets de la pièce", "cover", this._roomGroupEntity(r6, "covers")) : A}
         ${c4(covered, (id) => id, (id) => this._cover(id))}${opening.map((id) => this._opening(id))}
-        ${a3?.command_entity ? b2`<div class="hpf-cover"><div class="hpf-cover-caption">${this._entityIcon(a3.command_entity)}<span>Porte motorisée</span></div><p class="hpf-sheet-sub">État physique non suivi · commande par impulsion</p><button class="hpf-device" data-command=${a3.command_entity} ?disabled=${!this._state(a3.command_entity) || this._state(a3.command_entity)?.state === "unavailable" || this._busy.has(a3.command_entity)} @click=${() => this._send(a3.command_entity, "switch.turn_on")}>${icon4("door-open")}Actionner la porte</button><button class="hpf-more" @click=${() => this._more(a3.command_entity)}>${icon4("settings")}Détails de l’équipement${icon4("chevron-right")}</button></div>` : A}
-        ${!a3 ? b2`<div class="hpf-favorites">${favorite.map((id) => this._equipment(id))}</div>` : b2`<button class="hpf-quick-room" @click=${(e6) => this._select(r6, e6.currentTarget)}>${icon4(r6.icon)}Voir la pièce${icon4("chevron-right")}</button>`}
+        ${a3?.command_entity ? b2`<div class="hpf-cover"><div class="hpf-cover-caption">${this._entityIcon(a3.command_entity)}<span>Porte motorisée</span></div><p class="hpf-sheet-sub">État physique non suivi · commande par impulsion</p><button class="hpf-device" data-command=${a3.command_entity} ?disabled=${!this._state(a3.command_entity) || this._state(a3.command_entity)?.state === "unavailable" || this._busy.has(a3.command_entity)} @click=${() => this._send(a3.command_entity, "switch.turn_on")}>${icon5("door-open")}Actionner la porte</button><button class="hpf-more" @click=${() => this._more(a3.command_entity)}>${icon5("settings")}Détails de l’équipement${icon5("chevron-right")}</button></div>` : A}
+        ${!a3 ? b2`<div class="hpf-favorites">${favorite.map((id) => this._equipment(id))}</div>` : b2`<button class="hpf-quick-room" @click=${(e6) => this._select(r6, e6.currentTarget)}>${icon5(r6.icon)}Voir la pièce${icon5("chevron-right")}</button>`}
       `}
       ${!this._entities(r6).length ? b2`<p class="hpf-empty">Aucun équipement associé. Ajoutez-les dans l’éditeur de la carte.</p>` : A}
     </section>`;
@@ -6095,9 +7235,9 @@ var HomePlanCard = class extends i4 {
     if (!key) return A;
     if (!id) return b2`<section class="hpf-scene-control"><strong>${this._roomScene?.hotspots.find((h5) => h5.key === key)?.label || "Composant"}</strong><p>Associer un équipement dans Modifier la carte → Pièce 2D / 3D.</p></section>`;
     if (this._lightMarkers.get(id)?.hidden) return A;
-    const s6 = this._state(id), domain = id.split(".")[0], label = this._roomScene?.hotspots.find((h5) => h5.key === key)?.label || this._name(id);
-    return b2`<section class="hpf-scene-control" aria-label=${label} data-focused-equipment=${key}><div class="hpf-scene-control-title"><strong>${label}</strong><button aria-label="Fermer la commande sélectionnée" @click=${() => this._activeHotspot = null}>${icon4("x")}</button></div>
-      ${domain === "light" ? b2`${this._light(id)}${known3(s6) && s6.attributes?.supported_color_modes?.some((m3) => !["onoff", "unknown"].includes(m3)) ? b2`<label class="hpf-brightness">Luminosité<output>${s6.state === "on" && Number.isFinite(s6.attributes.brightness) ? Math.round(s6.attributes.brightness / 255 * 100) + " %" : "Éteint"}</output><input type="range" min="1" max="100" .value=${String(Math.round((s6.attributes.brightness || 128) / 255 * 100))} aria-label=${"Luminosité " + label} ?disabled=${this._busy.has(id)} @change=${(e6) => this._send(id, "light.turn_on", { brightness_pct: Number(e6.target.value) })}></label>` : A}<button class="hpf-more" @click=${() => this._more(id)}>${icon4("settings")}Couleurs et détails${icon4("chevron-right")}</button>` : domain === "cover" ? renderCover(id) : domain === "climate" ? this._thermostat(id) : domain === "binary_sensor" ? this._opening(id) : domain === "device_tracker" ? b2`<p class="hpf-sheet-sub">${known3(s6) ? s6.state === "home" ? "Équipement détecté sur le réseau" : "Équipement non détecté sur le réseau" : "Détection réseau indisponible"}</p>${this._equipment(id)}` : domain === "media_player" ? this._mediaControl(id) : this._equipment(id)}
+    const s6 = this._state(id), domain = id.split(".")[0], label2 = this._roomScene?.hotspots.find((h5) => h5.key === key)?.label || this._name(id);
+    return b2`<section class="hpf-scene-control" aria-label=${label2} data-focused-equipment=${key}><div class="hpf-scene-control-title"><strong>${label2}</strong><button aria-label="Fermer la commande sélectionnée" @click=${() => this._activeHotspot = null}>${icon5("x")}</button></div>
+      ${domain === "light" ? b2`${this._light(id)}${known3(s6) && s6.attributes?.supported_color_modes?.some((m3) => !["onoff", "unknown"].includes(m3)) ? b2`<label class="hpf-brightness">Luminosité<output>${s6.state === "on" && Number.isFinite(s6.attributes.brightness) ? Math.round(s6.attributes.brightness / 255 * 100) + " %" : "Éteint"}</output><input type="range" min="1" max="100" .value=${String(Math.round((s6.attributes.brightness || 128) / 255 * 100))} aria-label=${"Luminosité " + label2} ?disabled=${this._busy.has(id)} @change=${(e6) => this._send(id, "light.turn_on", { brightness_pct: Number(e6.target.value) })}></label>` : A}<button class="hpf-more" @click=${() => this._more(id)}>${icon5("settings")}Couleurs et détails${icon5("chevron-right")}</button>` : domain === "cover" ? renderCover(id) : domain === "climate" ? this._thermostat(id) : domain === "binary_sensor" ? this._opening(id) : domain === "device_tracker" ? b2`<p class="hpf-sheet-sub">${known3(s6) ? s6.state === "home" ? "Équipement détecté sur le réseau" : "Équipement non détecté sur le réseau" : "Détection réseau indisponible"}</p>${this._equipment(id)}` : domain === "media_player" ? this._mediaControl(id) : this._equipment(id)}
     </section>`;
   }
   _roomPlan(r6, mode = "inline") {
@@ -6107,7 +7247,7 @@ var HomePlanCard = class extends i4 {
   _sceneEquipment(r6) {
     const category = (id) => ({ light: 0, media_player: 1, device_tracker: 1, cover: 2, binary_sensor: 2 })[id?.split(".")[0]] ?? 3;
     const items = this._roomScene.hotspots.filter((h5) => r6.scene_entities?.[h5.key] && !this._lightMarkers.get(r6.scene_entities[h5.key])?.hidden).sort((a3, b3) => category(r6.scene_entities[a3.key]) - category(r6.scene_entities[b3.key]) || (a3.label || this._name(r6.scene_entities[a3.key])).localeCompare(b3.label || this._name(r6.scene_entities[b3.key]), "fr"));
-    return b2`<div class="hpf-scene-equipment" role="group" aria-label="Équipements représentés">${items.map((h5) => b2`<button data-scene-equipment=${h5.key} aria-pressed=${this._activeHotspot === h5.key} @click=${() => this._activeHotspot = h5.key}>${icon4(h5.icon)}<span>${h5.label || this._name(r6.scene_entities[h5.key])}</span></button>`)}</div>`;
+    return b2`<div class="hpf-scene-equipment" role="group" aria-label="Équipements représentés">${items.map((h5) => b2`<button data-scene-equipment=${h5.key} aria-pressed=${this._activeHotspot === h5.key} @click=${() => this._activeHotspot = h5.key}>${icon5(h5.icon)}<span>${h5.label || this._name(r6.scene_entities[h5.key])}</span></button>`)}</div>`;
   }
   _cyclePreview(rooms, delta) {
     const candidates = rooms.filter((r6) => this._photo(r6));
@@ -6122,8 +7262,8 @@ var HomePlanCard = class extends i4 {
     if (r6.compact_controls) return compactRoom(this, r6, { illustration, photo });
     return b2`<ha-card><section class="hpf-home hpf-room-workspace" aria-label=${"Explorer " + r6.name} @keydown=${(e6) => {
       if (e6.key === "Escape") this._close();
-    }}><header class="hpf-explorer-head">${this._config.room_only ? A : b2`<button data-room-back @click=${this._close} aria-label="Revenir au plan">${icon4("mdi:arrow-left")}</button>`}<div><span class="hpf-explorer-level">${this._config.floor || this._model.floor}</span><h2>${r6.name}</h2></div><span class="hpf-explorer-temp">${this._temperature(r6) ? this._temperatureText(r6) : ""}</span>${this._roomSummary(r6)}${this._preferencesButton(r6)}</header>
-      <div class="hpf-explorer-layout"><div class="hpf-room-visual"><div class="hpf-visual-tabs" role="group" aria-label="Vue de la pièce">${tabs.map(([mode, label]) => b2`<button aria-pressed=${view2 === mode} data-room-view=${mode} @click=${() => this._roomView = mode}>${mode === "3d" ? icon4("mdi:cube-outline") : A}${label}</button>`)}</div>
+    }}><header class="hpf-explorer-head">${this._config.room_only ? A : b2`<button data-room-back @click=${this._close} aria-label="Revenir au plan">${icon5("mdi:arrow-left")}</button>`}<div><span class="hpf-explorer-level">${this._config.floor || this._model.floor}</span><h2>${r6.name}</h2></div><span class="hpf-explorer-temp">${this._temperature(r6) ? this._temperatureText(r6) : ""}</span>${this._roomSummary(r6)}${this._preferencesButton(r6)}</header>
+      <div class="hpf-explorer-layout"><div class="hpf-room-visual"><div class="hpf-visual-tabs" role="group" aria-label="Vue de la pièce">${tabs.map(([mode, label2]) => b2`<button aria-pressed=${view2 === mode} data-room-view=${mode} @click=${() => this._roomView = mode}>${mode === "3d" ? icon5("mdi:cube-outline") : A}${label2}</button>`)}</div>
         ${["3d", "2d"].includes(view2) && this._roomScene ? b2`<home-plan-room-scene .scene=${this._roomScene} .signals=${this._sceneSignals(r6)} .environment=${this._sceneEnvironment(r6)} .mode=${view2} .activeKey=${this._activeHotspot} @room-equipment-selected=${(e6) => {
       this._activeHotspot = e6.detail.key;
     }}></home-plan-room-scene>` : view2 === "3d" ? b2`<div class="hpf-room-flat" role="status">${this._sceneError || "Préparation de la pièce…"}${this._sceneError ? b2`<button @click=${() => this._roomView = "2d"}>Afficher le plan 2D</button>` : A}</div>` : view2 === "2d" ? this._roomPlan(r6) : b2`<div class="hpf-explorer-photo"><img src=${view2 === "photos" ? photo : illustration} alt=${(view2 === "photos" ? "Photo de " : "Illustration de ") + r6.name}>${view2 === "photos" && r6.photos?.length > 1 ? b2`<div class="hpf-gallery-controls"><button aria-label="Photo précédente" @click=${() => this._photos = { ...this._photos, [r6.id]: ((this._photos[r6.id] || 0) + r6.photos.length - 1) % r6.photos.length }}>‹</button><span>${(this._photos[r6.id] || 0) + 1} / ${r6.photos.length}</span><button aria-label="Photo suivante" @click=${() => this._photos = { ...this._photos, [r6.id]: ((this._photos[r6.id] || 0) + 1) % r6.photos.length }}>›</button></div>` : A}</div>`}
@@ -6254,7 +7394,7 @@ var HomePlanCard = class extends i4 {
     })}</svg>
       ${apertures.filter((a3) => a3.cover_entity || a3.command_entity || a3.opening_entity).map((a3) => {
       const p4 = a3.control || [(a3.segment[0] + a3.segment[2]) / 2, (a3.segment[1] + a3.segment[3]) / 2], o9 = this._state(a3.opening_entity), c6 = this._state(a3.cover_entity), r6 = rooms.find((r7) => r7.id === a3.room);
-      return b2`<button data-aperture=${a3.id} class=${`hpf-aperture ${a3.cover_entity ? "has-cover" : ""} ${this._mode === "covers" ? "show-value" : ""} ${o9?.state === "on" ? "is-open" : ""} ${r6 && this._matches(r6) ? "" : "is-muted"}`} style=${pointStyle(p4)} aria-label=${a3.name + (a3.cover_entity ? ", " + this._coverLabel(a3.cover_entity) : "")} @pointerdown=${(e6) => this._dragStart(e6, "aperture", a3)} @pointermove=${this._dragMove} @pointerup=${(e6) => this._dragEnd(e6)} @pointercancel=${(e6) => this._dragEnd(e6, true)} @keydown=${(e6) => this._editKey(e6, "aperture", a3)} @click=${(e6) => this._aperture(a3, e6.currentTarget)} data-edit-selected=${this._editSelection === "aperture:" + a3.id}><span class="hpf-aperture-mark">${icon4(a3.cover_entity ? "blinds" : o9?.state === "off" ? "door-closed" : "door-open")}${a3.cover_entity ? b2`<span>${this._coverValue(a3.cover_entity) === 0 ? "Fermé" : this._coverValue(a3.cover_entity) === 100 ? "Ouvert" : this._coverValue(a3.cover_entity) !== null ? this._coverValue(a3.cover_entity) + " %" : "?"}</span>` : A}</span></button>`;
+      return b2`<button data-aperture=${a3.id} class=${`hpf-aperture ${a3.cover_entity ? "has-cover" : ""} ${this._mode === "covers" ? "show-value" : ""} ${o9?.state === "on" ? "is-open" : ""} ${r6 && this._matches(r6) ? "" : "is-muted"}`} style=${pointStyle(p4)} aria-label=${a3.name + (a3.cover_entity ? ", " + this._coverLabel(a3.cover_entity) : "")} @pointerdown=${(e6) => this._dragStart(e6, "aperture", a3)} @pointermove=${this._dragMove} @pointerup=${(e6) => this._dragEnd(e6)} @pointercancel=${(e6) => this._dragEnd(e6, true)} @keydown=${(e6) => this._editKey(e6, "aperture", a3)} @click=${(e6) => this._aperture(a3, e6.currentTarget)} data-edit-selected=${this._editSelection === "aperture:" + a3.id}><span class="hpf-aperture-mark">${icon5(a3.cover_entity ? "blinds" : o9?.state === "off" ? "door-closed" : "door-open")}${a3.cover_entity ? b2`<span>${this._coverValue(a3.cover_entity) === 0 ? "Fermé" : this._coverValue(a3.cover_entity) === 100 ? "Ouvert" : this._coverValue(a3.cover_entity) !== null ? this._coverValue(a3.cover_entity) + " %" : "?"}</span>` : A}</span></button>`;
     })}
       ${markers.filter((m3) => this._markerVisible(m3)).map((m3) => {
       const state = this._state(m3.entity), light = m3.entity.startsWith("light."), group = m3.noticeGroup, level = group?.level, alert = level === "priority";
@@ -6262,7 +7402,7 @@ var HomePlanCard = class extends i4 {
     })}
 
     </div>
-      ${!this.editMode && selected && this._model.preview ? b2`<div class="hpf-photo-shortcut hpf-scene-entry" style=${`left:${pct(this._model.preview.x, 0)}%;top:${pct(this._model.preview.y, 1)}%;width:${this._model.preview.w / b3[2] * 100}%;height:${this._model.preview.h / b3[3] * 100}%`}><button class="hpf-preview-image" data-preview-open @click=${(e6) => this._select(selected, e6.currentTarget)} aria-label=${"Explorer " + selected.name}><img src=${this._photo(selected)} alt=""><span class="hpf-entry-label">Explorer la pièce ${icon4("mdi:arrow-expand-all")}</span></button><div class="hpf-preview-navigation">${previews.length > 1 ? b2`<button data-preview-prev aria-label="Pièce précédente" @click=${() => this._cyclePreview(rooms, -1)}>‹</button>` : A}<button data-preview-name @click=${(e6) => this._select(selected, e6.currentTarget)} aria-label=${"Explorer " + selected.name}>${selected.short || selected.name}</button>${previews.length > 1 ? b2`<button data-preview-next aria-label="Pièce suivante" @click=${() => this._cyclePreview(rooms, 1)}>›</button>` : A}</div></div>` : A}
+      ${!this.editMode && selected && this._model.preview ? b2`<div class="hpf-photo-shortcut hpf-scene-entry" style=${`left:${pct(this._model.preview.x, 0)}%;top:${pct(this._model.preview.y, 1)}%;width:${this._model.preview.w / b3[2] * 100}%;height:${this._model.preview.h / b3[3] * 100}%`}><button class="hpf-preview-image" data-preview-open @click=${(e6) => this._select(selected, e6.currentTarget)} aria-label=${"Explorer " + selected.name}><img src=${this._photo(selected)} alt=""><span class="hpf-entry-label">Explorer la pièce ${icon5("mdi:arrow-expand-all")}</span></button><div class="hpf-preview-navigation">${previews.length > 1 ? b2`<button data-preview-prev aria-label="Pièce précédente" @click=${() => this._cyclePreview(rooms, -1)}>‹</button>` : A}<button data-preview-name @click=${(e6) => this._select(selected, e6.currentTarget)} aria-label=${"Explorer " + selected.name}>${selected.short || selected.name}</button>${previews.length > 1 ? b2`<button data-preview-next aria-label="Pièce suivante" @click=${() => this._cyclePreview(rooms, 1)}>›</button>` : A}</div></div>` : A}
       ${!this.editMode ? b2`<div class="hpf-plan-camera" role="group" aria-label="Zoom du plan"><button data-plan-zoom="out" aria-label="Réduire le plan" ?disabled=${this._zoom <= 1} @click=${() => this._planZoom(-0.3)}>−</button><button data-plan-zoom="reset" aria-label="Recentrer le plan" @click=${() => {
       this._zoom = 1;
       this._pan = [0, 0];
@@ -6279,11 +7419,11 @@ var HomePlanCard = class extends i4 {
     if (this.editMode) return b2`<ha-card><section class="hpf-home hpf-placement">${this._map(rooms)}<div class="hpf-placement-caption">Glisser un repère · flèches du clavier pour ajuster</div></section></ha-card>`;
     if (this._isRoomWorkspace()) return b2`${this._roomWorkspace(rooms)}${this._prefs ? preferenceDrawer(this) : A}`;
     const climateRows = this._climateRows(rooms), hasClimate = climateRows.length > 0, heatConflicts = climateRows.filter((r6) => r6.info.status === "conflict").length;
-    return b2`<ha-card><section class="hpf-home" aria-label="Plan et commandes de la maison"><header class="hpf-head"><div class="hpf-heading"><span class="hpf-home-mark">${icon4("house")}</span><div><h2>${this._config.name || "Maison"}</h2><span class="hpf-floor-name">${this._config.floor || this._model.floor}</span></div></div>${this._levelSelector()}</header>
-      <div class="hpf-tools"><div class="hpf-glance"><button data-light-count aria-pressed=${this._mode === "lights"} @click=${() => this._mode = this._mode === "lights" ? "" : "lights"}>${icon4("lightbulb")}${lights.length} lumière${lights.length > 1 ? "s" : ""}</button><button data-open-count aria-pressed=${this._mode === "openings"} @click=${() => this._mode = this._mode === "openings" ? "" : "openings"}>${icon4("door-open")}${open.length} ouverture${open.length > 1 ? "s" : ""}${unknown.length ? " · " + unknown.length + " ?" : ""}</button></div><div class="hpf-view" role="group" aria-label="Présentation"><button aria-pressed=${this._view === "plan"} @click=${() => this._view = "plan"}>Plan</button><button aria-pressed=${this._view === "rooms"} @click=${() => this._view = "rooms"}>Pièces</button></div></div>
+    return b2`<ha-card><section class="hpf-home" aria-label="Plan et commandes de la maison"><header class="hpf-head"><div class="hpf-heading"><span class="hpf-home-mark">${icon5("house")}</span><div><h2>${this._config.name || "Maison"}</h2><span class="hpf-floor-name">${this._config.floor || this._model.floor}</span></div></div>${this._levelSelector()}</header>
+      <div class="hpf-tools"><div class="hpf-glance"><button data-light-count aria-pressed=${this._mode === "lights"} @click=${() => this._mode = this._mode === "lights" ? "" : "lights"}>${icon5("lightbulb")}${lights.length} lumière${lights.length > 1 ? "s" : ""}</button><button data-open-count aria-pressed=${this._mode === "openings"} @click=${() => this._mode = this._mode === "openings" ? "" : "openings"}>${icon5("door-open")}${open.length} ouverture${open.length > 1 ? "s" : ""}${unknown.length ? " · " + unknown.length + " ?" : ""}</button></div><div class="hpf-view" role="group" aria-label="Présentation"><button aria-pressed=${this._view === "plan"} @click=${() => this._view = "plan"}>Plan</button><button aria-pressed=${this._view === "rooms"} @click=${() => this._view = "rooms"}>Pièces</button></div></div>
       <div class="hpf-modebar" role="group" aria-label="Informations sur le plan">${MODES2.map(([mode, i7, rawLabel]) => {
-      const climate = mode === "temperature" && hasClimate, label = climate ? "Chauffage" : rawLabel;
-      return b2`<button data-mode=${mode} aria-pressed=${this._mode === mode} aria-label=${label} @click=${() => this._mode = mode}>${icon4(climate ? "mdi:thermostat" : i7)}${mode === "openings" || climate ? b2`<span class="hpf-mode-long">${label}</span><span class="hpf-mode-short">${climate ? "Chauff." : "Ouv."}</span>` : label}</button>`;
+      const climate = mode === "temperature" && hasClimate, label2 = climate ? "Chauffage" : rawLabel;
+      return b2`<button data-mode=${mode} aria-pressed=${this._mode === mode} aria-label=${label2} @click=${() => this._mode = mode}>${icon5(climate ? "mdi:thermostat" : i7)}${mode === "openings" || climate ? b2`<span class="hpf-mode-long">${label2}</span><span class="hpf-mode-short">${climate ? "Chauff." : "Ouv."}</span>` : label2}</button>`;
     })}</div>
       ${this._mode === "lights" ? b2`<button class="hpf-floor-covers" data-floor-lights @click=${(e6) => {
       this._opener = e6.currentTarget;
@@ -6295,8 +7435,8 @@ var HomePlanCard = class extends i4 {
       this._floorGroup = "current";
       this._showAlerts = false;
       this._focusSheet();
-    }}>${icon4("lightbulb")}Toutes les lumières du niveau · ${this._lightGroups(rooms)[0].ids.length}${icon4("chevron-right")}</button>` : A}
-      ${this._mode === "temperature" && hasClimate ? b2`<button class="hpf-floor-covers" data-floor-climate @click=${(e6) => this._openFloorClimate(e6.currentTarget)}>${icon4("mdi:thermostat")}Chauffage du niveau · ${this._climateRows(rooms).length} zones${icon4("chevron-right")}</button>` : A}
+    }}>${icon5("lightbulb")}Toutes les lumières du niveau · ${this._lightGroups(rooms)[0].ids.length}${icon5("chevron-right")}</button>` : A}
+      ${this._mode === "temperature" && hasClimate ? b2`<button class="hpf-floor-covers" data-floor-climate @click=${(e6) => this._openFloorClimate(e6.currentTarget)}>${icon5("mdi:thermostat")}Chauffage du niveau · ${this._climateRows(rooms).length} zones${icon5("chevron-right")}</button>` : A}
       ${this._mode === "covers" ? b2`<button class="hpf-floor-covers" data-floor-covers @click=${(e6) => {
       this._opener = e6.currentTarget;
       this._selected = null;
@@ -6307,12 +7447,12 @@ var HomePlanCard = class extends i4 {
       this._floorGroup = "current";
       this._showAlerts = false;
       this._focusSheet();
-    }}>${icon4("blinds")}Tous les volets du niveau · ${this._windowCovers(rooms).length}${icon4("chevron-right")}</button>` : A}
-      ${!rooms.length ? b2`<div class="hpf-empty">Ajoutez un plan local et ses pièces dans l’éditeur de la carte.</div>` : this._view === "plan" ? this._map(rooms) : b2`<div class="hpf-room-grid">${rooms.filter((r6) => this._matches(r6)).map((r6) => b2`<button class=${"hpf-room-tile " + (this._problems(r6).length ? "has-opening" : "")} data-room=${r6.id} @click=${(e6) => this._select(r6, e6.currentTarget)}>${icon4(r6.icon)}<strong>${r6.name}</strong><small>${this._status(r6)}</small></button>`)}</div>`}
-      ${this._view === "plan" ? b2`<div class="hpf-map-legend"><span class="opening-key">${icon4("door-open")}Ouverture physique</span><span class="cover-key">${icon4("blinds")}${this._mode === "covers" ? "Volet · % d’ouverture" : "Toucher pour commander"}</span></div>` : A}
+    }}>${icon5("blinds")}Tous les volets du niveau · ${this._windowCovers(rooms).length}${icon5("chevron-right")}</button>` : A}
+      ${!rooms.length ? b2`<div class="hpf-empty">Ajoutez un plan local et ses pièces dans l’éditeur de la carte.</div>` : this._view === "plan" ? this._map(rooms) : b2`<div class="hpf-room-grid">${rooms.filter((r6) => this._matches(r6)).map((r6) => b2`<button class=${"hpf-room-tile " + (this._problems(r6).length ? "has-opening" : "")} data-room=${r6.id} @click=${(e6) => this._select(r6, e6.currentTarget)}>${icon5(r6.icon)}<strong>${r6.name}</strong><small>${this._status(r6)}</small></button>`)}</div>`}
+      ${this._view === "plan" ? b2`<div class="hpf-map-legend"><span class="opening-key">${icon5("door-open")}Ouverture physique</span><span class="cover-key">${icon5("blinds")}${this._mode === "covers" ? "Volet · % d’ouverture" : "Toucher pour commander"}</span></div>` : A}
       <footer class="hpf-notice-footer" aria-label="Résumé des signalements"><span class="hpf-footer-copy" aria-live="polite">${!this._notices(rooms).length ? heatConflicts ? `${heatConflicts} retour${heatConflicts > 1 ? "s" : ""} de chauffage à vérifier` : unknown.length ? `${unknown.length} état${unknown.length > 1 ? "s" : ""} d’ouverture inconnu${unknown.length > 1 ? "s" : ""}` : "Rien à signaler" : A}</span>${NOTICE_LEVELS.map((level) => {
       const rows = this._notices(rooms).filter((n7) => n7.level === level);
-      return rows.length ? b2`<button data-alerts=${level === "priority" ? "" : A} data-notice-summary=${level} class=${"hpf-notice-chip " + level + (rows.some((n7) => n7.critical) ? " is-critical" : "")} @click=${(e6) => this._openNotices(level, e6.currentTarget)}>${icon4(level === "priority" ? "circle-alert" : level === "ready" ? "mdi:check-circle-outline" : level === "battery" ? "mdi:battery-alert-variant-outline" : level === "maintenance" ? "mdi:wrench-outline" : "mdi:information-outline")}<span>${{ priority: "Alertes", ready: "À récupérer", battery: "Piles", maintenance: "Entretien", info: "Actifs" }[level]}</span><strong>${rows.length}</strong></button>` : A;
+      return rows.length ? b2`<button data-alerts=${level === "priority" ? "" : A} data-notice-summary=${level} class=${"hpf-notice-chip " + level + (rows.some((n7) => n7.critical) ? " is-critical" : "")} @click=${(e6) => this._openNotices(level, e6.currentTarget)}>${icon5(level === "priority" ? "circle-alert" : level === "ready" ? "mdi:check-circle-outline" : level === "battery" ? "mdi:battery-alert-variant-outline" : level === "maintenance" ? "mdi:wrench-outline" : "mdi:information-outline")}<span>${{ priority: "Alertes", ready: "À récupérer", battery: "Piles", maintenance: "Entretien", info: "Actifs" }[level]}</span><strong>${rows.length}</strong></button>` : A;
     })}</footer>
       ${this._sheet(rooms)}${this._feedback ? b2`<div class="hpf-state" role="status" aria-live="polite">${this._feedback}</div>` : A}${this._registryError ? b2`<div class="hpf-state">${this._registryError}</div>` : A}${this._error ? b2`<div class="hpf-state is-error" role="alert">${this._error}</div>` : A}
     </section></ha-card>`;
@@ -6394,7 +7534,7 @@ var HomePlanCardEditor = class extends i4 {
     else root = { ...root, levels: root.levels.map((l4) => l4.id === this._level ? { ...l4, ...local } : l4) };
     this._rootConfig = root;
     this._config = levelConfig(root, this._level);
-    this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: copy(root) }, bubbles: true, composed: true }));
+    this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: copy2(root) }, bubbles: true, composed: true }));
   }
   _roomChange(patch) {
     this._change({ rooms: this._config.rooms.map((r6) => r6.id === this._room ? { ...r6, ...patch } : r6) });
@@ -6426,7 +7566,7 @@ var HomePlanCardEditor = class extends i4 {
           ${[-1, 1].map((step) => b2`<button type="button" data-step=${step}
             aria-label=${(step < 0 ? "Monter · " : "Descendre · ") + sectionLabels[key]}
             ?disabled=${i7 + step < 0 || i7 + step >= order.length} @click=${() => move2(key, step)}>
-            ${icon4(step < 0 ? "chevron-up" : "chevron-down")}
+            ${icon5(step < 0 ? "chevron-up" : "chevron-down")}
           </button>`)}
         </li>`)}
       </ol>
@@ -6448,7 +7588,7 @@ var HomePlanCardEditor = class extends i4 {
     const draft = this._noticeDraft || { entity: "", level: "maintenance", label: "" };
     return b2`<details><summary>Alertes et informations</summary>${form(this._config, [{ name: "notification_scope", selector: { select: { options: [{ value: "plan", label: "Pièces du plan" }, { value: "home", label: "Toutes les zones de la maison" }] } } }, { name: "notification_excluded_areas", selector: { area: { multiple: true } } }, { name: "notification_excluded_entities", selector: { entity: { multiple: true } } }, { name: "notification_opening_entities", selector: { entity: { multiple: true, filter: { domain: "binary_sensor" } } } }], { notification_scope: "Périmètre du résumé", notification_excluded_areas: "Zones à exclure du résumé", notification_excluded_entities: "Équipements à exclure du résumé", notification_opening_entities: "Contacts physiques supplémentaires" }, (value) => this._change(value))}
       ${this._config.notification_rules.map((rule) => {
-      const source = this.hass?.states[rule.state_entity || rule.entity], options2 = [...new Set([...source?.attributes?.options || [], ...rule.states || [], source?.state, "on", "off", "finished", "replace", "empty", "low"].filter(Boolean))], mode = rule.below !== void 0 ? "below" : rule.above !== void 0 ? "above" : "states";
+      const source2 = this.hass?.states[rule.state_entity || rule.entity], options2 = [...new Set([...source2?.attributes?.options || [], ...rule.states || [], source2?.state, "on", "off", "finished", "replace", "empty", "low"].filter(Boolean))], mode = rule.below !== void 0 ? "below" : rule.above !== void 0 ? "above" : "states";
       return b2`<details><summary>${rule.label || this.hass?.states[rule.entity]?.attributes.friendly_name || rule.entity}</summary>${form(rule, [{ name: "entity", selector: { entity: {} } }, { name: "state_entity", selector: { entity: {} } }, { name: "level", selector: { select: { options: [{ value: "priority", label: "Priorité" }, { value: "ready", label: "À récupérer" }, { value: "battery", label: "Piles" }, { value: "maintenance", label: "Entretien" }, { value: "info", label: "Information" }, { value: "ignore", label: "Ne pas signaler" }] } } }, { name: "label", selector: { text: {} } }, { name: "icon", selector: { icon: {} } }], { icon: "Icône (facultative)", entity: "Équipement", state_entity: "Source de l’état (facultative)", level: "Catégorie", label: "Libellé" }, (value) => this._noticeChange(rule.id, value))}<label>Condition<select .value=${mode} @change=${(e6) => {
         const next = { ...rule };
         delete next.states;
@@ -6467,8 +7607,8 @@ var HomePlanCardEditor = class extends i4 {
   _allMarkers() {
     const map = new Map((this._baseModel?.markers || []).map((m3) => [m3.id, m3]));
     for (const m3 of this._config.markers) map.set(m3.id, { ...map.get(m3.id), ...m3 });
-    const preview2 = this.renderRoot.querySelector("home-plan-card");
-    for (const m3 of preview2?._model ? preview2._mapMarkers(preview2._rooms()) : []) {
+    const preview3 = this.renderRoot.querySelector("home-plan-card");
+    for (const m3 of preview3?._model ? preview3._mapMarkers(preview3._rooms()) : []) {
       if (m3.generated && !map.has(m3.id)) map.set(m3.id, { id: m3.id, room: m3.room, entity: m3.entity, name: m3.name, point: m3.point, notification_only: true });
     }
     return [...map.values()];
@@ -6517,23 +7657,23 @@ var HomePlanCardEditor = class extends i4 {
     }
   }
   _newMarker(entity) {
-    const r6 = this._config.rooms.find((r7) => r7.id === this._room), base = this._baseModel?.rooms?.find((x2) => x2.id === this._room), id = "marker-" + (globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + "-" + Math.random().toString(36).slice(2)), point = copy(r6?.label || base?.label || [0, 0]);
+    const r6 = this._config.rooms.find((r7) => r7.id === this._room), base = this._baseModel?.rooms?.find((x2) => x2.id === this._room), id = "marker-" + (globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + "-" + Math.random().toString(36).slice(2)), point = copy2(r6?.label || base?.label || [0, 0]);
     this._change({ markers: [...this._config.markers, { id, room: this._room, name: entity ? this.hass?.states[entity]?.attributes.friendly_name || entity : "Équipement", point, ...entity ? { entity } : {} }] });
     this._marker = id;
     this._apertureId = "";
   }
   _placeLights() {
-    const preview2 = this.renderRoot.querySelector("home-plan-card"), r6 = preview2?._rooms().find((r7) => r7.id === this._room);
+    const preview3 = this.renderRoot.querySelector("home-plan-card"), r6 = preview3?._rooms().find((r7) => r7.id === this._room);
     if (!r6) return;
-    const existing = new Set(this._allMarkers().map((m3) => m3.entity)), ids = preview2._lights(r6).filter((id) => !existing.has(id));
-    const markers = ids.map((entity, i7) => ({ id: "light-" + entity.replaceAll(".", "-"), room: r6.id, entity, name: preview2._name(entity), point: [(r6.label?.[0] || r6.x + r6.w / 2) + (i7 - (ids.length - 1) / 2) * 35, (r6.label?.[1] || r6.y + r6.h / 2) - 40] }));
+    const existing = new Set(this._allMarkers().map((m3) => m3.entity)), ids = preview3._lights(r6).filter((id) => !existing.has(id));
+    const markers = ids.map((entity, i7) => ({ id: "light-" + entity.replaceAll(".", "-"), room: r6.id, entity, name: preview3._name(entity), point: [(r6.label?.[0] || r6.x + r6.w / 2) + (i7 - (ids.length - 1) / 2) * 35, (r6.label?.[1] || r6.y + r6.h / 2) - 40] }));
     this._change({ markers: [...this._config.markers, ...markers] });
     if (markers.length) this._marker = markers[0].id;
   }
   render() {
     if (!this._formReady) return b2`<p>${this._formError || "Chargement de l’éditeur natif…"}</p>`;
     const r6 = this._config.rooms.find((r7) => r7.id === this._room), m3 = this._allMarkers().find((m4) => m4.id === this._marker), a3 = this._allApertures().find((a4) => a4.id === this._apertureId), cover = this._coverEdit || a3?.cover_entity, policy = this._config.cover_options.find((p4) => p4.entity === cover) || { entity: cover, kind: "shutter", max_position: 100 };
-    const form = (data, schema, labels, change) => b2`<ha-form .hass=${this.hass} .data=${data} .schema=${schema} .computeLabel=${(s6) => labels[s6.name] || s6.name} @value-changed=${(e6) => {
+    const form = (data, schema, labels2, change) => b2`<ha-form .hass=${this.hass} .data=${data} .schema=${schema} .computeLabel=${(s6) => labels2[s6.name] || s6.name} @value-changed=${(e6) => {
       e6.stopPropagation();
       change(e6.detail.value);
     }}></ha-form>`;
@@ -6630,7 +7770,7 @@ var HomePlanCardEditor = class extends i4 {
       this._apertureId = e6.target.value;
       this._marker = "";
     }}><option value="">Choisir une ouverture</option>${this._allApertures().filter((a4) => a4.room === r6.id).map((a4) => b2`<option value=${a4.id}>${a4.name || a4.id}</option>`)}</select></label>${a3 ? b2`${form(a3, [{ name: "opening_entity", selector: { entity: { filter: { domain: "binary_sensor" } } } }, { name: "cover_entity", selector: { entity: { filter: { domain: "cover" } } } }, { name: "command_entity", selector: { entity: { filter: { domain: "switch" } } } }], { opening_entity: "Contact physique", cover_entity: "Volet associé", command_entity: "Commande motorisée" }, (value) => this._apertureChange(a3.id, value))}<div class="row">${[0, 1].map((i7) => b2`<label>${i7 ? "Position Y" : "Position X"}<input type="number" .value=${String(a3.control?.[i7] ?? 0)} @change=${(e6) => {
-      const p4 = copy(a3.control || [0, 0]);
+      const p4 = copy2(a3.control || [0, 0]);
       p4[i7] = Number(e6.target.value);
       this._apertureChange(a3.id, { control: p4 });
     }}></label>`)}</div>` : A}</details>

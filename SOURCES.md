@@ -1,3 +1,7 @@
+## Plan · programmes individuels du 17 décembre 2026
+
+Le [tiroir](src/candidate/home-plan-program-view.js), le [brouillon](src/candidate/home-plan-program-draft.js) et le [modèle](src/candidate/home-plan-program-model.js) utilisent le [moteur natif](scripts/program_engine.py). Voir la [migration](docs/NATIVE-LIGHTING.md), la [provenance](candidates/home-plan/provenance.json) et les [contrôles](evidence/home-plan-programs-2026-12-17.json).
+
 ## Plan · horaires partagés du 16 décembre 2026
 
 Le [guide du tiroir](docs/HOME-PLAN.md) et la [procédure de migration](docs/NATIVE-LIGHTING.md) décrivent les [liaisons](src/candidate/home-plan-hours.js), les [horaires partagés](scripts/shared_lighting.py), le [programme saisonnier](scripts/seasonal_lighting.py) et [l’essai de présence](scripts/presence_trial.py). Voir les [contrats du tiroir](tests/home-plan-hours.mjs), la [provenance](candidates/home-plan/provenance.json) et le [contrôle de déploiement](evidence/home-plan-hours-2026-12-16.json).
