@@ -1,5 +1,9 @@
 # Sources de référence
 
+## Surveillance du pont · 17 décembre 2026
+
+Voir la [procédure](docs/BRIDGE-WATCHDOG.md), le [générateur](scripts/bridge_watchdog.py) et les [contrats](tests/test_bridge_watchdog.py).
+
 Consultation: 6 septembre 2026. Revalider avant une intervention dépendant d’une version. Les résumés sont des repères; les liens ne prouvent pas la compatibilité de notre installation.
 
 | ID | Source | Usage |
