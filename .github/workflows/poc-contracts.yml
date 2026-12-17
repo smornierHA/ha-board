@@ -52,6 +52,7 @@ jobs:
           PYTHONPATH="$RUNNER_TEMP/light-deps" python3.12 tests/scheduled_light_test.py -v
           PYTHONPATH="$RUNNER_TEMP/light-deps" python3.12 tests/light_observer_test.py -v
           PYTHONPATH="$RUNNER_TEMP/light-deps" python3.12 tests/native_lighting_test.py -v
+          PYTHONPATH="$RUNNER_TEMP/light-deps" python3.12 -m unittest discover -s tests -p 'program_*test.py' -v
           PYTHONPATH="$RUNNER_TEMP/light-deps" python3.12 tests/shared_lighting_test.py -v
           PYTHONPATH="$RUNNER_TEMP/light-deps" python3.12 tests/seasonal_lighting_test.py -v
           PYTHONPATH="$RUNNER_TEMP/light-deps" python3.12 tests/presence_trial_test.py -v
@@ -77,6 +78,10 @@ jobs:
         run: CHROME_BIN="$(command -v google-chrome)" timeout --kill-after=5s 110s node tests/home-plan-preferences.mjs
       - name: Home Plan · hours
         run: CHROME_BIN="$(command -v google-chrome)" timeout --kill-after=5s 110s node tests/home-plan-hours.mjs
+      - name: Individual lighting programmes
+        run: |
+          node tests/home-plan-program-draft.mjs
+          CHROME_BIN="$(command -v google-chrome)" timeout --kill-after=5s 110s node tests/home-plan-program-browser.mjs
       - name: Home Plan · compact-status
         run: CHROME_BIN="$(command -v google-chrome)" timeout --kill-after=5s 110s node tests/home-plan-compact-status.mjs
       - name: Home Plan · compact-motors

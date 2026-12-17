@@ -1,3 +1,7 @@
+## Plan · programmes individuels du 17 décembre 2026
+
+Le module autonome **0.18.0-rc.8** remplace les blocs fixes par un éditeur partagé par lumière. Les règles natives gardent la main tant que personne ne personnalise la cible. La collection de programmes et les calendriers restent dans Home Assistant. La distribution HACS ne change pas.
+
 ## Plan · horaires partagés du 16 décembre 2026
 
 La version autonome **0.18.0-rc.7** centralise les heures et les activations dans les assistants Home Assistant. Chaque navigateur garde ses choix d’affichage. La frise distingue programme et état observé. Un essai de présence indépendant n’agit sur aucune lampe. Le dépôt public accueille les sources, des profils fictifs et une preuve expurgée. Les associations d’appareils, agendas réels, captures et journaux restent privés. La distribution HACS ne change pas.

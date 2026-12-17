@@ -3,6 +3,9 @@ import {repeat} from 'lit-html/directives/repeat.js';
 import {sectionLabels} from './home-plan-compact-room.js';
 import {hourTargets,HoursDraft} from './home-plan-hours.js';
 import {hoursBody,hoursFooter} from './home-plan-hours-view.js';
+import {ProgramDraft} from './home-plan-program-draft.js';
+import {programBody,programFooter,cancelProgramEditor} from './home-plan-program-view.js';
+import {REGISTER} from './home-plan-program-model.js';
 
 const scopes = {
   home:['Maison','home-outline'], room:['Pièce','sofa-outline'], light:['Lumière','lightbulb-outline'],
@@ -158,14 +161,20 @@ export function preferenceDrawer(card) {
   if(!p)return nothing;
   const h=p.hours;
   const canEdit=card.hass?.user?.is_admin && (!h||h.active);
-  const cancel=()=>{if(!h?.saving)p.cancel();};
+  const universal=!!card._state(REGISTER);
+  const programs=h instanceof ProgramDraft;
+  const cancel=()=>{
+    if(programs&&h.editor)return cancelProgramEditor(h);
+    if(!h?.saving)p.cancel();
+  };
+  p.openSharedHours=()=>{p.hours=new HoursDraft(p);card.requestUpdate();};
   const changeView=(event,apply)=>{
     const body=event.currentTarget.closest('dialog').querySelector('.pref-body');
     apply();
     body.scrollTop=0;
   };
   return html`
-    <dialog class="hp-pref" aria-label="Préférences" @keydown=${containKeys}
+    <dialog class=${programs?'hp-pref hp-program':'hp-pref'} aria-label="Préférences" @keydown=${containKeys}
       @cancel=${e=>{e.preventDefault();e.stopPropagation();cancel();}}
       @click=${e=>{
         e.stopPropagation();
@@ -176,11 +185,11 @@ export function preferenceDrawer(card) {
       <div class="pref-head">
         <div class="pref-top">
           <h2>${icon('cog-outline')}${h?'Horaires':'Préférences'}</h2>
-          ${!p.showYaml&&canEdit&&hourTargets(p).length?html`
-            <button data-pref-hours aria-pressed=${!!h} ?disabled=${!!(h?.saving||h?.changes.length||h?.extra)}
+          ${!p.showYaml&&canEdit&&(universal||hourTargets(p).length)?html`
+            <button data-pref-hours aria-pressed=${!!h} ?disabled=${!!(h?.saving||h?.changes.length||h?.extra||h?.editor)}
               @click=${e=>changeView(e,()=>{
-                p.hours=h?null:new HoursDraft(p);card.requestUpdate();
-              })}>${icon(h?'tune':'clock-outline')}${h?'Affichage':'Horaires'}</button>`:nothing}
+                p.hours=universal&&!programs?new ProgramDraft(p):h?null:new HoursDraft(p);card.requestUpdate();
+              })}>${icon(h?'tune':'clock-outline')}${h?(universal&&!programs?'Par lumière':'Affichage'):'Horaires'}</button>`:nothing}
           ${h?nothing:html`<button data-pref-yaml aria-pressed=${p.showYaml} @click=${e=>changeView(e,()=>p.toggleYaml())}>
             ${p.showYaml?'Retour':'YAML'}
           </button>`}
@@ -195,9 +204,9 @@ export function preferenceDrawer(card) {
             </button>`)}
         </nav>`}
       </div>
-      <div class="pref-body">${h?canEdit?hoursBody(h):'Session terminée.':p.showYaml?yaml(p):controls(card,p)}</div>
+      <div class="pref-body">${h?canEdit?programs?programBody(h):hoursBody(h):'Session terminée.':p.showYaml?yaml(p):controls(card,p)}</div>
       <div class="pref-foot">
-        ${h?canEdit?hoursFooter(h):nothing:html`
+        ${h?canEdit?programs?programFooter(h):hoursFooter(h):nothing:html`
         <div class="pref-buttons">
           <button data-pref-cancel @click=${()=>p.cancel()}>Annuler</button>
           <button data-pref-save @click=${()=>p.save()}>${icon('check')}Enregistrer</button>

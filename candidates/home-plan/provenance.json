@@ -1,10 +1,10 @@
 {
-  "version": "0.18.0-rc.7",
+  "version": "0.18.0-rc.8",
   "standalone_candidate": true,
   "files": {
     "src/candidate/home-plan-card.js": {
-      "bytes": 134316,
-      "sha256": "40f4273e183428c201ccdf246ea66ec6f135fe6b474e7f31b7e8a944c88d6680"
+      "bytes": 134394,
+      "sha256": "04858f2c11bd05b7bf0b4ff26004529c23a331f1ca8c20ffdc8fc0637eb50975"
     },
     "src/candidate/home-plan-card.css": {
       "bytes": 46189,
@@ -12,15 +12,15 @@
     },
     "scripts/build_home_plan.mjs": {
       "bytes": 666,
-      "sha256": "b12ea0fb36172e51c1df497d35208a20cfbb7fd8e0fc2345a79e074b271e126e"
+      "sha256": "14ba5a763b0efa70fab0fea13a9bf7cc4a4bc6c65030881a92cdf55323f885d1"
     },
     "tests/home-plan-browser.mjs": {
       "bytes": 55720,
       "sha256": "3dbef6b87932cb3809b253aaa8f6c79dc0dae5d824105f68478aa327d60c8cf5"
     },
     "candidates/home-plan/home-plan-card.js": {
-      "bytes": 499261,
-      "sha256": "8d7d750ba8244ed03ba4db6f7f9523f07047bd99937118c9cee9289905552779"
+      "bytes": 569945,
+      "sha256": "14b598ea8a6b840f8389f90af7c3b027e2fbd962b14efb33d65f0e6ec70396d5"
     },
     "src/candidate/home-plan-notices.js": {
       "bytes": 9960,
@@ -47,8 +47,8 @@
       "sha256": "307db15cd68fa81f5ff8e94a4ae196dc456b894ae3e19e1f90acecab412ef9c4"
     },
     ".github/workflows/poc-contracts.yml": {
-      "bytes": 6909,
-      "sha256": "09e304c980130c1ad5ee1a48eaf60a77ef6dd6a4964e80fd2e5afc9168bfde92"
+      "bytes": 7252,
+      "sha256": "63c1be0a3ed3a04ae02404363b86691d0fdf4bc93b293aab7ffd2b60cd00b7cc"
     },
     "src/candidate/home-plan-climate.js": {
       "bytes": 3048,
@@ -123,8 +123,8 @@
       "sha256": "3e6b90297090c0acbf4354874a7e9163a94d93294d6114faed3676614aa81974"
     },
     "src/candidate/home-plan-compact-room.js": {
-      "bytes": 27087,
-      "sha256": "7af9c584487606bd054fa6aa056d9b28539d36f78d9225fad76143f5de06bc3f"
+      "bytes": 27493,
+      "sha256": "89beec33623fc6920f1f82b62cb164770fc5d48c6a233afc63d1e1594c358761"
     },
     "src/candidate/home-plan-compact-schedule.js": {
       "bytes": 8887,
@@ -227,16 +227,16 @@
       "sha256": "c1718678c469240846ac133478ecc9546daf16861c2526f6282702b8d368192f"
     },
     "src/candidate/home-plan-preferences.js": {
-      "bytes": 12106,
-      "sha256": "e065ff829e77e635fdb4893dd6ed788d216e1f268fd710f4d5d617184987b27f"
+      "bytes": 12214,
+      "sha256": "dd98aa817d3673149ed4087314b0a97551a268f2f1886d3e5ad1f7ae7f243961"
     },
     "src/candidate/home-plan-preference-drawer.css": {
       "bytes": 14308,
       "sha256": "db7eab08f752702f4011897b3458d2c3d0f07bcac15f8895e3b53fa8811ae6af"
     },
     "src/candidate/home-plan-preference-drawer.js": {
-      "bytes": 10263,
-      "sha256": "e5d64ea47b4626f851f7f2c87005b771272f48c05beecf28162ebb277d21ad24"
+      "bytes": 10881,
+      "sha256": "345bd056c2a418da305d4b628b7c84fe544dd0082fc12b00faf0ba0209fe0160"
     },
     "tests/home-plan-preferences.mjs": {
       "bytes": 14310,
@@ -289,19 +289,75 @@
     "tests/shared_lighting_test.py": {
       "bytes": 13336,
       "sha256": "6d98611c5c03e1881b25310aae44c9d4fddd299efb7065da5b8091138d188358"
+    },
+    "src/candidate/home-plan-program-model.js": {
+      "bytes": 13930,
+      "sha256": "931e2083c3815fe5c2a042c35630f4a3894ca4285a228bfc3765ce8d9bb09222"
+    },
+    "src/candidate/home-plan-program-draft.js": {
+      "bytes": 12752,
+      "sha256": "a749333bbc5c97adc3d43358dff84e50f8af8ff78d0cbe67c79768f239dc437e"
+    },
+    "src/candidate/home-plan-program-view.js": {
+      "bytes": 25183,
+      "sha256": "7420b1da9e443d07385ed8507e31d3958ba20b06972f3f8821dc1cd2f3d4ae19"
+    },
+    "src/candidate/home-plan-program.css": {
+      "bytes": 12980,
+      "sha256": "9e10a316601d64068715d63f5bfec7bb4b62c9e381f4e0b5ca63e8d72fe35741"
+    },
+    "scripts/program_engine.py": {
+      "bytes": 10854,
+      "sha256": "81230cf61812af7e49754ea26f8529ca045e1ca0570cd4e149962e21df3b61a3"
+    },
+    "tests/program_engine_test.py": {
+      "bytes": 14156,
+      "sha256": "91363fa31777beb96dfcea604a3c8d6c025d55871e10127a5c9d105010686fd9"
+    },
+    "scripts/program_dispatch.py": {
+      "bytes": 6768,
+      "sha256": "11a65b3a761c9bd3914c8c26fd41142922db997da0d1592b67213b3dc2b2fad2"
+    },
+    "tests/program_dispatch_test.py": {
+      "bytes": 10123,
+      "sha256": "fc121e750fe529c5e83b11a3c82215c9a7720b84a788e19e3bff8f30aca23b1b"
+    },
+    "scripts/program_legacy.py": {
+      "bytes": 6777,
+      "sha256": "ae082c0fb999ef1fbf7851e19ddbcffd8d60545959ee66b0dcb51a7c95968517"
+    },
+    "tests/program_legacy_test.py": {
+      "bytes": 7627,
+      "sha256": "43f0ec220856b97eb81547465c08eb7c2c18602ec590b53ed625d793a6fb1a65"
+    },
+    "scripts/program_season.py": {
+      "bytes": 4063,
+      "sha256": "32656045b4c71e96ad3f373a48cfa0c0e5f45e6373e72014c8f7f046fbaa904d"
+    },
+    "tests/program_season_test.py": {
+      "bytes": 4844,
+      "sha256": "37f43c6248f28355ae46c5f28acb512615a76cefdbd7ddf6d3a4209f06f1bc5d"
+    },
+    "tests/home-plan-program-browser.mjs": {
+      "bytes": 15328,
+      "sha256": "3a863cfb78bc61f4e991e2e488079f9546d255c33e2a4fb219226e532c189773"
+    },
+    "tests/home-plan-program-draft.mjs": {
+      "bytes": 12156,
+      "sha256": "697360bf991b47c452af48f079ea7c005a0f4faef0145914eff987b138d962e8"
     }
   },
   "domestic_assets_in_module": false,
   "runtime": "lit-element 4.2.0 and locked transitive runtime; BSD-3-Clause embedded",
-  "tests": "23 Home Plan suites and 74 Python lighting tests passed locally. No live light commands in tests.",
+  "tests": "25 Home Plan suites and 116 Python lighting tests passed locally. No live light commands in tests.",
   "ci_run": null,
   "merged": false,
   "hacs_release": false,
   "notices": "docs/HOME-PLAN-NOTICES.md; BSD-3-Clause embedded in the standalone bundle",
-  "date": "2026-12-16",
-  "base_commit": "a9fc16df1949bf128d858e2fe087dc83056ec2a2",
-  "bundle_sha256": "8d7d750ba8244ed03ba4db6f7f9523f07047bd99937118c9cee9289905552779",
-  "installed_candidate": true,
+  "date": "2026-12-17",
+  "base_commit": "25ae1075c7cd275f8d0e31dd80cd1c159208f200",
+  "bundle_sha256": "14b598ea8a6b840f8389f90af7c3b027e2fbd962b14efb33d65f0e6ec70396d5",
+  "installed_candidate": false,
   "pc_accounts": "Existing native personal sections and user visibility retained; no account creation in this revision.",
   "ci_status": "Verify the pull request checks on the current merge revision."
 }

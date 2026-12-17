@@ -5,6 +5,7 @@ import {compactDevices} from './home-plan-compact-extras.js';
 import {ref} from 'lit-html/directives/ref.js';
 import {lightProgram,offDeadline,scheduledLight} from './home-plan-compact-schedule.js';
 import {timeline,timelineClock,timeRail} from './home-plan-compact-timeline.js';
+import {extraPrograms,hasOverride,programEvent} from './home-plan-program-model.js';
 
 export const sectionLabels = Object.freeze({
   lights:'Éclairages', covers:'Volets et écrans', openings:'Ouvertures',
@@ -56,7 +57,8 @@ function lightState(card,room,id,marker,now,forecastOnly) {
   const known=!forecastOnly && ['on','off'].includes(state?.state), program=room.light_programs?.[id];
   const lit=known ? state.state==='on' : null;
   const deadline=lit && marker?.off_deadline_entity && card._state(marker.off_deadline_entity);
-  const event = schedule ? scheduledLight({
+  const override=programEvent(card,id,lit,now,schedule);
+  const event = override!==undefined ? override : schedule ? scheduledLight({
     lit, schedule, status:known ? card._state(marker.status_entity)?.state : undefined,
     getState:key=>card._state(key), timeZone, now,
   }) : marker?.off_deadline_entity ? offDeadline(deadline,timeZone,now)
@@ -65,8 +67,9 @@ function lightState(card,room,id,marker,now,forecastOnly) {
   const symbol = custom === 'mdi:pine-tree' ? icon('pine') :
     custom === 'mdi:desk-lamp' ? icon('desk') : custom === 'mdi:lamp' || !custom ? icon('lamp') :
       card._entityIcon(id,custom);
-  const mode=event?.timeline ? card._timelineMode(room,id,marker) : 'desactive';
-  const status = schedule && !event && known ? 'Programme désactivé' : card._lightMarkers.get(id)?.status;
+  const mode=event?.timeline ? card._timelineMode(room,id,override?{...marker,individual:true}:marker) : 'desactive';
+  const status = override!==undefined ? (!event?'Programme en pause':'') :
+    schedule && !event && known ? 'Programme désactivé' : card._lightMarkers.get(id)?.status;
   return {id,lit,name,event,symbol,schedule,known,mode,status,forecastOnly};
 }
 
@@ -242,7 +245,7 @@ function lightTile(card,light) {
 
 function lightControls(card,room,lights) {
   if(!lights.length) return nothing;
-  const ids = lights.filter(l=>l.known && available(card,l.id)).map(l=>l.id);
+  const ids = lights.filter(l=>!l.extra && l.known && available(card,l.id)).map(l=>l.id);
   const group = primary(card,room,'lights');
   const groupOffline=room.light_group && !usable(card._state(room.light_group));
   const watch = lights.some(l=>l.event?.timeline || l.event?.countdown && !l.schedule);
@@ -392,7 +395,7 @@ function roomLights(card,room,markers) {
       if(previous.length) return {ids:previous,forecastOnly:true};
     }
     if(source?.attributes?.entity_id?.length) {
-      const programmed=ids.filter(id=>room.light_programs?.[id] || markers.get(id)?.schedule);
+      const programmed=ids.filter(id=>room.light_programs?.[id] || markers.get(id)?.schedule || hasOverride(card,id));
       visiblePrograms.set(card,{config:card._config,room:room.id,user:card.hass?.user?.id,ids:programmed});
     }
   }
@@ -404,9 +407,10 @@ export function compactRoom(card,room,{illustration,photo}) {
     .map(m=>[m.entity,m]));
   const current = roomLights(card,room,markers);
   const ids = new Set(current.ids);
-  const ordered = [...new Set([...markers.keys(),...ids])].filter(id=>ids.has(id));
+  const extra=extraPrograms(card,room);
+  const ordered = [...new Set([...markers.keys(),...ids,...extra])].filter(id=>ids.has(id)||extra.includes(id));
   const now=new Date();
-  const lights = ordered.map(id=>lightState(card,room,id,markers.get(id),now,current.forecastOnly))
+  const lights = ordered.map(id=>({...lightState(card,room,id,markers.get(id),now,current.forecastOnly),extra:!ids.has(id)}))
     .sort((a,b)=>Number(!!b.event)-Number(!!a.event));
   const shutters = card._windowCovers([room]);
   const screens = card._covers(room).filter(id=>card._policy(id).kind==='screen');
