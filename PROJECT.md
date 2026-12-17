@@ -1,5 +1,9 @@
 # Projet HA-BOARD
 
+## Surveillance du pont · 17 décembre 2026
+
+Le générateur hors ligne de reprise du pont et les tests fictifs peuvent être publiés. Les identifiants, horaires d’incident, journaux, configurations et données du foyer restent privés. Aucune modification du paquet HACS.
+
 | Champ | Valeur |
 |---|---|
 | Dépôt vérifié le 6 septembre 2026 | [smornierHA/ha-board](https://github.com/smornierHA/ha-board), accessible avec droits d'administration et d'écriture |
