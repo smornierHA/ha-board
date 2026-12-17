@@ -1938,16 +1938,23 @@ async function persist(h5) {
   const { card } = h5;
   const live = async () => {
     const items = await bounded(card.hass.callWS({ type: "input_select/list" }), 4e3);
-    return items.find((item) => item.id === KEY)?.options;
+    return items.find((item) => item.id === KEY);
   };
   const same = (x2, y3) => JSON.stringify(x2) === JSON.stringify(y3);
   const original = card._state(REGISTER)?.attributes?.options;
-  check2(same(original, await live()) && h5.active && h5.saving && !h5.issue());
+  const record2 = await live();
+  check2(typeof record2?.name === "string" && record2.name.trim() && same(original, record2.options) && h5.active && h5.saving && !h5.issue());
   const options2 = encode(original, h5.changes, h5.rooms);
-  await bounded(card.hass.callWS({ type: "input_select/update", input_select_id: KEY, options: options2 }), 5500);
+  const fields3 = { name: record2.name };
+  if (record2.icon) fields3.icon = record2.icon;
+  if (record2.initial != null) {
+    check2(options2.includes(record2.initial));
+    fields3.initial = record2.initial;
+  }
+  await bounded(card.hass.callWS({ type: "input_select/update", input_select_id: KEY, ...fields3, options: options2 }), 5500);
   for (let n7 = 0; n7 < 36 && h5.active && !same(card._state(REGISTER)?.attributes?.options, options2); n7++)
     await new Promise((resolve) => setTimeout(resolve, 100));
-  check2(h5.active && same(card._state(REGISTER)?.attributes?.options, options2) && same(await live(), options2));
+  check2(h5.active && same(card._state(REGISTER)?.attributes?.options, options2) && same((await live())?.options, options2));
 }
 function hasOverride(card, id) {
   return !!register(card)?.individual.has(id);

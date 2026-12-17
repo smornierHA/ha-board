@@ -91,10 +91,10 @@ try {
           case 'config/area_registry/list':return rooms.map(r=>({name:r.name,area_id:r.id}));
           case 'config/device_registry/list':
           case 'config/floor_registry/list':return [];
-          case 'input_select/list':return [{id,options:window.options}];
+          case 'input_select/list':return [{id,name:'Sample programmes',icon:'mdi:clock',options:window.options}];
           case 'input_select/update':{
             window.writes.push(msg);
-            if(msg.input_select_id!==id||window.rejectWrite)throw Error('Rejected');
+            if(msg.input_select_id!==id||msg.name!=='Sample programmes'||msg.icon!=='mdi:clock'||window.rejectWrite)throw Error('Rejected');
             if(!window.delayEcho)await publish(msg.options);
             return {id,options:msg.options};
           }
@@ -220,6 +220,8 @@ try {
   await page.waitForFunction(()=>window.writes.length>0);
   const [write]=await writes();
   assert.equal(write.input_select_id,'home_plan_programmes');
+  assert.equal(write.name,'Sample programmes');
+  assert.equal(write.icon,'mdi:clock');
   for(const row of [
     'A|'+portable+'|studio','L|'+portable+'|0',
     'L|'+reading+'|1',

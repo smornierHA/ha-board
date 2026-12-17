@@ -2,7 +2,7 @@
   "date": "2026-12-17",
   "version": "0.18.0-rc.8",
   "base_commit": "25ae1075c7cd275f8d0e31dd80cd1c159208f200",
-  "bundle_sha256": "9ec4300013fb268379a171e568474d631932484e4bc464bb824edce41b41f852",
+  "bundle_sha256": "14b598ea8a6b840f8389f90af7c3b027e2fbd962b14efb33d65f0e6ec70396d5",
   "phase": "pre-deployment",
   "home_plan_suites": 25,
   "lighting_unit_tests": 116,

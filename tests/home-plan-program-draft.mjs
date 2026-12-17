@@ -264,9 +264,11 @@ for(const revoke of [c=>{c.isConnected=false;},c=>{c.hass.user.id='next';},c=>{c
       user:{id:'sample',is_admin:true},config:{time_zone:'UTC'},states,entities,
       callWS:async msg=>{
         calls.push(msg.type);
-        if(msg.type==='input_select/list')return [{id:'home_plan_programmes',options:states[REGISTER].attributes.options}];
+        if(msg.type==='input_select/list')return [{id:'home_plan_programmes',name:'Schedule',initial:'Home Plan v1',options:states[REGISTER].attributes.options}];
         assert.equal(msg.type,'input_select/update');
         assert.equal(msg.input_select_id,'home_plan_programmes');
+        assert.equal(msg.name,'Schedule');
+        assert.equal(msg.initial,'Home Plan v1');
         put(REGISTER,msg.options[0],{options:msg.options,editable:true});
       },
     }};

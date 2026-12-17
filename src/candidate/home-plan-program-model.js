@@ -179,16 +179,25 @@ export async function persist(h){
   const {card}=h;
   const live=async()=>{
     const items=await bounded(card.hass.callWS({type:'input_select/list'}),4000);
-    return items.find(item=>item.id===KEY)?.options;
+    return items.find(item=>item.id===KEY);
   };
   const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
   const original=card._state(REGISTER)?.attributes?.options;
-  check(same(original,await live())&&h.active&&h.saving&&!h.issue());
+  const record=await live();
+  check(typeof record?.name==='string'&&record.name.trim()&&same(original,record.options)&&
+    h.active&&h.saving&&!h.issue());
   const options=encode(original,h.changes,h.rooms);
-  await bounded(card.hass.callWS({type:'input_select/update',input_select_id:KEY,options}),5500);
+  // The storage collection requires the name on update. Retain the icon
+  // and explicit initial selection without forwarding unrelated properties.
+  const fields={name:record.name};
+  if(record.icon)fields.icon=record.icon;
+  if(record.initial!=null){
+    check(options.includes(record.initial));fields.initial=record.initial;
+  }
+  await bounded(card.hass.callWS({type:'input_select/update',input_select_id:KEY,...fields,options}),5500);
   for(let n=0;n<36&&h.active&&!same(card._state(REGISTER)?.attributes?.options,options);n++)
     await new Promise(resolve=>setTimeout(resolve,100));
-  check(h.active&&same(card._state(REGISTER)?.attributes?.options,options)&&same(await live(),options));
+  check(h.active&&same(card._state(REGISTER)?.attributes?.options,options)&&same((await live())?.options,options));
 }
 
 export function hasOverride(card,id){return !!register(card)?.individual.has(id);}

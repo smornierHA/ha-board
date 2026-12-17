@@ -19,8 +19,8 @@
       "sha256": "3dbef6b87932cb3809b253aaa8f6c79dc0dae5d824105f68478aa327d60c8cf5"
     },
     "candidates/home-plan/home-plan-card.js": {
-      "bytes": 569621,
-      "sha256": "9ec4300013fb268379a171e568474d631932484e4bc464bb824edce41b41f852"
+      "bytes": 569945,
+      "sha256": "14b598ea8a6b840f8389f90af7c3b027e2fbd962b14efb33d65f0e6ec70396d5"
     },
     "src/candidate/home-plan-notices.js": {
       "bytes": 9960,
@@ -291,8 +291,8 @@
       "sha256": "6d98611c5c03e1881b25310aae44c9d4fddd299efb7065da5b8091138d188358"
     },
     "src/candidate/home-plan-program-model.js": {
-      "bytes": 13496,
-      "sha256": "cedc3a4ca8e60569ff1823ff2f0553c3b68aea97cbf49f165bd496f9a62a0a02"
+      "bytes": 13930,
+      "sha256": "931e2083c3815fe5c2a042c35630f4a3894ca4285a228bfc3765ce8d9bb09222"
     },
     "src/candidate/home-plan-program-draft.js": {
       "bytes": 12752,
@@ -339,12 +339,12 @@
       "sha256": "37f43c6248f28355ae46c5f28acb512615a76cefdbd7ddf6d3a4209f06f1bc5d"
     },
     "tests/home-plan-program-browser.mjs": {
-      "bytes": 15142,
-      "sha256": "d0a1c59ac5c4efd929fe252249e04c10dd66d1aecc9aa5956c0417d214e8fdf5"
+      "bytes": 15328,
+      "sha256": "3a863cfb78bc61f4e991e2e488079f9546d255c33e2a4fb219226e532c189773"
     },
     "tests/home-plan-program-draft.mjs": {
-      "bytes": 12024,
-      "sha256": "a61bb3e2a573e06b6613a75e95f9c310105f8c0c7e0227e10ed409258e18cb21"
+      "bytes": 12156,
+      "sha256": "697360bf991b47c452af48f079ea7c005a0f4faef0145914eff987b138d962e8"
     }
   },
   "domestic_assets_in_module": false,
@@ -356,7 +356,7 @@
   "notices": "docs/HOME-PLAN-NOTICES.md; BSD-3-Clause embedded in the standalone bundle",
   "date": "2026-12-17",
   "base_commit": "25ae1075c7cd275f8d0e31dd80cd1c159208f200",
-  "bundle_sha256": "9ec4300013fb268379a171e568474d631932484e4bc464bb824edce41b41f852",
+  "bundle_sha256": "14b598ea8a6b840f8389f90af7c3b027e2fbd962b14efb33d65f0e6ec70396d5",
   "installed_candidate": false,
   "pc_accounts": "Existing native personal sections and user visibility retained; no account creation in this revision.",
   "ci_status": "Verify the pull request checks on the current merge revision."
