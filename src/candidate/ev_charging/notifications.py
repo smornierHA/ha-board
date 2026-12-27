@@ -1,0 +1,71 @@
+"""Simulated iPhone notification content. No service name, destination or transport."""
+
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+
+from .pricing import _utc
+
+
+@dataclass(frozen=True)
+class Alert:
+    code: str
+    message: str
+
+
+@dataclass(frozen=True)
+class Preview:
+    vehicle: str
+    created: datetime
+    events: tuple[Alert, ...]
+    action: str | None
+
+    def payload(self) -> dict:
+        """One grouped preview per vehicle and evaluation."""
+        data = {"tag": f"ev-{self.vehicle}"}
+        if self.action:
+            data["actions"] = [{"action": self.action, "title": "Viser 100 % cette fois"}]
+        return {
+            "title": "Recharge · Simulation",
+            "message": "\n".join(event.message for event in self.events),
+            "data": data,
+        }
+
+
+class Outbox:
+    """Bounded, serializable de-duplication, independent of the delivery channel."""
+
+    def __init__(self, vehicle: str, now: datetime, previous: dict, cooldown: timedelta,
+                 muted: frozenset[str]):
+        self.vehicle, self.now = vehicle, now
+        self.last = previous.get("last", {}).copy()
+        self.active = previous.get("active", {})
+        self.conditions = {}
+        self.cooldown = cooldown
+        self.muted = muted
+        self.events = []
+
+    def add(self, code: str, message: str, *, key: str | None = None):
+        # Conditions are latched until they clear. Events with an identity, e.g.
+        # crossing a target, stay latched after a restart or a temporary outage.
+        previous = self.last.get(code)
+        if key is None:
+            self.conditions[code] = True
+            if self.active.get(code):
+                return
+        if previous:
+            if key is not None and previous["key"] == key:
+                return
+            elapsed = self.now - _utc(datetime.fromisoformat(previous["time"]))
+            if elapsed < self.cooldown:
+                return
+        self.last[code] = {"time": self.now.isoformat(), "key": key}
+        if code not in self.muted:
+            self.events.append(Alert(code, message))
+
+    def preview(self, *, allow_trip: bool) -> Preview | None:
+        if not self.events:
+            return None
+        action = None
+        if allow_trip and any(e.code in ("prealert", "target") for e in self.events):
+            action = f"EV_SIM_TRIP_{self.vehicle}_{int(self.now.timestamp())}"
+        return Preview(self.vehicle, self.now, tuple(self.events), action)

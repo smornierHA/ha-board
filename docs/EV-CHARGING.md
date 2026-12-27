@@ -1,8 +1,8 @@
-# Suivi des recharges · moteur 0.1.5
+# Suivi des recharges · moteur 0.2.0
 
 Ce candidat travaille sur des données locales. Il fonctionne sans navigateur, sans connexion à une voiture et sans installation dans Home Assistant. Il ne contient aucun appel réseau, envoi de notification ou service de pilotage. La distribution HACS ne change pas.
 
-Le [registre SQLite et son adaptateur](EV-HISTORY.md) complètent la relecture en mémoire.
+Le [registre SQLite et son adaptateur](EV-HISTORY.md) complètent la relecture en mémoire. La [supervision simulée](EV-SUPERVISION.md) partage les contrôles du moteur.
 
 ## Essai reproductible
 
