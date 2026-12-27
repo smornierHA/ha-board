@@ -32,6 +32,20 @@ class Entry:
             raise ValueError("A home tariff cannot apply outside home")
 
 
+def validate_intervals(entries: Iterable[Entry]) -> list[Entry]:
+    """Accept identical retries. Never guess which of two overlapping imports is correct."""
+    result = []
+    for entry in sorted(entries, key=lambda e: (e.vehicle, e.start)):
+        if result and result[-1].vehicle == entry.vehicle:
+            previous = result[-1]
+            if previous == entry:
+                continue
+            if previous.start == entry.start or entry.start < previous.end:
+                raise ValueError("Overlapping sessions for one vehicle")
+        result.append(entry)
+    return result
+
+
 def _summary(entries: list[Entry]) -> dict:
     """Keep known subtotals visible even when the total is unavailable."""
     complete = [entry.quote for entry in entries if not entry.partial]
@@ -76,14 +90,9 @@ def totals(
     if first is None:
         raise ValueError("Expected week, month or year")
 
-    unique = {}
-    for entry in entries:
-        if entry.vehicle != vehicle:
-            continue
-        if unique.setdefault(entry.start, entry) != entry:
-            raise ValueError("Conflicting sessions for the same vehicle and start")
+    unique = validate_intervals(entry for entry in entries if entry.vehicle == vehicle)
     selected = [
-        item for item in unique.values()
+        item for item in unique
         if item.end <= at and item.end.astimezone(zone).date() >= first
     ]
     result = _summary(selected)

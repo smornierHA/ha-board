@@ -46,6 +46,17 @@ def statement(*, vehicle: str, as_of: datetime, zone: ZoneInfo, readings: list[R
             raise ValueError("Duplicate evidence")
         facts[start] = item
 
+    def evidence_for(session):
+        info = facts.pop(session.start, Evidence(session.start))
+        # Former replays could attach the same location to each resumed segment.
+        # Never guess whether two meters or tickets refer to one or two payments.
+        for resumed in session.resumed_at:
+            old = facts.pop(resumed, None)
+            if old is not None and (old.location != info.location
+                                    or old.metered_kwh is not None or old.receipt_eur is not None):
+                raise ValueError("Expected one location and one session-level meter or receipt")
+        return info
+
     def price(start_soc, end_soc, start, end, info):
         return quote(start_soc=start_soc, end_soc=end_soc, capacity_kwh=capacity_kwh,
                      efficiency=efficiency, location=info.location, start=start, end=end,
@@ -53,7 +64,7 @@ def statement(*, vehicle: str, as_of: datetime, zone: ZoneInfo, readings: list[R
 
     entries, history = [], []
     for session in timeline.closed:
-        info = facts.pop(session.start, Evidence(session.start))
+        info = evidence_for(session)
         cost = price(session.start_soc, session.end_soc, session.start, session.last, info)
         entry = Entry(vehicle, session.start, session.last, info.location, session.partial, cost)
         entries.append(entry)
@@ -62,7 +73,7 @@ def statement(*, vehicle: str, as_of: datetime, zone: ZoneInfo, readings: list[R
     live = None
     if timeline.current is not None:
         session = timeline.current
-        info = facts.pop(session.start, Evidence(session.start))
+        info = evidence_for(session)
         if info.receipt_eur is not None:
             raise ValueError("A receipt requires a closed session")
         if timeline.state in ("charging", "probable") and timeline.latest.soc is not None:
@@ -81,6 +92,7 @@ def statement(*, vehicle: str, as_of: datetime, zone: ZoneInfo, readings: list[R
         "capacity_kwh": capacity_kwh, "efficiency": efficiency, "target_soc": target_soc,
         "max_input_kw": max_input_kw,
         "state": timeline.state,
+        "anomalies": [asdict(item) for item in timeline.anomalies],
         "last_source": timeline.latest.source if timeline.latest else None,
         "last_plug": timeline.latest.plug if timeline.latest else None,
         "last_charge": timeline.latest.charge if timeline.latest else None,

@@ -8,6 +8,8 @@ from typing import Iterable
 from .pricing import _number, _utc
 
 MAX_AGE = timedelta(minutes=10)
+# Fallback for AC replays without a vehicle-specific input limit, in points/hour.
+DEFAULT_POINTS_PER_HOUR = Decimal(120)
 UNKNOWN = {"unknown", "unavailable", None}
 PLUGS = {"plugged", "plugged_waiting_for_charge"}
 WAITING = {"waiting_for_a_planned_charge", "waiting_for_current_charge"}
@@ -49,6 +51,13 @@ class Session:
     end_soc: Decimal | None
     partial: bool
     reason: str = "open"
+    resumed_at: tuple[datetime, ...] = ()
+
+
+@dataclass(frozen=True)
+class Anomaly:
+    source: datetime
+    reason: str
 
 
 @dataclass(frozen=True)
@@ -57,6 +66,7 @@ class Replay:
     latest: Reading | None
     current: Session | None
     closed: tuple[Session, ...]
+    anomalies: tuple[Anomaly, ...] = ()
 
 
 def explicit(r: Reading) -> str:
@@ -111,38 +121,71 @@ def _cycles(readings: Iterable[Reading], now: datetime):
         yield previous
 
 
+def _over_limit(r: Reading, start: datetime, soc: Decimal, limit: Decimal) -> bool:
+    # One point of tolerance for integer rounding, including across a whole session.
+    seconds = Decimal(str((r.source - start).total_seconds()))
+    return (r.soc - soc - 1) * 3600 > limit * seconds
+
+
+def _soc_issue(r: Reading, baseline: Reading | None, limit: Decimal,
+               current: Session | None, charging: bool, confirmed: bool) -> str | None:
+    """Compare with the last credible level, including across missing SoC samples."""
+    if r.soc is None:
+        return None
+    if current and current.start_soc is not None:
+        if _over_limit(r, current.start, current.start_soc, limit):
+            return "jump"
+    if baseline:
+        if _over_limit(r, baseline.source, baseline.soc, limit):
+            return "jump"
+        if r.source - baseline.source < MAX_AGE and (charging or baseline.soc == 100):
+            return None
+    if r.soc == 100 and not confirmed:
+        return "unconfirmed_full"
+    return None
+
+
 def replay(readings: Iterable[Reading], *, at: datetime,
            max_points_per_hour: Decimal | None = None) -> Replay:
     """Rebuild from the same observation window on restart. Never bill a gap."""
     now = _utc(at)
-    latest = current = None
+    latest = current = baseline = pending_full = last_cycle = None
     state = "unknown"
     closed = []
     trend = []
+    anomalies = []
 
-    if max_points_per_hour is not None:
-        max_points_per_hour = _number(max_points_per_hour, "max_points_per_hour")
-        if not max_points_per_hour:
-            raise ValueError("Non-positive power limit")
+    limit = (DEFAULT_POINTS_PER_HOUR if max_points_per_hour is None
+             else _number(max_points_per_hour, "max_points_per_hour"))
+    if not limit:
+        raise ValueError("Non-positive power limit")
 
     for r in _cycles(readings, now):
+        last_cycle = r.source
         status = explicit(r)
         gap = latest is not None and r.source - latest.source >= MAX_AGE
-        discontinuity = None
-        if latest and latest.soc is not None and r.soc is not None and max_points_per_hour:
-            # One point of tolerance for integer SoC reporting.
-            seconds = Decimal(str((r.source - latest.source).total_seconds()))
-            if r.soc - latest.soc > 1 + max_points_per_hour * seconds / 3600:
-                discontinuity = "jump"
+        confirmed = pending_full is not None and r.source - pending_full < MAX_AGE
+        issue = _soc_issue(r, baseline, limit, current, state in ("charging", "probable"), confirmed)
         if current and r.soc is not None and current.end_soc is not None and r.soc < current.end_soc:
-            discontinuity = "decrease"
-        if gap or discontinuity or status == "conflict":
+            issue = "decrease"
+        if status == "conflict" and not issue:
+            issue = "conflict"
+        pending_full = r.source if issue == "unconfirmed_full" and status != "conflict" else None
+
+        # A pause belongs to this session only while the observed level stays fixed.
+        ambiguous_pause = (current and state == "waiting" and
+                           (r.soc is None or r.soc != current.end_soc or status == "unknown"))
+        if gap or issue or ambiguous_pause:
             trend.clear()
             if current:
-                reason = "gap" if gap else discontinuity or "conflict"
+                reason = "gap" if gap else issue or "pause"
                 closed.append(replace(current, partial=True, reason=reason))
                 current = None
             state = "unknown"
+        if issue:
+            anomalies.append(Anomaly(r.source, issue))
+            state = "conflict"
+            continue
 
         if status == "unknown":
             trend = (trend + [r])[-3:]
@@ -157,17 +200,21 @@ def replay(readings: Iterable[Reading], *, at: datetime,
                        or first.soc is None)
             current = Session(first.source, r.source, first.soc, r.soc, partial)
         elif current is not None:
-            if status in ("unplugged", "idle", "waiting"):
+            if status in ("unplugged", "idle"):
                 closed.append(replace(current, last=r.source, end_soc=r.soc, reason=status,
-                                      partial=current.partial or r.soc is None or status == "waiting"))
+                                      partial=current.partial or r.soc is None))
                 current = None
-            elif status in ("charging", "probable") and r.soc is not None:
+            elif status in ("charging", "probable", "waiting") and r.soc is not None:
+                if state == "waiting" and status == "charging":
+                    current = replace(current, resumed_at=(*current.resumed_at, r.source))
                 current = replace(current, last=r.source, end_soc=r.soc,
                                   partial=current.partial or status == "probable")
             else:
                 current = replace(current, partial=True)
+        if r.soc is not None:
+            baseline = r
         latest, state = r, status
 
-    if latest and now - latest.source >= MAX_AGE:
+    if last_cycle is not None and now - last_cycle >= MAX_AGE:
         state = "stale"
-    return Replay(state, latest, current, tuple(closed))
+    return Replay(state, latest, current, tuple(closed), tuple(anomalies))
