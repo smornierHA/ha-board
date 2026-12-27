@@ -171,11 +171,16 @@ try{
   }
   console.log(await evaluate('('+(connected?verifyCard:verify).toString()+')()'));
 }finally{
-  clearTimeout(timer);
-  ws?.close();
+  // Let Chrome flush its profile before the Python harness removes it.
   if(child.exitCode===null&&child.signalCode===null){
     const closed=once(child,'exit');
-    child.kill();
+    if(ws?.readyState===WebSocket.OPEN){
+      ws.send(JSON.stringify({id:0,method:'Browser.close'}));
+    }else child.kill();
+    const fallback=setTimeout(()=>child.kill(),3000);
     await closed;
+    clearTimeout(fallback);
   }
+  clearTimeout(timer);
+  ws?.close();
 }

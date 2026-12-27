@@ -1,6 +1,8 @@
 """Public, offline HTML bundle and JavaScript contracts. No external services."""
 
 import base64
+from contextlib import contextmanager
+import errno
 import json
 import os
 import shutil
@@ -8,10 +10,29 @@ from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+import time
 import unittest
 
 from scripts import build_ev_preview as preview
 from scripts import build_ev_maison as maison
+
+
+@contextmanager
+def chrome_directory():
+    # A Chrome helper can finish a profile write after the browser exits.
+    # Retry only transient directory races and propagate any persistent error.
+    temp = TemporaryDirectory()
+    try:
+        yield temp.name
+    finally:
+        for attempt in range(6):
+            try:
+                temp.cleanup()
+                break
+            except OSError as exc:
+                if exc.errno != errno.ENOTEMPTY or attempt == 5:
+                    raise
+                time.sleep(0.1 * (attempt + 1))
 
 
 def config(page):
@@ -101,7 +122,7 @@ class PreviewTests(unittest.TestCase):
                   or shutil.which("chromium") or shutil.which("chromium-browser"))
         if not chrome:
             self.skipTest("Chromium required for the mobile browser test")
-        with TemporaryDirectory() as directory:
+        with chrome_directory() as directory:
             page = Path(directory) / "public.html"
             page.write_text(html, encoding="utf-8")
             script = Path(__file__).with_name("ev-browser.mjs")
