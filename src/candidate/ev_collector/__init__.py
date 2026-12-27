@@ -1,4 +1,4 @@
-"""Passively record native Renault states. Never poll, send actions or notify."""
+"""Passively record native Renault states. Optional local supervision and opt-in mobile delivery."""
 
 import asyncio
 from datetime import timedelta
@@ -10,7 +10,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
 
 from .const import DOMAIN, resolve
-from .edition import MAISON
+from .edition import DELIVERY, MAISON
 from .ev_charging.collector import Collector, policy, projected_state
 
 if MAISON:
@@ -124,6 +124,8 @@ async def async_setup_entry(hass, entry):
 
     if MAISON:
         maison.attach_lab_listener(hass, entry, collector)
+    if DELIVERY:
+        maison.delivery.attach(hass, entry, collector)
     ready = True
     if collector.pending:
         worker = hass.async_create_task(drain())
@@ -135,6 +137,8 @@ async def async_setup_entry(hass, entry):
             ready = False
             unsubscribe()
             cancel_timer()
+            if DELIVERY:
+                maison.delivery.stop(collector)
 
     async def shutdown(_event):
         detach()

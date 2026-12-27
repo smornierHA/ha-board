@@ -36,7 +36,7 @@ def offline(event, args):
         raise RuntimeError("IP connections and listeners are forbidden in this test")
 
 
-def acceptance(previous=None):
+def acceptance(previous=None, *, delivery=False):
     """Run each HA boot in a new interpreter. Never accept a real config directory."""
     if not __debug__:
         raise RuntimeError("Assertions must be enabled")
@@ -54,7 +54,8 @@ def acceptance(previous=None):
             package.write_bytes(data)
             print("passive", PASSIVE_SHA, flush=True)
             combined = work / "maison.zip"
-            subprocess.run([*build, combined, "--maison"], cwd=work, env=env, check=True)
+            args = ["--delivery"] if delivery else []
+            subprocess.run([*build, combined, "--maison", *args], cwd=work, env=env, check=True)
             runs = (("upgrade", UPGRADE),)
         else:
             subprocess.run([*build, package], cwd=work, env=env, check=True)
@@ -199,6 +200,9 @@ async def upgrade(hass, entry, phase, packet):
         from custom_components.ev_collector import maison
         assert DOMAIN + "/view" in hass.data["websocket_api"]
         assert not collector.maison_fault
+        if maison.DELIVERY:
+            assert hass.services.has_service(DOMAIN, "configure_delivery")
+            assert not collector.push_enabled and not collector.push_bindings
         # A registered fake mobile target enables normal validation. A call
         # would be a test failure even when HA suppresses the exception.
         attempted = []
@@ -355,6 +359,8 @@ async def boot(phase):
         # and stub just address selection and the listening socket in this child.
         http.async_get_source_ip = AsyncMock(return_value="127.0.0.1")
         http.HomeAssistantHTTP.start = AsyncMock()
+        if hasattr(http.HomeAssistantHTTP, "async_bind"):
+            http.HomeAssistantHTTP.async_bind = AsyncMock()
     hass = core.HomeAssistant(str(Path.cwd()))
     hass.config.skip_pip = True
     loader.async_setup(hass)
@@ -370,7 +376,8 @@ async def boot(phase):
         assert "recorder" in hass.config.components
         if combined:
             assert "websocket_api" in hass.config.components
-            assert hass.http.site is None and hass.http.runner is None
+            assert getattr(hass.http, "site", None) is None and hass.http.runner is None
+            assert getattr(hass.http, "_server", None) is None
         else:
             assert "http" not in hass.config.components
         if phase in ("start", "gap", "seed"):
@@ -390,9 +397,9 @@ if __name__ == "__main__":
     sys.addaudithook(offline)
     if len(sys.argv) == 1:
         acceptance()
-    elif len(sys.argv) == 3 and sys.argv[1] == "--maison":
-        acceptance(Path(sys.argv[2]))
+    elif len(sys.argv) == 3 and sys.argv[1] in ("--maison", "--delivery"):
+        acceptance(Path(sys.argv[2]), delivery=sys.argv[1] == "--delivery")
     elif len(sys.argv) == 2 and sys.argv[1] in (*UPGRADE, "start", "finish", "verify", "gap"):
         asyncio.run(boot(sys.argv[1]))
     else:
-        raise SystemExit("usage: ev-ha-acceptance.py [--maison VERIFIED_PASSIVE_ZIP]")
+        raise SystemExit("usage: ev-ha-acceptance.py [--maison|--delivery VERIFIED_PASSIVE_ZIP]")

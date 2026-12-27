@@ -17,14 +17,19 @@ ENGINE = ("__init__.py", "adapter.py", "collector.py", "detection.py", "history.
           "ledger.py", "pricing.py", "report.py", "notifications.py", "supervision.py")
 
 
-def members(maison=False, *, mobile_lab=False):
+def members(maison=False, *, mobile_lab=False, delivery=False):
+    if delivery and (not maison or mobile_lab):
+        raise ValueError("Production delivery requires Maison without the lab")
     if mobile_lab and not maison:
         raise ValueError("The isolated mobile test profile needs Maison")
     files = {f: (BASE / f).read_bytes() for f in COMPONENT}
     files.update({"ev_charging/" + f: (CANDIDATE / "ev_charging" / f).read_bytes()
                   for f in ENGINE})
     manifest = json.loads((BASE / "manifest.json").read_text(encoding="utf-8"))
-    files["edition.py"] = f"MAISON = {maison!r}\nMOBILE_LAB = {mobile_lab!r}\n".encode()
+    files["edition.py"] = f"MAISON = {maison!r}\nMOBILE_LAB = {mobile_lab!r}\nDELIVERY = {delivery!r}\n".encode()
+    if delivery:
+        for name in ("delivery.py", "services.yaml"):
+            files[name] = (BASE / name).read_bytes()
     if mobile_lab:
         files["mobile.py"] = (BASE / "mobile.py").read_bytes()
     if maison:
@@ -36,10 +41,10 @@ def members(maison=False, *, mobile_lab=False):
     return {"custom_components/" + DOMAIN + "/" + key: files[key] for key in sorted(files)}
 
 
-def build(output, *, maison=False, mobile_lab=False):
+def build(output, *, maison=False, mobile_lab=False, delivery=False):
     if output.resolve().is_relative_to(ROOT):
         raise ValueError("Choose a destination outside the repository")
-    tree = members(maison, mobile_lab=mobile_lab)
+    tree = members(maison, mobile_lab=mobile_lab, delivery=delivery)
     with zipfile.ZipFile(output, "x", compression=zipfile.ZIP_STORED) as target:
         for path, data in tree.items():
             entry = zipfile.ZipInfo(path, date_time=(2026, 1, 1, 0, 0, 0))
@@ -56,5 +61,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--maison", action="store_true", help="Include the optional local Maison API")
+    parser.add_argument("--delivery", action="store_true", help="Include opt-in iOS delivery with Maison")
     args = parser.parse_args()
-    print(build(args.output, maison=args.maison))
+    print(build(args.output, maison=args.maison, delivery=args.delivery))

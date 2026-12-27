@@ -8,7 +8,9 @@ from decimal import Decimal
 import re
 import sqlite3
 
-from .edition import MOBILE_LAB
+from .edition import DELIVERY, MOBILE_LAB
+if DELIVERY:
+    from . import delivery
 if MOBILE_LAB:
     from . import mobile
 from .ev_charging.adapter import instant
@@ -120,12 +122,16 @@ async def async_prepare(hass, instance, *, store=None):
     instance.maison_store = store
     instance.maison_lock = asyncio.Lock()
     instance.options.update(policy)
+    if DELIVERY:
+        delivery.restore(instance, data)
 
 
-async def _preferences(hass, instance, msg):
+async def _preferences(hass, instance, msg, *, bindings=None):
     if _revision(msg["revision"]) != instance.maison_revision:
         raise Conflict
     preferences = deepcopy(msg["preferences"])
+    if DELIVERY:
+        enabled = preferences.pop("delivery", instance.push_enabled)
     policy = _policy(preferences, instance.options["zone"])
     n = preferences["notifications"]
     recipients, sensors = _catalogue(hass)
@@ -134,6 +140,9 @@ async def _preferences(hass, instance, msg):
         raise ValueError("Select an available mobile target and temperature sensor")
     revision = instance.maison_revision + 1
     data = {"revision": revision, "preferences": preferences}
+    if DELIVERY:
+        data["delivery"] = await delivery.gate(
+            hass, instance, preferences, enabled, instance.push_bindings if bindings is None else bindings)
     store = instance.maison_store
     await store.async_save(data)
     # A Store write failure can be logged without propagating an exception.
@@ -141,6 +150,9 @@ async def _preferences(hass, instance, msg):
         raise OSError("Unconfirmed preferences")
     instance.options.update(policy)
     instance.maison_revision, instance.maison_preferences = revision, preferences
+    if DELIVERY:
+        instance.push_enabled = enabled
+        instance.push_bindings = data["delivery"]["bindings"]
 
 
 def _session(path, vehicle, policy, msg):
@@ -271,7 +283,7 @@ def _temperature(hass, instance):
     return value, state.last_updated
 
 
-async def _cycle(hass, instance, response=None):
+async def _cycle(hass, instance, response=None, *, dispatch=False):
     """Called under both locks. A failure of optional features never stops collection."""
     if not instance.active or instance.error or instance.pending:
         instance.maison_alerts = {}
@@ -289,8 +301,10 @@ async def _cycle(hass, instance, response=None):
         alerts = await hass.async_add_executor_job(
             alert_tick, instance.db_path, instance.vehicle, instance.maison_preferences,
             report, _diagnostics(instance), now, temp, observed, response,
-            instance.options["zone"], capture if MOBILE_LAB else None)
+            instance.options["zone"], capture if MOBILE_LAB or (DELIVERY and dispatch) else None)
         instance.maison_alerts = alerts
+        if DELIVERY and dispatch and batch:
+            delivery.dispatch(hass, instance, batch)
         if MOBILE_LAB and batch:
             # Newly committed items only. Never drain historical preview rows.
             alerts["delivery"] = await mobile.async_send(hass, batch)
@@ -311,7 +325,7 @@ async def async_cycle(hass, instance):
     """Also run on a timer so that a silent outage needs no open browser."""
     async with instance.maison_lock:
         async with instance.lock:
-            await _cycle(hass, instance)
+            await _cycle(hass, instance, dispatch=True)
 
 
 async def _snapshot(hass, instance, key, admin):
@@ -336,6 +350,7 @@ async def _snapshot(hass, instance, key, admin):
         alerts = {k: v for k, v in alerts.items() if k in ("override_start", "target")}
     recipients, sensors = _catalogue(hass) if admin else ([], [])
     return await hass.async_add_executor_job(_wire, {
+        **({"delivery": delivery.status(instance, admin_card=True)} if DELIVERY and admin else {}),
         "entry_id": key, "revision": instance.maison_revision, "can_admin": admin,
         "preferences": prefs, "report": {k: v for k, v in report.items() if k != "vehicle"},
         "error": instance.error, "diagnostics": diagnostics, "analysis": instance.maison_analysis,
@@ -435,6 +450,8 @@ async def async_setup(hass):
         import voluptuous as vol
     from homeassistant.components import websocket_api as ws
 
+    if DELIVERY:
+        delivery.register(hass, vol)
     for command, args in (
         ("view", {vol.Optional("entry_id"): str}),
         ("answer", {vol.Required("entry_id"): str, vol.Required("action"): str}),
