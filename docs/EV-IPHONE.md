@@ -1,5 +1,7 @@
 # Notifications iPhone 0.6.0
 
+**Complément du 27 décembre 2026.** Le [profil de production avec envoi facultatif](EV-DELIVERY.md) remplace les indications de construction, d’empreinte et de transport ci-dessous pour la variante explicitement choisie. Les profils antérieurs décrits ici conservent leurs limites.
+
 Candidat du 27 décembre 2026 à valider en environnement isolé. Le paquet commun construit avec `--maison` inclut [le moteur de propositions](../src/candidate/ev_charging/alerts.py) et le [raccordement Maison](../src/candidate/ev_collector/maison.py). Le paquet passif n’embarque pas ces deux fichiers. Aucun de ces profils n’envoie de notification ni de commande au véhicule. Aucun réglage de la fiche ne peut activer un transport réel.
 
 ## Paramétrer depuis Maison

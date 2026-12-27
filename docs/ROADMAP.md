@@ -83,7 +83,7 @@ Le chantier MAP/Core, Livebox (`smornierHA/hass-livebox-component`, branche `liv
 | [0.3.1](EV-PREVIEW.md) | Consolidation tardive, objectif et réarmement, modes indépendants, montants et simulateur | Vérifier la lisibilité et la saisie tactile sur appareil |
 | [0.4.0](EV-COLLECTOR.md) | Collecte passive de référence `8d81784` validée par le responsable de l’installation | Maintenir cette version. Analyser la première recharge naturelle sur copie privée |
 | [0.5.0](EV-MAISON.md) | Carte composée, historique révisable, consultation restreinte, diagnostics et estimation conditionnelle | Valider le parcours tactile et [le plan commun](EV-INSTALLATION.md) avant changement |
-| [0.6.0](EV-IPHONE.md) | Serveur commun, douze types de propositions, destinataires et plage locale. Transport testé uniquement avec des doubles | Recette sur Core cible, puis essai physique distinct sur mandat explicite |
+| [0.6.0](EV-IPHONE.md) | Serveur commun, douze types de propositions, destinataires et plage locale. [Transport distinct sur inscription confirmée](EV-DELIVERY.md) | Core cible qualifié en laboratoire. Vérifier le routage et la réception sur une seule cible avant activation |
 | Suite proposée | Caractériser la cadence, les lacunes et le coût de stockage | Ne calibrer le rendement qu’avec les kWh réellement mesurés à la prise |
 
-Le moteur reste indépendant de la carte. Toute commande physique et tout envoi de notification restent hors périmètre.
+Le moteur reste indépendant de la carte. Toute commande physique reste hors périmètre. Chaque destinataire doit être vérifié avant activation des envois.

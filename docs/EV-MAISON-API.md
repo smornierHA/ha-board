@@ -1,5 +1,7 @@
 # Maison · API du véhicule 0.5.0
 
+**Complément du 27 décembre 2026.** Le [profil de production avec envoi facultatif](EV-DELIVERY.md) remplace les indications de construction, d’empreinte et de transport ci-dessous pour la variante explicitement choisie. Les profils antérieurs décrits ici conservent leurs limites.
+
 Préparation du 27 décembre 2026. L’édition passive 0.4.0 n’embarque ni ce module ni ses commandes. Seule la construction explicite avec `--maison` inclut [maison.py](../src/candidate/ev_collector/maison.py). Les deux éditions partagent le même registre SQLite. Un administrateur désigne dans les options de chaque entrée HA les utilisateurs autorisés à consulter le véhicule. Par défaut, aucun lecteur supplémentaire. Le serveur exige un compte actif hors système et la permission HA de lire chacun des capteurs associés, en plus de la sélection du lecteur. Un administrateur garde son accès. Toute modification exige le droit administrateur côté serveur. Les restrictions visuelles de la carte complètent ce contrôle.
 
 L’API utilise la connexion WebSocket de Home Assistant. La carte appelle `hass.callWS` avec un objet par requête. Chaque réponse réussie contient `entry_id`, `revision`, `preferences`, `report`, `diagnostics` et le booléen `error`. L’exemple ci-dessous utilise une entrée fictive.

@@ -1,5 +1,7 @@
 # Installation commune de Maison 0.5.0 et des alertes 0.6.0
 
+**Complément du 27 décembre 2026.** Le [profil de production avec envoi facultatif](EV-DELIVERY.md) remplace les indications de construction, d’empreinte et de transport ci-dessous pour la variante explicitement choisie. Les profils antérieurs décrits ici conservent leurs limites.
+
 Plan du 27 décembre 2026 pour la [PR #41](https://github.com/smornierHA/ha-board/pull/41). La collecte passive 0.4.0 reste en place. Ces étapes préparent un futur changement autorisé. Aucun envoi réel, pilotage ou changement de tarif général dans le profil proposé.
 
 ## Choisir les bons fichiers

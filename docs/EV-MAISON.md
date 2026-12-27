@@ -1,5 +1,7 @@
 # Maison et véhicule · candidat 0.5.0
 
+**Complément du 27 décembre 2026.** Le [profil de production avec envoi facultatif](EV-DELIVERY.md) remplace les indications de construction, d’empreinte et de transport ci-dessous pour la variante explicitement choisie. Les profils antérieurs décrits ici conservent leurs limites.
+
 Préparation du 27 décembre 2026 sur la [PR #41](https://github.com/smornierHA/ha-board/pull/41). Les versions du lot véhicule sont indépendantes de la distribution HACS. La [collecte passive 0.4.0](EV-COLLECTOR.md) fonctionne indépendamment de la carte. Cet incrément concerne l’édition facultative, sans installation en production.
 
 ## Parcours à essayer
