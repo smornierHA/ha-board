@@ -54,6 +54,38 @@ class SupervisionTests(unittest.TestCase):
         self.assertEqual(codes(c), ["recommended"])
         self.assertFalse(codes(tick([sample(50, 26, IDLE, OFF)], 50, previous=b)))
 
+    def test_rearmed_critical_is_postponed_not_lost_during_cooldown(self):
+        for retry in (60, 90):
+            previous = None
+            for minute, soc, expected in ((0, 9, ["critical"]), (20, 12, []), (35, 10, []),
+                                          (59, 10, []), (retry, 10, ["critical"]), (180, 9, [])):
+                previous = tick([sample(minute, soc, IDLE, OFF)], minute, previous=previous)
+                self.assertEqual(codes(previous), expected, minute)
+
+    def test_batch_rearm_requires_an_intermediate_credible_recovery(self):
+        first = tick([sample(0, 9, IDLE, OFF)], 0)
+        for moment, expected in ((20, ["critical"]), (.25, [])):
+            batch = [sample(0, 9, IDLE, OFF), sample(moment, 12, IDLE, OFF),
+                     sample(35, 10, IDLE, OFF)]
+            deferred = tick(batch, 35, previous=first)
+            self.assertFalse(codes(deferred))
+            retry = tick(batch + [sample(90, 10, IDLE, OFF)], 90, previous=deferred)
+            self.assertEqual(codes(retry), expected)
+
+    def test_postponed_alert_requires_fresh_and_still_low_level(self):
+        for code, level in (("recommended", 30), ("low", 15), ("critical", 10)):
+            a = tick([sample(0, level, IDLE, OFF)], 0)
+            b = tick([sample(20, level+2, IDLE, OFF)], 20, previous=a)
+            row = sample(35, level, IDLE, OFF)
+            c = tick([row], 35, previous=b)
+            self.assertEqual(codes(c), [])
+            stale = tick([row], 60, previous=c)
+            self.assertNotIn(code, codes(stale))
+            cleared = tick([sample(62, level+2, IDLE, OFF)], 62, previous=stale)
+            self.assertNotIn(code, codes(cleared))
+            self.assertEqual(codes(tick([sample(64, level, IDLE, OFF)], 64, previous=cleared)),
+                             [code])
+
     def test_partial_recharge_rearms_each_band_independently(self):
         for levels, expected in (
             ([9, 25, 9], [["critical"], [], ["critical"]]),
@@ -113,6 +145,77 @@ class SupervisionTests(unittest.TestCase):
         custom = Settings(prealert=71, daily=74, recommended=32)
         self.assertEqual(codes(tick([sample(0, 31, IDLE, OFF)], 0, settings=custom)), ["recommended"])
         self.assertEqual(codes(tick([sample(0, 72)], 0, settings=custom)), ["prealert"])
+
+    def test_manual_target_is_independent_and_survives_switching_modes(self):
+        settings = Settings(manual=95)
+        ctx = replace(HOME, mode="manual", trip_action_supported=True)
+        rows = [sample(0, 78, IDLE, OFF), sample(5, 80), sample(10, 87)]
+        manual = tick(rows, 10, settings=settings, context=ctx)
+        self.assertEqual(manual.target, 95)
+        self.assertNotIn("target", codes(manual))
+        daily = tick(rows, 10, settings=settings, previous=manual)
+        self.assertEqual(daily.target, 80)
+        self.assertIn("target", codes(daily))
+        rows.append(sample(15, 92))
+        resumed = tick(rows, 15, settings=settings, context=ctx, previous=daily)
+        self.assertEqual(resumed.target, 95)
+        self.assertEqual(codes(resumed), ["prealert"])
+        self.assertIsNone(resumed.preview.action)
+        self.assertEqual(Settings(daily=85).target("manual"), 80)
+        for invalid in (False, 0, 101, 82.5):
+            with self.assertRaises(ValueError):
+                Settings(manual=invalid)
+
+    def test_goal_in_pause_and_after_resuming_is_announced_once(self):
+        rows = [sample(0, 76, IDLE, OFF), sample(5, 76), sample(10, 79)]
+        pre = tick(rows, 10)
+        self.assertEqual(codes(pre), ["prealert"])
+        rows.append(sample(15, 80, "waiting_for_current_charge"))
+        paused = tick(rows, 15, previous=pre)
+        self.assertEqual(paused.state, "waiting")
+        self.assertEqual(codes(paused), ["target"])
+        self.assertIsNone(paused.estimated_at)
+        self.assertFalse(codes(tick(rows, 15, previous=paused)))
+        resumed = tick(rows + [sample(20, 80)], 20, previous=paused)
+        self.assertFalse(codes(resumed))
+        self.assertFalse(codes(tick([rows[-1]], 15)))
+
+    def test_end_and_unplug_batch_uses_confirmed_session_and_its_own_goal(self):
+        for mode, target in (("daily", 80), ("long_distance", 100)):
+            ctx = Context(mode=mode, selected_at=T)
+            rows = [sample(0, target-4, IDLE, OFF), sample(5, target-4),
+                    sample(10, target-1), sample(15, target, "charge_ended"),
+                    sample(20, target-1, IDLE, OFF)]
+            final = tick(rows, 20, context=ctx)
+            self.assertEqual((final.state, final.mode), ("unplugged", "daily"))
+            self.assertEqual(codes(final), ["target"])
+            self.assertIn(f"Niveau reçu {target} %", final.preview.events[0].message)
+            self.assertFalse(codes(tick(rows, 20, context=ctx, previous=final)))
+            self.assertFalse(codes(tick(rows, 22, context=ctx, previous=final,
+                                        settings=Settings(cooldown_min=1))))
+
+    def test_no_target_from_unrelated_or_old_post_charge_levels(self):
+        rows = [sample(0, 76, IDLE, OFF), sample(5, 76), sample(10, 79)]
+        for suffix, minute, ctx in (
+            ([sample(15, 79, "charge_ended"), sample(20, 80, IDLE, OFF)], 20, Context()),
+            ([sample(15, 80, "charge_ended"), sample(40, 80, IDLE, OFF)], 40, Context()),
+            ([sample(15, 80, "charge_ended"), sample(20, 80, IDLE, OFF)], 20,
+             Context(mode="long_distance", selected_at=T)),
+            ([sample(15, 100, "charge_ended"), sample(20, 80, IDLE, OFF)], 20, Context())
+        ):
+            self.assertNotIn("target", codes(tick(rows+suffix, minute, context=ctx)))
+
+    def test_coincident_end_and_unplug_and_next_session_after_a_trip(self):
+        ctx = Context(mode="long_distance", selected_at=T)
+        rows = [sample(0, 95, IDLE, OFF), sample(5, 96), sample(10, 100, "charge_ended"),
+                sample(10, 100, IDLE, OFF)]
+        trip = tick(rows, 10, context=ctx)
+        self.assertEqual(codes(trip), ["target"])
+        self.assertIn("100 %", trip.preview.events[0].message)
+        rows.extend([sample(80, 77, IDLE, OFF), sample(85, 78), sample(90, 80, IDLE, OFF)])
+        after = tick(rows, 90, context=ctx, previous=trip)
+        self.assertEqual(codes(after), ["target"])
+        self.assertIn("80 %", after.preview.events[0].message)
 
     def test_single_start_prealert_and_goal_through_pause_and_restart(self):
         rows = [sample(0, 73, IDLE, OFF)]

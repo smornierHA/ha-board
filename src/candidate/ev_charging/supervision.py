@@ -33,6 +33,7 @@ class Settings:
     notifications_enabled: bool = True
     muted: frozenset[str] = frozenset()
     max_points_per_hour: Decimal | None = None
+    manual: int = 80
 
     def __post_init__(self):
         values = (self.critical, self.low, self.recommended, self.vacation_low,
@@ -40,7 +41,8 @@ class Settings:
         if not (all(type(v) is int for v in values)
                 and 0 < self.critical < self.low < self.recommended < self.prealert
                 < self.daily <= self.long_distance <= 100
-                and self.recommended < self.vacation_low < self.vacation < self.daily):
+                and self.recommended < self.vacation_low < self.vacation < self.daily
+                and type(self.manual) is int and 1 <= self.manual <= 100):
             raise ValueError("Invalid alert thresholds or targets")
         for value in (self.cooldown_min, self.departure_lead_min, self.unplugged_min,
                       self.offline_min):
@@ -56,7 +58,7 @@ class Settings:
 
     def target(self, mode: str) -> int:
         return {"daily": self.daily, "long_distance": self.long_distance,
-                "vacation": self.vacation, "manual": self.daily}[mode]
+                "vacation": self.vacation, "manual": self.manual}[mode]
 
 
 @dataclass(frozen=True)
@@ -176,40 +178,55 @@ def _verify(check, rows, timeline, now, out):
 
 def _mode(context, previous, timeline, rows, now):
     if context.mode != "long_distance":
-        return context.mode, None
+        return context.mode, None, previous.get("trip_session") if context.mode == "daily" else None
     if context.selected_at is None or context.selected_at > now:
         raise ValueError("A long-distance plan requires a past or current selection time")
     token = context.selected_at.isoformat()
-    spent = (previous.get("spent") == token or
-             context.departure is not None and context.departure <= now)
+    if previous.get("spent") == token:
+        return "daily", token, previous.get("trip_session")
     # Finishing while still plugged and physically leaving are distinct.
-    used = next((s.last for s in timeline.closed if s.reason in ("idle", "unplugged")
-                 and s.last >= context.selected_at), None)
-    if used is not None:
+    used = [s for s in timeline.closed if s.reason in ("idle", "unplugged")
+            and s.last >= context.selected_at
+            and (context.departure is None or s.last <= context.departure)]
+    if used:
         rejected = {a.source for a in timeline.anomalies}
-        spent = spent or any(row.source >= used and row.source not in rejected
-                             and explicit(row) == "unplugged" for row in rows)
-    return ("daily", token) if spent else ("long_distance", None)
+        unplug = next((row.source for row in rows if row.source >= used[0].last
+                       and row.source not in rejected and explicit(row) == "unplugged"), None)
+        if unplug is not None:
+            # Retain this session's goal even on replay after returning to daily mode.
+            last = next(s for s in reversed(used) if s.last <= unplug)
+            return "daily", token, last.start.isoformat()
+    if context.departure is not None and context.departure <= now:
+        return "daily", token, None
+    return "long_distance", None, None
 
 
-def _battery_alerts(soc, settings, context, mode, now, out, previous):
+def _rearm(soc, settings, level):
     # Do not send weaker alerts as the battery recovers through the same bands.
-    level = previous.get("severity", 0)
     if soc > settings.recommended + 1:
-        level = 0
-    elif soc > settings.low + 1:
-        level = min(level, 1)
-    elif soc > settings.critical + 1:
-        level = min(level, 2)
+        return 0
+    if soc > settings.low + 1:
+        return min(level, 1)
+    if soc > settings.critical + 1:
+        return min(level, 2)
+    return level
+
+
+def _battery_alerts(soc, settings, context, mode, now, out, level):
+    level = _rearm(soc, settings, level)
+    # Severity is already the latch for battery bands. Use a crossing identity
+    # so a recovery and relapse in the same batch bypass the current condition.
+    crossing = now.isoformat()
+    # A deferred crossing must remain eligible on the next fresh observation.
     if soc <= settings.critical and level < 3:
-        out.add("critical", f"Batterie critique à {soc} %.")
-        level = 3
+        if out.add("critical", f"Batterie critique à {soc} %.", key=crossing):
+            level = 3
     elif soc <= settings.low and level < 2:
-        out.add("low", f"Batterie faible à {soc} %.")
-        level = 2
+        if out.add("low", f"Batterie faible à {soc} %.", key=crossing):
+            level = 2
     elif soc <= settings.recommended and level < 1:
-        out.add("recommended", f"Batterie à {soc} %. Prévoir une recharge.")
-        level = 1
+        if out.add("recommended", f"Batterie à {soc} %. Prévoir une recharge.", key=crossing):
+            level = 1
     if mode == "vacation" and soc <= settings.vacation_low:
         out.add("vacation_low", f"Absence prolongée. Niveau sous surveillance à {soc} %.")
     if (settings.winter and soc < settings.recommended and context.celsius is not None
@@ -221,30 +238,34 @@ def _battery_alerts(soc, settings, context, mode, now, out, previous):
     return level
 
 
-def _charge_alerts(timeline, target, settings, context, out):
+def _charge_alerts(timeline, target, settings, context, out, trip_session):
     latest = timeline.latest
     active = timeline.state in CHARGING
-    session = timeline.current if active else None
-    if not active and timeline.closed:
+    session = timeline.current if active or timeline.state == "waiting" else None
+    if timeline.state in ("idle", "unplugged") and timeline.closed:
         ended = timeline.closed[-1]
-        if ended.last == latest.source and ended.reason in ("idle", "unplugged"):
+        if ended.reason in ("idle", "unplugged") and _recent(ended.last, out.now):
             session = ended
-    if session is None:
+    if session is None or session.end_soc is None:
         return
     token = session.start.isoformat()
+    if token == trip_session:
+        target = settings.long_distance
     goal_key = f"{token}-{target}"
-    soc = latest.soc
+    # A later unplug or parked value is not part of the closed charge.
+    soc = session.end_soc
     if soc >= target:
         out.add("target", f"Objectif de {target} % atteint. Niveau reçu {soc} %.", key=goal_key)
     elif active:
-        ahead = target - (settings.daily - settings.prealert)
+        ahead = max(1, target - (settings.daily - settings.prealert))
         if soc >= ahead:
             out.add("prealert", f"Batterie à {soc} %. Objectif de {target} % proche.", key=goal_key)
         elif not session.partial:
             out.add("started", f"Recharge détectée à {soc} %.", key=token)
         elif timeline.state == "probable":
             out.add("probable", f"Recharge probable à {soc} %.", key=token)
-    elif (timeline.state == "idle" and latest.charge == "not_in_charge"
+    elif (timeline.state == "idle" and session.last == latest.source
+          and latest.charge == "not_in_charge"
           and latest.plug == "plugged" and not context.manual_intervention
           and not (context.check and context.check.operation == "stop"
                    and session.start <= context.check.issued <= latest.source)):
@@ -267,7 +288,7 @@ def supervise(readings: Iterable[Reading], *, at: datetime, vehicle: str,
     timeline = replay(available, at=now, max_points_per_hour=settings.max_points_per_hour)
     latest = timeline.latest
     state = timeline.state
-    mode, spent = _mode(context, previous, timeline, rows, now)
+    mode, spent, trip_session = _mode(context, previous, timeline, rows, now)
     target = settings.target(mode)
     level = previous.get("severity", 0)
     eta = None
@@ -302,16 +323,18 @@ def supervise(readings: Iterable[Reading], *, at: datetime, vehicle: str,
         out.add("offline", "Aucune mesure Renault fiable depuis une période prolongée.")
 
     if soc is not None and not anomalies:
-        level = _battery_alerts(soc, settings, context, mode, now, out, previous)
+        if level and previous:
+            # A single batch can cover both a recovery and a later relapse.
+            after = datetime.fromisoformat(previous["since"])
+            rejected = {a.source for a in timeline.anomalies}
+            for row in rows:
+                if (after < row.source < latest.source and row.soc is not None
+                        and row.source not in rejected):
+                    level = _rearm(row.soc, settings, level)
+        level = _battery_alerts(soc, settings, context, mode, now, out, level)
         if state in CHARGING and timeline.current:
             eta = _forecast(rows, timeline.current, target, now, settings.max_points_per_hour)
-        # Check the final reading against the old plan even after mode reset.
-        ends_trip = (spent and state == "unplugged" and timeline.closed
-                     and timeline.closed[-1].last == latest.source
-                     and latest.source >= context.selected_at
-                     and (not context.departure or latest.source <= context.departure))
-        _charge_alerts(timeline, settings.long_distance if ends_trip else target,
-                       settings, context, out)
+        _charge_alerts(timeline, target, settings, context, out, trip_session)
         grace = settings.unplugged_min * MIN
         if (state == "unplugged" and soc <= settings.recommended and _home(context, now)
                 and context.home_since is not None and now - context.home_since >= grace
@@ -343,7 +366,8 @@ def supervise(readings: Iterable[Reading], *, at: datetime, vehicle: str,
     if not settings.notifications_enabled:
         preview = None
     saved = {"vehicle": vehicle, "at": now.isoformat(), "since": since.isoformat(),
-             "active": out.conditions, "last": out.last, "spent": spent, "severity": level,
+             "active": out.conditions, "last": out.last, "spent": spent,
+             "trip_session": trip_session, "severity": level,
              "check_key": check_key, "verification": verification}
     return Decision(mode, target, state, soc, eta, tuple(anomalies), verification, preview, saved)
 

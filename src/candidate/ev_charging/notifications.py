@@ -44,23 +44,26 @@ class Outbox:
         self.muted = muted
         self.events = []
 
-    def add(self, code: str, message: str, *, key: str | None = None):
+    def add(self, code: str, message: str, *, key: str | None = None) -> bool:
+        """Return False only when a new event still needs to wait for the cooldown."""
         # Conditions are latched until they clear. Events with an identity, e.g.
         # crossing a target, stay latched after a restart or a temporary outage.
         previous = self.last.get(code)
-        if key is None:
+        if key is None and self.active.get(code):
             self.conditions[code] = True
-            if self.active.get(code):
-                return
+            return True
         if previous:
             if key is not None and previous["key"] == key:
-                return
+                return True
             elapsed = self.now - _utc(datetime.fromisoformat(previous["time"]))
             if elapsed < self.cooldown:
-                return
+                return False
+        if key is None:
+            self.conditions[code] = True
         self.last[code] = {"time": self.now.isoformat(), "key": key}
         if code not in self.muted:
             self.events.append(Alert(code, message))
+        return True
 
     def preview(self, *, allow_trip: bool) -> Preview | None:
         if not self.events:

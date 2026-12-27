@@ -1,12 +1,12 @@
-# Sessions de recharge · adaptateur et historique 0.1.5
+# Sessions de recharge · adaptateur et historique 0.1.5, consolidation 0.3.1
 
-Le [moteur de suivi](EV-CHARGING.md) prend aussi en charge les états Renault de Home Assistant (HA) et un registre SQLite local. L’adaptateur exploite uniquement les valeurs déjà présentes dans HA. Le candidat ne crée ni abonnement aux événements, ni tâche planifiée, ni connexion réseau. Aucun accès au véhicule, au compte Renault ou à la configuration HA n’est nécessaire pour les essais.
+Le [moteur de suivi](EV-CHARGING.md) prend aussi en charge les états Renault de Home Assistant (HA) et un registre SQLite local. L’adaptateur exploite uniquement les valeurs déjà présentes dans HA. L’importeur autonome ne crée ni abonnement aux événements, ni tâche planifiée, ni connexion réseau. Aucun accès au véhicule, au compte Renault ou à la configuration HA n’est nécessaire pour les essais.
 
 ## Contrat de lecture
 
 [adapter.py](../src/candidate/ev_charging/adapter.py) accepte deux formes de relevés.
 
-- Dans un contexte HA, `snapshot(hass, mapping)` lit les capteurs configurés avec `hass.states.get`. Il écarte les attributs. La capture de l’état courant s’effectue dans la boucle HA. Une future intégration devra exécuter le traitement SQLite hors de cette boucle.
+- Dans un contexte HA, `snapshot(hass, mapping)` lit les capteurs configurés avec `hass.states.get`. Il écarte les attributs. La capture de l’état courant s’effectue dans la boucle HA. Le traitement SQLite doit s’exécuter hors de cette boucle.
 - Pour Recorder, `states` reçoit la liste complète de changements, à plat ou groupée par entité. Chaque changement contient `entity_id`, `state` et `last_updated` ou, à défaut, `last_changed`. Utiliser la précision d’origine, y compris les fractions de seconde. Un export minimal omettant les identifiants doit d’abord être complété à partir de la clé du groupe. Inclure les états initiaux de la période afin de retrouver les valeurs restées stables.
 
 Les identifiants sont fournis dans une correspondance privée. Chaque alias de véhicule possède sa propre correspondance et son propre historique.
@@ -21,6 +21,16 @@ Les identifiants sont fournis dans une correspondance privée. Chaque alias de v
 | `remaining_at` | Horodatage propre à la durée, si exposé | Omettre cette clé si l’horodatage n’existe pas |
 
 L’heure de réception HA ne remplace jamais l’horodatage Renault. Les changements sont classés en UTC. Une nouvelle date de batterie consolide les valeurs connues et les changements reçus jusqu’à huit secondes plus tard, sans franchir le cycle suivant. Cette tolérance de regroupement est une hypothèse à contrôler. Les états `unknown` et `unavailable` effacent la valeur concernée. La perte de l’horodatage de batterie invalide la projection en cours. Les attributs HA, l’identité technique des entités et les coordonnées ne sont pas conservés en base.
+
+## Consolidation du dernier pourcentage · correctif 0.3.1
+
+La réception du dernier pourcentage peut être décalée par rapport à la fin de charge. La date de batterie Renault délimite chaque cycle. Les événements reçus exactement au même instant sont traités ensemble. Un changement de date source prend la priorité sur les compléments au cycle précédent.
+
+- Après un signal explicite de fin ou de débranchement, seul le pourcentage peut compléter ce cycle au-delà des huit secondes habituelles. La tolérance est de 30 secondes incluses après le signal HA. Un changement de cycle, une source indisponible ou un changement ultérieur de statut coupe ce rattachement. Les contrôles de plausibilité du moteur continuent de s’appliquer.
+- Si le niveau est encore celui du cycle précédent, la session reste en attente jusqu’au niveau final ou à l’échéance de 30 secondes. Une fin explicitement accompagnée d’un niveau conserve le délai court de huit secondes. Ces délais sont des hypothèses à contrôler sur les relevés. Une clôture sans nouvelle variation conserve le dernier niveau connu.
+- Si une session a déjà été importée avec un niveau plus bas, un dernier niveau cohérent rattaché à cette même clôture peut produire une unique révision automatique `consolidate`. Les mêmes bornes, le même niveau initial et le même motif de fin sont requis. Une intervention manuelle interdit cette révision. Le compteur, le justificatif et les hypothèses initiales restent prioritaires. Une répétition de l’import ne duplique ni la révision ni le coût.
+
+Le test de régression part de 40 %, passe à 42 % et reçoit 44 % neuf secondes après le signal de fin. Avec la capacité, le rendement et le prix fictifs ci-dessous, les cumuls affichent une seule session à 0,60 € en import global, par lots ou après réouverture de la base.
 
 ## Essai local sur un jeu fictif
 
@@ -88,8 +98,8 @@ Le résultat corrigé vaut 0,66 €, calculés sur l’énergie mesurée et le p
 ## Reprise, confidentialité et limites
 
 - Une transaction SQLite sérialise chaque import ou modification. Les changements normalisés sont uniques par véhicule, champ et heure HA. Deux valeurs différentes pour la même clé annulent l’import. Les observations déjà enregistrées permettent de reprendre une session ouverte après fermeture du processus. Un lieu confirmé reste associé à son début. Redonner les hypothèses et le barème daté à chaque import. Fournir le relevé final du compteur à la clôture. Un relevé intermédiaire ne vaut pas mesure finale.
-- Si la clôture date de moins de huit secondes à la réception, `deferred` signale la session en attente du dernier pourcentage. Relancer l’import après ce délai, éventuellement avec `states` vide et une nouvelle heure d’observation. Le registre conserve le compteur et le ticket fournis lors de cette clôture différée, y compris après redémarrage. Ils s’appliquent uniquement au même véhicule avec le même début et la même fin. Des montants contradictoires pour cette clôture annulent l’import.
-- Le registre fige le devis, le prix appliqué et les hypothèses à la première clôture consolidée. Un réimport ne réécrit ni ce devis ni les corrections. Le champ `conflicts` signale les intervalles en chevauchement et les écarts avec la version initiale sur l’heure de fin, les pourcentages de départ ou d’arrivée et le caractère partiel. Consulter `audit` et, si nécessaire, corriger la session avec `edit`. Les totaux utilisent les dernières révisions non exclues.
+- Pendant la consolidation, `deferred` signale la session en attente du dernier pourcentage. Relancer l’import à la réception des informations manquantes ou à l’échéance des délais ci-dessus, éventuellement avec `states` vide et une nouvelle heure d’observation. Le registre conserve le compteur et le ticket fournis lors de cette clôture différée, y compris après redémarrage. Ils s’appliquent uniquement au même véhicule avec le même début et la même fin. Des montants contradictoires pour cette clôture annulent l’import.
+- Le registre fige le devis, le prix appliqué et les hypothèses à la première clôture consolidée. Un réimport ne réécrit ni ce devis ni les corrections. Hors consolidation autorisée, le champ `conflicts` signale les intervalles en chevauchement et les écarts avec la dernière version importée ou consolidée sur l’heure de fin, les pourcentages de départ ou d’arrivée et le caractère partiel. Consulter `audit` et, si nécessaire, corriger la session avec `edit`. Les totaux utilisent les dernières révisions non exclues.
 - Le candidat relit les changements du véhicule pour chaque import. Il ne purge rien automatiquement. Avant une exploitation continue, mesurer la volumétrie et fixer une politique d’archivage. La base contient un historique sensible en clair. Employer un répertoire privé hors Git et hors serveur web, avec contrôle d’accès et stockage chiffré. Le fichier est créé en mode 0600 sur les systèmes compatibles.
 - Avant un changement de version de la base, sauvegarder avec l’API de sauvegarde SQLite dans le stockage privé et vérifier l’intégrité sur copie. Le retrait du candidat consiste à arrêter les imports. Pour annuler une correction, utiliser l’audit et enregistrer une révision compensatrice. Ne pas écraser des observations plus récentes en restaurant une ancienne base.
 - Les tests `tests/test_ev_adapter.py` et `tests/test_ev_history.py` utilisent des doubles HA et des fichiers temporaires. La prochaine recharge naturelle permettra de vérifier la cadence, l’ouverture réelle, la pause éventuelle et la clôture. Aucun essai physique n’est requis par la suite de tests.

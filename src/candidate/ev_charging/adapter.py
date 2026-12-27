@@ -1,16 +1,20 @@
 """Read-only projection of Renault entity states. No API credentials, polling or actions."""
 
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from decimal import Decimal
+from itertools import groupby
 import re
 
-from .detection import Reading, UNKNOWN
+from .detection import Reading, UNKNOWN, explicit
 from .pricing import _number, _utc
 
 
 FIELDS = {"source", "soc", "plug", "charge", "remaining", "remaining_at"}
 # The detailed cable/charge entities can arrive seconds apart in a single HA cycle.
 SETTLE = timedelta(seconds=8)
+# Only an explicit terminal frame can accept a trailing level.
+FINAL_LEVEL_GRACE = timedelta(seconds=30)
 
 
 def _mapping(mapping):
@@ -66,30 +70,73 @@ def events(mapping, states):
                 yield stamp, field, _value(field, record["state"])
 
 
-def readings(events):
-    """Convert sparse changes in receipt order into one record per source update."""
+@dataclass(frozen=True)
+class Terminal:
+    """HA receipt times within a single source cycle."""
+
+    signal: datetime
+    level: datetime | None
+
+    @property
+    def deadline(self):
+        # A latched percentage may still belong to the previous source.
+        if self.level is None or self.level < self.signal - SETTLE:
+            return self.signal + FINAL_LEVEL_GRACE
+        return self.signal + SETTLE
+
+    @property
+    def trailing(self):
+        return self.level is not None and self.signal < self.level <= self.signal + FINAL_LEVEL_GRACE
+
+
+def readings(events, *, terminals=None):
+    """Emit one frame per source. Rebuild optional terminal evidence on replay."""
     values = {}
-    anchor = None
+    seen = {}
+    anchor = frame = terminal = None
 
-    def current():
-        def number(key):
-            return Decimal(values[key]) if values.get(key) is not None else None
+    def number(key):
+        return Decimal(values[key]) if values.get(key) is not None else None
 
-        return Reading(source=instant(values["source"]), received=received,
-                       soc=number("soc"), plug=values.get("plug"), charge=values.get("charge"),
-                       remaining=number("remaining"),
-                       remaining_at=instant(values["remaining_at"]) if values.get("remaining_at") else None)
-
-    for stamp, field, value in events:
-        if anchor and (stamp > anchor + SETTLE or field == "source"):
-            yield current()
-            anchor = None
-        if field == "source":
-            if value is None:
+    # Process simultaneous changes atomically. In particular a new source owns
+    # its level even if HA or SQLite returned the percentage first.
+    for stamp, batch in groupby(events, key=lambda event: event[0]):
+        fields = {key: value for _, key, value in batch}
+        if anchor and ("source" in fields or stamp > anchor + SETTLE + FINAL_LEVEL_GRACE):
+            yield frame
+            anchor = frame = terminal = None
+        if "source" in fields:
+            if fields["source"] is None:
                 values.clear()
+                seen.clear()
                 continue
             anchor = stamp
-        values[field] = value
-        received = stamp
+        values.update(fields)
+        seen.update(dict.fromkeys(fields, stamp))
+        if anchor is None:
+            continue
+        if stamp <= anchor + SETTLE:
+            frame = Reading(source=instant(values["source"]), received=stamp,
+                            soc=number("soc"), plug=values.get("plug"), charge=values.get("charge"),
+                            remaining=number("remaining"),
+                            remaining_at=(instant(values["remaining_at"])
+                                          if values.get("remaining_at") else None))
+            marker = {"unplugged": "plug", "idle": "charge"}.get(explicit(frame))
+            terminal = seen.get(marker)
+            if terminal is not None and terminal < anchor - SETTLE:
+                terminal = None
+        elif any(k in fields and fields[k] != getattr(frame, k) for k in ("charge", "plug")):
+            # Do not bridge a later status change without a new battery source.
+            terminal = None
+            continue
+        elif terminal and stamp <= terminal + FINAL_LEVEL_GRACE and fields.get("soc") is not None:
+            frame = replace(frame, received=stamp, soc=number("soc"))
+        else:
+            continue
+        if terminals is not None:
+            if terminal:
+                terminals[frame.source] = Terminal(terminal, seen.get("soc") if frame.soc is not None else None)
+            else:
+                terminals.pop(frame.source, None)
     if anchor:
-        yield current()
+        yield frame

@@ -237,3 +237,136 @@ class HistoryTests(unittest.TestCase):
         self.assertTrue(run(StringIO(json.dumps(action)), self.path)["excluded"])
         action = {"operation": "audit", "vehicle": "a", "reference": ref}
         self.assertEqual(len(run(StringIO(json.dumps(action)), self.path)), 2)
+
+    @staticmethod
+    def delayed_end(seconds=9, level="44"):
+        stamp = T + 15 * MIN + timedelta(seconds=5)
+        closing = [item for item in END if item["entity_id"] != MAP["soc"]]
+        soc = dict(entity_id=MAP["soc"], state=level, last_updated=stamp + timedelta(seconds=seconds))
+        return stamp, closing, soc
+
+    def test_terminal_soc_nine_seconds_later_in_single_import(self):
+        stamp, closing, soc = self.delayed_end()
+        with History(self.path) as db:
+            report = db.import_states(**OPTIONS, states=[IDLE, START, NEXT, closing, soc], evidence=(HOME,))
+            entry, = report["history"]
+            self.assertEqual((entry["start_soc"], entry["end_soc"]), ("40", "44"))
+            self.assertEqual(report["totals"]["month"]["euros"], D(".60"))
+            self.assertEqual(entry["revision"], 1)
+
+    def test_terminal_soc_after_initial_close_reprices_once_with_frozen_policy(self):
+        stamp, _, soc = self.delayed_end()
+        # A terminal frame explicitly repeated the previous percentage, so it
+        # could already have been priced at the end of the normal 8 s window.
+        closing = packet(15, 42, "charge_ended")
+        with History(self.path) as db:
+            first = db.import_states(**(OPTIONS | {"as_of": stamp + timedelta(seconds=8)}),
+                                     states=ALL[:3] + [closing], evidence=(HOME,))
+            old, = first["history"]
+            self.assertEqual(old["end_soc"], "42")
+        with History(self.path) as db:
+            now = stamp + timedelta(seconds=9)
+            changed = OPTIONS | {"as_of": now, "efficiency": D(".50"), "tariffs": (Tariff(T, 2),)}
+            fixed = db.import_states(**changed, states=[soc])
+            row, = fixed["history"]
+            self.assertFalse(fixed["conflicts"])
+            self.assertEqual(fixed["totals"]["month"]["euros"], D(".60"))
+            self.assertEqual((row["end_soc"], row["revision"]), ("44", 2))
+            self.assertEqual(row["tariffs"], old["tariffs"])
+            self.assertEqual(row["efficiency"], old["efficiency"])
+            self.assertEqual(row["operation"], "consolidate")
+            audit = db.audit("a", row["reference"])
+            self.assertEqual(audit, [old, row])
+            replay = db.import_states(**OPTIONS, states=ALL[:3] + [closing, soc])
+            self.assertFalse(replay["conflicts"])
+            self.assertEqual(replay["history"], [row])
+            db.revise("a", row["reference"], 2, "edit", receipt_eur=3)
+            edited = db.import_states(**OPTIONS, states=[])
+            self.assertFalse(edited["conflicts"])
+            self.assertEqual(edited["totals"]["month"]["euros"], 3)
+
+    def test_terminal_soc_nine_seconds_later_during_restart(self):
+        stamp, closing, soc = self.delayed_end()
+        with History(self.path) as db:
+            wait = db.import_states(**(OPTIONS | {"as_of": stamp}),
+                                    states=ALL[:3] + [closing], evidence=(HOME,))
+            self.assertEqual(len(wait["deferred"]), 1)
+            interim = db.import_states(**(OPTIONS | {"as_of": stamp + timedelta(seconds=8)}),
+                                       states=[])
+            self.assertEqual(interim["deferred"], wait["deferred"])
+            self.assertFalse(interim["history"])
+        with History(self.path) as db:
+            final = db.import_states(**(OPTIONS | {"as_of": soc["last_updated"]}), states=[soc])
+            self.assertFalse(final["deferred"])
+            self.assertEqual(final["totals"]["month"]["euros"], D(".60"))
+            self.assertEqual(final["history"][0]["revision"], 1)
+
+    def test_terminal_soc_complements_receipt_without_overwriting_manual_edits(self):
+        stamp, closing, soc = self.delayed_end()
+        evidence = Evidence(HOME.start, "public", D("2.7"), D("1.45"))
+        with History(self.path) as db:
+            stored = db.import_states(**OPTIONS, states=ALL[:3] + [closing], evidence=(evidence,))
+            fixed = db.import_states(**OPTIONS, states=[soc])
+            entry, = fixed["history"]
+            self.assertEqual(entry["end_soc"], "44")
+            self.assertEqual((entry["metered_kwh"], entry["receipt_eur"]), ("2.7", "1.45"))
+            self.assertEqual(fixed["totals"]["month"]["euros"], D("1.45"))
+            other = OPTIONS | {"vehicle": "b"}
+            ref = stored["history"][0]["reference"]
+            db.import_states(**other, states=ALL[:3] + [closing], evidence=(HOME,))
+            db.revise("b", ref, 1, "edit", end_soc=43)
+            conflict = db.import_states(**other, states=[soc])
+            self.assertEqual(conflict["conflicts"], [ref])
+            self.assertEqual(conflict["history"][0]["end_soc"], 43)
+            self.assertEqual(conflict["totals"]["month"]["euros"], D(".45"))
+
+    def test_terminal_soc_never_crosses_next_cycle_or_absorbs_a_peak(self):
+        with History(self.path) as db:
+            for i, (delay, level, next_cycle) in enumerate(((31, "44", False), (9, "100", False),
+                                                            (9, "44", True))):
+                stamp, closing, soc = self.delayed_end(delay, level)
+                opts = OPTIONS | {"vehicle": f"v{i}"}
+                db.import_states(**opts, states=ALL[:3] + [closing], evidence=(HOME,))
+                extra = [soc]
+                if next_cycle:
+                    extra.append(dict(entity_id=MAP["source"], state=(stamp + timedelta(seconds=3)).isoformat(),
+                                      last_updated=soc["last_updated"]))
+                result = db.import_states(**opts, states=extra)
+                self.assertEqual(result["totals"]["month"]["euros"], D(".30"))
+                self.assertEqual(result["history"][0]["revision"], 1)
+
+    def test_terminal_soc_stays_unchanged_when_no_further_event_arrives(self):
+        stamp, closing, _ = self.delayed_end()
+        with History(self.path) as db:
+            pending = db.import_states(**(OPTIONS | {"as_of": stamp + timedelta(seconds=29)}),
+                                       states=ALL[:3] + [closing], evidence=(HOME,))
+            self.assertFalse(pending["history"])
+        with History(self.path) as db:
+            closed = db.import_states(**(OPTIONS | {"as_of": stamp + timedelta(seconds=30)}),
+                                      states=[])
+            self.assertFalse(closed["deferred"])
+            self.assertEqual(closed["totals"]["month"]["euros"], D(".30"))
+            self.assertEqual(closed["history"][0]["end_soc"], "42")
+
+    def test_late_level_never_reactivates_an_excluded_session(self):
+        _, closing, soc = self.delayed_end()
+        with History(self.path) as db:
+            first = db.import_states(**OPTIONS, states=ALL[:3] + [closing], evidence=(HOME,))
+            ref = first["history"][0]["reference"]
+            db.revise("a", ref, 1, "exclude")
+            result = db.import_states(**OPTIONS, states=[soc])
+            self.assertEqual(result["conflicts"], [ref])
+            self.assertEqual(result["history"][0]["revision"], 2)
+            self.assertTrue(result["history"][0]["excluded"])
+            self.assertEqual(result["totals"]["month"]["complete_count"], 0)
+
+    def test_last_level_after_an_explicit_unplug_inclusive_at_grace_limit(self):
+        stamp, closing, soc = self.delayed_end(30)
+        unplug = [row | {"state": "unplugged"} if row["entity_id"] == MAP["plug"] else row
+                  for row in closing]
+        with History(self.path) as db:
+            report = db.import_states(**OPTIONS, states=ALL[:3] + [unplug, soc], evidence=(HOME,))
+            entry, = report["history"]
+            self.assertEqual(entry["reason"], "unplugged")
+            self.assertEqual(entry["end_soc"], "44")
+            self.assertEqual(report["totals"]["month"]["euros"], D(".60"))

@@ -33,15 +33,15 @@ const cases={
 const offers={battery:'Batterie et seuils',charge:'Recharge et objectif',winter:'Froid et stationnement',
  depart:'Départ et autonomie',anomaly:'Anomalies et coupures'};
 function base(){
-  return {cfg:{...preset,low:15,critical:10,recommend:30,daily:80,long_distance:100,vacation:50,
+  return {cfg:{...preset,low:15,critical:10,recommend:30,daily:80,manual:80,long_distance:100,vacation:50,
     pre:77,vacLow:45,winter:true,alerts:Object.keys(offers),notify:true},
     tariffs:[{since:preset.since,rate:preset.rate}], mode:'daily',period:'month',offset:0,compare:true,
     unit:'cash',location:'all',items:[],events:[],unread:false,depart:'',comfort:false,temp:21,plan:false};
 }
 let S=base();
 const rateAt=t=>S.tariffs.filter(x=>x.since<=iso(t)).sort((a,b)=>b.since.localeCompare(a.since))[0]?.rate??null;
-const target=()=>S.cfg[S.mode==='manual'?'daily':S.mode];
-const threshold=()=>Math.max(S.cfg.recommend+1,target()-(S.cfg.daily-S.cfg.pre));
+const target=()=>S.cfg[S.mode];
+const threshold=()=>Math.max(1,target()-(S.cfg.daily-S.cfg.pre));
 function estimate(a,b,eff=S.cfg.efficiency){
   return S.cfg.capacity*Math.max(0,b-a)/eff;
 }
@@ -156,7 +156,7 @@ function scenario(k){
   const [, ,soc,where,status]=cases[k];
   S.cycle=(S.cycle||0)+1;
   S.scene={key:k,soc:({recommended:S.cfg.recommend,low:S.cfg.low,critical:S.cfg.critical,approach:S.cfg.pre,goal:S.cfg.daily})[k]??soc,where,status,
-    now:day0+(17*60+20)*minute,from:20,slope:where==='public'?38:13,temp:k==='winter'?-4:7};
+    age:k==='offline'?45:k==='glitch'?7:2,now:day0+(17*60+20)*minute,from:20,slope:where==='public'?38:13,temp:k==='winter'?-4:7};
   S.scene.from=Math.max(0,Math.min(20,S.scene.soc-1));
   S.comfort=false;
   S.mode=k==='away'?'vacation':k==='departure'?'long_distance':'daily';

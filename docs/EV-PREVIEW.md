@@ -1,4 +1,4 @@
-# Maison · Maquette véhicule 0.3.0
+# Maison · Maquette véhicule 0.3.1
 
 Prototype autonome du 27 décembre 2026 pour revue ergonomique. Aucune connexion externe, écriture HA, commande véhicule ou notification. La [supervision Python 0.2.0](EV-SUPERVISION.md) et le [registre 0.1.5](EV-HISTORY.md) sont indépendants. Cette maquette emploie son propre modèle de démonstration en JavaScript. Les données, le visuel générique et les tarifs de l’exemple public sont fictifs.
 
@@ -12,6 +12,10 @@ python3 -m unittest discover -s tests -p 'test_ev_*.py' -v
 ```
 
 Ouvrir le fichier HTML dans un navigateur. Les interactions ne durent que pendant l’ouverture de la page. Pour réinitialiser, utiliser **Simulation** puis **Réinitialiser la démo**, ou actualiser la page. Le générateur accepte en option une image WebP locale avec `--picture` et un JSON de paramètres avec `--settings`. Les clés disponibles sont celles de `DEMO` dans [le générateur](../scripts/build_ev_preview.py). Le rendement est saisi en pourcentage dans la maquette et en fraction dans le moteur. Tout fichier personnalisé doit rester hors Git, hors des ressources HA et hors serveur web. Le générateur refuse de l’écrire dans le dépôt. La sortie inclut l’image et les hypothèses en clair.
+
+## Révision 0.3.1
+
+Le bandeau présente le coût connu de la session, le complément estimé et les dépenses du mois sur les recharges retenues. Ouvrir le complément pour simuler deux niveaux entiers libres entre 0 et 100 %. Cette projection au prix domestique ne modifie aucun tarif et ne vaut pas justificatif pour une charge extérieure. La fiche de session offre trois boutons de lieu. Le mode manuel possède sa propre cible. Tester 95 %, revenir au quotidien et vérifier que la valeur initiale de 80 % est conservée.
 
 ## Parcours de validation
 

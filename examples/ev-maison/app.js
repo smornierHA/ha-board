@@ -35,7 +35,7 @@ function alertText(){
   const s=S.scene,c=S.cfg;
   if(s.key==='stop_failure')return 'Arrêt non confirmé. La charge continue, sans nouvelle tentative.';
   if(s.status==='glitch')return 'Pic à 100 % ignoré. Dernier niveau cohérent conservé, aucun coût ajouté.';
-  if(s.status==='stale')return 'Dernière mesure il y a 45 min. Estimations suspendues.';
+  if(s.status==='stale')return 'Données obsolètes. Estimations suspendues.';
   if(s.key==='departure'&&S.depart&&s.soc<target())return 'Départ à '+S.depart+' · Objectif à vérifier avant de partir.';
   if(s.status==='interrupted')return 'Arrêt inattendu. Le câble est toujours branché.';
   if(s.status==='failed')return 'Démarrage non confirmé. Aucune relance automatique.';
@@ -47,6 +47,20 @@ function alertText(){
   if(s.soc>=target())return 'Objectif atteint. '+(live().active?'La recharge continue.':'');
   if(live().active&&s.soc>=threshold())return 'Votre objectif approche · '+(target()-s.soc)+' points restants.';
   return '';
+}
+function ageLabel(s){
+  if(s.age==null)return 'Renault · date inconnue';
+  if(s.age<1)return 'Renault · à l’instant';
+  return 'Renault · il y a '+(s.age<1440?duration(s.age):Math.floor(s.age/1440)+' j');
+}
+function costs(){
+  const x=live(),r=report('month',0,'all'),ok=x.hasSession&&!x.uncertain;
+  const stats=r.selected.length?(r.incomplete?'Partiel':r.receipts===r.cash&&r.cash!=null?'Justificatifs':r.measured===0&&!r.receipts?'Estimé':'Mixte'):'Indisponible';
+  const unit=(act,label,value,note)=>button(act,`<span>${label}</span><b>${money(value)}</b><small>${value==null?'Indisponible':note}</small>`);
+  return `<section class="summaryCost" aria-label="Coûts de recharge">
+    ${unit('details','En cours',ok?x.spent:null,x.measured?'Compteur':x.partial?'Partiel estimé':'Estimé')}
+    ${unit('calculator','Reste à '+target()+' %',ok?x.left:null,'Estimé')}
+    ${unit('page:3','Ce mois-ci',r.cash,stats)}</section>`;
 }
 function home(){
   const s=S.scene,x=live(),a=alertText();
@@ -71,8 +85,8 @@ function modesPanel(){
     <p class="muted">${{daily:'Seuil conseillé pour vos trajets du quotidien.',long_distance:'Retour au quotidien au départ prévu ou après débranchement.',vacation:'Surveillance de la réserve pendant votre absence.',manual:'Alertes conservées. Aucun pilotage automatique.'}[S.mode]}</p>`;
 }
 function targetPanel(){
-  const c=S.cfg,mode=S.mode==='manual'?'daily':S.mode;
-  const min=mode==='vacation'?c.vacLow+1:mode==='daily'?c.vacation+1:c.daily;
+  const c=S.cfg,mode=S.mode;
+  const min=mode==='manual'?1:mode==='vacation'?c.vacLow+1:mode==='daily'?c.vacation+1:c.daily;
   const max=mode==='vacation'?c.daily-1:mode==='daily'?c.long_distance:100;
   return `<section class="card goal">${title('Objectif de charge','<strong id="percent">'+target()+' %</strong>')}
     <input id="target" aria-label="Objectif de charge en pourcentage" style="--range:${(target()-min)/Math.max(1,max-min)*100}%" type="range" min="${min}" max="${max}" value="${target()}">
@@ -82,15 +96,15 @@ function targetPanel(){
 }
 function sessionCard(){
   const s=S.scene,x=live();
-  return `<section class="card cost">${title('Cette recharge',button('details','Détail '+icon('next',14),'text'))}
+  return `<section class="card cost">${title('Cette recharge',button('calculator',icon('euro',15)+'Simuler','text'))}
     ${x.uncertain||!x.hasSession?'<p class="muted">'+(x.uncertain?'Estimation suspendue.':'Aucune charge en cours.')+'</p>':
     `<div class="twocol">${pair('Coût estimé',money(x.spent),energy(x.grid)+' estimés')+pair('Jusqu’à '+target()+' %',money(x.left),energy(x.rest)+' estimés')}</div>
-    <div class="line fine">${x.rate==null?(s.where==='home'?'Aucun tarif applicable':'Prix de la borne non renseigné'):fmt(x.rate,4)+' €/kWh · Rendement '+S.cfg.efficiency+' %'}${button('rates',icon('tune',16),'text','aria-label="Tarifs et rendement"')}</div>`}
+    <div class="line fine">${x.rate==null?(s.where==='home'?'Aucun tarif applicable':'Prix de la borne non renseigné'):fmt(x.rate,4)+' €/kWh · Rendement '+S.cfg.efficiency+' %'}${button('details','Détail '+icon('next',14),'text')}</div>`}
     </section>`;
 }
 function overview(){
   const s=S.scene,x=live();
-  return `<div class="layout"><div class="stack">${hero()}
+  return `${costs()}<div class="layout"><div class="stack">${hero()}
     <section class="readouts">${pair('Objectif estimé',x.eta??'—',x.minutes?'Dans '+duration(x.minutes):'Pas de prévision','clock')}
     ${pair('Puissance',x.active?fmt(S.cfg.capacity*s.slope/S.cfg.efficiency,1)+' kW':'—','Estimation','bolt')}
     ${pair('Temp. ext.',s.temp+' °C','Simulation','temp')}</section></div>
@@ -107,7 +121,7 @@ function miniStats(){
 }
 function recharge(){
   const s=S.scene,x=live();
-  return `<div class="layout"><div class="stack"><section class="card">
+  return `${costs()}<div class="layout"><div class="stack"><section class="card">
    ${title('Progression',badge())}<div class="line battery"><b>${s.soc} %</b><span>${target()} % visés</span></div>${meter()}
    <div class="twocol">${pair('Heure estimée',x.eta||'—',x.minutes?'Dans '+duration(x.minutes):'Estimation suspendue')+pair('Câble',x.uncertain?'Inconnu':s.status==='unplugged'?'Retiré':'Branché',place[s.where])}</div>
    <div class="actions wrap">${x.active?button('advance','Avancer de 15 min','primary')+button('scenario:pause','Simuler une pause','soft'):''}
@@ -196,10 +210,10 @@ function render(){
   $('#app').innerHTML=header()+(page<0?home():`<div class="topline line"><div>
     <p class="kicker">${page===0?'Mon véhicule':page===3?'Historique simulé':esc(S.cfg.model)}</p>
     <h1>${page===0?esc(S.cfg.model):pages[page][1]}</h1></div>
-    <div class="status">${badge()}<small>${icon('clock',13)} ${live().uncertain?'À vérifier · ':''}${timeStr(s.now-(s.status==='stale'?45:0)*minute)}</small></div></div>
+    <div class="status">${badge()}<small>${icon('clock',13)} ${ageLabel(s)}</small></div></div>
     ${navigation()}${a?button('inbox',icon('alert',17)+'<span>'+a+'</span>'+icon('next',16),'notice'):''}
     ${[overview,recharge,comfort,statistics][page]()}`)
-    +`<footer><span>Maquette 0.3.0 · Données simulées</span>${button('scenes','Tester un scénario '+icon('next',14),'text')}</footer>`;
+    +`<footer><span>Maquette 0.3.1 · Données simulées</span>${button('scenes','Tester un scénario '+icon('next',14),'text')}</footer>`;
 }
 function toast(message){
   const t=$('#toast');clearTimeout(toastTimer);t.textContent=message;t.hidden=false;
@@ -218,9 +232,9 @@ const dateField=(name,label,value,type='date')=>`<label>${label}<input type="${t
 const submit=label=>`<p class="error" role="alert"></p><button class="primary wide">${label}</button>`;
 function settings(){
   const c=S.cfg;
-  openPanel('config','Réglages',`${row('rates','euro','Tarifs et rendement','Prix du kWh et capacité utile')+row('notifications','bell','Notifications iPhone',c.notify?'Aperçus activés':'Aperçus désactivés')}
+  openPanel('config','Réglages',`${row('calculator','bolt','Simuler un coût','Départ et cible libres')+row('rates','euro','Tarifs et rendement','Prix du kWh et capacité utile')+row('notifications','bell','Notifications iPhone',c.notify?'Aperçus activés':'Aperçus désactivés')}
   <form id="settings"><h3>Seuils de batterie (%)</h3><div class="fields">
-  ${Object.entries({recommend:'Recharge conseillée',low:'Batterie faible',critical:'Batterie critique',pre:'Préalerte quotidienne',daily:'Quotidien',long_distance:'Long trajet',vacation:'Vacances',vacLow:'Alerte vacances'}).map(([k,label])=>field(k,label,c[k],1)).join('')}</div>
+  ${Object.entries({recommend:'Recharge conseillée',low:'Batterie faible',critical:'Batterie critique',pre:'Préalerte quotidienne',daily:'Quotidien',manual:'Manuel',long_distance:'Long trajet',vacation:'Vacances',vacLow:'Alerte vacances'}).map(([k,label])=>field(k,label,c[k],1)).join('')}</div>
   <p class="muted">La préalerte des autres modes conserve l’écart choisi pour le quotidien.</p>
   ${submit('Appliquer les seuils')}</form>${toggle('winter','Protection hivernale',c.winter)}
   ${row('scenes','play','Changer de scénario',cases[S.scene.key][0])}
@@ -229,6 +243,7 @@ function settings(){
 function rates(index){
   const c=S.cfg,v=S.tariffs[index]||{since:iso(day0),rate:rateAt(day0)??preset.rate};
   openPanel('rates','Tarifs et rendement',`<p class="muted">Prix TTC à domicile. Les anciennes sessions gardent le tarif, la capacité et le rendement utilisés lors de leur création.</p>
+  ${row('calculator','bolt','Simuler une recharge','Pourcentages de départ et d’arrivée')}
   <div class="price">${pair('Actuellement',rateAt(day0)==null?'—':fmt(rateAt(day0),4)+' €/kWh','Tarif de base')+pair('20 → 80 %',rateAt(day0)==null?'—':money(estimate(20,80)*rateAt(day0)),energy(estimate(20,80))+' estimés')}</div>
   <form id="rateForm" data-index="${index??''}"><h3>${index!=null?'Modifier le tarif':'Nouveau tarif'}</h3>
   <div class="fields">${dateField('since','Date d’effet',v.since)+field('rate','Prix TTC (€/kWh)',v.rate,0,20,.0001)}</div>
@@ -240,6 +255,27 @@ function rates(index){
   <p class="muted">Énergie estimée au compteur = capacité utile × gain de batterie en points ÷ rendement en pourcentage.</p>
   ${submit('Actualiser les estimations')}</form>`);
 }
+function calculator(){
+  const c=S.cfg;
+  openPanel('calculator','Simulateur de coût',`<p class="muted">À domicile · ${fmt(c.capacity,1)} kWh utiles · ${c.efficiency} % de rendement</p>
+  <div class="fields">${field('from','Départ (%)',20,0,99)+field('to','Arrivée (%)',target()>20?target():80,1,100)}</div>
+  <div class="presets">${button('example:0','0 → 100 %','soft')+button('example:20','20 → 80 %','soft')+button('example:30','30 → 80 %','soft')}</div>
+  <div class="estimate" aria-live="polite"></div>
+  ${row('rates','tune','Tarif et rendement',rateAt(day0)==null?'Aucun tarif à cette date':fmt(rateAt(day0),4)+' €/kWh TTC')}
+  <small>Estimation uniquement. Aucun ajout à l’historique.</small>`);
+  simulate();
+}
+function simulate(){
+  const start=$('#panel [name=from]'),end=$('#panel [name=to]'),out=$('.estimate');
+  const a=start.valueAsNumber,b=end.valueAsNumber;
+  if(!start.validity.valid||!end.validity.valid||!(b>a)){
+    out.innerHTML='<p class="error">Choisir deux niveaux entiers de 0 à 100 %, avec une arrivée supérieure au départ.</p>';return;
+  }
+  const grid=estimate(a,b),rate=rateAt(day0),stored=S.cfg.capacity*(b-a)/100;
+  out.innerHTML=`<div class="line"><div>${a} → ${b} %<small>Coût estimé TTC</small></div><strong>${rate==null?'—':money(rate*grid)}</strong></div>
+    <div class="twocol">${pair('À la prise',energy(grid),'Estimation')+pair('Stockés',energy(stored),'Estimation')}</div>
+    <small>${energy(grid-stored)} de pertes estimées</small>`;
+}
 function editor(id){
   const item=S.items.find(x=>x.id===id);
   const v=item||{when:day0+8*60*minute,mins:180,a:25,b:65,where:'home'};
@@ -248,7 +284,7 @@ function editor(id){
     <p class="muted">${v.eff} % de rendement · ${fmt(v.capacity,1)} kWh utiles · ${v.excluded?'Exclue':v.partial?'Partielle':'Retenue'} · Révision ${(v.revisions?.length||0)+1}</p>`:''}
   <form id="entryForm" data-index="${id??''}"><div class="fields">
   ${dateField('date','Date',iso(v.when))+dateField('time','Début',timeStr(v.when),'time')}
-  ${field('mins','Durée (min)',v.mins,1,4320)}<label>Lieu<select name="where">${Object.entries(place).map(([k,n])=>`<option value="${k}" ${k===v.where?'selected':''}>${n}</option>`).join('')}</select></label>
+  ${field('mins','Durée (min)',v.mins,1,4320)}<fieldset class="places"><legend>Lieu de recharge</legend>${Object.entries(place).map(([k,n])=>`<label><input type="radio" name="where" value="${k}" ${k===v.where?'checked':''}><span>${n}</span></label>`).join('')}</fieldset>
   ${field('a','Départ (%)',v.a)+field('b','Arrivée (%)',v.b)+field('kwh','Compteur (kWh)',v.kwh,.01,500,.01,true)+field('ticket','Montant payé (€)',v.ticket,0,1000,.01,true)}
   </div><p class="muted">Laisser le compteur ou le montant vide pour estimer. Hors domicile, le prix reste inconnu sans justificatif.</p>
   <label class="check"><input type="checkbox" name="partial" ${v.partial?'checked':''}>Session incomplète</label>
@@ -303,14 +339,15 @@ function advance(){
   if(S.depart&&until>=0&&until<=15){S.depart='';if(S.mode==='long_distance')setMode('daily')}
 }
 function changeTarget(n){
-  const c=S.cfg,key=S.mode==='manual'?'daily':S.mode,delta=c.daily-c.pre;
+  const c=S.cfg,key=S.mode,delta=c.daily-c.pre;
   c[key]=n;
   if(key==='daily')c.pre=Math.max(c.recommend+1,n-delta);
 }
 document.addEventListener('input',e=>{
+  if(drawer==='calculator')return simulate();
   const t=e.target;if(t.id!=='target')return;
   $('#percent').textContent=t.value+' %';
-  $('#pre').textContent='Préalerte à '+Math.max(S.cfg.recommend+1,+t.value-S.cfg.daily+S.cfg.pre)+' %';
+  $('#pre').textContent='Préalerte à '+Math.max(S.mode==='daily'?S.cfg.recommend+1:1,+t.value-S.cfg.daily+S.cfg.pre)+' %';
   t.style.setProperty('--range',100*(+t.value-t.min)/Math.max(1,t.max-t.min)+'%');
 });
 document.addEventListener('change',e=>{
@@ -323,8 +360,10 @@ document.addEventListener('click',e=>{
   switch(k){
     case 'theme':document.body.classList.toggle('light');break;
     case 'close':return dismiss();
-    case 'page':page=n;window.scrollTo(0,0);break;
+    case 'page':if(btn.closest('.summaryCost')&&n===3){S.period='month';S.offset=0;S.location='all';picked=null}page=n;window.scrollTo(0,0);break;
     case 'config':return settings();
+    case 'calculator':return calculator();
+    case 'example':$('#panel [name=from]').value=n;$('#panel [name=to]').value=n===0?100:80;return simulate();
     case 'notifications':return notifConfig();
     case 'rates':return rates();
     case 'rate':return rates(n);

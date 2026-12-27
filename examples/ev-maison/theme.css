@@ -135,3 +135,28 @@ input[type=checkbox]{accent-color:var(--lilac);width:19px;height:19px;vertical-a
   .twocol .pair b{font-size:20px}.pair small,.fine,.muted{font-size:12px}.price{gap:9px;padding:13px}.price .pair b{font-size:16px}.level strong{font-size:49px}.panelBody{padding-inline:14px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.flow div:after{animation:none}}
+
+.summaryCost{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:20px;border:1px solid var(--line);margin:0 0 16px;padding:13px 0;background:linear-gradient(115deg,var(--quiet),transparent),var(--card)}
+.summaryCost button{flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:0 10%;font-size:14px}
+.summaryCost button+button{border-left:1px solid var(--line)}
+.summaryCost button b{font-size:25px;font-weight:650;letter-spacing:-.04em}
+.summaryCost button:first-child b,.estimate strong{color:var(--green)}.summaryCost button:nth-child(2) b{color:var(--lilac)}
+.summaryCost small{font-size:12px}
+.places{grid-column:1/-1;display:flex;gap:5px;border:none;padding:0;margin:0}
+.places legend{font-size:13px;margin:0 0 6px;padding:0;color:var(--muted)}
+.places label{position:relative;flex:1}
+.places input{position:absolute;opacity:0}
+.places span{display:flex;align-items:center;text-align:center;justify-content:center;height:100%;min-height:44px;background:var(--quiet);border-radius:14px;padding:6px;cursor:pointer}
+.places input:checked+span{background:var(--lilac);color:var(--accent);font-weight:620}.places input:focus-visible+span{outline:2px solid var(--blue)}
+.presets{margin:14px 0;display:flex;gap:6px;flex-wrap:wrap}
+.presets button{flex:1;padding:8px;font-size:13px}
+.estimate{border-radius:18px;padding:18px;background:var(--quiet);margin:18px 0}
+.estimate .twocol{margin:17px 0 9px}
+@media(max-width:640px){
+ .summaryCost{margin:0 0 12px;padding:12px 0}
+ .summaryCost button{padding:0 5px;text-align:center;align-items:center;font-size:12px}
+ .summaryCost button b{font-size:clamp(17px,5.1vw,22px)}
+ .summaryCost small,.status small{font-size:11px;padding-right:0}
+ .status{max-width:45%;text-align:right}.topline h1{font-size:clamp(23px,6.65vw,28px)}
+}
+@media(max-width:360px){.summaryCost button{font-size:11px}.summaryCost small{font-size:10px}.status small svg{display:none}}

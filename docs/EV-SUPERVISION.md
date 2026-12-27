@@ -1,4 +1,4 @@
-# Supervision de la recharge 0.2.0
+# Supervision de la recharge · révision 0.3.1
 
 **Simulation hors ligne du 27 décembre 2026.** Les tests utilisent des relevés fictifs. L'évaluation ne contacte ni Renault, ni Home Assistant, ni un iPhone. Les objectifs servent aux alertes. Aucun seuil ne limite physiquement la charge.
 
@@ -44,9 +44,9 @@ Le résultat expose le mode effectif, la cible, l'état issu de `replay`, le pou
 | `daily` | Préalerte à 77 %, objectif à 80 %. |
 | `long_distance` | Sélection explicite horodatée par `selected_at`. Objectif 100 %. Retour quotidien à l'heure de départ ou après débranchement à la suite d'une charge observée. La fin de charge avec câble en place conserve le mode. |
 | `vacation` | Objectif 50 %, signalement à 45 % ou moins. Aucun maintien actif. |
-| `manual` | Supervision et alertes quotidiennes conservées, aucune action proposée. |
+| `manual` | Objectif indépendant de 80 % par défaut. Utiliser `Settings(manual=95)` pour viser 95 % sans modifier le mode quotidien. Alertes maintenues et aucune action proposée. |
 
-Les seuils sont réglables dans `Settings`. L'écart entre préalerte et objectif quotidien s'applique aux autres cibles. Le signalement du niveau bas retient la gravité maximale à 30, 15 et 10 % inclus. Chaque palier se réarme indépendamment dès que la batterie dépasse son seuil de plus d'un point. Une remontée de 9 à 25 % réarme donc les alertes critique et faible, sans émettre d'alerte pendant la remontée.
+Les seuils sont réglables dans `Settings`. L'écart entre préalerte et objectif quotidien s'applique aux autres cibles, avec un minimum de 1 % pour la préalerte. La cible manuelle accepte les entiers de 1 à 100. Le signalement du niveau bas retient la gravité maximale à 30, 15 et 10 % inclus. Chaque palier se réarme indépendamment dès que la batterie dépasse son seuil de plus d'un point. Une remontée de 9 à 25 % réarme donc les alertes critique et faible, sans émettre d'alerte pendant la remontée.
 
 - Le rappel de branchement exige un domicile confirmé depuis 15 minutes, une localisation de moins de 10 minutes, un niveau au plus égal au seuil conseillé et un câble explicitement débranché, sans indication contraire récente. Le contexte `manual_intervention=True` neutralise ce rappel, l'alerte d'interruption et l'action exceptionnelle.
 - Le risque hivernal exige une température extérieure négative de moins de 30 minutes et un niveau inférieur au seuil conseillé. Un stationnement de moins de 30 minutes ajoute un rappel après roulage.
@@ -57,6 +57,9 @@ Les seuils sont réglables dans `Settings`. L'écart entre préalerte et objecti
 ## Aperçu iPhone et vérification simulée
 
 `Decision.preview.payload()` fournit un dictionnaire avec titre, message et données d'affichage. Chaque évaluation regroupe les événements dans un seul aperçu. Une condition persistante reste silencieuse après le premier signalement. Un événement identifié par session, objectif, départ ou vérification est mémorisé par type. La temporisation entre deux alertes du même type vaut 60 minutes par défaut. Une gravité supérieure reste indépendante. Une pause stable puis une reprise conservent l'identité de session.
+
+- Après réarmement, un passage sous le seuil pendant la temporisation reste éligible. Si la batterie passe de 9 à 12 puis à 10 % en 35 minutes, le premier relevé encore valide à 10 % ou moins à partir de la minute 60 déclenche un seul rappel. Cela vaut aussi après redémarrage ou si une remontée intermédiaire et la baisse sont reçues ensemble. On écarte les remontées physiquement incohérentes.
+- Un objectif atteint pendant une pause est reconnu uniquement si une session est ouverte. Lorsque fin et retrait arrivent ensemble, l'alerte utilise le niveau de la dernière clôture de moins de dix minutes, même si le niveau de stationnement diffère. L'objectif du trajet reste attaché à sa session au moment du retour au mode quotidien.
 
 Passer `notifications_enabled=False` ou un ensemble `muted=frozenset(...)` à `Settings` pour filtrer les aperçus. Les codes disponibles sont les suivants.
 

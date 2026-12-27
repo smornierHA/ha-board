@@ -16,6 +16,23 @@ function verify(){
     click('page:'+page);
     test(document.documentElement.scrollWidth<=innerWidth);
   }
+  click('page:0');click('mode:manual');
+  const targetInput=document.querySelector('#target');
+  targetInput.value='95';targetInput.dispatchEvent(new Event('change',{bubbles:true}));
+  test(target()===95);
+  click('mode:daily');test(target()===80);
+  click('mode:manual');test(target()===95);
+  click('mode:daily');
+  test(document.querySelectorAll('.summaryCost b').length===3);
+  click('calculator');
+  click('example:0');
+  test(document.querySelector('.estimate strong').textContent===money(estimate(0,100)*rateAt(day0)));
+  const start=document.querySelector('[name=from]');
+  start.value='99';
+  document.querySelector('[name=to]').value='50';
+  start.dispatchEvent(new Event('input',{bubbles:true}));
+  test(document.querySelector('.estimate .error'));
+  click('close');click('page:3');
   click('period:year');click('unit:grid');
   test(document.querySelectorAll('.plot b').length===12);
   click('period:month');click('add');

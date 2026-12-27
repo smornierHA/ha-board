@@ -197,12 +197,13 @@ class History:
                 if saved != value:
                     raise ValueError("Conflicting observation for the same field and instant")
 
-    def _readings(self, vehicle, at):
+    def _readings(self, vehicle, at, *, terminals=None):
         changes = self.db.execute(
             """SELECT received, field, value FROM ev_events
                WHERE vehicle = ? AND received <= ? ORDER BY received, field""",
             (vehicle, _reference(at)))
-        return list(readings((instant(t), field, value) for t, field, value in changes))
+        events_in_order = ((instant(t), field, value) for t, field, value in changes)
+        return list(readings(events_in_order, terminals=terminals))
 
     def _recover(self, vehicle, supplied, closed, live):
         """A location can be reused while charging, a terminal receipt only at the same end."""
@@ -235,6 +236,20 @@ class History:
                 amounts.append(old if new is None else new)
             supplied[start] = Evidence(start, facts.location, *amounts)
 
+    def _consolidate(self, vehicle, old, item, terminal):
+        """Amend an untouched import only on an explicit, later terminal level."""
+        if (terminal is None or not terminal.trailing or old["operation"] != "import"
+                or item["reason"] not in ("idle", "unplugged") or item["reason"] != old["reason"]
+                or item["end_soc"] is None):
+            return False
+        previous = _number(old["end_soc"])
+        if previous is not None and (item["end_soc"] <= previous or item["partial"] != old["partial"]):
+            return False
+        corrected = old | {"end_soc": item["end_soc"], "partial": item["partial"]}
+        _price(corrected)  # Use original meter, receipt, efficiency and tariff schedule.
+        self._save(vehicle, corrected, "consolidate")
+        return True
+
     def import_states(self, *, vehicle, mapping, states, as_of, zone, capacity_kwh,
                       efficiency, target_soc, tariffs=(), evidence=(), max_input_kw=None,
                       distance_km=None):
@@ -246,7 +261,9 @@ class History:
         conflicts = []
         with self._transaction(vehicle):
             self._capture(vehicle, mapping, states, as_of)
-            options = dict(vehicle=vehicle, readings=self._readings(vehicle, as_of),
+            terminals = {}
+            frames = self._readings(vehicle, as_of, terminals=terminals)
+            options = dict(vehicle=vehicle, readings=frames,
                            capacity_kwh=capacity_kwh, efficiency=efficiency,
                            target_soc=target_soc, tariffs=tariffs,
                            max_input_kw=max_input_kw, zone=zone, as_of=as_of)
@@ -266,21 +283,28 @@ class History:
                 analysis.update(state="unavailable", live=None)
             # A terminal status can arrive just before the final SoC of its cycle.
             # Do not freeze a bill at the old percentage in a split import.
-            pending = {r.source for r in options["readings"] if as_of - r.received < SETTLE}
+            pending = {r.source for r in frames
+                       if as_of < (terminals[r.source].deadline if r.source in terminals
+                                   else r.received + SETTLE)}
             deferred = []
             # Guard original intervals too, including manually moved or excluded rows.
             originals = {row["reference"]: json.loads(row["document"]) for row in self.db.execute(
-                "SELECT reference, document FROM ev_revisions WHERE vehicle = ? AND revision = 1",
-                (vehicle,))}
+                """SELECT reference, document FROM ev_revisions
+                   WHERE vehicle = ? AND (revision = 1 OR operation = 'consolidate')
+                   ORDER BY revision""", (vehicle,))}
             reserved = [_entry(vehicle, row) for row in (*existing.values(), *originals.values())]
             for item in analysis["history"]:
                 start, end = item["start"], item.pop("last")
                 ref = _reference(start)
                 if ref in originals:
                     original = originals[ref]
-                    if (end != instant(original["end"]) or item["partial"] != original["partial"]
-                            or any(_number(original[k]) != item[k] for k in ("start_soc", "end_soc"))):
+                    if (end != instant(original["end"])
+                            or _number(original["start_soc"]) != item["start_soc"]):
                         conflicts.append(ref)
+                    elif (item["partial"] != original["partial"]
+                          or _number(original["end_soc"]) != item["end_soc"]):
+                        if not self._consolidate(vehicle, existing[ref], item, terminals.get(end)):
+                            conflicts.append(ref)
                     continue
                 facts = by_start.get(start, Evidence(start))
                 if end in pending:

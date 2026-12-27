@@ -63,3 +63,29 @@ class AdapterTests(unittest.TestCase):
         for value in ("102", "-5", "NaN"):
             with self.assertRaises(ValueError):
                 list(events(MAP, [event("soc", value, 0)]))
+
+    def test_only_terminal_soc_may_extend_a_cycle(self):
+        for state, expected in (("charge_in_progress", 42), ("charge_ended", 44)):
+            rows = [event("soc", "42", 0), event("source", T.isoformat(), 3),
+                    event("charge", state, 10), event("remaining", "90", 16),
+                    event("soc", "44", 19)]
+            row, = readings(events(MAP, rows))
+            self.assertEqual(row.soc, expected)
+            self.assertIsNone(row.remaining)
+            self.assertEqual(row.source, T)
+
+    def test_next_source_at_same_instant_owns_its_soc(self):
+        for reverse in (False, True):
+            rows = [event("soc", "42", 0), event("source", T.isoformat(), 3),
+                    event("charge", "charge_ended", 5)]
+            next_rows = [event("soc", "44", 14), event("source", (T+timedelta(seconds=10)).isoformat(), 14)]
+            a, b = readings(events(MAP, rows + (next_rows[::-1] if reverse else next_rows)))
+            self.assertEqual((a.soc, b.soc), (42, 44))
+
+    def test_terminal_soc_does_not_cross_a_status_change_or_source_loss(self):
+        for changed in (event("charge", "charge_in_progress", 13),
+                        event("source", "unavailable", 13)):
+            rows = [event("soc", "42", 0), event("source", T.isoformat(), 3),
+                    event("charge", "charge_ended", 5), changed, event("soc", "44", 14)]
+            only, = readings(events(MAP, rows))
+            self.assertEqual((only.soc, only.received), (42, T + timedelta(seconds=5)))
