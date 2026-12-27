@@ -166,13 +166,29 @@ def _place(path, vehicle, mapping, policy, now, evidence):
                          evidence=(evidence,), **policy)
 
 
+def _diagnostics(instance):
+    """Only summary flags and counts. Keep HA entities and internal errors private."""
+    raw = instance.diagnostics
+    partial = [row for row in instance.report.get("history", ())
+               if row.get("partial") and not row.get("excluded")]
+    missing = sum(row.get("reason") == "terminal_level_missing" for row in partial)
+    return {
+        "health": instance.health, "active": raw["active"], "data_available": raw["data_available"],
+        "pending": instance.pending, "missing_count": len(raw["missing_fields"]),
+        "terminal_missing": missing, "partial_sessions": len(partial),
+        "history_incomplete": bool(partial or raw["conflicts"] or raw["deferred"]
+                                   or raw["dropped"] or raw["invalid"]
+                                   or raw["recovery"] in ("failed", "limited")),
+    }
+
+
 async def _confirm_place(hass, instance, msg):
     if msg["location"] not in ("home", "public"):
         raise ValueError("Expected home or public")
     report, now = instance.report, instance._now()
     live = report.get("live")
     source = report.get("last_source")
-    if (not instance._active or instance.error or instance.pending or not live
+    if (not instance.data_available or instance.health != "listening" or instance.pending or not live
             or report["state"] not in ("charging", "probable")
             or source is None or not timedelta() <= now - source < MAX_AGE
             or live["start"].isoformat() != msg["start"] or live["location"] != "unknown"):
@@ -199,6 +215,8 @@ async def async_request(hass, msg):
         async with instance.lock:
             if instances.get(key) is not instance:
                 raise LookupError("Collector unloaded")
+            if action != DOMAIN + "/view" and not instance.active:
+                raise Conflict
             if action == DOMAIN + "/preferences":
                 await _preferences(instance, msg)
             elif action == DOMAIN + "/place":
@@ -215,7 +233,7 @@ async def async_request(hass, msg):
         return await hass.async_add_executor_job(_wire, {
             "entry_id": key, "revision": instance.maison_revision,
             "preferences": instance.maison_preferences, "report": instance.report,
-            "error": instance.error,
+            "error": instance.error, "diagnostics": _diagnostics(instance),
         })
 
 

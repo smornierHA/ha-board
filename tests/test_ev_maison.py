@@ -216,6 +216,55 @@ class MaisonTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(restored["totals"]["month"]["euros"], 1.65)
         self.assertEqual(restored["history"][0]["revision"], 5)
 
+    async def test_diagnostics_distinguish_source_return_from_complete_recovery(self):
+        await self.open_charge()
+        first = (await self.request())["diagnostics"]
+        self.assertEqual(first, dict(health="listening", active=True, data_available=True,
+                                     pending=False, missing_count=0, terminal_missing=0,
+                                     partial_sessions=0, history_incomplete=False))
+        self.now += timedelta(minutes=1)
+        self.instance.accept("sensor.timestamp", "unavailable", self.now)
+        await self.instance.async_refresh()
+        self.now += timedelta(minutes=1)
+        self.instance.accept("sensor.timestamp", self.now.isoformat(), self.now)
+        await self.instance.async_refresh()
+        status = (await self.request())["diagnostics"]
+        self.assertTrue(status["active"])
+        self.assertFalse(status["data_available"])
+        self.assertEqual(status["missing_count"], 3)
+        self.assertNotEqual(status["health"], "listening")
+        self.assertNotIn("sensor.", json.dumps(status))
+
+    async def test_diagnostics_ambiguous_end_and_correction(self):
+        await self.open_charge()
+        stop = self.now + timedelta(minutes=5)
+        for key, value, offset in (("source", stop.isoformat(), 0), ("charge", "charge_ended", 0),
+                                   ("plug", "unplugged", 9)):
+            self.now = stop + timedelta(seconds=offset)
+            self.instance.accept(self.instance.mapping[key], value, self.now)
+            await self.instance.async_refresh()
+        self.now += timedelta(minutes=1)
+        await self.instance.async_refresh()
+        result = await self.request()
+        diag = result["diagnostics"]
+        self.assertEqual((diag["terminal_missing"], diag["partial_sessions"]), (1, 1))
+        self.assertTrue(diag["history_incomplete"])
+        row, = result["report"]["history"]
+        fix = await self.request("session", operation="edit", reference=row["reference"],
+                                 expected_revision=row["revision"], fields=dict(end_soc=44, partial=False))
+        self.assertEqual(fix["diagnostics"]["terminal_missing"], 0)
+        self.assertFalse(fix["diagnostics"]["history_incomplete"])
+
+    async def test_diagnostics_stopped_never_confirm_silent_writes(self):
+        await self.open_charge()
+        await self.instance.async_stop()
+        diag = (await self.request())["diagnostics"]
+        self.assertFalse(diag["active"])
+        self.assertFalse(diag["data_available"])
+        self.assertEqual(diag["health"], "stopped")
+        with self.assertRaises(self.api.Conflict):
+            await self.request("session", operation="add", fields=self.fields)
+
     async def test_selection_isolation_and_missing_price(self):
         self.assertEqual((await self.request())["entry_id"], "demo")
         await self.start("second", MemoryStore(), no_price=True)

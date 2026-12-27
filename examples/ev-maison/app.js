@@ -39,7 +39,7 @@ function badge(){
 }
 function alertText(){
   const s=S.scene,c=S.cfg;
-  if(connected&&live().uncertain)return 'Données à vérifier. Estimations suspendues.';
+  if(connected&&live().uncertain)return (s.notice||'Données à vérifier')+'. Estimations suspendues.';
   if(s.key==='stop_failure')return 'Arrêt non confirmé. La charge continue, sans nouvelle tentative.';
   if(s.status==='glitch')return 'Pic à 100 % ignoré. Dernier niveau cohérent conservé, aucun coût ajouté.';
   if(s.status==='stale')return 'Données obsolètes. Estimations suspendues.';
@@ -210,7 +210,7 @@ function chart(r,prev){
     </section>`;
 }
 function historyLine(v){
-  const state=v.excluded?'Exclue':v.partial?'Partielle':place[v.where];
+  const state=v.excluded?'Exclue':connected&&v.terminalMissing?'Fin à vérifier':v.partial?'Partielle':place[v.where];
   return button('edit:'+v.id,`<i>${icon(v.where==='home'?'house':'plug')}</i><span>${dateStr(v.when)} · ${timeStr(v.when)}
     <small>${state} · ${duration(v.mins)}</small></span><span>${v.a??'—'} → ${v.b??'—'} %<small>${energy(v.grid)} · ${v.energyKind}</small></span>
     <span>${money(v.cash)}<small>${v.cashKind}</small></span>${icon('next',16)}`,'entry'+(v.excluded||v.partial?' skip':''));
@@ -236,6 +236,7 @@ function statistics(){
   ${row('rates','euro','Tarifs et rendement',fmt(S.cfg.capacity,1)+' kWh utiles · '+S.cfg.efficiency+' %')}</section>
   <section class="card">${title('Batterie')}${connected?'<p class="muted">Courbe d’autonomie indisponible.</p>':row('range','gauge','Évolution de l’autonomie','Exemple sur sept jours')}<small>Santé de la batterie (SOH) indisponible.</small></section></div></div>
   <section class="card below">${title('Historique',button('add',icon('plus',17)+'Ajouter','soft'))}
+  ${connected&&S.scene.historyIncomplete?'<p class="notice">Historique incomplet. Vérifier les sessions partielles et les éventuelles lacunes avant de comparer les périodes.</p>':''}
   <p class="muted">${r.list.length} ${r.list.length>1?'sessions':'session'} · Ouvrir une ligne pour la modifier. Les cumuls excluent les charges en cours, partielles ou écartées.</p>
   ${r.list.slice(0,cap).map(historyLine).join('')||'<p>Aucun enregistrement pour cette période.</p>'}
   ${r.list.length>5?button('more',showAll?'Réduire':'Voir les '+r.list.length+' sessions','soft wide'):''}</section>`;

@@ -26,8 +26,21 @@ function mapped(item,i){
     where:item.location,rate:q.tariff?.eur_per_kwh??null,kwh:item.metered_kwh??null,
     ticket:item.receipt_eur??null,eff:Math.round(item.efficiency*100),capacity:item.capacity_kwh,
     partial:item.partial,excluded:item.excluded,grid:q.grid_kwh,cash:q.euros,
+    terminalMissing:item.partial&&item.reason==='terminal_level_missing',
     cashKind:({receipt:'Justificatif',meter:'Sur compteur',estimated:'Estimé'})[q.cost_source]??'Indisponible',
     energyKind:q.grid_kwh==null?'Indisponible':item.metered_kwh!=null?'Compteur':'Estimée'};
+}
+function collectorNotice(d){
+  if(!d)return 'Diagnostic indisponible';
+  if(d.active===false||d.health==='stopped')return 'Collecte arrêtée';
+  if(d.terminal_missing>0)return 'Fin de recharge à vérifier';
+  if(d.health==='consolidating')return 'Fin en cours de consolidation';
+  if(d.pending)return 'Actualisation en cours';
+  if(d.health==='stale')return 'Données anciennes';
+  if(d.health==='conflict'||d.health==='review')return 'Données à vérifier';
+  if(d.health!=='listening'||d.active!==true||d.data_available!==true||d.missing_count!==0)
+    return 'Données Renault incomplètes';
+  return '';
 }
 function receive(data){
   if(!data?.entry_id||!data.report||!data.preferences||!Object.hasOwn(modes,data.preferences.mode))
@@ -39,8 +52,10 @@ function receive(data){
   S.cfg={...S.cfg,...Object.fromEntries(keys.map(k=>[k,p[k]]))};
   S.mode=p.mode;S.tariffs=p.tariffs.map(v=>({since:v.since,rate:v.rate}));
   const age=r.last_source?Math.floor((Date.now()-Date.parse(r.last_source))/minute):null;
-  const stale=age==null||age<0||age>=10||data.error||['stale','conflict','unavailable'].includes(r.state);
-  S.scene={age:age>=0?age:null,soc:r.last_soc,from:r.live?.start_soc,now,where:r.live?.location??'unknown',
+  const notice=collectorNotice(data.diagnostics);
+  const stale=!!notice||!Number.isFinite(age)||age<0||age>=10||data.error||['stale','conflict','unavailable'].includes(r.state);
+  S.scene={notice,historyIncomplete:!!data.diagnostics?.history_incomplete,
+    age:age>=0?age:null,soc:r.last_soc,from:r.live?.start_soc,now,where:r.live?.location??'unknown',
     status:stale?'stale':r.state,range:sample('range_entity'),odometer:sample('odometer_entity'),
     temp:null,cable:stale?'À vérifier':({unplugged:'Débranchée',plugged:'Branchée'})[r.last_plug]??'Câble inconnu'};
   S.items=r.history.map(mapped);
@@ -53,7 +68,7 @@ function linkedLive(){
   const rest=active?estimate(s.soc,target()):null;
   return {active,uncertain,hasSession:active,spent:active?l.quote.euros:null,grid:active?l.quote.grid_kwh:null,
     measured:l?.metered_kwh!=null,partial:l?.partial,rest,rate,left:rate==null||rest==null?null:rate*rest,
-    minutes:null,eta:null,status:uncertain?'À vérifier':({charging:'En charge',probable:'Charge probable',
+    minutes:null,eta:null,status:uncertain?(s.notice||'À vérifier'):({charging:'En charge',probable:'Charge probable',
       waiting:'En attente',unplugged:'Débranchée',idle:'Au repos'})[s.status]??'Non confirmé'};
 }
 function queueEntry(v,old){
@@ -79,6 +94,12 @@ function syncView(){
     return true;
   }
   const dirty=settingsAtRead!==JSON.stringify(prefs());
+  if((pendingWrite||dirty)&&linked.diagnostics?.active===false){
+    pendingWrite=null;
+    receive(linked);
+    toast('Collecte arrêtée. Aucune modification enregistrée.');
+    return false;
+  }
   if(!busy&&(pendingWrite||dirty)){
     const req=pendingWrite??{op:'preferences',data:{revision:linked.revision,preferences:prefs()}};
     pendingWrite=null;

@@ -71,7 +71,9 @@ async function verifyCard(){
   const find=q=>root.querySelector(q);
   const click=async act=>{find('[data-act="'+act+'"]').click();await settle()};
   const cfg={type:'custom:home-plan-ev-card',rooms:[{name:'Hall'}],vehicle:{name:'Example',range_entity:'sensor.demo'}};
-  const data={entry_id:'demo',revision:1,preferences:{daily:80,manual:80,vacation:50,long_distance:100,
+  const ready={active:true,data_available:true,health:'listening',missing_count:0,
+    pending:false,history_incomplete:false,terminal_missing:0,partial_sessions:0};
+  const data={entry_id:'demo',revision:1,diagnostics:ready,preferences:{daily:80,manual:80,vacation:50,long_distance:100,
     pre:77,low:15,critical:10,recommend:30,vacLow:45,winter:true,capacity:40,efficiency:80,
     tariffs:[{since:'2020-01-01',rate:.30}],mode:'daily'},error:false,
     report:{zone:'UTC',last_source:new Date().toISOString(),state:'charging',last_soc:42,
@@ -116,6 +118,22 @@ async function verifyCard(){
   await click('add');find('#entryForm').requestSubmit();await settle();
   test(calls.at(-1).fields.end_soc===65&&data.report.history.length===1,'session');
   await click('move:-1');await click('move:1');
+  for(const [patch,label] of [
+    [{health:'incomplete',data_available:false,missing_count:3},'Données Renault incomplètes'],
+    [{health:'review',terminal_missing:1,history_incomplete:true},'Fin de recharge à vérifier'],
+    [{health:'stopped',active:false},'Collecte arrêtée'],
+    [{health:'consolidating'},'Fin en cours de consolidation']
+  ]){
+    data.diagnostics={...ready,...patch};
+    await click('refresh');
+    test(find('#app').textContent.includes(label)&&!find('.gauge.flow'),'explicit status '+label);
+    if(patch.terminal_missing)test(find('#app').textContent.includes('Historique incomplet'),'history guard');
+    await click('page:1');
+    test(find('.summaryCost b').textContent==='—'&&!find('[data-act="place:home"]'),'no live estimate');
+    await click('page:3');
+  }
+  data.diagnostics=ready;
+  await click('refresh');
   await click('page:1');data.error=true;await click('mode:manual');
   test(!find('.floors').hidden&&!find('#target')&&find('#app').textContent.includes('non confirmé'),'unconfirmed write');
   data.error=false;data.report.last_source=new Date(Date.now()-700000).toISOString();

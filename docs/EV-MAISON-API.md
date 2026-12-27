@@ -2,7 +2,7 @@
 
 Préparation du 27 décembre 2026. L’édition passive 0.4.0 n’embarque ni ce module ni ses commandes. Seule la construction explicite avec `--maison` inclut [maison.py](../src/candidate/ev_collector/maison.py). Les deux éditions partagent le même registre SQLite. Le protocole est réservé aux administrateurs authentifiés de Home Assistant, y compris en consultation.
 
-L’API utilise la connexion WebSocket de Home Assistant. La carte appelle `hass.callWS` avec un objet par requête. Chaque réponse réussie contient `entry_id`, `revision`, `preferences`, `report` et le booléen `error`. L’exemple ci-dessous utilise une entrée fictive.
+L’API utilise la connexion WebSocket de Home Assistant. La carte appelle `hass.callWS` avec un objet par requête. Chaque réponse réussie contient `entry_id`, `revision`, `preferences`, `report`, `diagnostics` et le booléen `error`. L’exemple ci-dessous utilise une entrée fictive.
 
 | Type | Champs attendus | Effet |
 |---|---|---|
@@ -12,6 +12,15 @@ L’API utilise la connexion WebSocket de Home Assistant. La carte appelle `hass
 | `ev_collector/session` | `entry_id`, `operation`, éventuellement `reference`, `expected_revision`, `fields` | Ajoute ou révise une session locale, puis relit le registre |
 
 Les nombres reçus par la carte sont des nombres JSON, les instants des chaînes ISO avec décalage. Un coût ou un niveau inconnu reste nul. Le rapport suit le contrat [historique](EV-HISTORY.md), avec `live`, `history`, `totals`, `last_source` et les diagnostics d’import. Lorsqu’une actualisation échoue, `error` vaut vrai et le rapport peut encore être le précédent. Signaler l’indisponibilité, suspendre les estimations et relire avant toute nouvelle écriture. Une actualisation échouée peut suivre une écriture réussie.
+
+## Diagnostic affiché par la carte connectée
+
+Les quatre réponses contiennent le même résumé `diagnostics`. Cette partie de la réponse exclut les identifiants de capteur, les horaires, les observations brutes et les messages techniques d’erreur.
+
+- `active` indique si la collecte fonctionne. `data_available` indique si les données requises sont suffisamment récentes et complètes. `missing_count` compte les informations obligatoires manquantes. Le retour de la seule heure de batterie peut donc laisser trois valeurs absentes.
+- `health` résume l’état du collecteur. `pending` signale un traitement encore en attente. Sur arrêt, données douteuses, fin non consolidée ou diagnostic absent, la carte suspend les coûts en direct et conserve la consultation des sessions. Une entrée arrêtée encore visible dans le registre refuse les modifications. Une entrée totalement déchargée reste indisponible.
+- `partial_sessions` compte les recharges partielles non exclues. `terminal_missing` isole celles dont le niveau de fin manque après un débranchement. La fiche signale « Fin de recharge à vérifier ». Corriger la ligne et lever son statut partiel sur justificatif, ou l’exclure si nécessaire.
+- `history_incomplete` signale une lacune potentielle du registre entier, même hors de la période affichée. Les sommes déjà connues restent consultables. L’indicateur couvre aussi les conflits, les fins en attente, les événements invalides ou perdus et les reprises d’historique limitées ou en échec.
 
 ## Préférences par véhicule
 
@@ -48,10 +57,10 @@ Le registre SQLite enregistre le lieu dans la transaction d’import. Cette indi
 
 ## Recette et retrait
 
-La CI standard lance les neuf tests isolés [test_ev_maison.py](../tests/test_ev_maison.py) sur les fichiers du paquet Maison, avec un Store simulé, un exécuteur et des bases jetables. Une recette supplémentaire, à exécuter dans un environnement isolé disposant déjà de Home Assistant Core, couvre les schémas WebSocket natifs, le refus aux non-administrateurs et la relecture du Store réel.
+La CI standard lance les douze tests isolés [test_ev_maison.py](../tests/test_ev_maison.py) sur les fichiers du paquet Maison, avec un Store simulé, un exécuteur et des bases jetables. Une recette supplémentaire, à exécuter dans un environnement isolé disposant déjà de Home Assistant Core, couvre les schémas WebSocket natifs, le refus aux non-administrateurs et la relecture du Store réel.
 
 ```sh
 EV_TEST_HOME_ASSISTANT=1 python -m unittest discover -s tests -p test_ev_maison.py -v
 ```
 
-Les dix tests ont réussi localement avec Python 3.13 et Core 2026.2.3 sur données fictives. La recette invoque les gestionnaires enregistrés en mémoire. La compatibilité avec la version cible et le trajet complet dans le navigateur HA restent à contrôler. Pour retirer l’API, après sauvegarde et sur mandat, revenir au paquet passif et à ses options d’entrée. Conserver le registre et les sauvegardes des préférences privées. Ne pas modifier directement les fichiers internes de Home Assistant.
+Les treize tests ont réussi localement avec Python 3.13 et Core 2026.2.3 sur données fictives. La recette invoque les gestionnaires enregistrés en mémoire. La compatibilité avec la version cible et le trajet complet dans le navigateur HA restent à contrôler. Pour retirer l’API, après sauvegarde et sur mandat, revenir au paquet passif et à ses options d’entrée. Conserver le registre et les sauvegardes des préférences privées. Ne pas modifier directement les fichiers internes de Home Assistant.
