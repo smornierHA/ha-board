@@ -33,3 +33,7 @@ class CollectorHealth(SensorEntity):
     def native_value(self):
         state = self._collector.health
         return "source_missing" if state == "unavailable" else state
+
+    @property
+    def extra_state_attributes(self):
+        return self._collector.diagnostics

@@ -96,6 +96,121 @@ class CollectorTests(unittest.IsolatedAsyncioTestCase):
         await c.async_refresh()
         self.assertEqual(self.executions, count)
 
+    async def test_source_only_recovery_is_incomplete_even_after_restart(self):
+        c = self.runtime()
+        self.emit(c, *IDLE)
+        await c.async_start()
+        self.now += MIN
+        c.accept(MAPPING["source"], "unavailable", self.now)
+        await c.async_refresh()
+        self.assertEqual(c.health, "unavailable")
+        self.now += MIN
+        c.accept(MAPPING["source"], self.now.isoformat(), self.now)
+        await c.async_refresh()
+        self.assertEqual(c.report["state"], "unknown")
+        self.assertEqual(c.health, "incomplete")
+        self.assertTrue(c.active)
+        self.assertFalse(c.data_available)
+        self.assertEqual(c.missing_fields, ["soc", "plug", "charge"])
+        await c.async_stop()
+        self.assertFalse(c.active)
+        self.assertEqual(c.health, "stopped")
+        c = self.runtime()
+        await c.async_start()
+        self.assertEqual(c.health, "incomplete")
+        self.assertEqual(c.stored_events, 6)
+        for field, value, missing in (("soc", "0", ["plug", "charge"]),
+                                      ("charge", "not_in_charge", ["plug"]),
+                                      ("plug", "unplugged", [])):
+            self.now += SEC
+            c.accept(MAPPING[field], value, self.now)
+            await c.async_refresh()
+            self.assertEqual(c.missing_fields, missing)
+            self.assertEqual(c.data_available, not missing)
+            self.assertEqual(c.health, "incomplete" if missing else "listening")
+        self.assertEqual(c.stored_events, 9)
+        self.assertEqual(c.report["last_soc"], 0)
+
+    async def test_repeated_source_timestamp_cannot_restore_previous_packet(self):
+        c = self.runtime()
+        self.now = T + 6 * MIN
+        self.emit(c, *IDLE, *START)
+        await c.async_start()
+        self.assertIsNotNone(c.report["live"])
+        c.accept(MAPPING["source"], "unavailable", self.now)
+        await c.async_refresh()
+        self.now += MIN
+        c.accept(MAPPING["source"], (T + 5 * MIN).isoformat(), self.now)
+        await c.async_refresh()
+        for _ in range(2):
+            self.assertEqual(c.health, "incomplete")
+            self.assertEqual(c.missing_fields, ["soc", "plug", "charge"])
+            self.assertIsNone(c.report["live"])
+            await c.async_stop()
+            c = self.runtime()
+            await c.async_start()
+        self.now += 3 * MIN + 3 * SEC
+        self.emit(c, *MIDDLE)
+        await c.async_refresh()
+        self.assertEqual(c.health, "listening")
+        self.assertTrue(c.data_available)
+
+    async def test_health_needs_plug_and_charge_but_not_remaining_time(self):
+        c = self.runtime()
+        self.emit(c, *IDLE)
+        c.accept(MAPPING["remaining"], "unavailable", self.now)
+        await c.async_start()
+        self.assertEqual(c.health, "listening")
+        self.assertTrue(c.data_available)
+        for field in ("plug", "charge"):
+            with self.subTest(field=field):
+                self.now += MIN
+                c.accept(MAPPING[field], "unknown", self.now)
+                await c.async_refresh()
+                self.assertEqual(c.health, "incomplete")
+                self.assertFalse(c.data_available)
+                self.assertEqual(c.missing_fields, [field])
+                self.now += MIN
+                self.emit(c, *packet((self.now - T) // MIN, 40, "not_in_charge", "unplugged"))
+                await c.async_refresh()
+                self.assertEqual(c.health, "listening")
+                c.mark_restored(MAPPING[field])
+                self.assertEqual(c.health, "incomplete")
+                self.assertFalse(c.data_available)
+                self.now += MIN
+                self.emit(c, *packet((self.now - T) // MIN, 40, "not_in_charge", "unplugged"))
+                await c.async_refresh()
+                self.assertTrue(c.data_available)
+        self.now += 10 * MIN
+        await c.async_tick()
+        self.assertEqual(c.health, "stale")
+        self.assertFalse(c.data_available)
+        self.assertTrue(c.active)
+
+    async def test_redacted_diagnostics_persistent_event_count_skips_duplicate_replay(self):
+        from runpy import run_path
+        path = Path(__file__).resolve().parents[1] / "src/candidate/ev_collector/diagnostics.py"
+        async_get_config_entry_diagnostics = run_path(str(path))["async_get_config_entry_diagnostics"]
+
+        c = self.runtime()
+        self.now = T + 17 * MIN
+        self.emit(c, *IDLE, *START, *MIDDLE, *END)
+        await c.async_start()
+        expected = 16
+        for _ in range(2):
+            snapshot = await async_get_config_entry_diagnostics(None, SimpleNamespace(runtime_data=c))
+            self.assertEqual(snapshot["stored_events"], expected)
+            self.assertEqual((snapshot["sessions"], snapshot["partial_sessions"]), (1, 0))
+            self.assertTrue(snapshot["active"] and snapshot["data_available"])
+            self.assertEqual(snapshot["missing_fields"], [])
+            self.assertEqual(snapshot["conflicts"], 0)
+            for value in ("sensor.", "demo", "2032-", "Europe/", "0.3", "sqlite", "charge_ended"):
+                self.assertNotIn(value, json.dumps(snapshot))
+            await c.async_stop()
+            c = self.runtime()
+            self.emit(c, *END)
+            await c.async_start()
+
     async def test_restart_after_eight_seconds_with_final_soc_at_nine(self):
         c = self.runtime()
         self.now = T + 15 * MIN + 10 * SEC

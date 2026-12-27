@@ -76,6 +76,7 @@ class Terminal:
 
     signal: datetime
     level: datetime | None
+    removed_after_stop: bool = False
 
     @property
     def deadline(self):
@@ -94,6 +95,7 @@ def readings(events, *, terminals=None):
     values = {}
     seen = {}
     anchor = frame = terminal = None
+    removed = False
 
     def number(key):
         return Decimal(values[key]) if values.get(key) is not None else None
@@ -111,31 +113,52 @@ def readings(events, *, terminals=None):
                 seen.clear()
                 continue
             anchor = stamp
+            removed = False
         values.update(fields)
         seen.update(dict.fromkeys(fields, stamp))
         if anchor is None:
             continue
         if stamp <= anchor + SETTLE:
+            previous = explicit(frame) if terminal else None
             frame = Reading(source=instant(values["source"]), received=stamp,
                             soc=number("soc"), plug=values.get("plug"), charge=values.get("charge"),
                             remaining=number("remaining"),
                             remaining_at=(instant(values["remaining_at"])
                                           if values.get("remaining_at") else None))
-            marker = {"unplugged": "plug", "idle": "charge"}.get(explicit(frame))
-            terminal = seen.get(marker)
-            if terminal is not None and terminal < anchor - SETTLE:
-                terminal = None
-        elif any(k in fields and fields[k] != getattr(frame, k) for k in ("charge", "plug")):
-            # Do not bridge a later status change without a new battery source.
-            terminal = None
-            continue
-        elif terminal and stamp <= terminal + FINAL_LEVEL_GRACE and fields.get("soc") is not None:
-            frame = replace(frame, received=stamp, soc=number("soc"))
+            status = explicit(frame)
+            if status == "unplugged" and previous in ("idle", "unplugged"):
+                removed |= previous == "idle"
+            else:
+                removed = False
+                marker = {"unplugged": "plug", "idle": "charge"}.get(status)
+                terminal = seen.get(marker)
+                if terminal is not None and terminal < anchor - SETTLE:
+                    terminal = None
+        elif terminal and stamp <= terminal + FINAL_LEVEL_GRACE:
+            # A cable withdrawal following an explicit stop corroborates it.
+            # It must neither erase that stop nor extend its 30 s deadline.
+            changed = any(k in fields and fields[k] != getattr(frame, k)
+                          for k in ("charge", "plug"))
+            if changed:
+                if (values.get("plug") != "unplugged"
+                        or values.get("charge") not in ("charge_ended", "not_in_charge")
+                        or explicit(frame) not in ("idle", "unplugged")):
+                    terminal = None
+                    continue
+                removed |= explicit(frame) == "idle"
+                frame = replace(frame, received=stamp, plug="unplugged", charge=values["charge"])
+            if "soc" in fields:
+                frame = replace(frame, received=stamp, soc=number("soc"))
         else:
             continue
+        # After withdrawal, a latched percentage from the previous source
+        # is not evidence that the final level stayed unchanged.
+        if removed and ("soc" not in seen or seen["soc"] < terminal - SETTLE):
+            frame = replace(frame, soc=None)
         if terminals is not None:
             if terminal:
-                terminals[frame.source] = Terminal(terminal, seen.get("soc") if frame.soc is not None else None)
+                level = seen.get("soc") if frame.soc is not None else None
+                terminals[frame.source] = Terminal(terminal, level, removed)
             else:
                 terminals.pop(frame.source, None)
     if anchor:

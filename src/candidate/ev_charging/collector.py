@@ -8,7 +8,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from .adapter import events, instant
-from .detection import MAX_AGE
+from .detection import MAX_AGE, UNKNOWN
 from .history import History
 from .pricing import Tariff
 from .report import statement
@@ -16,6 +16,7 @@ from .report import statement
 
 MAX_RECOVERY = timedelta(days=2)
 MAX_BUFFER = 2048
+REQUIRED = ("source", "soc", "plug", "charge")
 RECOVERY_DELAYS = (timedelta(seconds=30), timedelta(minutes=1))
 
 
@@ -76,6 +77,26 @@ def _persist(path, vehicle, mapping, records, cutoff, options, markers, hold_cur
             "SELECT received, field FROM ev_restored WHERE vehicle=?", (vehicle,))}
         records = [row for row in records if row["state"] not in ("unknown", "unavailable")
                    or (row["last_updated"], reverse[row["entity_id"]]) not in restored]
+
+        def checked(report):
+            # The replay can merge two packets bearing the same source time.
+            # An outage between them invalidates all pre-outage sensor values,
+            # even if HA kept them unchanged or the collector has restarted.
+            until = instant(cutoff).isoformat(timespec="microseconds")
+            size, outage = db.db.execute(
+                """SELECT COUNT(*), MAX(CASE WHEN field='source' AND value IS NULL THEN received END)
+                   FROM ev_events WHERE vehicle=? AND received<=?""", (vehicle, until)).fetchone()
+            if outage:
+                for field in ("soc", "plug", "charge"):
+                    value = db.db.execute(
+                        """SELECT value FROM ev_events WHERE vehicle=? AND field=?
+                           AND received>? AND received<=? ORDER BY received DESC LIMIT 1""",
+                        (vehicle, field, outage, until)).fetchone()
+                    if not value or value[0] is None:
+                        report["last_" + field] = None
+                        report["live"] = None
+            return report, size
+
         if hold_cursor:
             # Keep raw observations across restarts but do not freeze any new
             # session until Recorder has had a chance to fill in the gap.
@@ -85,14 +106,14 @@ def _persist(path, vehicle, mapping, records, cutoff, options, markers, hold_cur
                                readings=db._readings(vehicle, cutoff), **options)
             report.update(db.report(vehicle, as_of=cutoff, zone=options["zone"]))
             report.update(live=None, conflicts=[], deferred=[])
-            return report
+            return checked(report)
         report = db.import_states(vehicle=vehicle, mapping=mapping, states=records,
                                   as_of=cutoff, **options)
         # A crash between the two commits only replays the overlapping window.
         with db.db:
             db.db.execute("INSERT OR REPLACE INTO ev_cursor VALUES (?,?)",
                           (vehicle, cutoff.isoformat()))
-        return report
+        return checked(report)
 
 
 class Collector:
@@ -113,6 +134,7 @@ class Collector:
         self.fault = None
         self.recovery = "initial"
         self.invalid = self.dropped = 0
+        self.stored_events = None
         self._queue = deque(maxlen=MAX_BUFFER)
         self._markers = set()
         self._active = False
@@ -136,10 +158,11 @@ class Collector:
         """Suppress live projection without poisoning a terminal observation."""
         if updated is not None and entity_id in self.mapping.values():
             self._markers.add((entity_id, instant(updated)))
-        if entity_id in (self.mapping["source"], self.mapping["soc"]):
+        if any(self.mapping.get(field) == entity_id for field in REQUIRED):
             self._missing.add(entity_id)
-            if self.report and self.report["state"] != "unavailable":
-                self.report = self.report | {"state": "unavailable", "live": None}
+            if self.report:
+                if entity_id in (self.mapping["source"], self.mapping["soc"]):
+                    self.report = self.report | {"state": "unavailable", "live": None}
                 if self._changed:
                     self._changed()
 
@@ -148,8 +171,8 @@ class Collector:
         if entity_id not in self.mapping.values():
             return
         row = self._normalize(entity_id, state, updated)
-        if entity_id in (self.mapping["source"], self.mapping["soc"]):
-            if row["state"] in (None, "unknown", "unavailable"):
+        if any(self.mapping.get(field) == entity_id for field in REQUIRED):
+            if row["state"] in UNKNOWN:
                 self._missing.add(entity_id)
             else:
                 self._missing.discard(entity_id)
@@ -163,7 +186,40 @@ class Collector:
         return bool(self._queue or self._markers)
 
     @property
+    def active(self):
+        return self._active
+
+    @property
+    def missing_fields(self):
+        # Both the local entity and the replayed packet matter. On source loss
+        # replay clears latched values even when HA did not change those entities.
+        return [field for field in REQUIRED if self.mapping.get(field) in self._missing
+                or self.report.get("last_" + field) in UNKNOWN]
+
+    @property
+    def data_available(self):
+        source = self.report.get("last_source")
+        return (self.active and not self.error and not self.missing_fields
+                and self.report.get("state") in ("charging", "idle", "unplugged", "waiting")
+                and timedelta() <= self._now() - source < MAX_AGE)
+
+    @property
+    def diagnostics(self):
+        # Expose only small operational counters, never sensor IDs or observations.
+        return {
+            "active": self.active, "data_available": self.data_available,
+            "missing_fields": self.missing_fields, "stored_events": self.stored_events,
+            "recovery": self.recovery, "invalid": self.invalid, "dropped": self.dropped,
+            "conflicts": len(self.report.get("conflicts", [])),
+            "deferred": len(self.report.get("deferred", [])),
+            "sessions": len(self.report.get("history", [])),
+            "partial_sessions": sum(bool(item.get("partial")) for item in self.report.get("history", [])),
+        }
+
+    @property
     def health(self):
+        if not self.active:
+            return "stopped"
         if self.error:
             return "error"
         if self.dropped or self.recovery in ("failed", "limited") or self.report.get("conflicts"):
@@ -172,7 +228,7 @@ class Collector:
             return self.report["state"]
         if self.report.get("deferred"):
             return "consolidating"
-        return "listening"
+        return "listening" if self.data_available else "incomplete"
 
     def subscribe(self, callback):
         self._changed = callback
@@ -221,9 +277,9 @@ class Collector:
                     self._retries = 0
             markers, self._markers = self._markers, set()
             current = recovered + list(batch)
-            report = await self._execute(_persist, self.db_path, self.vehicle, self.mapping,
-                                         current, cutoff, dict(self.options), markers,
-                                         self._retry_at is not None)
+            report, stored = await self._execute(
+                _persist, self.db_path, self.vehicle, self.mapping, current, cutoff,
+                dict(self.options), markers, self._retry_at is not None)
         except (Exception, asyncio.CancelledError) as exc:
             self._markers.update(markers)
             self.error = True
@@ -236,7 +292,9 @@ class Collector:
             if isinstance(exc, asyncio.CancelledError):
                 raise
         else:
-            if self._missing or report["last_source"] is None:
+            self.stored_events = stored
+            if (self._missing.intersection((self.mapping["source"], self.mapping["soc"]))
+                    or report["last_source"] is None):
                 report.update(state="unavailable", live=None)
             self.report, self.error, self.fault = report, False, None
         if self._changed:

@@ -143,10 +143,11 @@ async def rollback(hass, entry):
 async def scenario(hass, entry, phase):
     from homeassistant.components.recorder import get_instance
 
-    def send(stamp, data):
+    def send(stamp, data, *, retransmit=False):
         for key, value in data.items():
             attrs = {"unit_of_measurement": "min"} if key == REMAINING else {}
-            hass.states.async_set(name(key), str(value), attributes=attrs, timestamp=stamp.timestamp())
+            hass.states.async_set(name(key), str(value), attributes=attrs, force_update=retransmit,
+                                  timestamp=stamp.timestamp())
 
     def packet(minutes, level, status, plug="plugged"):
         stamp = start + timedelta(minutes=minutes)
@@ -202,7 +203,15 @@ async def scenario(hass, entry, phase):
         await hass.async_block_till_done()
         assert collector.health == "unavailable"
         stamp = datetime.now(UTC)
-        send(stamp, {SOURCE: stamp.isoformat(), SOC: 45, STATUS: "not_in_charge", PLUG: "unplugged"})
+        send(stamp, {SOURCE: stamp.isoformat()})
+        await hass.async_block_till_done()
+        assert collector.active and collector.health == "incomplete"
+        assert not collector.data_available
+        assert {"plug", "soc", "charge"} <= set(collector.missing_fields)
+        # Re-emit synthetic fields even if HA has an unchanged value in its cache.
+        stamp = datetime.now(UTC)
+        send(stamp, {SOURCE: stamp.isoformat(), SOC: 45, STATUS: "not_in_charge",
+                     PLUG: "unplugged"}, retransmit=True)
     else:
         await hass.async_block_till_done()
         check_session(collector)

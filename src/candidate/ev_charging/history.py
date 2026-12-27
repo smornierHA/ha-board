@@ -239,13 +239,17 @@ class History:
     def _consolidate(self, vehicle, old, item, terminal):
         """Amend an untouched import only on an explicit, later terminal level."""
         if (terminal is None or not terminal.trailing or old["operation"] != "import"
-                or item["reason"] not in ("idle", "unplugged") or item["reason"] != old["reason"]
+                or item["reason"] not in ("idle", "unplugged")
+                or (item["reason"] != old["reason"] and not (
+                    terminal.removed_after_stop and item["reason"] == "unplugged"
+                    and old["reason"] in ("idle", "terminal_level_missing")))
                 or item["end_soc"] is None):
             return False
         previous = _number(old["end_soc"])
         if previous is not None and (item["end_soc"] <= previous or item["partial"] != old["partial"]):
             return False
-        corrected = old | {"end_soc": item["end_soc"], "partial": item["partial"]}
+        corrected = old | {"end_soc": item["end_soc"], "partial": item["partial"],
+                           "reason": item["reason"]}
         _price(corrected)  # Use original meter, receipt, efficiency and tariff schedule.
         self._save(vehicle, corrected, "consolidate")
         return True
@@ -296,6 +300,9 @@ class History:
             for item in analysis["history"]:
                 start, end = item["start"], item.pop("last")
                 ref = _reference(start)
+                terminal = terminals.get(end)
+                if terminal and terminal.removed_after_stop and item["end_soc"] is None:
+                    item.update(partial=True, reason="terminal_level_missing")
                 if ref in originals:
                     original = originals[ref]
                     if (end != instant(original["end"])
@@ -307,7 +314,10 @@ class History:
                             conflicts.append(ref)
                     continue
                 facts = by_start.get(start, Evidence(start))
-                if end in pending:
+                # A partially delivered packet may still say charging after
+                # unplug. Do not commit the preceding cycle as a final row
+                # before the frame that caused the interruption settles.
+                if end in pending or item["interrupted_by"] in pending:
                     amounts = [str(n) if n is not None else None
                                for n in (facts.metered_kwh, facts.receipt_eur)]
                     if any(n is not None for n in amounts):
@@ -327,4 +337,8 @@ class History:
                 self.db.execute("DELETE FROM ev_deferred WHERE vehicle = ? AND reference = ?",
                                 (vehicle, ref))
             summary = self.report(vehicle, as_of=as_of, zone=zone, distance_km=distance_km)
+            for row in summary["history"]:
+                if (row["reason"] == "terminal_level_missing" and row["partial"]
+                        and not row["excluded"] and row["reference"] not in conflicts):
+                    conflicts.append(row["reference"])
             return analysis | summary | {"conflicts": conflicts, "deferred": deferred}

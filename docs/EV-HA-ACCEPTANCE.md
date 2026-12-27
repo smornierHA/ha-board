@@ -24,6 +24,10 @@ Le script construit le ZIP passif, imprime son empreinte et charge l’intégrat
 - `start` ouvre une charge de 40 à 42 % et s’arrête pendant la consolidation.
 - `finish` redémarre, reçoit 44 % neuf secondes après le signal de fin puis retrouve une seule session à 2 kWh estimés. Le lieu est inconnu, ce qui exclut l’application du tarif domestique.
 - `verify` redémarre une nouvelle fois, vérifie les états de substitution, le déchargement, le rechargement, les options et le refus d’une deuxième inscription. Il contrôle la copie et la restauration sur fichiers distincts avec l’API SQLite, puis le retrait de l’entrée en conservant la base.
-- `gap` désactive le collecteur seul pendant la fin et le débranchement. Recorder doit restituer l’heure de fin d’origine. Une panne simulée du capteur source puis son retour doivent préserver cette unique session.
+- `gap` désactive le collecteur seul pendant la fin et le débranchement. Recorder doit restituer l’heure de fin d’origine. Une panne simulée du capteur source puis son retour doivent préserver cette unique session. La source seule doit indiquer `incomplete` avec écoute active et données non disponibles. Le banc réémet les états synthétiques inchangés pour vérifier le rétablissement du diagnostic. Ce mécanisme de test n’est jamais utilisé par le collecteur.
 
 Les quatre mentions `passed` et un code de sortie nul sont nécessaires. La réussite sur ce Core de laboratoire ne qualifie ni une autre version de Core, ni l’intégration Renault en conditions réelles. Un arrêt simultané de HA et de Recorder peut laisser des périodes sans aucune donnée récupérable.
+
+## Revue de compatibilité
+
+La révision Core 2026.12.3 a été vérifiée sur les clés Renault, les identités de registre, les événements, les entrées de configuration, les sélecteurs et la signature de lecture de Recorder. Le chargement sur la cible reste un contrôle distinct. Après activation passive, comparer les diagnostics à l’historique, contrôler l’intégrité de SQLite sur copie cohérente au repos et vérifier que la relecture d’une même fenêtre n’ajoute ni événement identique ni session. Préserver toute observation nouvelle.

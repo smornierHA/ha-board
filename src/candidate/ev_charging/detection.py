@@ -52,6 +52,9 @@ class Session:
     partial: bool
     reason: str = "open"
     resumed_at: tuple[datetime, ...] = ()
+    # A bad frame interrupts a session at its previous trustworthy reading.
+    # Keep its source separate from the last billable instant.
+    interrupted_by: datetime | None = None
 
 
 @dataclass(frozen=True)
@@ -179,7 +182,8 @@ def replay(readings: Iterable[Reading], *, at: datetime,
             trend.clear()
             if current:
                 reason = "gap" if gap else issue or "pause"
-                closed.append(replace(current, partial=True, reason=reason))
+                closed.append(replace(current, partial=True, reason=reason,
+                                      interrupted_by=None if gap else r.source))
                 current = None
             state = "unknown"
         if issue:

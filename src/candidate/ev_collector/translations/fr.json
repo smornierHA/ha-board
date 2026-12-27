@@ -49,11 +49,13 @@
         "state": {
           "error": "Erreur locale",
           "review": "À vérifier",
-          "listening": "En écoute",
+          "listening": "En écoute, données disponibles",
           "consolidating": "Consolidation",
           "stale": "Données anciennes",
           "source_missing": "Renault indisponible",
-          "conflict": "Incohérence"
+          "conflict": "Incohérence",
+          "incomplete": "Données incomplètes",
+          "stopped": "Écoute arrêtée"
         }
       }
     }

@@ -49,11 +49,13 @@
         "state": {
           "error": "Local error",
           "review": "Review needed",
-          "listening": "Listening",
+          "listening": "Listening, data available",
           "consolidating": "Consolidating",
           "stale": "Stale",
           "source_missing": "Source unavailable",
-          "conflict": "Conflict"
+          "conflict": "Conflict",
+          "incomplete": "Incomplete data",
+          "stopped": "Stopped"
         }
       }
     }
