@@ -34,7 +34,8 @@
           "target_soc": "Objectif indicatif (%)",
           "max_input_kw": "Puissance AC maximale (kW)",
           "price": "Prix TTC à domicile (€/kWh)",
-          "since": "Date d’effet du prix"
+          "since": "Date d’effet du prix",
+          "readers": "Consultation du véhicule et des coûts (sans modification)"
         }
       }
     },

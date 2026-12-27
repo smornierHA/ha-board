@@ -277,6 +277,202 @@ class MaisonTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.request(entry_id="demo"))["report"]["history"], [])
 
 
+
+    async def test_roles_redact_admin_data_enforce_grant_and_native_permissions(self):
+        reader = SimpleNamespace(id="guest", is_active=True, system_generated=False,
+                                 permissions=SimpleNamespace(check_entity=lambda entity, policy: policy == "read"))
+        view = {"type": "ev_collector/view"}
+        with self.assertRaises(LookupError):
+            await self.api.async_request(self.hass, view, viewer=reader)
+        self.instance.maison_readers = {"guest"}
+        self.instance.maison_alerts = {"offer": "hidden", "queue": [{"recipient": "private"}]}
+        reply = await self.api.async_request(self.hass, view, viewer=reader)
+        self.assertFalse(reply["can_admin"])
+        self.assertNotIn("notifications", reply["preferences"])
+        self.assertNotIn("vehicle", reply["report"])
+        self.assertNotIn("queue", reply["alerts"])
+        self.assertNotIn("offer", reply["alerts"])
+        self.assertEqual((reply["temperatures"], reply["recipients"]), ([], []))
+        for command in ("answer", "preferences", "place", "session"):
+            with self.assertRaises(LookupError):
+                await self.api.async_request(self.hass, {"type": "ev_collector/"+command,
+                                                         "entry_id": "demo"}, viewer=reader)
+        for override in (dict(is_active=False), dict(system_generated=True),
+                         dict(permissions=SimpleNamespace(check_entity=lambda key, _: key != "sensor.battery"))):
+            who = SimpleNamespace(**(vars(reader) | override))
+            with self.assertRaises(LookupError):
+                await self.api.async_request(self.hass, view, viewer=who)
+
+    async def test_private_defaults_for_existing_preferences(self):
+        data = (await self.request())["preferences"]
+        data.pop("notifications")
+        self.store.saved = {"preferences": data, "revision": 8}
+        await self.api.async_prepare(self.hass, self.instance, store=self.store)
+        result = await self.request()
+        self.assertFalse(result["preferences"]["notifications"]["enabled"])
+        self.assertEqual(result["revision"], 8)
+        self.assertEqual(self.store.saved["preferences"], data)
+
+    async def test_reject_unregistered_destinations_and_foreign_temperatures(self):
+        p = (await self.request())["preferences"]
+        for n in ({"recipients": ["mobile_app_missing"]}, {"temperature": "sensor.room"},
+                  {"enabled": True}, {"types": ["open"]}):
+            with self.assertRaises(ValueError):
+                await self.request("preferences", revision=1,
+                                   preferences=p | {"notifications": p["notifications"] | n})
+        self.assertIsNone(self.store.saved)
+
+    async def test_forecast_diagnostic_and_inspection_of_closed_ledger(self):
+        from scripts.inspect_ev_session import inspect
+        self.assertIsNone(inspect(self.instance.db_path))
+        await self.open_charge()
+        self.assertIsNone((await self.request())["forecast"])
+        self.now += timedelta(minutes=5)
+        self.packet(0, 44, "charge_in_progress")
+        await self.instance.async_refresh()
+        await self.api.async_cycle(self.hass, self.instance)
+        view = await self.request()
+        self.assertFalse(view["supervision_error"])
+        self.assertEqual(view["analysis"]["samples"], 3)
+        self.assertEqual(view["analysis"]["median_min"], 5)
+        self.assertEqual(view["forecast"]["minutes"], 90)
+        self.assertEqual(view["forecast"]["points_per_hour"], 24)
+        self.now += timedelta(minutes=6)
+        self.packet(1, 46, "charge_ended", "unplugged")
+        await self.instance.async_refresh()
+        view = await self.request()
+        self.assertIsNone(view["forecast"])
+        a = view["analysis"]
+        self.assertEqual([p["soc"] for p in a["points"]], [40, 42, 44, 46])
+        self.assertEqual((a["duration_min"], a["grid_kwh"], a["euros"]), (15, 3, None))
+        self.assertEqual((a["losses"], a["gaps"], a["lag_seconds"]), (0, 0, 0))
+        data = self.instance.db_path.read_bytes()
+        self.assertEqual(inspect(self.instance.db_path), a)
+        self.assertEqual(data, self.instance.db_path.read_bytes())
+
+    async def test_gap_offline_and_paused_no_eta(self):
+        await self.open_charge()
+        self.now += timedelta(minutes=5)
+        self.packet(0, 42, "waiting_for_current_charge")
+        await self.instance.async_refresh()
+        self.assertIsNone((await self.request())["forecast"])
+        self.now += timedelta(minutes=12)
+        self.packet(0, 42, "not_in_charge", "unplugged")
+        await self.instance.async_refresh()
+        self.assertIsNone((await self.request())["forecast"])
+        summary = (await self.request())["analysis"]
+        self.assertTrue(summary["partial"])
+        self.assertEqual(summary["gaps"], 1)
+
+    async def test_continuous_proposals_without_browser_and_override(self):
+        device = "mobile_app_example"
+        state = SimpleNamespace(entity_id="sensor.outdoor", state="-4.2", last_updated=self.now,
+                                attributes={"device_class": "temperature", "unit_of_measurement": "°C"})
+        self.hass.services = SimpleNamespace(async_services=lambda: {"notify": {device: {}, "other": {}}})
+        self.hass.states = SimpleNamespace(async_all=lambda domain: [state], get=lambda key: state)
+        initial = await self.request()
+        self.assertEqual(initial["recipients"], [device])
+        self.assertEqual(initial["temperatures"], ["sensor.outdoor"])
+        p = initial["preferences"]
+        p["notifications"].update(enabled=True, recipients=[device], temperature="sensor.outdoor")
+        view = await self.request("preferences", revision=1, preferences=p)
+        self.assertEqual(view["temperature_c"], -4.2)
+        self.packet(9, 75, "not_in_charge", "unplugged")
+        self.packet(4, 75, "charge_in_progress")
+        await self.instance.async_refresh()
+        await self.request("place", start=self.instance.report["live"]["start"].isoformat(), location="home")
+        self.now += timedelta(minutes=1)
+        self.packet(0, 77, "charge_in_progress")
+        await self.instance.async_refresh()
+        await self.api.async_cycle(self.hass, self.instance)
+        self.assertFalse(self.instance.maison_fault)
+        a = (await self.request())["alerts"]
+        self.assertIn("prealert", a["queue"][0]["codes"])
+        self.assertTrue(a["offer"])
+        valid = await self.request("answer", action=a["offer"])
+        self.assertEqual(valid["alerts"]["target"], 100)
+        self.assertEqual(valid["preferences"]["daily"], 80)
+        with self.assertRaises(self.api.Conflict):
+            await self.request("answer", action=a["offer"])
+        self.now += timedelta(minutes=11)
+        await self.instance.async_tick()
+        await self.api.async_cycle(self.hass, self.instance)
+        lost = await self.request()
+        self.assertIn("offline", lost["alerts"]["queue"][0]["codes"])
+        self.assertIsNone(lost["temperature_c"])
+
+    async def test_lab_only_cycle_transport_and_reply_use_synthetic_bus(self):
+        from unittest.mock import AsyncMock, Mock
+
+        package = ModuleType("ev_lab_fixture")
+        root = Path(self.temp.name) / "lab"
+        package.__path__ = [str(root / "custom_components/ev_collector")]
+        for name, content in members(maison=True, mobile_lab=True).items():
+            file = root / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(content)
+        sys.modules[package.__name__] = package
+
+        def clean_lab():
+            for name in tuple(sys.modules):
+                if name.split(".")[0] == package.__name__:
+                    del sys.modules[name]
+
+        self.addCleanup(clean_lab)
+        self.api = import_module("ev_lab_fixture.maison")
+        self.engine = import_module("ev_lab_fixture.ev_charging.collector")
+        self.instance = await self.start("lab", MemoryStore())
+        device = "mobile_app_example"
+        sent, remove = AsyncMock(), Mock()
+        self.hass.services = SimpleNamespace(async_services=lambda: {"notify": {device: {}}}, async_call=sent)
+        self.hass.bus = SimpleNamespace(async_listen=Mock(return_value=remove))
+        admin = SimpleNamespace(id="admin", is_admin=True, is_active=True, system_generated=False)
+        self.hass.auth = SimpleNamespace(async_get_user=AsyncMock(return_value=admin))
+        entry = SimpleNamespace(entry_id="lab", async_on_unload=Mock())
+        self.api.attach_lab_listener(self.hass, entry, self.instance)
+        event, receive = self.hass.bus.async_listen.call_args.args
+        self.assertEqual(event, "mobile_app_notification_action")
+        p = (await self.request(entry_id="lab"))["preferences"]
+        p["notifications"].update(enabled=True, recipients=[device])
+        await self.request("preferences", entry_id="lab", revision=1, preferences=p)
+        self.packet(9, 75, "not_in_charge", "unplugged")
+        self.packet(4, 75, "charge_in_progress")
+        await self.instance.async_refresh()
+        await self.request("place", entry_id="lab", start=self.instance.report["live"]["start"].isoformat(),
+                           location="home")
+        sent.reset_mock()
+        self.now += timedelta(minutes=1)
+        self.packet(0, 77, "charge_in_progress")
+        await self.instance.async_refresh()
+        await self.api.async_cycle(self.hass, self.instance)
+        await self.api.async_cycle(self.hass, self.instance)
+        sent.assert_awaited_once()
+        domain, service, payload = sent.await_args.args
+        self.assertEqual((domain, service), ("notify", device))
+        token = payload["data"]["actions"][0]["action"]
+        reply = SimpleNamespace(data={"action": token}, context=SimpleNamespace(user_id="admin"))
+        await asyncio.gather(receive(reply), receive(reply))
+        result = await self.request(entry_id="lab")
+        self.assertEqual(result["alerts"]["target"], 100)
+        self.assertEqual(result["preferences"]["daily"], 80)
+        self.assertEqual(self.hass.auth.async_get_user.await_count, 1)
+        self.assertIsNone(self.instance.maison_alerts["offer"])
+        entry.async_on_unload.call_args.args[0]()
+        remove.assert_called_once()
+
+    async def test_fault_of_optional_analysis_does_not_stop_collector(self):
+        from unittest.mock import patch
+        await self.open_charge()
+        with patch.object(self.api, "alert_tick", side_effect=OSError("test")):
+            await self.api.async_cycle(self.hass, self.instance)
+            reply = await self.request()
+            self.assertTrue(reply["supervision_error"])
+            self.assertFalse(reply["error"])
+            self.assertTrue(reply["diagnostics"]["active"])
+        await self.api.async_cycle(self.hass, self.instance)
+        self.assertFalse((await self.request())["supervision_error"])
+
+
 if os.environ.get("EV_TEST_HOME_ASSISTANT") == "1":
     class NativeMaisonTests(unittest.IsolatedAsyncioTestCase):
         """Opt-in verification in an isolated HA Core installation, without network setup."""
@@ -326,6 +522,24 @@ if os.environ.get("EV_TEST_HOME_ASSISTANT") == "1":
                 result = await asyncio.wait_for(future, timeout=5)
                 return json.loads(json.dumps(result, allow_nan=False))
 
+            view, schema = hass.data[ws.DOMAIN]["ev_collector/view"]
+            result = asyncio.get_running_loop().create_future()
+            guest = SimpleNamespace(is_admin=False, id="allowed", is_active=True, system_generated=False,
+                                    permissions=SimpleNamespace(check_entity=lambda k, p: True))
+            connection = SimpleNamespace(user=guest, send_result=lambda i,r: result.set_result(r),
+                                         async_handle_exception=lambda i,e: result.set_exception(e))
+            instance.maison_readers = {guest.id}
+            view(hass, connection, schema({"id": 10, "type": "ev_collector/view"}))
+            readonly = await asyncio.wait_for(result, 5)
+            self.assertFalse(readonly["can_admin"])
+            self.assertNotIn("notifications", readonly["preferences"])
+            for write in ("preferences", "place", "session", "answer"):
+                handler, _ = hass.data[ws.DOMAIN]["ev_collector/"+write]
+                with self.assertRaises(Unauthorized):
+                    handler(hass, connection, {})
+            instance.maison_readers = set()
+            with self.assertRaises(Unauthorized):
+                view(hass, connection, schema({"id": 11, "type": "ev_collector/view"}))
             initial = await request("view")
             with self.assertRaisesRegex(ValueError, "conflict"):
                 await request("place", entry_id="demo", start="2024-06-02T10:00:00Z",

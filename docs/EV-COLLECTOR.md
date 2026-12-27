@@ -2,6 +2,8 @@
 
 Préparation du 27 décembre 2026 pour Home Assistant. Le composant local fonctionne avec les cinq capteurs d’un véhicule de l’intégration Renault déjà configurée. Il n’interroge ni le véhicule ni les serveurs Renault. Il n’envoie ni commande ni notification. Il ne modifie aucun réglage global d’énergie. Le paquet passif n’inclut aucune interface de modification Maison.
 
+**Référence pour une restauration de 0.4.0**. Utiliser uniquement l’archive vérifiée ou reconstruire depuis [8d81784](https://github.com/smornierHA/ha-board/commit/8d81784e282afe1461504b49f422d2942db3bf86), SHA-256 du paquet `6da96c12e8f588307394c039604c74c0ace78b4817058a41f2c6fe0772763fb1`. Sur la révision suivante, le constructeur par défaut produit un profil passif 0.5.0 distinct. Le [plan commun](EV-INSTALLATION.md) décrit la seule édition regroupant les fonctions Maison et la préparation locale des alertes.
+
 ## Paquet autonome et validation
 
 Depuis la racine du dépôt à la révision retenue, avec Python 3.12 et un nom de sortie libre, lancer les commandes suivantes.

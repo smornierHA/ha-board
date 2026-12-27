@@ -17,23 +17,29 @@ ENGINE = ("__init__.py", "adapter.py", "collector.py", "detection.py", "history.
           "ledger.py", "pricing.py", "report.py", "notifications.py", "supervision.py")
 
 
-def members(maison=False):
+def members(maison=False, *, mobile_lab=False):
+    if mobile_lab and not maison:
+        raise ValueError("The isolated mobile test profile needs Maison")
     files = {f: (BASE / f).read_bytes() for f in COMPONENT}
     files.update({"ev_charging/" + f: (CANDIDATE / "ev_charging" / f).read_bytes()
                   for f in ENGINE})
     manifest = json.loads((BASE / "manifest.json").read_text(encoding="utf-8"))
-    files["edition.py"] = f"MAISON = {maison!r}\n".encode()
+    files["edition.py"] = f"MAISON = {maison!r}\nMOBILE_LAB = {mobile_lab!r}\n".encode()
+    if mobile_lab:
+        files["mobile.py"] = (BASE / "mobile.py").read_bytes()
     if maison:
         files["maison.py"] = (BASE / "maison.py").read_bytes()
-        manifest.update(version="0.5.0", dependencies=["websocket_api"])
+        for module in ("analysis.py", "alerts.py"):
+            files["ev_charging/" + module] = (CANDIDATE / "ev_charging" / module).read_bytes()
+        manifest.update(version="0.6.0", dependencies=["websocket_api"])
     files["manifest.json"] = (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode()
     return {"custom_components/" + DOMAIN + "/" + key: files[key] for key in sorted(files)}
 
 
-def build(output, *, maison=False):
+def build(output, *, maison=False, mobile_lab=False):
     if output.resolve().is_relative_to(ROOT):
         raise ValueError("Choose a destination outside the repository")
-    tree = members(maison)
+    tree = members(maison, mobile_lab=mobile_lab)
     with zipfile.ZipFile(output, "x", compression=zipfile.ZIP_STORED) as target:
         for path, data in tree.items():
             entry = zipfile.ZipInfo(path, date_time=(2026, 1, 1, 0, 0, 0))

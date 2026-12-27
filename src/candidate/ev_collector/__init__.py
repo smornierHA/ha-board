@@ -64,6 +64,7 @@ async def async_setup_entry(hass, entry):
         execute=hass.async_add_executor_job, recover=_history_query(hass, mapping))
     if MAISON:
         await maison.async_prepare(hass, collector)
+        collector.maison_readers = frozenset(entry.options.get("readers", ()))
 
     worker = None
     ready = False
@@ -73,6 +74,8 @@ async def async_setup_entry(hass, entry):
             await collector.async_refresh()
             if collector.error:
                 break  # retry on the next timer or state event
+            if MAISON and ready and not collector.pending:
+                await maison.async_cycle(hass, collector)
 
     def capture(entity, state, removed_at=None):
         if state is None:
@@ -94,6 +97,8 @@ async def async_setup_entry(hass, entry):
     async def tick(_now):
         if ready:
             await collector.async_tick()
+            if MAISON and ready:
+                await maison.async_cycle(hass, collector)
 
     unsubscribe = async_track_state_change_event(hass, list(mapping.values()), on_change)
     for entity in mapping.values():
@@ -106,6 +111,8 @@ async def async_setup_entry(hass, entry):
         await collector.async_start()
         if collector.error:
             raise ConfigEntryNotReady("Local EV database unavailable")
+        if MAISON:
+            await maison.async_cycle(hass, collector)
         entry.runtime_data = collector
         hass.data[DOMAIN][entry.entry_id] = collector
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -115,6 +122,8 @@ async def async_setup_entry(hass, entry):
         await collector.async_stop()
         raise
 
+    if MAISON:
+        maison.attach_lab_listener(hass, entry, collector)
     ready = True
     if collector.pending:
         worker = hass.async_create_task(drain())

@@ -1,4 +1,4 @@
-"""Optional admin-only access to local EV preferences and the charge ledger."""
+"""Vehicle views for approved readers. Only administrators may change the local ledger."""
 
 import asyncio
 from copy import deepcopy
@@ -8,7 +8,12 @@ from decimal import Decimal
 import re
 import sqlite3
 
+from .edition import MOBILE_LAB
+if MOBILE_LAB:
+    from . import mobile
 from .ev_charging.adapter import instant
+from .ev_charging.alerts import alert_tick, default_alerts, validate_alerts
+from .ev_charging.analysis import analyze
 from .ev_charging.detection import MAX_AGE
 from .ev_charging.history import History
 from .ev_charging.pricing import Tariff
@@ -17,7 +22,7 @@ from .ev_charging.supervision import MODES, Settings
 
 DOMAIN = "ev_collector"
 PREFERENCES = {"mode", "daily", "manual", "vacation", "long_distance", "pre", "low",
-               "critical", "recommend", "vacLow", "winter", "capacity", "efficiency", "tariffs"}
+               "critical", "recommend", "vacLow", "winter", "capacity", "efficiency", "tariffs", "notifications"}
 FIELDS = {"start", "end", "start_soc", "end_soc", "partial", "location",
           "metered_kwh", "receipt_eur"}
 NUMERIC = {"capacity_kwh", "efficiency", "start_soc", "end_soc", "metered_kwh",
@@ -55,6 +60,7 @@ def _default(options):
                 manual=80 if target > 50 else target, vacation=50, long_distance=100,
                 pre=daily-3, low=15, critical=10, recommend=30, vacLow=45, winter=True,
                 capacity=float(options["capacity_kwh"]), efficiency=float(options["efficiency"] * 100),
+                notifications=default_alerts(),
                 tariffs=[{"since": t.since.astimezone(options["zone"]).date().isoformat(),
                           "rate": float(t.eur_per_kwh)} for t in options["tariffs"]])
 
@@ -62,6 +68,7 @@ def _default(options):
 def _policy(p, zone):
     if type(p) is not dict or set(p) != PREFERENCES or p["mode"] not in MODES:
         raise ValueError("Invalid preferences")
+    validate_alerts(p["notifications"])
     settings = Settings(recommended=p["recommend"], low=p["low"], critical=p["critical"],
                         prealert=p["pre"], daily=p["daily"], long_distance=p["long_distance"],
                         vacation=p["vacation"], vacation_low=p["vacLow"], manual=p["manual"],
@@ -100,6 +107,13 @@ async def async_prepare(hass, instance, *, store=None):
     data = await store.async_load()
     if data is None:
         data = {"revision": 1, "preferences": _default(instance.options)}
+    data = deepcopy(data)
+    data["preferences"].setdefault("notifications", default_alerts())
+    instance.maison_readers = frozenset()
+    instance.maison_alerts = {}
+    instance.maison_report = None
+    instance.maison_analysis = instance.maison_forecast = None
+    instance.maison_fault = False
     policy = _policy(data["preferences"], instance.options["zone"])
     instance.maison_revision = _revision(data["revision"])
     instance.maison_preferences = deepcopy(data["preferences"])
@@ -108,11 +122,16 @@ async def async_prepare(hass, instance, *, store=None):
     instance.options.update(policy)
 
 
-async def _preferences(instance, msg):
+async def _preferences(hass, instance, msg):
     if _revision(msg["revision"]) != instance.maison_revision:
         raise Conflict
     preferences = deepcopy(msg["preferences"])
     policy = _policy(preferences, instance.options["zone"])
+    n = preferences["notifications"]
+    recipients, sensors = _catalogue(hass)
+    if (set(n["recipients"]) - set(recipients) or (n["temperature"] and n["temperature"] not in sensors)
+            or (n["enabled"] and not n["recipients"])):
+        raise ValueError("Select an available mobile target and temperature sensor")
     revision = instance.maison_revision + 1
     data = {"revision": revision, "preferences": preferences}
     store = instance.maison_store
@@ -198,7 +217,135 @@ async def _confirm_place(hass, instance, msg):
                                       Evidence(live["start"], msg["location"]))
 
 
-async def async_request(hass, msg):
+def _allowed(user, instance):
+    """Both the vehicle grant and HA entity permissions are required."""
+    return bool(user is not None and getattr(user, "is_active", False)
+                and not getattr(user, "system_generated", True)
+                and user.id in instance.maison_readers
+                and all(user.permissions.check_entity(sensor, "read")
+                        for sensor in instance.mapping.values()))
+
+
+def _require_reader(handler):
+    from functools import wraps
+    from homeassistant.exceptions import Unauthorized
+
+    @wraps(handler)
+    def authorize(hass, connection, msg):
+        user = connection.user
+        if not user or not user.is_admin:
+            entries = hass.data.get(DOMAIN, {})
+            key = msg.get("entry_id")
+            if key is None and len(entries) == 1:
+                key = next(iter(entries))
+            if key not in entries or not _allowed(user, entries[key]):
+                raise Unauthorized
+        handler(hass, connection, msg)
+
+    return authorize
+
+
+def _catalogue(hass):
+    """Look up registered choices only. Never invoke a service or refresh a device."""
+    services = hass.services.async_services().get("notify", {}) if hasattr(hass, "services") else {}
+    names = sorted(s for s in services if re.fullmatch(r"mobile_app_[a-z0-9_]{1,128}", s))
+    sensors = hass.states.async_all("sensor") if hasattr(hass, "states") else ()
+    temperatures = sorted(state.entity_id for state in sensors
+                          if state.attributes.get("unit_of_measurement") == "°C"
+                          and state.attributes.get("device_class") == "temperature")
+    return names, temperatures
+
+
+def _temperature(hass, instance):
+    entity = instance.maison_preferences["notifications"]["temperature"]
+    state = hass.states.get(entity) if entity and hasattr(hass, "states") else None
+    if (not state or state.attributes.get("unit_of_measurement") != "°C"
+            or state.attributes.get("device_class") != "temperature" or state.attributes.get("restored")):
+        return None, None
+    try:
+        value = float(state.state)
+    except (ValueError, TypeError):
+        return None, None
+    if not -90 <= value <= 65 or not timedelta() <= instance._now()-state.last_updated < MAX_AGE:
+        return None, None
+    return value, state.last_updated
+
+
+async def _cycle(hass, instance, response=None):
+    """Called under both locks. A failure of optional features never stops collection."""
+    if not instance.active or instance.error or instance.pending:
+        instance.maison_alerts = {}
+        return
+    now = instance._now()
+    temp, observed = _temperature(hass, instance)
+    report = instance.report
+    try:
+        old_target = instance.maison_alerts.get("target")
+        batch = []
+
+        def capture(domain, name, data):
+            batch.append((domain, name, data))
+
+        alerts = await hass.async_add_executor_job(
+            alert_tick, instance.db_path, instance.vehicle, instance.maison_preferences,
+            report, _diagnostics(instance), now, temp, observed, response,
+            instance.options["zone"], capture if MOBILE_LAB else None)
+        instance.maison_alerts = alerts
+        if MOBILE_LAB and batch:
+            # Newly committed items only. Never drain historical preview rows.
+            alerts["delivery"] = await mobile.async_send(hass, batch)
+        if instance.maison_report is not report or old_target != alerts["target"]:
+            instance.maison_analysis, instance.maison_forecast = await hass.async_add_executor_job(
+                analyze, instance.db_path, instance.vehicle, report, instance.data_available,
+                alerts["target"])
+            instance.maison_report = report
+        instance.maison_fault = False
+    except (OSError, sqlite3.Error, ArithmeticError, ValueError, TypeError, KeyError, OverflowError):
+        instance.maison_fault = True
+        instance.maison_alerts = {}
+        instance.maison_report = None
+        instance.maison_analysis = instance.maison_forecast = None
+
+
+async def async_cycle(hass, instance):
+    """Also run on a timer so that a silent outage needs no open browser."""
+    async with instance.maison_lock:
+        async with instance.lock:
+            await _cycle(hass, instance)
+
+
+async def _snapshot(hass, instance, key, admin):
+    report = instance.report
+    alerts = dict(instance.maison_alerts)
+    target = alerts.get("target")
+    current = instance.maison_report is report
+    diagnostics = _diagnostics(instance)
+    clean = (instance.data_available and not instance.error and not instance.pending
+             and instance.health == "listening")
+    if not current and not instance.error and not instance.maison_fault:
+        instance.maison_analysis, instance.maison_forecast = await hass.async_add_executor_job(
+            analyze, instance.db_path, instance.vehicle, report, clean, target)
+        instance.maison_report = report
+    forecast = instance.maison_forecast if clean else None
+    if forecast:
+        seconds = (instant(forecast["eta"]) - instance._now()).total_seconds()
+        forecast = (dict(forecast, minutes=int(-(-seconds // 60))) if seconds > 0 else None)
+    prefs = dict(instance.maison_preferences)
+    if not admin:
+        prefs.pop("notifications", None)
+        alerts = {k: v for k, v in alerts.items() if k in ("override_start", "target")}
+    recipients, sensors = _catalogue(hass) if admin else ([], [])
+    return await hass.async_add_executor_job(_wire, {
+        "entry_id": key, "revision": instance.maison_revision, "can_admin": admin,
+        "preferences": prefs, "report": {k: v for k, v in report.items() if k != "vehicle"},
+        "error": instance.error, "diagnostics": diagnostics, "analysis": instance.maison_analysis,
+        "forecast": forecast, "alerts": alerts, "supervision_error": instance.maison_fault,
+        "recipients": recipients, "temperatures": sensors,
+        "temperature_c": _temperature(hass, instance)[0] if admin else None,
+    })
+
+
+async def async_request(hass, msg, *, viewer=None):
     """Route a validated admin request. Never select a vehicle implicitly for a write."""
     action = msg["type"]
     instances = hass.data.get(DOMAIN, {})
@@ -208,8 +355,10 @@ async def async_request(hass, msg):
     if key not in instances:
         raise LookupError("Select an active collector")
     instance = instances[key]
+    if viewer is not None and (action != DOMAIN + "/view" or not _allowed(viewer, instance)):
+        raise LookupError("Not authorized")
     async with instance.maison_lock:
-        if action == DOMAIN + "/place":
+        if action in (DOMAIN + "/place", DOMAIN + "/answer"):
             # Consume a terminal event even when the background worker has not run yet.
             await instance.async_tick()
         async with instance.lock:
@@ -218,28 +367,35 @@ async def async_request(hass, msg):
             if action != DOMAIN + "/view" and not instance.active:
                 raise Conflict
             if action == DOMAIN + "/preferences":
-                await _preferences(instance, msg)
+                await _preferences(hass, instance, msg)
             elif action == DOMAIN + "/place":
                 await _confirm_place(hass, instance, msg)
             elif action == DOMAIN + "/session":
                 await hass.async_add_executor_job(_session, instance.db_path, instance.vehicle,
                                                   dict(instance.options), msg)
+            elif action == DOMAIN + "/answer":
+                if not re.fullmatch(r"EV_TRIP_[A-Za-z0-9_-]{1,100}", msg["action"]):
+                    raise ValueError("Invalid answer")
             elif action != DOMAIN + "/view":
                 raise ValueError("Unknown command")
-        if action != DOMAIN + "/view":
+        if action not in (DOMAIN + "/view", DOMAIN + "/answer"):
             # Collector.async_refresh acquires its own lock. Never re-enter it here.
             await instance.async_refresh()
-        # The collector publishes a new immutable snapshot on every successful import.
-        return await hass.async_add_executor_job(_wire, {
-            "entry_id": key, "revision": instance.maison_revision,
-            "preferences": instance.maison_preferences, "report": instance.report,
-            "error": instance.error, "diagnostics": _diagnostics(instance),
-        })
+        async with instance.lock:
+            if instances.get(key) is not instance:
+                raise LookupError("Collector unloaded")
+            answer = msg["action"] if action == DOMAIN + "/answer" else None
+            if action != DOMAIN + "/view":
+                await _cycle(hass, instance, answer)
+            if answer is not None and instance.maison_alerts.get("reply") != "accepted":
+                raise Conflict
+            return await _snapshot(hass, instance, key, viewer is None)
 
 
 async def _dispatch(hass, connection, msg):
     try:
-        result = await async_request(hass, msg)
+        viewer = None if connection.user.is_admin else connection.user
+        result = await async_request(hass, msg, viewer=viewer)
     except Conflict:
         connection.send_error(msg["id"], "conflict", "Version dépassée. Actualisez la fiche.")
     except KeyError:
@@ -254,6 +410,23 @@ async def _dispatch(hass, connection, msg):
         connection.send_result(msg["id"], result)
 
 
+def attach_lab_listener(hass, entry, instance):
+    """Used only by the isolated transport contract. Not present in either distributed profile."""
+    if not MOBILE_LAB:
+        return
+
+    async def accept(action):
+        if hass.data.get(DOMAIN, {}).get(entry.entry_id) is not instance:
+            return
+        try:
+            await async_request(hass, {"type": DOMAIN + "/answer", "entry_id": entry.entry_id,
+                                       "action": action})
+        except (ValueError, LookupError, OSError, sqlite3.Error):
+            return
+
+    entry.async_on_unload(mobile.async_listen(hass, instance, accept))
+
+
 async def async_setup(hass):
     """Only bundled and registered in the opt-in Maison build."""
     try:
@@ -264,6 +437,7 @@ async def async_setup(hass):
 
     for command, args in (
         ("view", {vol.Optional("entry_id"): str}),
+        ("answer", {vol.Required("entry_id"): str, vol.Required("action"): str}),
         ("preferences", {vol.Required("entry_id"): str, vol.Required("revision"): int,
                          vol.Required("preferences"): dict}),
         ("place", {vol.Required("entry_id"): str, vol.Required("start"): str,
@@ -274,5 +448,6 @@ async def async_setup(hass):
                      vol.Optional("expected_revision"): int}),
     ):
         schema = {vol.Required("type"): f"{DOMAIN}/{command}", **args}
-        handler = ws.websocket_command(schema)(ws.require_admin(ws.async_response(_dispatch)))
+        guard = _require_reader if command == "view" else ws.require_admin
+        handler = ws.websocket_command(schema)(guard(ws.async_response(_dispatch)))
         ws.async_register_command(hass, handler)

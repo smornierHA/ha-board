@@ -10,9 +10,10 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 
 from .const import DOMAIN, resolve
+from .edition import MAISON
 
 
-def _schema(values, *, new):
+def _schema(values, *, new, choices=None):
     fields = {}
     if new:
         fields[vol.Required("battery")] = selector.EntitySelector(
@@ -35,6 +36,10 @@ def _schema(values, *, new):
         marker = (vol.Optional(key, description={"suggested_value": values[key]})
                   if key in values else vol.Optional(key))
         fields[marker] = validator
+    if choices is not None:
+        selected = [u for u in values.get("readers", []) if u in {c["value"] for c in choices}]
+        fields[vol.Optional("readers", default=selected)] = selector.SelectSelector(
+            selector.SelectSelectorConfig(options=choices, multiple=True))
     return vol.Schema(fields)
 
 
@@ -72,10 +77,15 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 class OptionsFlow(config_entries.OptionsFlow):
     async def async_step_init(self, user_input=None):
         errors = {}
+        choices = None
+        if MAISON:
+            choices = [{"value": user.id, "label": user.name or user.id}
+                       for user in await self.hass.auth.async_get_users()
+                       if user.is_active and not user.system_generated and not user.is_admin]
         if user_input is not None:
             if _valid(user_input):
                 return self.async_create_entry(title="", data=user_input)
             errors["base"] = "price_date"
         return self.async_show_form(
-            step_id="init", data_schema=_schema(user_input or self.config_entry.options, new=False),
+            step_id="init", data_schema=_schema(user_input or self.config_entry.options, new=False, choices=choices),
             errors=errors)

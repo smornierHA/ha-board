@@ -547,7 +547,9 @@ class PackageTests(unittest.TestCase):
                 build(path / "0.zip")
             with zipfile.ZipFile(path / "0.zip") as archive:
                 manifest = json.loads(archive.read("custom_components/ev_collector/manifest.json"))
-                self.assertEqual(manifest["version"], "0.4.0")
+                self.assertEqual(manifest["version"], "0.5.0")
+                self.assertFalse(any(name.endswith(("alerts.py", "analysis.py"))
+                                     for name in archive.namelist()))
                 self.assertNotIn("dependencies", manifest)
                 self.assertTrue(manifest["config_flow"])
                 self.assertNotIn("custom_components/ev_collector/maison.py", archive.namelist())

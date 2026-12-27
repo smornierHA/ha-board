@@ -31,3 +31,20 @@ Les quatre mentions `passed` et un code de sortie nul sont nécessaires. La réu
 ## Revue de compatibilité
 
 La révision Core 2026.12.3 a été vérifiée sur les clés Renault, les identités de registre, les événements, les entrées de configuration, les sélecteurs et la signature de lecture de Recorder. Le chargement sur la cible reste un contrôle distinct. Après activation passive, comparer les diagnostics à l’historique, contrôler l’intégrité de SQLite sur copie cohérente au repos et vérifier que la relecture d’une même fenêtre n’ajoute ni événement identique ni session. Préserver toute observation nouvelle.
+
+## Passage en édition commune et retour au passif · 27 décembre 2026
+
+Utiliser une copie neuve de l’environnement isolé précédent et une archive passive issue de `8d81784`. Les données, utilisateurs et services de ce banc sont fictifs. L’empreinte de l’archive est contrôlée. Les quatre premiers processus couvrent le profil passif de la branche. Les quatre suivants exercent le passage depuis la version antérieure. Le guide de [préparation commune](EV-INSTALLATION.md) décrit les limites de cette vérification.
+
+```sh
+python tests/ev-ha-acceptance.py
+python tests/ev-ha-acceptance.py --maison ../ev-040-r2.zip
+EV_TEST_HOME_ASSISTANT=1 python -m unittest discover -s tests -p test_ev_maison.py
+```
+
+| Profil | Étapes exécutées sous Core 2026.2.3 | Critères vérifiés |
+|---|---|---|
+| Passif candidat 0.5.0 | `start`, `finish`, `verify`, `gap` | Démarrage, consolidation, relecture, reprise et lacune |
+| 0.4.0 → commun 0.6.0 → commun 0.6.0 → 0.4.0 | `seed`, `maison`, `resume`, `retreat` | Même entrée, deux sessions, persistance, intégrité, aucune sollicitation du service mobile factice |
+
+Huit étapes réussies. Les 21 tests du fichier Maison avec l’option native ont réussi séparément. Le test du raccordement iPhone utilise un registre de services factice et un bus en mémoire. Deux réponses simultanées à la même proposition ne provoquent qu’une acceptation. Les tests de laboratoire n’attestent ni la livraison iOS ni la compatibilité effective d’un autre Core.
