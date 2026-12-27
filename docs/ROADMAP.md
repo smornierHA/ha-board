@@ -71,3 +71,13 @@ Le chantier MAP/Core, Livebox (`smornierHA/hass-livebox-component`, branche `liv
 - [Migration et rollback ciblés](HACS.md#migration-météo-020-rc1) : conserver Personnes avant météo, une ressource par module. Rollback disponible, non exécuté.
 - Documentation de distribution à aligner avant publication ; informations HACS et recette à relire après déploiement selon [HACS.md](HACS.md#documentation-à-chaque-livraison).
 - Suite : #13 Garage puis #14 Portail. #10 reste au backlog ; aucune adoption complète du socle RC.8.
+
+## Suivi des recharges · lot indépendant du 27 décembre 2026
+
+| Version du moteur | Périmètre | Critère de passage |
+|---|---|---|
+| [0.1.4](EV-CHARGING.md) | Relecture hors ligne, coûts, provenance et cumuls | Tests synthétiques, CI du candidat, validation des hypothèses |
+| 0.1.5 proposée | Adaptation aux entités natives en lecture seule et conservation privée des sessions | Observer un démarrage et distinguer fin de charge, retrait et perte de communication |
+| Étape suivante | Alertes en observation et maquette des statistiques | Vérifier les doublons, séparer les lieux et valider la maquette avant toute interface finale |
+
+Le suivi ne dépend pas du développement de la carte. Toute commande physique reste hors périmètre.

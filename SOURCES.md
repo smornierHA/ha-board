@@ -101,3 +101,8 @@ Ces trois sources, relues au commit frontend `91c28c2f587553a817a315cfbbeee072a6
 - Dépendance : métadonnées npm et package installé `lit-element@4.2.0`, licence BSD-3-Clause, résolution exacte dans `package-lock.json`. `lit-html@3.3.3` et `@lit/reactive-element@2.1.2` sont les dépendances runtime incorporées ; `esbuild@0.25.9` est uniquement l’outil de construction.
 - Méthode HACS installée déjà qualifiée par le pilote météo et fixture exacte réutilisée. Le test Garage ajoute un troisième module et une mise à jour ultérieure : Personnes doit rester la première ressource du namespace, météo et Garage sont mis à jour explicitement par identifiant. La migration météo n’est pas rejouée.
 - Originaux, export, candidat et distribution sont distingués dans `garage-provenance.json` et `docs/GARAGE-PROVENANCE.md`. Les seules images ajoutées sont des SVG fictifs du banc. La comparaison Chrome CI ne vaut pas recette Home Assistant native.
+
+## Relecture des recharges · 0.1.4
+
+- [Champs détaillés Renault dans Core](https://github.com/home-assistant/core/blob/88cf139e2cae5a6b00e7c4ee747b0cf28178b572/homeassistant/components/renault/sensor.py#L147-L215) et [indicateurs binaires](https://github.com/home-assistant/core/blob/88cf139e2cae5a6b00e7c4ee747b0cf28178b572/homeassistant/components/renault/binary_sensor.py#L85-L115). Ces définitions documentent le sens des états possibles, sans garantir leur présence sur un véhicule.
+- [Codes de la bibliothèque Renault](https://github.com/hacf-fr/renault-api/blob/2291e88d1223e07b4f54b9d075e23277c93feed3/src/renault_api/kamereon/enums.py#L6-L30) et [règles locales](docs/EV-CHARGING.md). Les seuils de fraîcheur et de progression sont des hypothèses du candidat. Les contrats et les données de production restent privés.

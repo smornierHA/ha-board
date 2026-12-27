@@ -53,3 +53,7 @@ Les originaux dans `src/`, les types YAML, Person History Map, Memoji, batteries
 L’ancien U3 « adresse dans les bulles historiques natives » est **écarté par décision utilisateur et non livré**. Aucun prototype supplémentaire n’est lancé. Son remplacement est le backlog [#10](https://github.com/smornierHA/ha-board/issues/10) : graphe historique durée + position dans chaque vignette Person Rich. Ce backlog reste séparé.
 
 Le lot localisation [#8](https://github.com/smornierHA/ha-board/issues/8) est clos sur ce périmètre. Le lot météo #12 est également clos. Garage #13 puis Portail #14 suivent la [roadmap](ROADMAP.md) ; aucune modification Core/OS/NAS/Livebox/Frigate n’est incluse.
+
+## Recharge · 27 décembre 2026
+
+Le [moteur 0.1.4](EV-CHARGING.md) est une candidate Python hors ligne du lot véhicule. Les tests unitaires locaux utilisent des données fictives. Les résultats CI sont attachés à la révision de la PR. Aucun branchement à un compte, déploiement, service de commande ou changement du bundle distribué. Les conditions de détection restent à confirmer par observation.
