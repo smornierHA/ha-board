@@ -143,3 +143,24 @@ const events = () => api.state.events.filter(e => e.key.startsWith(api.state.cyc
   assert.equal(report().cash, null);
   assert.equal(report().grid, null);
 }
+
+// A second session in the same simulated hour and a one-time target have distinct events.
+{
+  reset();
+  for(let i=0;i<2;i++){
+    scenario('approach');
+    const {scene}=api.state;
+    const setLevel=soc=>{scene.soc=soc;assess();assess()};
+    setLevel(80);
+    api.state.override=true;
+    setLevel(97);setLevel(100);
+    assert.deepEqual(Array.from(events()).filter(e=>e.action).map(e=>e.key.split(':')[1]).sort(),['goal80','pre80']);
+    assert.deepEqual(Array.from(events()).map(e=>e.key.split(':')[1]).sort(),['goal100','goal80','pre100','pre80']);
+  }
+  api.state.notifySettings.types=['prealert'];
+  scenario('approach');api.state.scene.soc=80;assess();
+  assert.equal(events().length,1);
+  assert.equal(events()[0].action,false);
+  api.state.notifySettings.from='22:00';api.state.notifySettings.until='07:00';
+  scenario('approach');assert.equal(events().length,0);
+}

@@ -35,24 +35,35 @@ const cases={
 };
 const offers={battery:'Batterie et seuils',charge:'Recharge et objectif',winter:'Froid et stationnement',
  depart:'Départ et autonomie',anomaly:'Anomalies et coupures'};
+const alarmGroups={
+  'Batterie':{recommended:'Recharge conseillée',low:'Batterie faible',critical:'Batterie critique'},
+  'Session':{started:'Début de recharge',interrupted:'Interruption inattendue',finished:'Fin de recharge',unplugged:'Câble retiré'},
+  'Objectif':{prealert:'Préalerte',target:'Objectif atteint',override:'Proposer 100 % cette fois'},
+  'Vigilance':{cold:'Gel et batterie basse',offline:'Communication perdue en charge'}
+};
+const alarmTypes=Object.keys(Object.assign({},...Object.values(alarmGroups)));
 function base(){
-  return {cfg:{...preset,low:15,critical:10,recommend:30,daily:80,manual:80,long_distance:100,vacation:50,
+  return {admin:!connected,distances:{},override:false,
+    recipients:['mobile_app_iphone_a','mobile_app_iphone_b'],temperatures:['sensor.exterieur'],
+    notifySettings:{enabled:true,recipients:['mobile_app_iphone_a'],from:'00:00',until:'00:00',
+      types:[...alarmTypes],private:false,temperature:'sensor.exterieur'},
+    cfg:{...preset,low:15,critical:10,recommend:30,daily:80,manual:80,long_distance:100,vacation:50,
     pre:77,vacLow:45,winter:true,alerts:Object.keys(offers),notify:true},
     tariffs:[{since:preset.since,rate:preset.rate}], mode:'daily',period:'month',offset:0,compare:true,
     unit:'cash',location:'all',items:[],events:[],unread:false,depart:'',comfort:false,temp:21,plan:false};
 }
 let S=base();
 const rateAt=t=>S.tariffs.filter(x=>x.since<=iso(t)).sort((a,b)=>b.since.localeCompare(a.since))[0]?.rate??null;
-const target=()=>S.cfg[S.mode];
+const target=()=>S.override?(S.overriddenTarget??100):S.cfg[S.mode];
 const threshold=()=>Math.max(1,target()-(S.cfg.daily-S.cfg.pre));
 function estimate(a,b,eff=S.cfg.efficiency){
   return S.cfg.capacity*Math.max(0,b-a)/eff;
 }
 function priced(item){
   if(item.reference)return item;
-  const grid=item.kwh??item.capacity*(item.b-item.a)/item.eff;
-  const cash=item.ticket??(item.where==='home'&&item.rate!=null?grid*item.rate:null);
-  return {...item,grid,cash,energyKind:item.kwh!=null?'Compteur':'Estimée',
+  const grid=item.kwh??(item.a!=null&&item.b!=null?item.capacity*(item.b-item.a)/item.eff:null);
+  const cash=item.ticket??(item.where==='home'&&item.rate!=null&&grid!=null?grid*item.rate:null);
+  return {...item,grid,cash,energyKind:grid==null?'Indisponible':item.kwh!=null?'Compteur':'Estimée',
     cashKind:item.ticket!=null?'Justificatif':cash==null?'Non renseigné':item.kwh!=null?'Calculé au compteur':'Estimé'};
 }
 function seed(){
@@ -90,12 +101,13 @@ function report(period=S.period,offset=S.offset,where=S.location,limit=Infinity)
     .sort((x,y)=>y.when-x.when).map(priced);
   const selected=list.filter(x=>!x.excluded&&!x.partial);
   const known=selected.filter(x=>x.cash!==null);
-  const days=(end-a)/DAY,km=connected?null:Array.from({length:days},(_,i)=>6+Math.abs(Math.round(a/DAY+i)*137)%37).reduce((a,b)=>a+b,0);
+  const days=(end-a)/DAY,distanceKey=a+'_'+end;
+  const km=S.distances[distanceKey]??(connected?null:Array.from({length:days},(_,i)=>6+Math.abs(Math.round(a/DAY+i)*137)%37).reduce((a,b)=>a+b,0));
   const cash=known.length?sum(known,x=>x.cash):null;
   const grid=selected.some(x=>x.grid!=null)?sum(selected,x=>x.grid??0):null;
   const unknown=selected.length-known.length;
   const incomplete=unknown||selected.some(x=>x.grid==null)||list.some(x=>x.partial&&!x.excluded);
-  return {list,selected,days,km,grid,cash,unknown,incomplete,
+  return {list,selected,days,km,distanceKey,grid,cash,unknown,incomplete,
     per100:where==='all'&&!incomplete&&cash!=null&&km>0?cash*100/km:null,
     measured:sum(selected.filter(x=>x.kwh!=null),x=>x.grid),
     receipts:sum(known.filter(x=>x.ticket!=null),x=>x.cash)};
@@ -126,7 +138,16 @@ function live(){
 }
 function notify(code,group,title,body,action=false){
   if(!S.cfg.notify||!S.cfg.alerts.includes(group)||S.events.some(e=>e.key===S.cycle+':'+code))return;
-  S.events.unshift({key:S.cycle+':'+code,group,title,body,action,at:S.scene.now,time:timeStr(S.scene.now)});
+  const opt=S.notifySettings, time=timeStr(S.scene.now);
+  const type=code.startsWith('pre')?'prealert':code.startsWith('goal')?'target':
+    ({'batterycritique':'critical','batteryfaible':'low','batteryà surveiller':'recommended',winter:'cold',
+      start:'started',interrupted:'interrupted',stale:'offline',finished:'finished',unplugged:'unplugged'})[code];
+  const inHours=opt.from===opt.until||(opt.from<opt.until?time>=opt.from&&time<opt.until:time>=opt.from||time<opt.until);
+  if(!opt.enabled||!opt.recipients.length||!inHours||type&&!opt.types.includes(type))return;
+  action=action&&opt.types.includes('override')&&S.cfg.long_distance===100&&!S.override;
+  if(opt.private){title='Maison';body='Une information sur la recharge est disponible dans Maison.'}
+  S.events.unshift({key:S.cycle+':'+code,group,title,body,action,at:S.scene.now,time,
+    recipient:opt.recipients.map(x=>x.replace('mobile_app_','').replaceAll('_',' ')).join(' · ')});
   S.unread=true;
 }
 function assess(){
@@ -160,7 +181,7 @@ function assess(){
 }
 function scenario(k){
   const [, ,soc,where,status]=cases[k];
-  S.cycle=(S.cycle||0)+1;
+  S.override=false;S.cycle=(S.cycle||0)+1;
   S.scene={key:k,soc:({recommended:S.cfg.recommend,low:S.cfg.low,critical:S.cfg.critical,approach:S.cfg.pre,goal:S.cfg.daily})[k]??soc,where,status,
     age:k==='offline'?45:k==='glitch'?7:2,now:day0+(17*60+20)*minute,from:20,slope:where==='public'?38:13,temp:k==='winter'?-4:7};
   S.scene.from=Math.max(0,Math.min(20,S.scene.soc-1));
@@ -168,6 +189,16 @@ function scenario(k){
   S.mode=k==='away'?'vacation':k==='departure'?'long_distance':'daily';
   S.depart=k==='departure'?'18:05':'';
   assess();
+}
+function partialExample(){
+  const item=S.items.find(x=>x.example);
+  if(item)return item;
+  const entry={id:Math.max(...S.items.map(x=>x.id))+1,example:true,
+    when:day0+6*60*minute,firstObserved:day0+6*60*minute,mins:30,a:74,b:80,
+    capacity:S.cfg.capacity,eff:S.cfg.efficiency,rate:rateAt(day0),where:'home',
+    partial:true,startUnconfirmed:true,excluded:false};
+  S.items.unshift(entry);
+  return entry;
 }
 function reset(){
   S=base();seed();scenario('home');

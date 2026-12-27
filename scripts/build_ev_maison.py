@@ -67,10 +67,10 @@ if __name__ == "__main__":
     if args.plan:
         data = render(args.plan.read_bytes(),
                       json.loads(args.settings.read_text()) if args.settings else None, photo)
-    elif args.settings or args.picture:
-        parser.error("Private materials belong only in the offline preview")
+    elif args.settings:
+        parser.error("Cost settings belong only in the offline preview")
     else:
-        data = bundle()
+        data = bundle(picture=photo)
     with args.output.open("xb") as file:
         file.write(data.encode())
     print(hashlib.sha256(data.encode()).hexdigest())

@@ -51,6 +51,23 @@ function verify(){
   click('scenes');click('scenario:unlocated');click('page:0');test(live().spent===null);
   click('place:home');test(live().spent>0);
   click('scenes');click('scenario:unlocated');click('place:public');test(live().spent===null);
+  click('scenes');click('partial');
+  const submit=selector=>document.querySelector(selector).requestSubmit();
+  test(document.querySelector('[name=verified]')&&!document.querySelector('[name=verified]').checked);
+  document.querySelector('[name=time]').value='05:40';
+  document.querySelector('[name=a]').value=70;
+  document.querySelector('[name=verified]').checked=true;
+  submit('#entryForm');const corrected=report().list.find(x=>x.example);test(!panel.open&&corrected.a===70&&corrected.startConfirmed);
+  click('edit:'+corrected.id);test(document.querySelector('.original').innerText.includes('origine'));
+  click('close');click('distance');document.querySelector('[name=km]').value='300';submit('#distanceForm');
+  test(report().km===300);click('period:year');test(report().km!==300);
+  click('diagnostic');test(document.querySelector('.trend svg'));click('close');
+  click('notifications');click('hours:night');
+  document.querySelector('[value=target]').click();
+  submit('#alertsForm');test(!S.notifySettings.types.includes('target')&&S.notifySettings.from==='22:00');
+  click('scenes');click('reader');test(!document.querySelector('[data-act=add]'));
+  click('page:0');test(!document.querySelector('#target')&&!document.querySelector('[data-act=config]'));
+  click('scenes');click('reader');test(document.querySelector('#target'));
   return 'preview passed';
 }
 
@@ -79,17 +96,29 @@ async function verifyCard(){
     report:{zone:'UTC',last_source:new Date().toISOString(),state:'charging',last_soc:42,
       last_plug:'plugged',live:{start:new Date(Date.now()-600000).toISOString(),
         start_soc:40,location:'unknown',quote:{euros:null,grid_kwh:1}},history:[]}};
+  let denied=false;
   const hass={user:{id:'demo',is_admin:true},themes:{darkMode:true},states:{'sensor.demo':{state:'120'}},
     async callWS(m){
       calls.push(structuredClone(m));
+      if(denied)throw {code:'unauthorized'};
       if(m.type==='ev_collector/place'){
         test(m.start===data.report.live.start&&m.location==='home','scoped place');
         data.report.live.location=m.location;data.report.live.quote.euros=0.3;
       }else if(m.type==='ev_collector/preferences'){
         test(m.entry_id==='demo'&&m.revision===data.revision,'stale preferences');
         data.preferences=m.preferences;data.revision++;
+      }else if(m.type==='ev_collector/answer'){
+        test(m.action===data.alerts.offer,'answer scoped to the offer');
+        data.alerts={queue:[],target:100,override_start:data.report.live.start,offer:null,reply:'accepted'};
       }else if(m.type==='ev_collector/session'){
-        test(m.entry_id==='demo'&&m.operation==='add','scoped session');
+        test(m.entry_id==='demo','scoped session');
+        if(m.operation==='edit'){
+          test(m.reference==='abc'&&m.fields.start&&m.fields.start_soc===25&&m.fields.partial===false&&
+            m.fields.end===data.report.history[0].end,'explicit start and stable end');
+          Object.assign(data.report.history[0],{...m.fields,start_confirmed:true,start_unconfirmed:false});
+          return structuredClone(data);
+        }
+        test(m.operation==='add','add');
         data.report.history=[{...m.fields,reference:'abc',revision:1,duration_seconds:10800,efficiency:.8,
           capacity_kwh:40,quote:{euros:6,grid_kwh:20,cost_source:'estimated'}}];
       }else test(m.type==='ev_collector/view','unexpected request');
@@ -106,6 +135,12 @@ async function verifyCard(){
   test(amended.type===cfg.type&&amended.vehicle.name==='Example'&&amended.name==='Updated','preserve vehicle');
   el.editMode=false;
   await click('page:0');test(find('.floors').hidden&&!find('[data-act=scenes]'),'live mode');
+  data.diagnostics={...ready,history_incomplete:true,terminal_missing:1,partial_sessions:1};
+  data.forecast={eta:new Date(Date.now()+300000).toISOString(),minutes:5,points_per_hour:18,target:80};
+  await click('refresh');
+  test(find('.gauge.flow')&&find('[data-act="place:home"]')&&find('.readouts').textContent.includes('5 min'),
+    'old incomplete charge cannot suppress a reliable live session');
+  data.diagnostics=ready;
   await click('place:home');test(find('.summaryCost b').textContent.includes('0,30'),'confirmed');
   await click('mode:manual');
   const target=find('#target');
@@ -117,7 +152,26 @@ async function verifyCard(){
   test(data.preferences.tariffs[0].rate===.4,'tariffs');
   await click('add');find('#entryForm').requestSubmit();await settle();
   test(calls.at(-1).fields.end_soc===65&&data.report.history.length===1,'session');
-  await click('move:-1');await click('move:1');
+  Object.assign(data.report.history[0],{partial:true,start_unconfirmed:true,first_observed:data.report.history[0].start});
+  await click('refresh');await click('edit:1');
+  find('[name=verified]').click();find('#entryForm').requestSubmit();await settle();
+  test(data.report.history[0].start_confirmed&&calls.at(-1).operation==='edit','manual correction');
+  data.preferences.notifications={enabled:false,recipients:[],from:'00:00',until:'00:00',types:['started','target'],private:true,temperature:''};
+  data.recipients=['mobile_app_test'];
+  await click('refresh');await click('notifications');await click('toggle:notify');await click('hours:night');
+  find('[name=recipient]').click();find('[value=target]').click();
+  find('#alertsForm').requestSubmit();await settle();
+  const settings=data.preferences.notifications;
+  test(settings.enabled&&settings.from==='22:00'&&settings.until==='07:00'&&settings.recipients[0]==='mobile_app_test'
+       &&settings.types.join()==='started','notification preferences saved');
+  data.alerts={queue:[{recipient:'mobile_app_test',created:new Date().toISOString(),
+    payload:{title:'Maison',message:'Aperçu',data:{actions:[{action:'EV_TRIP_TEST'}]}}}],
+    target:80,offer:'EV_TRIP_TEST'};
+  await click('refresh');await click('inbox');await click('trip');
+  test(find('#percent').textContent==='100 %'&&data.preferences.daily===80&&!find('#target'),'temporary target');
+  data.alerts={queue:[],target:80,offer:null};await click('refresh');
+  test(find('#percent').textContent==='80 %','return to daily');
+  await click('page:3');await click('move:-1');await click('move:1');
   for(const [patch,label] of [
     [{health:'incomplete',data_available:false,missing_count:3},'Données Renault incomplètes'],
     [{health:'review',terminal_missing:1,history_incomplete:true},'Fin de recharge à vérifier'],
@@ -150,8 +204,19 @@ async function verifyCard(){
   editor.shadowRoot.querySelector('section').dispatchEvent(new CustomEvent('config-changed',
     {detail:{config:{name:'Home',type:'custom:home-plan-card'}}}));
   test(changed.name==='Home'&&changed.vehicle.name==='Test'&&changed.type===cfg.type,'editor roundtrip');
-  const count=calls.length;el.hass={...hass,user:{id:'guest',is_admin:false}};await settle();
-  test(calls.length===count&&!find('.tile')&&find('home-plan-card'),'no data exposed on user change');
+  const count=calls.length;
+  data.can_admin=false;
+  el.hass={...hass,user:{id:'approved',is_admin:false}};await settle();
+  test(calls.length===count+1&&calls.at(-1).type==='ev_collector/view'&&find('.tile'),'approved read');
+  await click('page:0');
+  test(!find('#target')&&!find('[data-act=config]')&&!find('[data-act=inbox]'),'viewer cannot administer');
+  await click('page:3');test(!find('[data-act=add]'),'viewer cannot add');
+  await click('edit:1');test(!find('#entryForm'),'viewer cannot edit');await click('close');
+  denied=true;el.hass={...hass,user:{id:'guest',is_admin:false}};
+  test(!find('.tile')&&!find('[data-act="edit:1"]'),'clear old data synchronously');
+  await settle();
+  test(calls.length===count+2&&calls.at(-1).type==='ev_collector/view'&&!find('.tile')&&find('home-plan-card'),
+    'denied view keeps plan without exposing data');
   el.remove();editor.remove();
   return 'card passed';
 }

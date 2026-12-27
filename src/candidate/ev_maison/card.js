@@ -74,13 +74,13 @@ class MaisonVehicle extends HTMLElement {
     };
     planReady();
     surface.querySelector('#app').inert=this.editMode;
-    if(!demo&&!this.hass?.user?.is_admin){
+    if(!demo&&!this.hass?.user?.id){
       surface.classList.add('homeScreen');
-      surface.querySelector('#app').textContent='Registre du véhicule réservé aux administrateurs.';
+      surface.querySelector('#app').textContent='Connexion à Maison…';
       this.removeAttribute('detail');return;
     }
     const controller=new AbortController();
-    const runtime={root,surface,demo,signal:controller.signal,entry:vehicle.entry_id,
+    const runtime={root,surface,demo,admin:this.hass?.user?.is_admin===true,signal:controller.signal,entry:vehicle.entry_id,
       showPlan:visible=>{
         floors.hidden=!visible;this.toggleAttribute('detail',!visible);
         surface.classList.toggle('homeScreen',visible);

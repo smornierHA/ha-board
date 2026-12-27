@@ -160,3 +160,30 @@ input[type=checkbox]{accent-color:var(--lilac);width:19px;height:19px;vertical-a
  .status{max-width:45%;text-align:right}.topline h1{font-size:clamp(23px,6.65vw,28px)}
 }
 @media(max-width:360px){.summaryCost button{font-size:11px}.summaryCost small{font-size:10px}.status small svg{display:none}}
+
+/* Registre, relecture et propositions iPhone */
+.tools{padding-block:5px}
+.trend,.original,.pushSample{background:var(--quiet);border-radius:18px;padding:14px 16px;margin-block:14px}
+.trend svg{width:100%;height:auto}.trend .line,.pushSample .line{flex-wrap:wrap}
+.trend .line small,.choice small{font-size:12px}
+.pushSample{margin-top:0;background:linear-gradient(125deg,color-mix(in srgb,var(--lilac) 15%,transparent),var(--quiet))}
+.pushSample p{font-size:15px;margin-block:9px 5px}
+.pushSample b{display:flex;align-items:center;gap:7px}.pushSample svg{color:var(--lilac)}
+.push,.pushSample,.choice,.choice span{overflow-wrap:anywhere;min-width:0}
+.push>small{margin-top:7px}
+details summary{display:list-item;font-size:14px;padding-block:6px;cursor:pointer;color:var(--lilac)}
+.fixedEnd{display:block;color:var(--ink);font-size:15px;padding-block:16px}
+#alertsForm .choice{display:flex;position:relative;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;min-height:54px;padding:10px 0;font-weight:550;font-size:15px;color:var(--ink);border-top:1px solid var(--line)}
+#alertsForm .choice input{margin:0;position:absolute;inset:0;opacity:0;min-height:0;width:100%;height:100%;cursor:pointer}
+#alertsForm .choice input:focus-visible~i{outline:2px solid var(--blue);outline-offset:3px}
+#alertsForm .choice input:checked~i{background:var(--green)}
+#alertsForm .choice input:checked~i::after{transform:translateX(17px);background:#292730}
+#alertsForm .choice input[type=radio]~i{width:24px;height:24px;border-radius:50%;border:1px solid var(--muted);background:none;display:grid;place-items:center}
+#alertsForm .choice input[type=radio]~i::after{width:14px;height:14px;background:none;transform:none}
+#alertsForm .choice input[type=radio]:checked~i::after{background:var(--green)}
+#alertsForm h3{margin-top:24px;color:var(--lilac)}
+#alertsForm button.primary{box-shadow:0 6px 16px #0001}
+#alertsForm .switch{margin-right:1px}
+.places{min-width:0}.places label{min-width:0}.places span{overflow-wrap:anywhere}
+.push p{white-space:pre-line}
+@media(max-width:360px){.places span{font-size:12px;padding:4px}}
