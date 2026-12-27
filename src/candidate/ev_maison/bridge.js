@@ -109,10 +109,12 @@ function syncView(){
   if(denied){
     // Keep the entire plan for an account outside the vehicle's access list.
     page=-1;runtime.showPlan(true);surface.classList.remove('widePlan');
+    runtime.garage?.draw('','');
     $('#app').replaceChildren();panel.replaceChildren();$('#toast').hidden=true;
     return true;
   }
   if(failure||!linked){
+    if(runtime.garage){renderGarage();return true}
     page=-1;runtime.showPlan(true);
     $('#app').innerHTML=`<section class="card">${title('Véhicule')}<p role="status">${esc(failure||'Lecture du registre local…')}</p>${failure?button('refresh','Relire le registre','soft wide'):''}</section>`;
     return true;

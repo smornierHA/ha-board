@@ -1,5 +1,5 @@
 // Optional composition for the unmodified Home Plan card. No prototype or global DOM changes.
-const TYPE='home-plan-ev-card';
+const TYPE=withGarage?'home-plan-garage-card':'home-plan-ev-card';
 const original='home-plan-card';
 const timeout=6000;
 const unbox=({vehicle,type,...cfg})=>({...cfg,type:'custom:'+original});
@@ -13,7 +13,7 @@ class MaisonVehicle extends HTMLElement {
     return {...(customElements.get(original)?.getStubConfig?.()||{name:'Maison'}),vehicle:{name:'Véhicule'}};
   }
   static getConfigElement(){return document.createElement(TYPE+'-editor')}
-  getCardSize(){return (this.plan?.getCardSize?.()||10)+4}
+  getCardSize(){return (this.plan?.getCardSize?.()||10)+(withGarage?0:4)}
   getGridOptions(){return this.plan?.getGridOptions?.()||{columns:12,rows:'auto',min_columns:6}}
   setConfig(config){
     if(!config||typeof config!=='object')throw Error('Configuration requise.');
@@ -27,7 +27,7 @@ class MaisonVehicle extends HTMLElement {
   }
   get editMode(){return !!this._editing}
   set editMode(value){
-    this._editing=!!value;
+    this._editing=!!value;this.garage?.edit();
     if(this.plan)this.plan.editMode=this.editMode;
     if(this.surface)this.surface.querySelector('#app').inert=this.editMode;
     if(this.editMode)this.surface?.querySelector('#panel')?.close();
@@ -35,16 +35,18 @@ class MaisonVehicle extends HTMLElement {
   set hass(value){
     const changed=this._hass?.user?.id!==value?.user?.id||this._hass?.user?.is_admin!==value?.user?.is_admin
       ||this._hass?.connection!==value?.connection;
+    const palette=this._hass?.themes?.darkMode!==value?.themes?.darkMode;
     this._hass=value;
     if(changed&&this.isConnected&&this.config){this.mount();return}
     if(this.plan)this.plan.hass=value;
     this.surface?.classList.toggle('light',!value?.themes?.darkMode);
+    if(palette)this.garage?.theme();
   }
   get hass(){return this._hass}
   connectedCallback(){if(this.config)this.mount()}
-  disconnectedCallback(){this.generation++;this.dispose?.();this.dispose=null;this.shadowRoot.replaceChildren();this.plan=null}
+  disconnectedCallback(){this.generation++;this.dispose?.();this.dispose=null;this.garage=null;this.shadowRoot.replaceChildren();this.plan=null}
   mount(){
-    this.dispose?.();this.dispose=null;this.plan=null;
+    this.dispose?.();this.dispose=null;this.plan=null;this.garage=null;
     const generation=++this.generation;
     const root=this.shadowRoot,vehicle=this.config.vehicle||{};
     root.innerHTML='<div class="ev-surface"><main><div id="app"></div><div class="floors" role="region" aria-label="Plan de la maison">Chargement du plan…</div></main><dialog id="panel" aria-labelledby="heading"></dialog><div id="toast" role="status" hidden></div></div>';
@@ -65,7 +67,7 @@ class MaisonVehicle extends HTMLElement {
           this.dispatchEvent(new CustomEvent('config-changed',{detail:{config},bubbles:true,composed:true}));
         });
         plan.setConfig(unbox(this.config));
-        plan.hass=this.hass;this.plan=plan;floors.replaceChildren(plan);
+        plan.hass=this.hass;this.plan=plan;floors.replaceChildren(plan);this.garage?.bind(plan);
       }catch{
         if(generation!==this.generation)return;
         const retry=document.createElement('button');retry.type='button';
@@ -89,6 +91,7 @@ class MaisonVehicle extends HTMLElement {
       theme:darkMode=>{if(demo)this.dispatchEvent(new CustomEvent('demo-theme',{detail:{darkMode}}));if(demo&&this.plan)this.plan.hass={...this.hass,themes:{darkMode}}},
       readSensor:key=>this.hass?.states?.[vehicle[key]]?.state,
       call:msg=>this.hass.callWS(msg)};
+    if(withGarage)this.garage=runtime.garage=connectGarage(this,runtime);
     const preset={...defaults,model:String(vehicle.name||defaults.model),variant:String(vehicle.variant||defaults.variant)};
     const stop=startSurface(runtime,preset);
     this.dispose=()=>{controller.abort();stop()};
@@ -131,7 +134,7 @@ class MaisonVehicleEditor extends HTMLElement {
 if(!customElements.get(TYPE)){
   customElements.define(TYPE,MaisonVehicle);
   customElements.define(TYPE+'-editor',MaisonVehicleEditor);
-  (window.customCards??=[]).push({type:TYPE,name:'Maison avec véhicule',
+  (window.customCards??=[]).push({type:TYPE,name:withGarage?'Maison avec Garage':'Maison avec véhicule',
     description:'Plan de la maison et registre de recharge local',
     documentationURL:'https://github.com/smornierHA/ha-board/blob/feat/ev-charging-costs-0.1.4/docs/EV-MAISON.md'});
 }

@@ -15,7 +15,9 @@ CARD = ROOT / "src/candidate/ev_maison"
 PLAN_HASH = "14b598ea8a6b840f8389f90af7c3b027e2fbd962b14efb33d65f0e6ec70396d5"
 
 
-def bundle(preview=False, settings=None, picture=None):
+def bundle(preview=False, settings=None, picture=None, *, garage=False):
+    if garage and preview:
+        raise ValueError("Garage requires the connected profile")
     if not preview and settings:
         raise ValueError("A live card obtains its settings from the registry")
     config = DEMO | (settings or {}) if preview else dict(
@@ -29,16 +31,22 @@ def bundle(preview=False, settings=None, picture=None):
     config["image"] = prefix + ";base64," + base64.b64encode(image).decode()
     css = (UI / "theme.css").read_text().replace(":root", ":host").replace("body", ".ev-surface")
     css += "\n" + (CARD / "home.css").read_text()
+    if garage:
+        css += "\n" + (CARD / "garage.css").read_text()
     # A dashboard column can be much narrower than the containing viewport.
     css = css.replace("@media(max-width:", "@container (max-width:").replace("vw,", "cqw,")
     parts = [
-        "/* Maison EV 0.5.0 | requires the separate Home Plan resource */",
+        "/* Maison EV " + ("0.5.1 Garage" if garage else "0.5.0") + " | separate Home Plan */",
+        "const withGarage=" + json.dumps(garage) + ";",
+        "const planStyle=" + json.dumps((CARD / "plan.css").read_text()) + ";" if garage else "",
+        (CARD / "plan.js").read_text() if garage else "",
         "const demo=" + json.dumps(preview) + ";",
         "const defaults=" + json.dumps(config, ensure_ascii=False).replace("<", r"\u003c") + ";",
         "const styleText=" + json.dumps(css, ensure_ascii=False) + ";",
         "function startSurface(runtime,preset){",
         (UI / "icons.js").read_text(), (UI / "model.js").read_text(),
         (UI / "app.js").read_text(), (CARD / "bridge.js").read_text(),
+        (CARD / "garage.js").read_text() if garage else "",
         "return begin();}", (CARD / "card.js").read_text()]
     return "\n".join(parts)
 
@@ -60,7 +68,10 @@ if __name__ == "__main__":
     parser.add_argument("--plan", type=Path, help="Build a preview with the verified Home Plan bundle")
     parser.add_argument("--settings", type=Path)
     parser.add_argument("--picture", type=Path)
+    parser.add_argument("--garage", action="store_true", help="Build the connected compact Garage module")
     args = parser.parse_args()
+    if args.plan and args.garage:
+        parser.error("Garage is a connected resource only")
     if args.output.resolve().is_relative_to(ROOT):
         parser.error("Choose an output outside Git")
     photo = args.picture.read_bytes() if args.picture else None
@@ -70,7 +81,7 @@ if __name__ == "__main__":
     elif args.settings:
         parser.error("Cost settings belong only in the offline preview")
     else:
-        data = bundle(picture=photo)
+        data = bundle(picture=photo, garage=args.garage)
     with args.output.open("xb") as file:
         file.write(data.encode())
     print(hashlib.sha256(data.encode()).hexdigest())

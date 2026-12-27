@@ -254,6 +254,7 @@ function statistics(){
 function render(){
   if(mounted)runtime.showPlan(page<0);
   if(connected&&syncView())return;
+  if(connected&&runtime.garage)return renderGarage();
   const s=S.scene,a=alertText();
   $('#app').innerHTML=(mounted&&(page<0&&connected)?'':header())+(page<0?home():`<div class="topline line"><div>
     <p class="kicker">${page===0?'Mon véhicule':page===3&&!connected?'Historique simulé':esc(S.cfg.model)}</p>
@@ -526,6 +527,9 @@ listen('change',e=>{
 });
 listen('click',e=>{
   const btn=e.target.closest('[data-act]');if(!btn)return;
+  if(connected&&runtime.garage&&btn.dataset.act.startsWith('floor:')){
+    runtime.garage.leave();runtime.garage.floor(btn.dataset.act.slice(6));scrollHome();return;
+  }
   if(connected&&btn.dataset.act==='refresh'){refreshVehicle(true);return}
   const [k,v]=btn.dataset.act.split(':'),n=Number(v),s=S.scene;
   if(!S.admin&&!['page','close','theme','reader','scenes','details','calculator','example','rates','range',

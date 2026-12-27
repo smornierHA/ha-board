@@ -1,0 +1,110 @@
+/* Maison · Garage — dans le composant uniquement. */
+.ev-surface{--ink:#f7f7fb;--muted:#bbc0d1;--blue:#b1d1ff;--green:#91ebc0;--lilac:#b1d1ff;--quiet:#30323e;--accent:#192634;--card:#252733;--sheet:#262835;--bg:var(--card);--line:#ffffff1a;--sel:#3d5274;--nav:#484b5d;--pill-ink:#e8f3ff;--sub:#2b2e3b;background:var(--card);color:var(--ink);font-size:14px;min-height:0;letter-spacing:-.01em;line-height:1.38;border-radius:22px;box-shadow:0 12px 40px #0001}
+.ev-surface.light{--ink:#202535;--muted:#586072;--green:#127453;--lilac:#3264a7;--quiet:#eff1f7;--accent:#fff;--card:#fff;--sheet:#fff;--line:#dfe3ed;--sel:#dce8fc;--nav:white;--pill-ink:#234b7f;--sub:#f7f8fb;--blue:#3264a7;background:#fff}
+
+.g-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 15px 8px;min-height:44px;font-size:12px;color:var(--muted)}
+.g-tools>div,.g-tools>span{display:flex;align-items:center;gap:7px}
+.g-tools .round{background:var(--quiet);border:0;width:36px;height:36px;color:var(--ink)}
+.g-tools .round svg{height:17px;width:17px}
+.ev-surface nav{display:grid;position:static;inset:auto;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin:0 13px 10px;padding:3px;width:auto;z-index:auto;box-shadow:none;background:var(--quiet);border-radius:14px;backdrop-filter:none;border:0}
+.ev-surface nav button{gap:4px;padding:4px 0;min-height:46px;font-size:11.5px;line-height:1.22;border-radius:11px;flex-direction:column;letter-spacing:-.08px;font-weight:500;min-width:0}
+.ev-surface nav button.selected{background:var(--nav);color:var(--ink);font-weight:650;box-shadow:0 1px 5px #1112}
+.ev-surface nav .short{display:inline}.ev-surface nav .long{display:none}
+.ev-surface #app>.notice{display:flex;text-align:left;width:calc(100% - 28px);margin:0 14px 10px;padding:11px;font-size:12px}
+.g-subview{padding:0 14px 14px}
+.g-summary,.g-next,.g-vehicle{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start}
+.heroArt{display:block;line-height:0;width:100%;padding:0;border-radius:16px}
+.heroArt svg{display:block;width:100%;height:auto;overflow:visible}
+.heroArt:hover{filter:brightness(1.06)}
+.g-strip,.expense,.shortList{background:var(--sub);border:1px solid var(--line);border-radius:15px}
+.g-strip{display:grid;grid-template-columns:1fr 1fr 1fr;padding:12px 0}
+.glanceItem{flex-direction:column;align-items:flex-start;gap:3px;padding:0 9px;min-width:0;text-align:left;overflow-wrap:anywhere}
+.glanceItem+.glanceItem{border-left:1px solid var(--line)}
+.glanceItem span{display:inline-flex;align-items:center;gap:4px;color:var(--muted);font-size:11.5px;font-weight:500}
+.glanceItem svg,.g-tools>span svg{color:var(--blue)}
+.glanceItem b{font-size:16px;font-weight:615;line-height:1.25;letter-spacing:-.35px}
+.glanceItem small,.expense .summaryCost small{font-size:11px;font-weight:450;line-height:1.25}
+.ev-surface .expense{padding:12px}
+.expense>.line{margin:0;padding:0 0 11px}
+.expense .line>.text{padding:0;min-height:24px;gap:4px;font-size:12px}
+.expense .summaryCost{border:none;box-shadow:none;border-radius:0;padding:0;background:transparent;margin:0;gap:0;grid-template-columns:1fr 1fr 1fr}
+.expense .summaryCost button{align-items:center;padding:0 3px;gap:3px;font-size:11.4px;color:var(--muted);text-align:center}
+.expense .summaryCost b{font-size:16.5px;line-height:1.3;letter-spacing:-.35px;font-weight:620}
+.expense .summaryCost button b{color:var(--ink)}
+.shortList{padding:0 13px}.shortList .row{padding:9px 0;min-height:48px;gap:10px;font-size:13px;font-weight:560}
+.shortList .row i{width:28px;height:28px;border-radius:10px;background:var(--sel);color:var(--blue)}.shortList .row i svg{width:16px;height:16px}
+.shortList .row small{font-size:11.5px;margin:1px 0 0}.shortList .row:last-child{border-bottom:0}
+
+/* Onglets, réglages et formulaires */
+.ev-surface h2,.ev-surface .panelHead h2{font-size:15px;font-weight:630;line-height:1.3;letter-spacing:-.28px}.ev-surface h3{font-size:14px}
+.ev-surface .card{padding:15px;border-radius:16px;box-shadow:none;background:var(--sub)}.ev-surface .card strong,.ev-surface .chart .summary strong{font-size:19px}
+.ev-surface .pair b,.ev-surface .cost .pair b{font-size:17px}.ev-surface .modes .chip,.ev-surface .toggle,.ev-surface .row{font-size:13px}
+.ev-surface .fine,.ev-surface .muted,.ev-surface .pair small,.ev-surface .toggle small{font-size:12px}
+.ev-surface .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.ev-surface .stack{gap:10px}
+.ev-surface .modes{gap:6px}.ev-surface .modes .chip{padding-inline:6px}.ev-surface .toolbar>.tabs{gap:3px}.ev-surface .toolbar>.tabs .chip{padding:6px;font-size:12px}
+.ev-surface .chart .tabs{gap:2px;flex-wrap:wrap}.ev-surface .chart .tabs button{padding-inline:10px}.ev-surface .chart .line{flex-wrap:wrap}
+.ev-surface .plot.month button:last-child small{right:0}
+.ev-surface .tag{font-size:12px}.ev-surface .primary,.ev-surface .soft{font-size:13px}
+.ev-surface dialog{width:min(490px,calc(100% - 14px));max-width:100%;border-radius:22px;max-height:91dvh;padding:0 0 8px;inset:0;margin:auto;height:fit-content;overflow:auto}
+.ev-surface .panelHead{padding:13px 17px}
+.ev-surface .panelBody{font-size:14px;padding-inline:17px}
+.ev-surface .panelBody strong{font-size:19px}
+.ev-surface .panelBody :is(.pushSample p,.push p,.fixedEnd,summary),.ev-surface #alertsForm .choice{font-size:13px}
+.ev-surface .panelBody :is(.price,.estimate,.original,.pushSample,.push){padding:14px;border-radius:15px}
+.ev-surface .panelBody :is(.row,.toggle,.choice){padding-block:11px;min-height:48px}
+.ev-surface .panelBody .twocol,.ev-surface .price{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ev-surface .places input[type=radio]{inset:0;margin:0;padding:0;height:100%;min-height:0;cursor:pointer}
+.ev-surface :is(.pair,.entry,.breakdown,.summaryCost button,.notice){overflow-wrap:anywhere}
+.ev-surface :is(.entry,.breakdown,.notice,.range,.battery span){font-size:13px}
+.ev-surface .battery b{font-size:30px}
+.ev-surface .g-subview>.summaryCost{background:var(--sub);margin-bottom:10px;border-radius:15px}
+.ev-surface .g-subview>.summaryCost button{font-size:12px;padding-inline:4px;align-items:center;text-align:center}
+.ev-surface .g-subview>.summaryCost b{font-size:17px}
+.ev-surface .g-subview>.summaryCost small{font-size:11px}
+.ev-surface .range b{min-width:0;flex:1}
+.ev-surface .toolbar>.line,.ev-surface .toolbar .tabs{flex-wrap:wrap}
+
+@container (min-width:560px){
+ .ev-surface:not(.homeScreen) .g-subview{padding:4px 22px 18px}.g-summary{gap:13px}.g-strip .glanceItem{align-items:center}
+ .ev-surface nav button{font-size:12px;flex-direction:row;gap:7px}
+ .g-summary .heroArt{max-width:410px;justify-self:center}
+}
+@container (min-width:765px){
+ .g-summary{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:start}.ev-surface .layout{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}.ev-surface .layout.stats{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+}
+@container (max-width:395px){
+ .glanceItem{padding-inline:7px}.glanceItem span{gap:2px}.glanceItem b{font-size:15px}
+}
+@container (max-width:340px){
+ .glanceItem span svg{display:none}
+ .glanceItem b,.expense .summaryCost b{font-size:14px}
+ .ev-surface .expense{padding:9px}.expense>.line h2{font-size:14px}.ev-surface .g-subview{padding-inline:9px}
+ .ev-surface .toolbar>.tabs .chip{font-size:11px;padding-inline:4px}
+ .ev-surface .panelBody{padding-inline:12px}
+ .ev-surface .twocol{gap:9px}
+}
+
+.ev-surface main,.ev-surface.widePlan.homeScreen main{display:block;max-width:none;width:100%;margin:0 auto;padding:0;min-height:0}
+.ev-surface.homeScreen #app{display:none}
+.ev-surface .floors{min-height:0}
+.ev-surface:not(.homeScreen){background:transparent;box-shadow:none}
+.ev-surface:not(.homeScreen) #app{background:var(--card);border-radius:22px;box-shadow:0 12px 40px #0001}
+.ev-surface .g-head{display:flex;align-items:center;justify-content:space-between;padding:15px 16px 10px;gap:7px;border:0;white-space:nowrap}
+.g-brand{display:flex;align-items:center;gap:9px}
+.g-logo{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:var(--sel);color:var(--blue)}
+.g-brand h1{font-size:19px;line-height:1.2;font-weight:650;letter-spacing:-.45px;margin:0}
+.g-brand small{display:block;color:var(--muted);font-size:11.5px;line-height:1.3;margin-top:1.5px;letter-spacing:0}
+.g-levels{display:flex;background:var(--quiet);padding:3px;gap:2px;border-radius:15px;flex-shrink:0}
+.g-levels button{min-height:38px;border-radius:12px;padding:5px 11px;font-size:12px;line-height:16px;font-weight:600;letter-spacing:-.12px;gap:5px;color:var(--muted)}
+.g-levels button[aria-pressed=true]{color:var(--pill-ink);background:var(--sel)}
+.heroArt{display:block;line-height:0;width:100%;padding:0;border-radius:16px}
+.heroArt svg{display:block;width:100%;height:auto;overflow:visible}
+.heroArt:hover{filter:brightness(1.06)}
+@container (min-width:560px){.g-head .g-levels button{padding-inline:13px}}
+@container (max-width:395px){
+ .g-head .g-levels button{padding-inline:9px}.ev-surface .g-head{padding-inline:13px}
+ .g-brand{gap:7px}.g-logo{width:31px;height:31px}.g-brand small{font-size:10.5px}
+}
+@container (max-width:360px){.g-head .g-logo{display:none}.g-head .g-levels button{padding-inline:7px}}
+@container (max-width:340px){.g-levels button svg{display:none}.g-brand h1{font-size:17px}}
+@container (max-width:310px){.g-head .g-levels button{padding-inline:5px;font-size:11.5px}.ev-surface .g-head{padding-inline:9px}.expense .summaryCost button span{font-size:10.4px}}

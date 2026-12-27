@@ -1,0 +1,62 @@
+/* This stylesheet is attached to one Home Plan shadow root only. */
+.hpf-home:has(.ev-level:not([hidden])){container:homecard / inline-size}
+.hpf-home:has(.ev-level:not([hidden])) .hpf-head{gap:7px;padding:15px 16px 10px}
+.hpf-head:has(.ev-level:not([hidden])) .hpf-heading{gap:9px;min-width:0}
+.hpf-head:has(.ev-level:not([hidden])) .hpf-home-mark{width:34px;height:34px;border-radius:11px;flex-shrink:0}
+.hpf-head:has(.ev-level:not([hidden])) h2{font-size:19px;letter-spacing:-.45px}
+.hpf-head:has(.ev-level:not([hidden])) .hpf-floor-name{font-size:11.5px;line-height:1.3;margin-top:1.5px;letter-spacing:-.14px}
+.hpf-levels:has(.ev-level:not([hidden])){border-radius:15px}
+.hpf-levels:has(.ev-level:not([hidden])) button{display:flex;align-items:center;justify-content:center;gap:5px;border-radius:12px;padding:5px 11px;min-height:38px;line-height:16px;letter-spacing:-.12px}
+.ev-anchor[hidden],.hpf-levels button.ev-level[hidden],.hpf-viewport.is-zoomed .ev-anchor{display:none!important}
+.ev-anchor{position:absolute;z-index:3;top:1.35%;right:1.6%;width:39.6%;max-width:196px;line-height:0}
+.ev-anchor .car-pin{border:none;display:block;width:100%;padding:0;line-height:0;border-radius:14px;cursor:pointer;background:transparent;filter:drop-shadow(0 2px 3px #0e102126)}
+.ev-anchor .car-pin:hover{filter:brightness(1.06)}
+.ev-anchor .car-pin:focus-visible{outline-offset:1px}
+.ev-anchor svg{display:block;width:100%;height:auto}
+/* Stack the interactive scene preview in the free column, never over a room.
+   At zoom, leave all of the original pan area and preview to Home Plan. */
+.hpf-viewport:not(.is-zoomed):has(.ev-anchor:not([hidden]))>.hpf-scene-entry{
+  left:auto!important;right:1.6%;top:min(22.8%,124px)!important;
+  width:39.6%!important;max-width:196px;height:calc(42% - min(22.8%,124px))!important;
+  box-sizing:border-box;container:preview / inline-size;
+}
+@container preview (max-width:170px){
+ .hpf-scene-entry .hpf-preview-navigation,.hpf-scene-entry .hpf-preview-navigation button{min-height:28px}
+ .hpf-scene-entry .hpf-preview-navigation button:not([data-preview-name]){min-width:27px}
+ .hpf-scene-entry .hpf-preview-image .hpf-entry-label{bottom:2px;left:4px;right:4px;padding-block:2px}
+}
+@container homecard (min-width:560px){.hpf-head .hpf-levels:has(.ev-level) button{padding-inline:13px}}
+@container homecard (max-width:395px){
+ .hpf-head .hpf-levels:has(.ev-level) button{padding-inline:9px}
+ .hpf-home:has(.ev-level)>.hpf-head{padding-inline:13px}
+ .hpf-head:has(.ev-level) .hpf-heading{gap:7px}
+ .hpf-head:has(.ev-level) .hpf-home-mark{width:31px;height:31px}
+ .hpf-head:has(.ev-level) .hpf-floor-name{font-size:10.5px}
+}
+@container homecard (max-width:360px){
+ .hpf-head:has(.ev-level) .hpf-home-mark{display:none}
+ .hpf-head .hpf-levels:has(.ev-level) button{padding-inline:7px}
+}
+@container homecard (max-width:340px){
+ .hpf-head:has(.ev-level) h2{font-size:17px}
+ .hpf-head .ev-level svg{display:none}
+ .hpf-home>.hpf-tools{padding-inline:12px}
+ .hpf-modebar button{font-size:10px}
+ .hpf-glance button{font-size:10.5px;gap:2px;padding:4px 2px}
+ .hpf-glance button:first-child{margin-left:0}
+ .hpf-view button{min-width:32px;padding:4px 6px;font-size:10.5px}
+ .hpf-plan-camera button{min-width:30px}
+}
+@container homecard (max-width:310px){
+ .hpf-head .hpf-levels:has(.ev-level) button{padding-inline:5px;font-size:11.5px}
+ .hpf-home:has(.ev-level)>.hpf-head{padding-inline:9px}
+ .hpf-home>.hpf-tools{padding-inline:8px}
+ .hpf-glance button{letter-spacing:-.25px}.hpf-glance button ha-icon{display:none}
+ .hpf-view button{min-width:30px}
+}
+@container preview (max-width:103px){
+ .hpf-scene-entry .hpf-preview-image .hpf-entry-label{
+   font-size:8px;line-height:10px;letter-spacing:0;gap:0;white-space:nowrap;left:1px;right:1px;padding:2px 0;
+ }
+ .hpf-scene-entry .hpf-entry-label ha-icon{display:none}
+}
