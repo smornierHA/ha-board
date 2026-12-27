@@ -55,6 +55,9 @@ class Session:
     # A bad frame interrupts a session at its previous trustworthy reading.
     # Keep its source separate from the last billable instant.
     interrupted_by: datetime | None = None
+    # A first observation in progress is not a proven start. A separate
+    # marker survives the terminal reason and any later gap or pause.
+    start_unconfirmed: bool = False
 
 
 @dataclass(frozen=True)
@@ -202,7 +205,8 @@ def replay(readings: Iterable[Reading], *, at: datetime,
             first = trend[0] if status == "probable" else r
             partial = (status == "probable" or state not in ("idle", "unplugged", "waiting")
                        or first.soc is None)
-            current = Session(first.source, r.source, first.soc, r.soc, partial)
+            current = Session(first.source, r.source, first.soc, r.soc, partial,
+                              start_unconfirmed=partial)
         elif current is not None:
             if status in ("unplugged", "idle"):
                 closed.append(replace(current, last=r.source, end_soc=r.soc, reason=status,

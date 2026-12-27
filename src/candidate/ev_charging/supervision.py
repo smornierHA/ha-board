@@ -238,6 +238,18 @@ def _battery_alerts(soc, settings, context, mode, now, out, level):
     return level
 
 
+def _goal(out, token, soc, target, settings, active):
+    """Use one goal identity for the synthetic replay and the persisted collector."""
+    key = f"{token}-{target}"
+    if soc >= target:
+        out.add("target", f"Objectif de {target} % atteint. Niveau reçu {soc} %.", key=key)
+    elif active and soc >= max(1, target - (settings.daily - settings.prealert)):
+        out.add("prealert", f"Batterie à {soc} %. Objectif de {target} % proche.", key=key)
+    else:
+        return False
+    return True
+
+
 def _charge_alerts(timeline, target, settings, context, out, trip_session):
     latest = timeline.latest
     active = timeline.state in CHARGING
@@ -251,16 +263,12 @@ def _charge_alerts(timeline, target, settings, context, out, trip_session):
     token = session.start.isoformat()
     if token == trip_session:
         target = settings.long_distance
-    goal_key = f"{token}-{target}"
     # A later unplug or parked value is not part of the closed charge.
     soc = session.end_soc
-    if soc >= target:
-        out.add("target", f"Objectif de {target} % atteint. Niveau reçu {soc} %.", key=goal_key)
-    elif active:
-        ahead = max(1, target - (settings.daily - settings.prealert))
-        if soc >= ahead:
-            out.add("prealert", f"Batterie à {soc} %. Objectif de {target} % proche.", key=goal_key)
-        elif not session.partial:
+    if _goal(out, token, soc, target, settings, active):
+        return
+    if active:
+        if not session.partial:
             out.add("started", f"Recharge détectée à {soc} %.", key=token)
         elif timeline.state == "probable":
             out.add("probable", f"Recharge probable à {soc} %.", key=token)
@@ -366,7 +374,7 @@ def supervise(readings: Iterable[Reading], *, at: datetime, vehicle: str,
     if not settings.notifications_enabled:
         preview = None
     saved = {"vehicle": vehicle, "at": now.isoformat(), "since": since.isoformat(),
-             "active": out.conditions, "last": out.last, "spent": spent,
+             "scoped": out.scoped, "active": out.conditions, "last": out.last, "spent": spent,
              "trip_session": trip_session, "severity": level,
              "check_key": check_key, "verification": verification}
     return Decision(mode, target, state, soc, eta, tuple(anomalies), verification, preview, saved)

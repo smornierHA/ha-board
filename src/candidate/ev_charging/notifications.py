@@ -6,6 +6,10 @@ from datetime import datetime, timedelta
 from .pricing import _utc
 
 
+SESSION_CODES = frozenset({"started", "probable", "interrupted", "prealert", "target",
+                           "override", "finished", "unplugged", "offline"})
+
+
 @dataclass(frozen=True)
 class Alert:
     code: str
@@ -43,6 +47,9 @@ class Outbox:
         self.cooldown = cooldown
         self.muted = muted
         self.events = []
+        # The caller persists one memory per vehicle. Keep several goals per
+        # session so toggling 80 → 100 → 80 never repeats the first banner.
+        self.scoped = {code: list(keys) for code, keys in previous.get("scoped", {}).items()}
 
     def add(self, code: str, message: str, *, key: str | None = None) -> bool:
         """Return False only when a new event still needs to wait for the cooldown."""
@@ -52,7 +59,16 @@ class Outbox:
         if key is None and self.active.get(code):
             self.conditions[code] = True
             return True
-        if previous:
+        if code in SESSION_CODES and key is not None:
+            keys = self.scoped.setdefault(code, [])
+            if key in keys:
+                return True
+            keys.append(key)
+            del keys[:-256]
+            # Migrate the previous single-key format without re-announcing.
+            if previous and previous["key"] == key:
+                return True
+        elif previous:
             if key is not None and previous["key"] == key:
                 return True
             elapsed = self.now - _utc(datetime.fromisoformat(previous["time"]))

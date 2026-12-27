@@ -9,6 +9,7 @@ import os
 import sqlite3
 
 from .adapter import SETTLE, events, instant, readings
+from .detection import DEFAULT_POINTS_PER_HOUR
 from .ledger import Entry, totals, validate_intervals
 from .pricing import Quote, Tariff, quote
 from .report import Evidence, statement
@@ -37,6 +38,8 @@ CREATE TABLE IF NOT EXISTS ev_revisions (
 EDITABLE = {"start", "end", "start_soc", "end_soc", "location", "metered_kwh",
             "receipt_eur", "partial", "capacity_kwh", "efficiency", "tariffs"}
 NUMBERS = {"start_soc", "end_soc", "capacity_kwh", "efficiency", "metered_kwh", "receipt_eur"}
+ORIGIN_FIELDS = ("start", "end", "start_soc", "end_soc", "partial", "reason",
+                 "location", "metered_kwh", "receipt_eur")
 
 
 def _encode(value):
@@ -85,6 +88,49 @@ def _reference(start):
     return instant(start).isoformat(timespec="microseconds")
 
 
+def _origin(row):
+    """Keep initial observation bounds distinct from later manual entries."""
+    if row["operation"] == "import":
+        row.setdefault("first_observed", row["start"])
+        row.setdefault("start_confirmed", False)
+        # 0.4.0 predates this flag. Require confirmation of an ambiguous
+        # beginning rather than silently accepting a legacy partial record.
+        row.setdefault("start_unconfirmed", row["partial"] and row["reason"] in ("idle", "unplugged"))
+    return row
+
+
+def _verify_completion(row, initial, changes):
+    if not initial["partial"] or initial["operation"] != "import":
+        return
+    if row["partial"]:
+        # A desk edit is not evidence that the origin was complete.
+        if initial["start_unconfirmed"]:
+            row.update(start_confirmed=False, start_unconfirmed=True)
+        return
+    if row["end_soc"] is None:
+        raise ValueError("Confirm the missing final level before including the session")
+    if not initial["start_unconfirmed"]:
+        return
+    if not row.get("start_confirmed") and not {"start", "start_soc"} <= changes.keys():
+        raise ValueError("Explicit start time and level required")
+    start, level = row["start"], row["start_soc"]
+    first, observed = instant(initial["start"]), _number(initial["start_soc"])
+    if start > first or row["end"] < first or level is None:
+        raise ValueError("Include the first charging observation and supply the starting level")
+    if observed is not None:
+        gain = observed - level
+        if gain < 0 or (start == first and gain) or row["end_soc"] < observed:
+            raise ValueError("Start contradicts the first observation")
+        # Same rounding allowance as replay, only for the unobserved span.
+        power = _number(initial.get("max_input_kw"))
+        limit = (power * Decimal(100) / _number(initial["capacity_kwh"])
+                 if power else DEFAULT_POINTS_PER_HOUR)
+        seconds = Decimal(str((first - start).total_seconds()))
+        if (gain - 1) * 3600 > limit * seconds:
+            raise ValueError("Unrealistic gain before the first observation")
+    row.update(first_observed=initial["start"], start_confirmed=True, start_unconfirmed=False)
+
+
 class History:
     """One local connection per importer, serialized writers and immutable revisions."""
 
@@ -127,7 +173,7 @@ class History:
             """SELECT document FROM ev_revisions AS r
                WHERE vehicle = ? AND revision = (SELECT MAX(revision) FROM ev_revisions
                  WHERE vehicle = r.vehicle AND reference = r.reference)""", (vehicle,))
-        return sorted((json.loads(row[0]) for row in rows), key=lambda r: instant(r["start"]))
+        return sorted((_origin(json.loads(row[0])) for row in rows), key=lambda r: instant(r["start"]))
 
     def audit(self, vehicle, reference):
         rows = self.db.execute(
@@ -173,10 +219,13 @@ class History:
             versions = self.audit(vehicle, reference)
             if not versions or type(expected_revision) is not int or len(versions) != expected_revision:
                 raise ValueError("Missing or outdated revision")
-            row = versions[-1]
+            initial = _origin(versions[0])
+            row = versions[-1].copy()
+            row["original"] = {key: initial.get(key) for key in ORIGIN_FIELDS}
             if operation == "edit":
                 row.update(changes)
                 _price(row)
+                _verify_completion(row, initial, changes)
             else:
                 row["excluded"] = operation == "exclude"
             _entry(vehicle, row)
@@ -249,7 +298,8 @@ class History:
         if previous is not None and (item["end_soc"] <= previous or item["partial"] != old["partial"]):
             return False
         corrected = old | {"end_soc": item["end_soc"], "partial": item["partial"],
-                           "reason": item["reason"]}
+                           "reason": item["reason"],
+                           "original": {key: old.get(key) for key in ORIGIN_FIELDS}}
         _price(corrected)  # Use original meter, receipt, efficiency and tariff schedule.
         self._save(vehicle, corrected, "consolidate")
         return True
@@ -329,6 +379,7 @@ class History:
                     conflicts.append(ref)
                     continue
                 item.update(end=end, reference=ref, revision=0, excluded=False,
+                            first_observed=start, start_confirmed=False, max_input_kw=max_input_kw,
                             duration_seconds=int((end - start).total_seconds()),
                             capacity_kwh=capacity_kwh, efficiency=efficiency,
                             tariffs=[asdict(t) for t in tariffs], metered_kwh=facts.metered_kwh,
@@ -341,4 +392,13 @@ class History:
                 if (row["reason"] == "terminal_level_missing" and row["partial"]
                         and not row["excluded"] and row["reference"] not in conflicts):
                     conflicts.append(row["reference"])
-            return analysis | summary | {"conflicts": conflicts, "deferred": deferred}
+            # A missing terminal level in an earlier, closed interval has
+            # no bearing on the current telemetry or its place confirmation.
+            # An overlap with this open interval is a different matter.
+            current = analysis["live"]
+            live_conflict = bool(current and any(
+                not row["excluded"] and instant(row["end"]) > current["start"]
+                and instant(row["start"]) <= current["last"]
+                for row in summary["history"]))
+            return analysis | summary | {"conflicts": conflicts, "deferred": deferred,
+                                         "live_conflict": live_conflict}

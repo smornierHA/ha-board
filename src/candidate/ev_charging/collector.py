@@ -222,7 +222,9 @@ class Collector:
             return "stopped"
         if self.error:
             return "error"
-        if self.dropped or self.recovery in ("failed", "limited") or self.report.get("conflicts"):
+        # Closed ledger discrepancies stay visible in diagnostics, not in
+        # the availability of the vehicle's latest coherent measurements.
+        if self.dropped or self.recovery in ("failed", "limited") or self.report.get("live_conflict"):
             return "review"
         if self.report.get("state") in ("unavailable", "stale", "conflict"):
             return self.report["state"]

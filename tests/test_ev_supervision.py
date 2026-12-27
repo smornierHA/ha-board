@@ -393,3 +393,38 @@ class SupervisionTests(unittest.TestCase):
             supervise([], at=T, vehicle="second", memory=tick([], 0).memory)
         with self.assertRaises(ValueError):
             tick([], 0, previous=tick([], 10))
+
+
+class ChargeScopeTests(unittest.TestCase):
+    def test_close_sessions_under_an_hour_have_independent_alerts(self):
+        rows, previous = [], None
+        for t, soc, expected in ((0, 76, []), (5, 76, ["started"]), (10, 77, ["prealert"]),
+                                 (15, 80, ["target"]), (20, 80, []), (25, 76, []),
+                                 (30, 76, ["started"]), (35, 77, ["prealert"]),
+                                 (40, 80, ["target"])):
+            parked = t in (0, 20, 25)
+            rows.append(sample(t, soc, IDLE if parked else RUN, OFF if parked else ON))
+            previous = tick(rows, t, previous=previous)
+            self.assertEqual(codes(previous), expected, t)
+            previous = tick(rows, t, previous=previous)
+            self.assertEqual(codes(previous), [])
+
+    def test_exceptional_goal_and_roundtrip_under_an_hour(self):
+        rows = [sample(0, 76, IDLE, OFF), sample(5, 77)]
+        daily = tick(rows, 5)
+        self.assertEqual(codes(daily), ["prealert"])
+        rows.append(sample(10, 80))
+        goal = tick(rows, 10, previous=daily)
+        self.assertEqual(codes(goal), ["target"])
+        trip = Context(mode="long_distance", selected_at=T + 11*M)
+        rows.extend(sample(t, soc) for t, soc in ((15, 85), (20, 90), (25, 95), (30, 97)))
+        ahead = tick(rows, 30, previous=goal, context=trip)
+        self.assertEqual(codes(ahead), ["prealert"])
+        back = tick(rows, 31, previous=ahead)
+        self.assertFalse(codes(back))
+        again = tick(rows, 32, previous=back, context=trip)
+        self.assertFalse(codes(again))
+        rows.append(sample(35, 100))
+        reached = tick(rows, 35, previous=again, context=trip)
+        self.assertEqual(codes(reached), ["target"])
+        self.assertFalse(codes(tick(rows, 36, previous=reached)))
