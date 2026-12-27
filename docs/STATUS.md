@@ -57,3 +57,15 @@ Le lot localisation [#8](https://github.com/smornierHA/ha-board/issues/8) est cl
 ## Recharge · 27 décembre 2026
 
 La [PR #41](https://github.com/smornierHA/ha-board/pull/41) prolonge le moteur hors ligne par le [registre 0.1.5](EV-HISTORY.md), la [supervision 0.2.0](EV-SUPERVISION.md) et la [maquette HTML 0.3.0](EV-PREVIEW.md). Candidats préparés et testés localement sur données fictives. Les preuves de CI par révision sont attachées à la PR. Le moteur accepte les états natifs en lecture seule. La collecte continue reste à installer sur mandat ultérieur. Sans modification du bundle, du tarif global, des ressources ni de la production. Validation de la maquette et calibration sur charge naturelle en attente.
+
+### Complément du 27 décembre 2026 · véhicule 0.3.1 à 0.5.0
+
+Sur la même PR #41, la révision [0.3.1](EV-PREVIEW.md) corrige les quatre régressions de consolidation, d’alerte et d’objectif. Le [collecteur 0.4.0](EV-COLLECTOR.md) a passé les quatre parcours de [recette Core isolée](EV-HA-ACCEPTANCE.md). La [carte Maison 0.5.0](EV-MAISON.md) réemploie le plan de #40 sans modifier cette branche.
+
+Préparé et testé en local sur données synthétiques. La suite ordinaire compte 166 tests réussis, dont 147 véhicule. Le test Core facultatif de l’API a été exécuté séparément. La matrice Chromium couvre cinq écrans, trois formats et deux thèmes. La preuve CI datée de chaque combinaison figure sur la PR. Aucun changement de la distribution, aucune fusion, publication, activation, intervention physique ou validation sur l’installation cible. La vérification à la prochaine charge reste ouverte.
+
+| Sortie locale | SHA-256 du candidat |
+|---|---|
+| Collecteur passif 0.4.0 | `78b048235e0bbf78e55d78716af9644543bfb223a1fd546d0fded4ae676f2769` |
+| Profil facultatif Maison 0.5.0 | `374f2c28192202c48a3c16b7781223bf2fd84473aa50e48537570ef7e86b274d` |
+| Module Lovelace 0.5.0 | `ebb9b8d11aaaf19938b24b7b789374ddef9de8ddccfda1d8496e8a27e74bf4a4` |

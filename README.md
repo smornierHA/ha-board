@@ -29,6 +29,6 @@ Pour contribuer : [AGENTS.md](AGENTS.md), [projet](PROJECT.md), [architecture](d
 
 Code et exemples fictifs publics uniquement. Données et images familiales exclues. Les tests Node simulent les contrats frontend ; la CI documentaire ne valide aucune application. Les protections GitHub observées sont absentes : PR, revue et contrôle du SHA intégré sont des règles de livraison, sans verrou natif revendiqué.
 
-## Étude hors ligne
+## Suivi de recharge en préparation
 
-[Suivi des recharges et des coûts](docs/EV-CHARGING.md) · Moteur Python 0.2.0, [registre privé](docs/EV-HISTORY.md), [supervision simulée](docs/EV-SUPERVISION.md) et [maquette 0.3.0](docs/EV-PREVIEW.md), hors distribution HACS.
+[Suivi des recharges et des coûts](docs/EV-CHARGING.md) · Moteur Python 0.3.1, [registre privé](docs/EV-HISTORY.md), [supervision simulée](docs/EV-SUPERVISION.md), [maquette 0.3.1](docs/EV-PREVIEW.md), [collecteur passif 0.4.0](docs/EV-COLLECTOR.md) et [intégration Maison 0.5.0](docs/EV-MAISON.md). Candidats hors distribution HACS.

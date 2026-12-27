@@ -1,4 +1,4 @@
-# Suivi des recharges · moteur 0.2.0
+# Suivi des recharges · moteur 0.3.1
 
 Ce candidat travaille sur des données locales. Il fonctionne sans navigateur, sans connexion à une voiture et sans installation dans Home Assistant. Il ne contient aucun appel réseau, envoi de notification ou service de pilotage. La distribution HACS ne change pas.
 
@@ -57,3 +57,7 @@ La CI existante découvre les tests Python dans le job de contrats. Les cas synt
 À la prochaine charge naturelle, relever séparément les états détaillés, l’heure source et la réception. Vérifier démarrage, attente, fin câble branché puis retrait lorsqu’ils se produisent naturellement. Une variation isolée du niveau ou de l’autonomie ne justifie ni création de session ni alerte. Ne pas commander le véhicule pour ces essais.
 
 Le module ne se lance que sur demande. Pour l’écarter, arrêter de l’invoquer et revenir à la révision précédente du code hors ligne. Les résultats privés restent indépendants. Aucun redémarrage, retour arrière domestique ou changement de tarif n’est requis.
+
+## Exécution continue facultative
+
+La révision 0.3.1 corrige la consolidation de fin de charge, les alertes et la séparation des objectifs. Voir [la collecte passive 0.4.0](EV-COLLECTOR.md) pour le composant HA, sa [recette isolée](EV-HA-ACCEPTANCE.md) et [Maison 0.5.0](EV-MAISON.md) pour la carte et son API locale. Le programme en ligne de commande et le paquet passif restent utilisables sans carte.

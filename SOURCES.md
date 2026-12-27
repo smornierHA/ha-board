@@ -112,3 +112,8 @@ Ces trois sources, relues au commit frontend `91c28c2f587553a817a315cfbbeee072a6
 - [Adaptateur et registre](docs/EV-HISTORY.md) et [régressions sur la détection](tests/test_ev_regressions.py). Garder séparés la fraîcheur, la plausibilité physique, le lieu et la provenance du prix. Rejouer les imports partiels et chevauchants, y compris après redémarrage.
 - [Décisions de supervision](docs/EV-SUPERVISION.md) et [tests](tests/test_ev_supervision.py). Un aperçu local ou un état observé après une simulation ne valide jamais une commande physique.
 - [Protocole de validation visuelle](docs/EV-PREVIEW.md) et [sources autonomes](examples/ev-maison). Identité graphique inspirée du travail Maison sur la [PR #40](https://github.com/smornierHA/ha-board/pull/40), sans dépendance de distribution. Les images, tarifs et exports personnels restent hors Git.
+
+## Collecte et intégration véhicule · 27 décembre 2026
+
+- [Collector et reprise](docs/EV-COLLECTOR.md), [laboratoire HA](docs/EV-HA-ACCEPTANCE.md), [tests de réouverture](tests/test_ev_collector.py). Les heures source, réception et écriture sont distinctes. Conserver les données brutes avant de décider une clôture en cas de panne du fournisseur d’historique.
+- [Composition Maison et retour arrière](docs/EV-MAISON.md), [contrat des messages locaux](docs/EV-MAISON-API.md), [tests de concurrence](tests/test_ev_maison.py) et [recette navigateur](tests/ev-browser.mjs). Sans lieu confirmé, garder le prix inconnu. Lors d’une reprise, vérifier aussi les valeurs d’édition du composant d’origine et la révocation des droits sans rechargement.

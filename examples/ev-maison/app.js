@@ -1,7 +1,11 @@
-const $=q=>document.querySelector(q);
+const root=mounted?runtime.root:document;
+const surface=mounted?runtime.surface:document.body;
+const listen=(type,fn)=>root.addEventListener(type,fn,mounted?{signal:runtime.signal}:undefined);
+const $=q=>root.querySelector(q);
+const scrollHome=()=>mounted?runtime.scroll():window.scrollTo(0,0);
 const panel=$('#panel');
 const pages=[['car','Aperçu'],['bolt','Recharge'],['air','Confort'],['chart','Statistiques & coûts']];
-let page=0,drawer='',picked=null,toastTimer,showAll=false;
+let page=mounted?-1:0,drawer='',picked=null,toastTimer,showAll=false;
 const esc=v=>String(v).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const button=(act,body,cls='',attrs='')=>`<button type="button" class="${cls}" data-act="${act}" ${attrs}>${body}</button>`;
 const circle=(act,key,label,extra='')=>button(act,icon(key)+extra,'round',`title="${esc(label)}" aria-label="${esc(label)}"`);
@@ -13,9 +17,10 @@ const autoImage=()=>`<img class="auto" alt="${esc(S.cfg.variant)}" src="${S.cfg.
 const tags=(text,tone='')=>`<span class="tag ${tone}">${text}</span>`;
 const backHome=()=>button('page:-1',icon('house',22)+'Maison','brand');
 function header(){
+  if(connected)return `<header class="line">${backHome()}<div class="actions">${circle('refresh','reset','Relire le registre local')+circle('config','tune','Réglages')}</div></header>`;
   return `<header class="line"><div class="brandline">${backHome()}${page>=0?icon('next',15)+'<span>Véhicule</span>':''}</div>
     <div class="actions">${button('scenes',icon('play',15)+'Simulation','sim','aria-label="Simulation et scénarios"')}
-    ${circle('theme',document.body.classList.contains('light')?'moon':'sun','Changer de thème')}
+    ${circle('theme',surface.classList.contains('light')?'moon':'sun','Changer de thème')}
     ${circle('inbox','bell','Notifications simulées',S.unread?'<em></em>':'')}
     ${circle('config','tune','Réglages')}</div></header>`;
 }
@@ -25,6 +30,7 @@ function navigation(){
 }
 function meter(){
   const s=S.scene;
+  if(s.soc==null)return '<div class="gauge" aria-label="Niveau inconnu"></div>';
   return `<div class="gauge ${live().active?'flow':''}" style="--pct:${s.soc}%;--goal:${target()}%" role="img" aria-label="Batterie ${s.soc} %, objectif ${target()} %"><div></div><i></i></div>`;
 }
 function badge(){
@@ -33,6 +39,7 @@ function badge(){
 }
 function alertText(){
   const s=S.scene,c=S.cfg;
+  if(connected&&live().uncertain)return 'Données à vérifier. Estimations suspendues.';
   if(s.key==='stop_failure')return 'Arrêt non confirmé. La charge continue, sans nouvelle tentative.';
   if(s.status==='glitch')return 'Pic à 100 % ignoré. Dernier niveau cohérent conservé, aucun coût ajouté.';
   if(s.status==='stale')return 'Données obsolètes. Estimations suspendues.';
@@ -40,9 +47,9 @@ function alertText(){
   if(s.status==='interrupted')return 'Arrêt inattendu. Le câble est toujours branché.';
   if(s.status==='failed')return 'Démarrage non confirmé. Aucune relance automatique.';
   if(s.temp<0&&s.soc<c.recommend&&c.winter)return 'Froid · Après le trajet, penser à brancher la voiture.';
-  if(s.soc===c.recommend)return 'Recharge conseillée · '+s.soc+' % de batterie.';
   if(s.soc<=c.low)return s.soc<=c.critical?'Batterie critique · Prévoir une recharge.':'Batterie faible · Prévoir une recharge.';
   if(S.mode==='vacation'&&s.soc<=c.vacLow)return 'Réserve basse pendant votre absence.';
+  if(s.soc<=c.recommend&&!live().active)return 'Recharge conseillée · '+s.soc+' % de batterie.';
   if(s.where==='public')return 'Borne publique · Tarif domestique écarté.';
   if(s.soc>=target())return 'Objectif atteint. '+(live().active?'La recharge continue.':'');
   if(live().active&&s.soc>=threshold())return 'Votre objectif approche · '+(target()-s.soc)+' points restants.';
@@ -55,14 +62,30 @@ function ageLabel(s){
 }
 function costs(){
   const x=live(),r=report('month',0,'all'),ok=x.hasSession&&!x.uncertain;
-  const stats=r.selected.length?(r.incomplete?'Partiel':r.receipts===r.cash&&r.cash!=null?'Justificatifs':r.measured===0&&!r.receipts?'Estimé':'Mixte'):'Indisponible';
+  const stats=r.selected.length?(r.incomplete?'Partiel':r.selected.every(v=>v.ticket!=null)?'Justificatifs':r.selected.every(v=>v.kwh==null&&v.ticket==null)?'Estimé':r.selected.every(v=>v.kwh!=null&&v.ticket==null)?'Sur compteur':'Mixte'):'Indisponible';
   const unit=(act,label,value,note)=>button(act,`<span>${label}</span><b>${money(value)}</b><small>${value==null?'Indisponible':note}</small>`);
   return `<section class="summaryCost" aria-label="Coûts de recharge">
     ${unit('details','En cours',ok?x.spent:null,x.measured?'Compteur':x.partial?'Partiel estimé':'Estimé')}
     ${unit('calculator','Reste à '+target()+' %',ok?x.left:null,'Estimé')}
     ${unit('page:3','Ce mois-ci',r.cash,stats)}</section>`;
 }
+const levelText=s=>s.soc??'—';
+const rangeText=s=>connected?s.range??'—':s.soc*2;
+const cableText=s=>connected?s.cable:s.status==='unplugged'?'Débranchée':'Branchée';
+function garage(){
+  const s=S.scene,x=live(),a=alertText();
+  return `<section class="evHome">${button('page:0',`<span class="line"><b>${esc(S.cfg.model)}</b>${badge()}</span>
+     <span class="homeHero"><span class="left"><strong>${levelText(s)} %</strong><small>${x.uncertain?'Dernier niveau connu':rangeText(s)==='—'?'Autonomie indisponible':'≈ '+rangeText(s)+' km'}</small>
+     <span>${modes[S.mode][0]} · ${target()} %</span></span>
+     <span class="miniCar">${autoImage()}</span></span>
+     ${meter()}<span class="line small"><span>${cableText(s)}${x.eta?' · Cible vers '+x.eta:''}</span>${ageLabel(s)}</span>
+     ${a?'<small class="attention">'+a+'</small>':''}
+     <span class="go">Voir le véhicule ${icon('next',16)}</span>`,'card tile')}
+     ${costs()}</section>
+     <section class="shortcuts card">${row('calculator','euro','Simuler une recharge','Choisir le niveau de départ et la cible')+row('page:3','chart','Statistiques et coûts','Historique, graphiques et tarifs')}</section>`;
+}
 function home(){
+  if(mounted)return garage();
   const s=S.scene,x=live(),a=alertText();
   return `<div class="topline"><div><p class="kicker">${dateStr(day0,{weekday:'long',day:'numeric',month:'long'})}</p><h1>Accueil Maison</h1></div></div>
   <div class="homegrid">${button('page:0',`<span class="line"><b>${esc(S.cfg.model)}</b>${badge()}</span>
@@ -75,14 +98,14 @@ function home(){
 function hero(){
   const s=S.scene,x=live();
   return `<section class="hero ${x.uncertain?'uncertain':''}"><div class="line"><div class="tag glass">${icon('pin',15)}${place[s.where]}</div>
-  <span class="small">${x.uncertain?'Dernier niveau fiable':'Autonomie estimée'}</span></div>
-  <div class="line level"><strong>${s.soc}<sup>%</sup></strong><b>${x.uncertain?'—':s.soc*2} <small>km</small></b></div>
+  <span class="small">${x.uncertain?'Dernier niveau connu':'Autonomie estimée'}</span></div>
+  <div class="line level"><strong>${levelText(s)}<sup>%</sup></strong><b>${x.uncertain?'—':rangeText(s)} <small>km</small></b></div>
   <div class="vehicle">${autoImage()}</div>
-  <div class="bottom">${meter()}<div class="line"><span>${icon(x.uncertain?'clock':'plug',16)} ${x.uncertain?'À vérifier':s.status==='unplugged'?'Débranchée':'Branchée'}</span><b>Objectif · ${target()} %</b></div></div></section>`;
+  <div class="bottom">${meter()}<div class="line"><span>${icon(x.uncertain?'clock':'plug',16)} ${x.uncertain?'À vérifier':cableText(s)}</span><b>Objectif · ${target()} %</b></div></div></section>`;
 }
 function modesPanel(){
   return `<div class="modes">${Object.entries(modes).map(([v,[label,key]])=>chip('mode:'+v,icon(key,17)+label,S.mode===v)).join('')}</div>
-    <p class="muted">${{daily:'Seuil conseillé pour vos trajets du quotidien.',long_distance:'Retour au quotidien au départ prévu ou après débranchement.',vacation:'Surveillance de la réserve pendant votre absence.',manual:'Alertes conservées. Aucun pilotage automatique.'}[S.mode]}</p>`;
+    <p class="muted">${{daily:'Seuil conseillé pour vos trajets du quotidien.',long_distance:connected?'Cible locale. Revenir au quotidien après le trajet.':'Retour au quotidien au départ prévu ou après débranchement.',vacation:'Surveillance de la réserve pendant votre absence.',manual:'Alertes conservées. Aucun pilotage automatique.'}[S.mode]}</p>`;
 }
 function targetPanel(){
   const c=S.cfg,mode=S.mode;
@@ -91,26 +114,31 @@ function targetPanel(){
   return `<section class="card goal">${title('Objectif de charge','<strong id="percent">'+target()+' %</strong>')}
     <input id="target" aria-label="Objectif de charge en pourcentage" style="--range:${(target()-min)/Math.max(1,max-min)*100}%" type="range" min="${min}" max="${max}" value="${target()}">
     <div class="line ticks"><small>${min} %</small><small id="pre">Préalerte à ${threshold()} %</small><small>${max} %</small></div>
-    ${modesPanel()}${S.mode==='long_distance'?row('depart','calendar','Départ',S.depart||'Définir une heure'):''}
+    ${modesPanel()}${!connected&&S.mode==='long_distance'?row('depart','calendar','Départ',S.depart||'Définir une heure'):''}
     </section>`;
+}
+function confirmPlace(){
+  if(!live().active||S.scene.where!=='unknown')return '';
+  return `<p class="muted">Confirmer le lieu pour cette recharge uniquement. Un tarif à domicile ne s’applique jamais à une borne publique.</p>
+    <div class="twocol">${button('place:home','Domicile','soft')+button('place:public','Borne publique','soft')}</div>`;
 }
 function sessionCard(){
   const s=S.scene,x=live();
   return `<section class="card cost">${title('Cette recharge',button('calculator',icon('euro',15)+'Simuler','text'))}
     ${x.uncertain||!x.hasSession?'<p class="muted">'+(x.uncertain?'Estimation suspendue.':'Aucune charge en cours.')+'</p>':
-    `<div class="twocol">${pair('Coût estimé',money(x.spent),energy(x.grid)+' estimés')+pair('Jusqu’à '+target()+' %',money(x.left),energy(x.rest)+' estimés')}</div>
-    <div class="line fine">${x.rate==null?(s.where==='home'?'Aucun tarif applicable':'Prix de la borne non renseigné'):fmt(x.rate,4)+' €/kWh · Rendement '+S.cfg.efficiency+' %'}${button('details','Détail '+icon('next',14),'text')}</div>`}
+    `<div class="twocol">${pair(x.measured?'Coût calculé':'Coût estimé',money(x.spent),energy(x.grid)+(x.measured?' mesurés':' estimés'))+pair('Jusqu’à '+target()+' %',money(x.left),energy(x.rest)+' estimés')}</div>
+    <div class="line fine">${x.rate==null?(s.where==='unknown'?'Lieu à confirmer':s.where==='home'?'Aucun tarif applicable':'Prix de la borne non renseigné'):fmt(x.rate,4)+' €/kWh · Rendement '+S.cfg.efficiency+' %'}${button('details','Détail '+icon('next',14),'text')}</div>${confirmPlace()}`}
     </section>`;
 }
 function overview(){
   const s=S.scene,x=live();
   return `${costs()}<div class="layout"><div class="stack">${hero()}
     <section class="readouts">${pair('Objectif estimé',x.eta??'—',x.minutes?'Dans '+duration(x.minutes):'Pas de prévision','clock')}
-    ${pair('Puissance',x.active?fmt(S.cfg.capacity*s.slope/S.cfg.efficiency,1)+' kW':'—','Estimation','bolt')}
-    ${pair('Temp. ext.',s.temp+' °C','Simulation','temp')}</section></div>
+    ${pair('Puissance',x.active&&s.slope?fmt(S.cfg.capacity*s.slope/S.cfg.efficiency,1)+' kW':'—','Estimation','bolt')}
+    ${pair('Temp. ext.',s.temp==null?'—':s.temp+' °C',connected?'Indisponible':'Simulation','temp')}</section></div>
     <div class="stack">${targetPanel()}${sessionCard()}</div></div>
     <div class="layout below"><section class="card">${title('Véhicule')+row('page:2','air','Confort',S.comfort?'Préconditionnement simulé':'Départ et température')}
-    <div class="line fine">${esc(S.cfg.variant)} <span>28 640 km · simulés</span></div></section>
+    <div class="line fine">${esc(S.cfg.variant)} <span>${connected?s.odometer==null?'Kilométrage indisponible':fmt(s.odometer,0)+' km':'28 640 km · simulés'}</span></div></section>
     <section class="card">${title('Ce mois-ci',button('page:3','Statistiques '+icon('next',14),'text'))}
     ${miniStats()}</section></div>`;
 }
@@ -121,8 +149,12 @@ function miniStats(){
 }
 function recharge(){
   const s=S.scene,x=live();
+  if(connected)return `${costs()}<div class="layout"><div class="stack"><section class="card">${title('Progression',badge())}
+    <div class="line battery"><b>${levelText(s)} %</b><span>${target()} % visés</span></div>${meter()}
+    <p class="muted">${cableText(s)} · ${ageLabel(s)}. Objectif local, sans commande du véhicule.</p>
+    </section>${sessionCard()}</div>${targetPanel()}</div>`;
   return `${costs()}<div class="layout"><div class="stack"><section class="card">
-   ${title('Progression',badge())}<div class="line battery"><b>${s.soc} %</b><span>${target()} % visés</span></div>${meter()}
+   ${title('Progression',badge())}<div class="line battery"><b>${levelText(s)} %</b><span>${target()} % visés</span></div>${meter()}
    <div class="twocol">${pair('Heure estimée',x.eta||'—',x.minutes?'Dans '+duration(x.minutes):'Estimation suspendue')+pair('Câble',x.uncertain?'Inconnu':s.status==='unplugged'?'Retiré':'Branché',place[s.where])}</div>
    <div class="actions wrap">${x.active?button('advance','Avancer de 15 min','primary')+button('scenario:pause','Simuler une pause','soft'):''}
    ${s.status==='waiting'?button('resume','Simuler la reprise','primary'):''}
@@ -132,6 +164,9 @@ function recharge(){
    <section class="card">${row('depart','calendar','Départ programmé',S.depart||'Aucune heure définie')+row('inbox','bell','Notifications iPhone','Aperçu sans envoi')}</section></div></div>`;
 }
 function comfort(){
+  if(connected)return `<div class="layout"><section class="card">${title('Confort',tags('Indisponible'))}
+    <p class="muted">Aucune commande de préconditionnement ni programmation transmise à la voiture.</p></section>
+    <section class="card">${title('Protection hivernale')+toggle('winter','Surveillance du froid',S.cfg.winter,'Préférence locale · Envois désactivés')}</section></div>`;
   return `<div class="layout"><div class="stack"><section class="card">${title('Préconditionnement',tags('Simulation'))}
   <div class="dial"><div>${icon('air',30)}<strong>${S.temp}°</strong><small>Température visée</small></div></div>
   <div class="line">${button('temp:-1','−','round','aria-label="Diminuer"')}<span>${S.comfort?'Confort en cours · simulé':'Habitacle · 18 °C simulés'}</span>${button('temp:1','+','round','aria-label="Augmenter"')}</div>
@@ -177,7 +212,7 @@ function chart(r,prev){
 function historyLine(v){
   const state=v.excluded?'Exclue':v.partial?'Partielle':place[v.where];
   return button('edit:'+v.id,`<i>${icon(v.where==='home'?'house':'plug')}</i><span>${dateStr(v.when)} · ${timeStr(v.when)}
-    <small>${state} · ${duration(v.mins)}</small></span><span>${v.a} → ${v.b} %<small>${energy(v.grid)} · ${v.energyKind}</small></span>
+    <small>${state} · ${duration(v.mins)}</small></span><span>${v.a??'—'} → ${v.b??'—'} %<small>${energy(v.grid)} · ${v.energyKind}</small></span>
     <span>${money(v.cash)}<small>${v.cashKind}</small></span>${icon('next',16)}`,'entry'+(v.excluded||v.partial?' skip':''));
 }
 function statistics(){
@@ -189,31 +224,33 @@ function statistics(){
   <div class="layout stats"><div class="stack">${chart(r,prev)}
   <section class="card">${title('Cumuls',tags(S.offset?'Période passée':'À ce jour'))}
   <div class="twocol">${pair('Énergie',energy(r.grid),r.grid!=null?energy(r.measured)+' au compteur':'')+pair('Dépenses connues',money(r.cash),r.cash!=null?money(r.receipts)+' sur justificatifs':'')}
-  ${pair('Coût aux 100 km',money(r.per100),r.per100==null?'Toutes bornes et coûts requis':fmt(r.km,0)+' km simulés')+pair('Coût moyen',money(r.cash==null||r.unknown?null:r.cash/r.selected.length),'Par recharge')}</div>
+  ${pair('Coût aux 100 km',money(r.per100),r.per100==null?(connected?'Distance de la période indisponible':'Toutes bornes et coûts requis'):fmt(r.km,0)+' km simulés')+pair('Coût moyen',money(r.cash==null||r.unknown?null:r.cash/r.selected.length),'Par recharge')}</div>
   ${r.incomplete?`<p class="notice">${r.unknown} coût(s) manquant(s). Les sessions partielles sont hors cumul.</p>`:''}
   <div class="fine line">${r.grid!=null?energy(r.grid-r.measured)+' estimés':'Énergie inconnue'} <span>${r.cash!=null?money(r.cash-r.receipts)+' calculés ou estimés':''}</span></div></section>
   </div><div class="stack">${sessionCard()}
   <section class="card">${title('Répartition',icon('layers'))}${Object.entries(place).map(([key,label])=>{
     const a=r.selected.filter(x=>x.where===key),b=a.filter(x=>x.cash!=null);
     if(!a.length)return '';
-    return `<div class="breakdown"><span>${label} · ${a.length}</span><span>${energy(sum(a,v=>v.grid))}</span><b>${money(b.length?sum(b,v=>v.cash):null)}</b></div>`;
+    return `<div class="breakdown"><span>${label} · ${a.length}</span><span>${energy(a.some(v=>v.grid!=null)?sum(a,v=>v.grid??0):null)}</span><b>${money(b.length?sum(b,v=>v.cash):null)}</b></div>`;
   }).join('')||'<p class="muted">Aucune recharge retenue.</p>'}
   ${row('rates','euro','Tarifs et rendement',fmt(S.cfg.capacity,1)+' kWh utiles · '+S.cfg.efficiency+' %')}</section>
-  <section class="card">${title('Batterie')}${row('range','gauge','Évolution de l’autonomie','Exemple sur sept jours')}<small>Santé de la batterie (SOH) indisponible.</small></section></div></div>
+  <section class="card">${title('Batterie')}${connected?'<p class="muted">Courbe d’autonomie indisponible.</p>':row('range','gauge','Évolution de l’autonomie','Exemple sur sept jours')}<small>Santé de la batterie (SOH) indisponible.</small></section></div></div>
   <section class="card below">${title('Historique',button('add',icon('plus',17)+'Ajouter','soft'))}
   <p class="muted">${r.list.length} ${r.list.length>1?'sessions':'session'} · Ouvrir une ligne pour la modifier. Les cumuls excluent les charges en cours, partielles ou écartées.</p>
   ${r.list.slice(0,cap).map(historyLine).join('')||'<p>Aucun enregistrement pour cette période.</p>'}
   ${r.list.length>5?button('more',showAll?'Réduire':'Voir les '+r.list.length+' sessions','soft wide'):''}</section>`;
 }
 function render(){
+  if(mounted)runtime.showPlan(page<0);
+  if(connected&&syncView())return;
   const s=S.scene,a=alertText();
-  $('#app').innerHTML=header()+(page<0?home():`<div class="topline line"><div>
-    <p class="kicker">${page===0?'Mon véhicule':page===3?'Historique simulé':esc(S.cfg.model)}</p>
+  $('#app').innerHTML=(mounted&&(page<0&&connected)?'':header())+(page<0?home():`<div class="topline line"><div>
+    <p class="kicker">${page===0?'Mon véhicule':page===3&&!connected?'Historique simulé':esc(S.cfg.model)}</p>
     <h1>${page===0?esc(S.cfg.model):pages[page][1]}</h1></div>
     <div class="status">${badge()}<small>${icon('clock',13)} ${ageLabel(s)}</small></div></div>
-    ${navigation()}${a?button('inbox',icon('alert',17)+'<span>'+a+'</span>'+icon('next',16),'notice'):''}
+    ${navigation()}${a?button(connected?'details':'inbox',icon('alert',17)+'<span>'+a+'</span>'+icon('next',16),'notice'):''}
     ${[overview,recharge,comfort,statistics][page]()}`)
-    +`<footer><span>Maquette 0.3.1 · Données simulées</span>${button('scenes','Tester un scénario '+icon('next',14),'text')}</footer>`;
+    +(mounted&&page<0?'':connected?'<footer>Maison · Registre local · Aucune commande véhicule</footer>':`<footer><span>Maquette ${mounted?'0.5.0':'0.3.1'} · Données simulées</span>${button('scenes','Tester un scénario '+icon('next',14),'text')}</footer>`);
 }
 function toast(message){
   const t=$('#toast');clearTimeout(toastTimer);t.textContent=message;t.hidden=false;
@@ -232,16 +269,16 @@ const dateField=(name,label,value,type='date')=>`<label>${label}<input type="${t
 const submit=label=>`<p class="error" role="alert"></p><button class="primary wide">${label}</button>`;
 function settings(){
   const c=S.cfg;
-  openPanel('config','Réglages',`${row('calculator','bolt','Simuler un coût','Départ et cible libres')+row('rates','euro','Tarifs et rendement','Prix du kWh et capacité utile')+row('notifications','bell','Notifications iPhone',c.notify?'Aperçus activés':'Aperçus désactivés')}
+  openPanel('config','Réglages',`${row('calculator','bolt','Simuler un coût','Départ et cible libres')+row('rates','euro','Tarifs et rendement','Prix du kWh et capacité utile')+(connected?'':row('notifications','bell','Notifications iPhone',c.notify?'Aperçus activés':'Aperçus désactivés'))}
   <form id="settings"><h3>Seuils de batterie (%)</h3><div class="fields">
   ${Object.entries({recommend:'Recharge conseillée',low:'Batterie faible',critical:'Batterie critique',pre:'Préalerte quotidienne',daily:'Quotidien',manual:'Manuel',long_distance:'Long trajet',vacation:'Vacances',vacLow:'Alerte vacances'}).map(([k,label])=>field(k,label,c[k],1)).join('')}</div>
   <p class="muted">La préalerte des autres modes conserve l’écart choisi pour le quotidien.</p>
   ${submit('Appliquer les seuils')}</form>${toggle('winter','Protection hivernale',c.winter)}
-  ${row('scenes','play','Changer de scénario',cases[S.scene.key][0])}
-  <p class="muted">Toutes les modifications restent dans cette démonstration jusqu’à la fermeture ou l’actualisation de la page.</p>`);
+  ${connected?'':row('scenes','play','Changer de scénario',cases[S.scene.key][0])}
+  <p class="muted">${connected?'Réglages de ce véhicule uniquement. Aucun tarif général ne change.':'Toutes les modifications restent dans cette démonstration jusqu’à la fermeture ou l’actualisation de la page.'}</p>`);
 }
 function rates(index){
-  const c=S.cfg,v=S.tariffs[index]||{since:iso(day0),rate:rateAt(day0)??preset.rate};
+  const c=S.cfg,v=S.tariffs[index]||{since:iso(day0),rate:rateAt(day0)??preset.rate??null};
   openPanel('rates','Tarifs et rendement',`<p class="muted">Prix TTC à domicile. Les anciennes sessions gardent le tarif, la capacité et le rendement utilisés lors de leur création.</p>
   ${row('calculator','bolt','Simuler une recharge','Pourcentages de départ et d’arrivée')}
   <div class="price">${pair('Actuellement',rateAt(day0)==null?'—':fmt(rateAt(day0),4)+' €/kWh','Tarif de base')+pair('20 → 80 %',rateAt(day0)==null?'—':money(estimate(20,80)*rateAt(day0)),energy(estimate(20,80))+' estimés')}</div>
@@ -278,10 +315,10 @@ function simulate(){
 }
 function editor(id){
   const item=S.items.find(x=>x.id===id);
-  const v=item||{when:day0+8*60*minute,mins:180,a:25,b:65,where:'home'};
+  const v=item||{when:connected?Math.floor((S.scene.now-180*minute)/minute)*minute:day0+8*60*minute,mins:180,a:25,b:65,where:'home'};
   const x=item?priced(item):null;
   openPanel('edit',item?'Détail de la recharge':'Ajouter une recharge',`${x?`<div class="price">${pair(x.energyKind,energy(x.grid),duration(v.mins))+pair(x.cashKind,money(x.cash),v.rate!=null?fmt(v.rate,4)+' €/kWh':place[v.where])}</div>
-    <p class="muted">${v.eff} % de rendement · ${fmt(v.capacity,1)} kWh utiles · ${v.excluded?'Exclue':v.partial?'Partielle':'Retenue'} · Révision ${(v.revisions?.length||0)+1}</p>`:''}
+    <p class="muted">${v.eff} % de rendement · ${fmt(v.capacity,1)} kWh utiles · ${v.excluded?'Exclue':v.partial?'Partielle':'Retenue'} · Révision ${v.revision??((v.revisions?.length||0)+1)}</p>`:''}
   <form id="entryForm" data-index="${id??''}"><div class="fields">
   ${dateField('date','Date',iso(v.when))+dateField('time','Début',timeStr(v.when),'time')}
   ${field('mins','Durée (min)',v.mins,1,4320)}<fieldset class="places"><legend>Lieu de recharge</legend>${Object.entries(place).map(([k,n])=>`<label><input type="radio" name="where" value="${k}" ${k===v.where?'checked':''}><span>${n}</span></label>`).join('')}</fieldset>
@@ -315,6 +352,7 @@ function conflict(v){
 }
 function saveEntry(v){
   const pos=S.items.findIndex(x=>x.id===v.id);
+  if(connected){queueEntry(v,S.items[pos]);return}
   if(pos===-1)S.items.push(v);
   else{
     const {revisions=[],...old}=S.items[pos];
@@ -343,24 +381,25 @@ function changeTarget(n){
   c[key]=n;
   if(key==='daily')c.pre=Math.max(c.recommend+1,n-delta);
 }
-document.addEventListener('input',e=>{
+listen('input',e=>{
   if(drawer==='calculator')return simulate();
   const t=e.target;if(t.id!=='target')return;
   $('#percent').textContent=t.value+' %';
   $('#pre').textContent='Préalerte à '+Math.max(S.mode==='daily'?S.cfg.recommend+1:1,+t.value-S.cfg.daily+S.cfg.pre)+' %';
   t.style.setProperty('--range',100*(+t.value-t.min)/Math.max(1,t.max-t.min)+'%');
 });
-document.addEventListener('change',e=>{
+listen('change',e=>{
   if(e.target.id!=='target')return;
   changeTarget(+e.target.value);assess();render();$('#target').focus({preventScroll:true});
 });
-document.addEventListener('click',e=>{
+listen('click',e=>{
   const btn=e.target.closest('[data-act]');if(!btn)return;
+  if(connected&&btn.dataset.act==='refresh'){refreshVehicle(true);return}
   const [k,v]=btn.dataset.act.split(':'),n=Number(v),s=S.scene;
   switch(k){
-    case 'theme':document.body.classList.toggle('light');break;
+    case 'theme':surface.classList.toggle('light');if(mounted)runtime.theme(!surface.classList.contains('light'));break;
     case 'close':return dismiss();
-    case 'page':if(btn.closest('.summaryCost')&&n===3){S.period='month';S.offset=0;S.location='all';picked=null}page=n;window.scrollTo(0,0);break;
+    case 'page':if(btn.closest('.summaryCost')&&n===3){S.period='month';S.offset=0;S.location='all';picked=null}page=n;scrollHome();break;
     case 'config':return settings();
     case 'calculator':return calculator();
     case 'example':$('#panel [name=from]').value=n;$('#panel [name=to]').value=n===0?100:80;return simulate();
@@ -369,14 +408,19 @@ document.addEventListener('click',e=>{
     case 'rate':return rates(n);
     case 'remove':S.tariffs.splice(n,1);render();return rates();
     case 'range':return rangeInfo();
+    case 'place':{
+      if(!live().active||s.where!=='unknown'||!['home','public'].includes(v))return;
+      if(!connected){s.where=v;assess();break}
+      pendingWrite={op:'place',data:{start:linked.report.live.start,location:v}};break;
+    }
     case 'details':{
       const x=live();
       return openPanel('details','Cette recharge',x.uncertain||!x.hasSession?`<p class="muted">${x.status} · Aucune estimation en cours.</p>`:
-        `<div class="price">${pair('Niveau initial',s.from+' %',place[s.where])+pair('Niveau actuel',s.soc+' %',x.status)}</div>
-          <div class="twocol">${pair('Stocké',energy(S.cfg.capacity*(s.soc-s.from)/100),'Estimation batterie')+pair('Prélevé',energy(x.grid),'Estimation réseau')}
+        `<div class="price">${pair('Niveau initial',s.from==null?'—':s.from+' %',place[s.where])+pair('Niveau actuel',s.soc+' %',x.status)}</div>
+          <div class="twocol">${pair('Stocké',energy(s.from==null?null:S.cfg.capacity*(s.soc-s.from)/100),'Estimation batterie')+pair('Prélevé',energy(x.grid),'Estimation réseau')}
           ${pair('Déjà consommé',money(x.spent),'Coût estimé')+pair('Complément',money(x.left),'Estimation à '+target()+' %')}</div>
-          <p class="muted">${x.rate==null?'Prix inconnu. Saisir le montant sur justificatif après la recharge.':'Coût total estimé à la cible · '+money(x.spent+x.left)+' avec '+S.cfg.efficiency+' % de rendement.'}</p>
-          ${row('rates','euro','Tarifs et rendement')+row('page:3','chart','Historique et statistiques')}`);
+          <p class="muted">${x.spent==null||x.left==null?'Prix inconnu. Confirmer le lieu ou saisir un justificatif dans l’historique après la recharge.':'Coût total estimé à la cible · '+money(x.spent+x.left)+' avec '+S.cfg.efficiency+' % de rendement.'}</p>
+          ${confirmPlace()}${row('rates','euro','Tarifs et rendement')+row('page:3','chart','Historique et statistiques')}`);
     }
     case 'inbox':return inbox();
     case 'depart':return openPanel('depart','Heure de départ',`<form id="departure">${dateField('time','Prochain départ',S.depart||'08:00','time')}
@@ -386,9 +430,9 @@ document.addEventListener('click',e=>{
     case 'scenes':return openPanel('scenes','Simulation',`<p class="muted">Choisir un scénario pour remplacer l’état de la voiture. Les réglages et l’historique de démonstration sont conservés.</p>
       ${Object.entries(cases).map(([key,[label,note]])=>row('scenario:'+key,key===s.key?'check':'play',label,note)).join('')}
       ${button('reset',icon('reset',17)+'Réinitialiser la démo','soft wide')}`);
-    case 'scenario':if(v==='pause'&&!drawer&&live().active){s.status='waiting';s.key='pause'}else{scenario(v);if(page!==1)page=0;window.scrollTo(0,0)}
+    case 'scenario':if(v==='pause'&&!drawer&&live().active){s.status='waiting';s.key='pause'}else{scenario(v);if(page!==1)page=0;scrollHome()}
       toast(cases[v][0]+' · Simulation');break;
-    case 'reset':reset();page=0;picked=null;showAll=false;window.scrollTo(0,0);break;
+    case 'reset':reset();page=0;picked=null;showAll=false;scrollHome();break;
     case 'toggle':
       if(v in offers){S.cfg.alerts=S.cfg.alerts.includes(v)?S.cfg.alerts.filter(x=>x!==v):[...S.cfg.alerts,v]}
       else if(v==='compare'||v==='plan')S[v]=!S[v];
@@ -397,7 +441,7 @@ document.addEventListener('click',e=>{
       if(drawer==='config'){render();return settings()}
       break;
     case 'mode':setMode(v);assess();break;
-    case 'trip':setMode('long_distance');page=1;window.scrollTo(0,0);toast('Cible temporaire · '+target()+' %');break;
+    case 'trip':setMode('long_distance');page=1;scrollHome();toast('Cible temporaire · '+target()+' %');break;
     case 'advance':advance();assess();break;
     case 'resume':s.status='charging';s.key=s.where==='home'?'home':'public';assess();break;
     case 'disconnect':{
@@ -423,8 +467,8 @@ document.addEventListener('click',e=>{
     case 'exclude':case 'undo':{
       const current=S.items.find(x=>x.id===n);
       const entry=k==='exclude'?{...current,excluded:!current.excluded}:current.revisions.at(-1);
-      if(conflict(entry)){$('.error').textContent='Chevauchement avec une session existante.';return}
-      saveEntry(entry);toast('Historique actualisé');break;
+      if(!connected&&conflict(entry)){$('.error').textContent='Chevauchement avec une session existante.';return}
+      saveEntry(entry);if(!connected)toast('Historique actualisé');break;
     }
   }
   if(panel.open)dismiss();
@@ -452,17 +496,17 @@ panel.addEventListener('submit',e=>{
     case 'entryForm':{
       const old=S.items.find(x=>x.id===+index);
       const when=stamp(data.date,data.time),where=data.where;
-      if(!Number.isFinite(when)||when+v.mins*minute>S.scene.now)return fail('La session doit être terminée à la date de simulation.');
+      if(!Number.isFinite(when)||when+v.mins*minute>S.scene.now)return fail('La session doit être terminée à la date affichée.');
       if(v.a>=v.b)return fail('Le niveau final doit dépasser le niveau initial.');
       const locked=old&&old.when===when&&old.mins===v.mins&&old.where===where;
       const rate=locked?old.rate:where==='home'&&rateAt(when)===rateAt(when+v.mins*minute-1)?rateAt(when):null;
-      const entry={id:old?.id??Math.max(...S.items.map(x=>x.id))+1,when,where,rate,
+      const entry={id:old?.id??Math.max(0,...S.items.map(x=>x.id))+1,when,where,rate,
         mins:v.mins,a:v.a,b:v.b,kwh:v.kwh,ticket:v.ticket,partial:!!data.partial,
         excluded:old?.excluded||false,eff:old?.eff??S.cfg.efficiency,capacity:old?.capacity??S.cfg.capacity};
-      if(conflict(entry))return fail('Cette session chevauche une recharge existante.');
+      if(!connected&&conflict(entry))return fail('Cette session chevauche une recharge existante.');
       saveEntry(entry);break;
     }
   }
-  dismiss();render();toast('Modifications simulées enregistrées');
+  dismiss();render();if(!connected)toast('Modifications simulées enregistrées');
 });
-render();
+if(!connected)render();

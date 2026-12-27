@@ -80,6 +80,9 @@ Le chantier MAP/Core, Livebox (`smornierHA/hass-livebox-component`, branche `liv
 | [0.1.5](EV-HISTORY.md) | Correction des pics, pauses et doublons. Adaptateur HA, registre SQLite révisable en local | Vérifier les observations lors de la prochaine charge naturelle |
 | [0.2.0](EV-SUPERVISION.md) | Supervision et aperçus iPhone simulés | Étalonner les seuils de fraîcheur et la prévision. Observer les éventuels doublons |
 | [0.3.0](EV-PREVIEW.md) | Maquette interactive, périodes, tarifs et corrections fictives | Valider le parcours mobile et la lecture des coûts avant de retenir l’interface |
-| Suite proposée | Calibration passive et revue du raccordement continu | Vérifier les entrées, la charge de stockage, la sauvegarde et le retour arrière avant installation |
+| [0.3.1](EV-PREVIEW.md) | Consolidation tardive, objectif et réarmement, modes indépendants, montants et simulateur | Vérifier la lisibilité et la saisie tactile sur appareil |
+| [0.4.0](EV-COLLECTOR.md) | Collecteur local, suivi des lacunes, reprise Recorder, sauvegarde et retour arrière éprouvés en laboratoire | Accord limité à la collecte, contrôle de compatibilité et de restauration, puis observation naturelle |
+| [0.5.0](EV-MAISON.md) | Accès depuis le plan existant, historique, API locale, préférences et administration | Valider l’aperçu. Une autorisation distincte reste nécessaire avant tout essai installé |
+| Suite proposée | Caractériser la cadence, les lacunes et le coût de stockage | Ne calibrer le rendement qu’avec les kWh réellement mesurés à la prise |
 
 Le moteur reste indépendant de la carte. Toute commande physique et tout envoi de notification restent hors périmètre.

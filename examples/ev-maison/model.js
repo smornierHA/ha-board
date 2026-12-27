@@ -1,5 +1,7 @@
-// Synthetic readings only. Calendar arithmetic uses civil dates, never the device clock.
-const DAY=86400000, minute=60000, day0=Date.parse(preset.day+'T00:00:00Z');
+// Shared presentation model. The isolated demo is the only mode that seeds synthetic data.
+const mounted=typeof runtime!=='undefined', connected=mounted&&!runtime.demo;
+const DAY=86400000, minute=60000;
+let day0=Date.parse(preset.day+'T00:00:00Z');
 const iso=t=>new Date(t).toISOString().slice(0,10);
 const stamp=(day,time='00:00')=>Date.parse(day+'T'+time+':00Z');
 const timeStr=t=>new Date(t).toISOString().slice(11,16);
@@ -28,7 +30,8 @@ const cases={
  glitch:['Faux 100 %','Variation impossible en 5 minutes',67,'home','glitch'],
  offline:['Renault indisponible','Dernier relevé il y a 45 min',54,'unknown','stale'],
  stop_failure:['Arrêt non confirmé','La charge reste active',83,'home','charging'],
- failure:['Échec simulé','Aucune confirmation du démarrage',37,'home','failed']
+ failure:['Échec simulé','Aucune confirmation du démarrage',37,'home','failed'],
+ unlocated:['Lieu à confirmer','Tarif suspendu jusqu’au choix du lieu',42,'unknown','charging']
 };
 const offers={battery:'Batterie et seuils',charge:'Recharge et objectif',winter:'Froid et stationnement',
  depart:'Départ et autonomie',anomaly:'Anomalies et coupures'};
@@ -46,6 +49,7 @@ function estimate(a,b,eff=S.cfg.efficiency){
   return S.cfg.capacity*Math.max(0,b-a)/eff;
 }
 function priced(item){
+  if(item.reference)return item;
   const grid=item.kwh??item.capacity*(item.b-item.a)/item.eff;
   const cash=item.ticket??(item.where==='home'&&item.rate!=null?grid*item.rate:null);
   return {...item,grid,cash,energyKind:item.kwh!=null?'Compteur':'Estimée',
@@ -78,7 +82,7 @@ function periodName([a,b],period=S.period){
   const name=dateStr(a,period==='year'?{year:'numeric'}:{month:'long',year:'numeric'});
   return name[0].toUpperCase()+name.slice(1);
 }
-const endTime=x=>x.when+x.mins*minute;
+const endTime=x=>x.end??(x.when+x.mins*minute);
 function report(period=S.period,offset=S.offset,where=S.location,limit=Infinity){
   const [a,b]=interval(period,offset);
   const end=Math.min(b,day0+DAY,a+limit*DAY);
@@ -86,11 +90,11 @@ function report(period=S.period,offset=S.offset,where=S.location,limit=Infinity)
     .sort((x,y)=>y.when-x.when).map(priced);
   const selected=list.filter(x=>!x.excluded&&!x.partial);
   const known=selected.filter(x=>x.cash!==null);
-  const days=(end-a)/DAY,km=Array.from({length:days},(_,i)=>6+Math.abs(Math.round(a/DAY+i)*137)%37).reduce((a,b)=>a+b,0);
+  const days=(end-a)/DAY,km=connected?null:Array.from({length:days},(_,i)=>6+Math.abs(Math.round(a/DAY+i)*137)%37).reduce((a,b)=>a+b,0);
   const cash=known.length?sum(known,x=>x.cash):null;
-  const grid=selected.length?sum(selected,x=>x.grid):null;
+  const grid=selected.some(x=>x.grid!=null)?sum(selected,x=>x.grid??0):null;
   const unknown=selected.length-known.length;
-  const incomplete=unknown||list.some(x=>x.partial&&!x.excluded);
+  const incomplete=unknown||selected.some(x=>x.grid==null)||list.some(x=>x.partial&&!x.excluded);
   return {list,selected,days,km,grid,cash,unknown,incomplete,
     per100:where==='all'&&!incomplete&&cash!=null&&km>0?cash*100/km:null,
     measured:sum(selected.filter(x=>x.kwh!=null),x=>x.grid),
@@ -109,6 +113,7 @@ function series(r,period,offset){
   });
 }
 function live(){
+  if(connected)return linkedLive();
   const s=S.scene,active=s.status==='charging', uncertain=['glitch','stale'].includes(s.status);
   const hasSession=['charging','done','waiting','interrupted'].includes(s.status);
   const rate=s.where==='home'?rateAt(s.now):null;
@@ -125,6 +130,7 @@ function notify(code,group,title,body,action=false){
   S.unread=true;
 }
 function assess(){
+  if(connected)return;
   const s=S.scene,c=S.cfg,x=live(),level=s.soc;
   if(x.uncertain){
     notify(s.status,'anomaly',x.status,s.status==='glitch'?'Un saut isolé à 100 % est ignoré. Dernier niveau cohérent conservé.':'Aucune mesure récente depuis 45 min. Estimations suspendues.');
@@ -166,4 +172,4 @@ function scenario(k){
 function reset(){
   S=base();seed();scenario('home');
 }
-reset();
+if(!connected)reset();

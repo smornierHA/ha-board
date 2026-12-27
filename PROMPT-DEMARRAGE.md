@@ -15,3 +15,7 @@ Avant d’intervenir, relis l’état de la PR Livebox #1 existante et du chanti
 Corrige les défauts démontrés du POC en préservant historique, présence, filtres individuels/multiples/Tous/aucun, couleurs, Memoji, batteries iOS et charge. Qualifie fraîcheur, indisponibilité et précision des positions. Exécute les tests puis la recette /map et Personnes : refresh, navigation, mobile/desktop, thèmes et fonctions familiales. Consigne commit, artefact, version réellement chargée, résultats, limites et retour arrière.
 
 Avance jusqu’aux étapes accessibles. Termine par le résultat prouvé, la prochaine étape côté assistant et l’action utilisateur immédiate exacte, avec lieu, fichier ou commande et résultat attendu. Fournis du PowerShell pour les manipulations Windows et tout prompt de continuation dans la réponse avec destination et niveau. Ne duplique pas la maintenance mensuelle existante.
+
+## Lot véhicule uniquement
+
+Pour une reprise du lot véhicule, relire la [PR #41](https://github.com/smornierHA/ha-board/pull/41), sa dernière décision et les versions dans [STATUS](docs/STATUS.md). Distinguer le programme hors ligne, l’écoute passive, l’API d’édition et le tableau de bord. Tester une fin et un niveau désynchronisés, une reprise avec Recorder en panne, le réarmement d’une alerte et une perte de réponse après écriture. Conserver les données inconnues comme telles. Une autorisation de collecte seule n’active ni la carte, ni le pilotage, ni les notifications.

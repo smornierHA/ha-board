@@ -1,6 +1,6 @@
 # Maison · Maquette véhicule 0.3.1
 
-Prototype autonome du 27 décembre 2026 pour revue ergonomique. Aucune connexion externe, écriture HA, commande véhicule ou notification. La [supervision Python 0.2.0](EV-SUPERVISION.md) et le [registre 0.1.5](EV-HISTORY.md) sont indépendants. Cette maquette emploie son propre modèle de démonstration en JavaScript. Les données, le visuel générique et les tarifs de l’exemple public sont fictifs.
+Prototype autonome du 27 décembre 2026 pour revue ergonomique. Aucune connexion externe, écriture HA, commande véhicule ou notification. La [supervision Python 0.3.1](EV-SUPERVISION.md) et le [registre 0.1.5](EV-HISTORY.md) sont indépendants. Cette maquette emploie son propre modèle de démonstration en JavaScript. Les données, le visuel générique et les tarifs de l’exemple public sont fictifs.
 
 ## Construire et essayer
 
@@ -33,7 +33,7 @@ Le bandeau présente le coût connu de la session, le complément estimé et les
 
 ## Lecture des chiffres
 
-Les 17 scénarios ne représentent aucune observation de conduite. « Compteur » et « Justificatif » simulent des sources mesurées ou déclarées. Une donnée absente s’affiche par un tiret. Les valeurs d’autonomie, de kilométrage et d’évolution sont illustratives. L’heure de cible de la maquette utilise une pente fictive constante. La supervision Python exige une série de relevés cohérents avant toute estimation.
+Les 18 scénarios ne représentent aucune observation de conduite. « Compteur » et « Justificatif » simulent des sources mesurées ou déclarées. Une donnée absente s’affiche par un tiret. Les valeurs d’autonomie, de kilométrage et d’évolution sont illustratives. L’heure de cible de la maquette utilise une pente fictive constante. La supervision Python exige une série de relevés cohérents avant toute estimation.
 
 Les statistiques sont rattachées à la date de fin dans le calendrier fictif. Le graphique distingue énergie au compteur et estimée, ou montant sur justificatif et montant calculé. Le total connu peut être partiel. Le coût aux 100 km est le rapport entre les dépenses et la distance simulée sur toute la période. Il est masqué après filtrage par lieu, ou s’il manque un coût ou une partie de session. Le moteur utilise des montants décimaux et des instants avec fuseau pour les vrais imports.
 
@@ -42,3 +42,5 @@ Les statistiques sont rattachées à la date de fin dans le calendrier fictif. L
 Les tests de construction, de modèle et de navigateur sont découverts par la CI actuelle via [test_ev_preview.py](../tests/test_ev_preview.py). Utiliser Node avec WebSocket et Chrome ou Chromium, éventuellement via `CHROME_BIN`. Un test marqué ignoré faute de navigateur ne constitue aucune preuve visuelle. Vérifier également l’usage tactile sur téléphone réel avant de retenir une interface définitive.
 
 Fermer ou retirer le fichier de démonstration suffit. La maquette ne figure ni dans le bundle HACS ni dans les ressources du tableau de bord. Toute intégration future devra reprendre les données du moteur et les capacités vérifiées, conserver les sources des observations et isoler l’état par véhicule. La validation visuelle ne vaut pas autorisation de déploiement.
+
+La [composition Maison 0.5.0](EV-MAISON.md) réutilise la même vue et le même simulateur. Le scénario **Lieu à confirmer** montre le traitement d’une recharge de provenance inconnue.

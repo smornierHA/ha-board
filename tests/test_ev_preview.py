@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from scripts import build_ev_preview as preview
+from scripts import build_ev_maison as maison
 
 
 def config(page):
@@ -80,16 +81,31 @@ class PreviewTests(unittest.TestCase):
                                 timeout=15)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_offline_plan_and_live_defaults_are_separate(self):
+        with self.assertRaises(ValueError):
+            maison.render(b"unexpected plan version")
+        with self.assertRaises(ValueError):
+            maison.bundle(settings=preview.DEMO)
+        self.assertIn("const demo=false;", maison.bundle())
+        self.assertNotIn("callService(", maison.bundle())
+
+    def test_connected_card_with_local_websocket_double(self):
+        page = '<!doctype html><body><script type="module">' + maison.bundle() + '</script></body>'
+        self._browser(page, "card passed", "--connected")
+
     def test_mobile_navigation_in_chromium(self):
+        self._browser(preview.build(), "preview passed")
+
+    def _browser(self, html, expected, *options):
         chrome = (os.environ.get("CHROME_BIN") or shutil.which("google-chrome")
                   or shutil.which("chromium") or shutil.which("chromium-browser"))
         if not chrome:
             self.skipTest("Chromium required for the mobile browser test")
         with TemporaryDirectory() as directory:
             page = Path(directory) / "public.html"
-            page.write_text(preview.build(), encoding="utf-8")
+            page.write_text(html, encoding="utf-8")
             script = Path(__file__).with_name("ev-browser.mjs")
-            args = ["node", "--experimental-websocket", script, chrome, page.as_uri(), directory]
+            args = ["node", "--experimental-websocket", script, chrome, page.as_uri(), directory, *options]
             result = subprocess.run(args, text=True, capture_output=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stderr[-1500:])
-            self.assertIn("preview passed", result.stdout)
+            self.assertIn(expected, result.stdout)
