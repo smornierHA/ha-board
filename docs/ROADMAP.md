@@ -83,6 +83,7 @@ Le chantier MAP/Core, Livebox (`smornierHA/hass-livebox-component`, branche `liv
 | [0.3.1](EV-PREVIEW.md) | Consolidation tardive, objectif et réarmement, modes indépendants, montants et simulateur | Vérifier la lisibilité et la saisie tactile sur appareil |
 | [0.4.0](EV-COLLECTOR.md) | Collecteur local, suivi des lacunes, reprise Recorder, sauvegarde et retour arrière éprouvés en laboratoire | Accord limité à la collecte, contrôle de compatibilité et de restauration, puis observation naturelle |
 | [0.5.0](EV-MAISON.md) | Accès depuis le plan existant, historique, API locale, préférences et administration | Valider l’aperçu. Une autorisation distincte reste nécessaire avant tout essai installé |
+| [0.6.0](EV-IPHONE.md) | Préparation hors production des aperçus iPhone, actions temporaires et déduplication persistable | Vérifier les scénarios. Relier un transport et tester sur téléphone uniquement sur mandat distinct |
 | Suite proposée | Caractériser la cadence, les lacunes et le coût de stockage | Ne calibrer le rendement qu’avec les kWh réellement mesurés à la prise |
 
 Le moteur reste indépendant de la carte. Toute commande physique et tout envoi de notification restent hors périmètre.

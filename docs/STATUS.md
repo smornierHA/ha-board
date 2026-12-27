@@ -62,10 +62,14 @@ La [PR #41](https://github.com/smornierHA/ha-board/pull/41) prolonge le moteur h
 
 Sur la même PR #41, la révision [0.3.1](EV-PREVIEW.md) corrige les quatre régressions de consolidation, d’alerte et d’objectif. Le [collecteur 0.4.0](EV-COLLECTOR.md) a passé les quatre parcours de [recette Core isolée](EV-HA-ACCEPTANCE.md). La [carte Maison 0.5.0](EV-MAISON.md) réemploie le plan de #40 sans modifier cette branche.
 
-Préparé et testé en local sur données synthétiques. La suite ordinaire compte 166 tests réussis, dont 147 véhicule. Le test Core facultatif de l’API a été exécuté séparément. La matrice Chromium couvre cinq écrans, trois formats et deux thèmes. La preuve CI datée de chaque combinaison figure sur la PR. Aucun changement de la distribution, aucune fusion, publication, activation, intervention physique ou validation sur l’installation cible. La vérification à la prochaine charge reste ouverte.
+Préparé et testé en local sur données synthétiques. La suite ordinaire compte 193 tests réussis, dont 174 véhicule. Le test Core facultatif de l’API a été exécuté séparément. La matrice Chromium couvre cinq écrans, trois formats et deux thèmes. La preuve CI datée de chaque combinaison figure sur la PR. Aucun changement de la distribution, aucune fusion ni publication. Les preuves éventuelles de mise en service sont séparées des vérifications du code. La vérification à la prochaine charge reste ouverte.
 
 | Sortie locale | SHA-256 du candidat |
 |---|---|
-| Collecteur passif 0.4.0 | `78b048235e0bbf78e55d78716af9644543bfb223a1fd546d0fded4ae676f2769` |
-| Profil facultatif Maison 0.5.0 | `374f2c28192202c48a3c16b7781223bf2fd84473aa50e48537570ef7e86b274d` |
-| Module Lovelace 0.5.0 | `ebb9b8d11aaaf19938b24b7b789374ddef9de8ddccfda1d8496e8a27e74bf4a4` |
+| Collecteur passif 0.4.0 | `6da96c12e8f588307394c039604c74c0ace78b4817058a41f2c6fe0772763fb1` |
+| Profil facultatif Maison 0.5.0 | `8e20f0ecd05779ad5d5cc2bc9ea6bf2be8dc5e2a694fb691c730e2578586d189` |
+| Module Lovelace 0.5.0 | `5d011d6d42db3c6f4b210fef5419344c4d53bfab1c2e50bebd058d6dc7950af1` |
+
+### Seconde revue du 27 décembre 2026
+
+Le collecteur passif 0.4.0 reste candidat. Les empreintes ci-dessus remplacent celles de `dd6f732` pour les trois sorties. La recette vérifie les 24 permutations du paquet final en trois parcours, le débranchement avant réception du pourcentage et la disponibilité après une perte de source. Les quatre phases de la recette isolée et les treize tests de l’API facultative ont réussi sous Core de laboratoire. [Maison 0.5.0](EV-MAISON-API.md) consomme le diagnostic agrégé. Les [aperçus iPhone 0.6.0](EV-IPHONE.md) restent hors paquets. Ni transport ni compte réel ne participent aux essais.

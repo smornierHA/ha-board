@@ -19,3 +19,5 @@ Avance jusqu’aux étapes accessibles. Termine par le résultat prouvé, la pro
 ## Lot véhicule uniquement
 
 Pour une reprise du lot véhicule, relire la [PR #41](https://github.com/smornierHA/ha-board/pull/41), sa dernière décision et les versions dans [STATUS](docs/STATUS.md). Distinguer le programme hors ligne, l’écoute passive, l’API d’édition et le tableau de bord. Tester une fin et un niveau désynchronisés, une reprise avec Recorder en panne, le réarmement d’une alerte et une perte de réponse après écriture. Conserver les données inconnues comme telles. Une autorisation de collecte seule n’active ni la carte, ni le pilotage, ni les notifications.
+
+Pour une collecte multi-capteurs, permuter l’ordre des événements terminaux, écrire après chacun puis rejouer les mêmes événements après réouverture. Comparer à l’import en lot. Contrôler la disponibilité des champs essentiels séparément de la présence du processus. Écarter les clôtures ambiguës des montants complets.

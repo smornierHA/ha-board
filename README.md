@@ -31,4 +31,4 @@ Code et exemples fictifs publics uniquement. Données et images familiales exclu
 
 ## Suivi de recharge en préparation
 
-[Suivi des recharges et des coûts](docs/EV-CHARGING.md) · Moteur Python 0.3.1, [registre privé](docs/EV-HISTORY.md), [supervision simulée](docs/EV-SUPERVISION.md), [maquette 0.3.1](docs/EV-PREVIEW.md), [collecteur passif 0.4.0](docs/EV-COLLECTOR.md) et [intégration Maison 0.5.0](docs/EV-MAISON.md). Candidats hors distribution HACS.
+[Suivi des recharges et des coûts](docs/EV-CHARGING.md) · Moteur Python 0.3.1, [registre privé](docs/EV-HISTORY.md), [supervision simulée](docs/EV-SUPERVISION.md), [maquette 0.3.1](docs/EV-PREVIEW.md), [collecteur passif 0.4.0](docs/EV-COLLECTOR.md) et [intégration Maison 0.5.0](docs/EV-MAISON.md). [Aperçus iPhone 0.6.0](docs/EV-IPHONE.md) en simulation uniquement. Candidats hors distribution HACS.

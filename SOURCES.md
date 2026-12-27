@@ -117,3 +117,8 @@ Ces trois sources, relues au commit frontend `91c28c2f587553a817a315cfbbeee072a6
 
 - [Collector et reprise](docs/EV-COLLECTOR.md), [laboratoire HA](docs/EV-HA-ACCEPTANCE.md), [tests de réouverture](tests/test_ev_collector.py). Les heures source, réception et écriture sont distinctes. Conserver les données brutes avant de décider une clôture en cas de panne du fournisseur d’historique.
 - [Composition Maison et retour arrière](docs/EV-MAISON.md), [contrat des messages locaux](docs/EV-MAISON-API.md), [tests de concurrence](tests/test_ev_maison.py) et [recette navigateur](tests/ev-browser.mjs). Sans lieu confirmé, garder le prix inconnu. Lors d’une reprise, vérifier aussi les valeurs d’édition du composant d’origine et la révocation des droits sans rechargement.
+
+## Seconde revue du collecteur · 27 décembre 2026
+
+- [Permutations, redémarrages et retraits](tests/test_ev_terminal.py) et [état de santé](tests/test_ev_collector.py). Les tests en lot ne suffisent pas pour un flux asynchrone. Contrôler aussi les effets d’une interruption entre deux champs, le même horodatage après indisponibilité et les clôtures contradictoires.
+- [Simulation iPhone](docs/EV-IPHONE.md) et [tests](tests/test_ev_iphone.py). Distinguer une proposition d’action locale, son acceptation en simulation et tout effet sur un appareil. Réévaluer le contexte quand la proposition est utilisée.
