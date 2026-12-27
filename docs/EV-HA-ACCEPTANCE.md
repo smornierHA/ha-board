@@ -1,0 +1,29 @@
+# Recette isolée du collecteur passif 0.4.0
+
+Le [test facultatif](../tests/ev-ha-acceptance.py) s’exécute sous Linux, en dehors de la découverte automatique de la CI. Utiliser uniquement un interpréteur dédié au test. Aucune adresse de serveur, configuration utilisateur ou clé d’accès n’est demandée.
+
+## Environnement de référence du 27 décembre 2026
+
+Python 3.13.5, Home Assistant Core 2026.2.3 et les dépendances de Recorder. Le laboratoire emploie une dérogation locale à la dépendance lru-dict, en version 1.4.1 faute de roue compatible pour 1.3.0. Cette substitution concerne uniquement le laboratoire et ne constitue aucune instruction de mise à jour pour une installation domestique.
+
+Pour recréer ce laboratoire depuis la racine du dépôt, avec uv et Python 3.13.5 disponibles, utiliser un répertoire temporaire dédié. Le téléchargement des dépendances concerne la préparation uniquement.
+
+```sh
+lab=$(mktemp -d)
+uv venv --python 3.13.5 "$lab/venv"
+printf 'lru-dict==1.4.1\n' > "$lab/override.txt"
+uv pip install --python "$lab/venv/bin/python" --overrides "$lab/override.txt" \
+  homeassistant==2026.2.3 SQLAlchemy==2.0.41 fnv-hash-fast==1.6.0 psutil-home-assistant==0.0.1
+"$lab/venv/bin/python" -B tests/ev-ha-acceptance.py
+```
+
+## Attendus
+
+Le script construit le ZIP passif, imprime son empreinte et charge l’intégration via le formulaire HA. Deux répertoires de configuration temporaires isolent les parcours. Chaque démarrage utilise un processus neuf. Le réseau IP sortant est bloqué dans le banc Python. Aucun frontend, serveur HTTP ou compte Renault n’est démarré. Les cinq capteurs et leurs dates de réception sont fictifs. L’avertissement HA de détection d’intégrations personnalisées est attendu.
+
+- `start` ouvre une charge de 40 à 42 % et s’arrête pendant la consolidation.
+- `finish` redémarre, reçoit 44 % neuf secondes après le signal de fin puis retrouve une seule session à 2 kWh estimés. Le lieu est inconnu, ce qui exclut l’application du tarif domestique.
+- `verify` redémarre une nouvelle fois, vérifie les états de substitution, le déchargement, le rechargement, les options et le refus d’une deuxième inscription. Il contrôle la copie et la restauration sur fichiers distincts avec l’API SQLite, puis le retrait de l’entrée en conservant la base.
+- `gap` désactive le collecteur seul pendant la fin et le débranchement. Recorder doit restituer l’heure de fin d’origine. Une panne simulée du capteur source puis son retour doivent préserver cette unique session.
+
+Les quatre mentions `passed` et un code de sortie nul sont nécessaires. La réussite sur ce Core de laboratoire ne qualifie ni une autre version de Core, ni l’intégration Renault en conditions réelles. Un arrêt simultané de HA et de Recorder peut laisser des périodes sans aucune donnée récupérable.

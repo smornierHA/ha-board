@@ -1,0 +1,372 @@
+"""Isolated lifecycle, fault injection, real on-disk recovery and deterministic builds."""
+
+import ast
+import asyncio
+from datetime import datetime, timedelta, UTC
+from decimal import Decimal
+import json
+from pathlib import Path
+import sqlite3
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+import zipfile
+
+from scripts.build_ev_collector import build, members
+from src.candidate.ev_charging.collector import (
+    Collector, MAX_BUFFER, MAX_RECOVERY, policy, projected_state,
+)
+from src.candidate.ev_charging.history import History
+
+
+T = datetime(2032, 4, 9, 12, tzinfo=UTC)
+MIN = timedelta(minutes=1)
+SEC = timedelta(seconds=1)
+MAPPING = {k: "sensor.demo_" + k for k in ("source", "soc", "plug", "charge", "remaining")}
+SETTINGS = dict(capacity_kwh=40, efficiency_percent=80, target_soc=80,
+                max_input_kw=11, price=0.3, since="2032-04-01")
+
+
+def packet(minute, level, state, cable="plugged"):
+    stamp = T + MIN * minute
+    fields = dict(source=stamp.isoformat(), soc=str(level), charge=state, plug=cable)
+    return [(MAPPING[k], v, stamp + SEC * 2) for k, v in fields.items()]
+
+
+IDLE = packet(0, 40, "not_in_charge", "unplugged")
+START = packet(5, 40, "charge_in_progress")
+MIDDLE = packet(10, 42, "charge_in_progress")
+END = packet(15, 44, "charge_ended")
+
+
+class CollectorTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.db = Path(tmp.name) / "private" / "test.sqlite3"
+        self.now = T + 3 * SEC
+        self.executions = 0
+
+    async def execute(self, fn, *args):
+        self.executions += 1
+        return await asyncio.to_thread(fn, *args)
+
+    def runtime(self, **kwargs):
+        config = dict(vehicle="demo", db_path=self.db, mapping=MAPPING, now=lambda: self.now,
+                      execute=self.execute, options=policy(SETTINGS, "Europe/Paris"))
+        return Collector(**(config | kwargs))
+
+    def emit(self, c, *rows):
+        for row in rows:
+            c.accept(*row)
+
+    async def test_passive_lifecycle_staleness_and_reconnect(self):
+        c = self.runtime()
+        changes = []
+        c.subscribe(lambda: changes.append(c.health))
+        self.emit(c, *IDLE)
+        await c.async_start()
+        self.assertEqual(c.health, "listening")
+        self.assertEqual(c.report["state"], "unplugged")
+        self.assertEqual(self.db.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(self.db.parent.stat().st_mode & 0o777, 0o700)
+        count = self.executions
+        await c.async_tick()
+        self.assertEqual(self.executions, count)
+        self.now += MIN * 5
+        self.emit(c, *START)
+        await c.async_tick()
+        self.assertIsNotNone(c.report["live"])
+        self.now += MIN * 10
+        await c.async_tick()
+        self.assertEqual(c.health, "stale")
+        self.assertIsNone(c.report["live"])
+        self.now += MIN
+        c.accept(MAPPING["source"], "unavailable", self.now)
+        await c.async_refresh()
+        self.assertEqual(c.health, "unavailable")
+        self.now += MIN * 4
+        self.emit(c, *packet(20, 42, "charge_in_progress"))
+        await c.async_refresh()
+        self.assertTrue(c.report["live"]["partial"])
+        self.assertEqual(c.health, "listening")
+        self.assertEqual(changes, ["listening", "listening", "stale", "unavailable", "listening"])
+        await c.async_stop()
+        count = self.executions
+        await c.async_refresh()
+        self.assertEqual(self.executions, count)
+
+    async def test_restart_after_eight_seconds_with_final_soc_at_nine(self):
+        c = self.runtime()
+        self.now = T + 15 * MIN + 10 * SEC
+        terminal = [row for row in END if row[0] != MAPPING["soc"]]
+        self.emit(c, *IDLE, *START, *MIDDLE, *terminal)
+        await c.async_start()
+        self.assertEqual(c.health, "consolidating")
+        await c.async_stop()
+        restored = self.runtime()
+        self.now += SEC
+        restored.accept(MAPPING["soc"], "44", self.now)
+        await restored.async_start()
+        self.now += 30 * SEC
+        await restored.async_tick()
+        [session] = restored.report["history"]
+        self.assertEqual(session["end_soc"], "44")
+        self.assertEqual(session["quote"]["grid_kwh"], "2")
+        self.assertIsNone(session["quote"]["euros"])  # no home evidence
+        with History(self.db) as db:
+            db.revise("demo", session["reference"], session["revision"], "edit", location="home")
+        await restored.async_refresh()
+        self.assertEqual(restored.report["totals"]["month"]["euros"], Decimal(".60"))
+
+    async def test_boot_placeholder_does_not_replace_a_real_terminal_frame(self):
+        c = self.runtime()
+        self.now = T + 15 * MIN + 5 * SEC
+        terminal = [row for row in END if row[0] != MAPPING["soc"]]
+        self.emit(c, *IDLE, *START, *MIDDLE, *terminal)
+        await c.async_start()
+        await c.async_stop()
+        c = self.runtime()
+        placeholder = SimpleNamespace(state="unavailable", attributes={"restored": True})
+        for entity in MAPPING.values():
+            self.assertIsNone(projected_state(MAPPING, entity, placeholder))
+            c.mark_restored(entity)
+        await c.async_start()
+        self.assertEqual(c.health, "unavailable")
+        self.now = T + 15 * MIN + 11 * SEC
+        c.accept(MAPPING["soc"], "44", self.now)
+        await c.async_refresh()
+        self.assertEqual(c.health, "unavailable")
+        self.assertIsNone(c.report["live"])
+        self.assertEqual(c.report["history"][0]["end_soc"], "44")
+        self.now += MIN * 5
+        self.emit(c, *packet(20, 44, "charge_ended"))
+        await c.async_refresh()
+        self.assertEqual(c.health, "listening")
+        self.assertEqual(len(c.report["history"]), 1)
+
+    async def test_late_restore_invalidates_live_before_the_next_timer(self):
+        c = self.runtime()
+        self.now += MIN * 6
+        self.emit(c, *IDLE, *START)
+        await c.async_start()
+        self.assertIsNotNone(c.report["live"])
+        callbacks = []
+        c.subscribe(lambda: callbacks.append(c.health))
+        c.mark_restored(MAPPING["source"])
+        self.assertEqual(callbacks, ["unavailable"])
+        self.assertIsNone(c.report["live"])
+        self.assertFalse(c.pending)
+
+    async def test_recorder_stripped_boot_flags_do_not_corrupt_a_third_start(self):
+        c = self.runtime()
+        self.now = T + 15 * MIN + 5 * SEC
+        self.emit(c, *IDLE, *START, *MIDDLE, *(row for row in END if row[0] != MAPPING["soc"]))
+        await c.async_start()
+        await c.async_stop()
+        c = self.runtime()
+        placeholders = [(value, "unavailable", self.now) for value in MAPPING.values()]
+        for entity, _, stamp in placeholders:
+            c.mark_restored(entity, stamp)
+        await c.async_start()
+        self.now += SEC * 6
+        c.accept(MAPPING["soc"], "44", self.now)
+        await c.async_refresh()
+        await c.async_stop()
+
+        async def recover(*_):
+            return placeholders + [(MAPPING["source"], "unavailable", self.now)]
+
+        c = self.runtime(recover=recover)
+        self.now += SEC
+        await c.async_start()
+        self.assertFalse(c.report["conflicts"])
+        self.assertEqual(c.report["history"][0]["end_soc"], "44")
+        # A distinct genuine outage is retained.
+        with History(self.db) as db:
+            rows = db.db.execute("SELECT field FROM ev_events WHERE value IS NULL").fetchall()
+            self.assertEqual([x["field"] for x in rows], ["source"])
+
+    async def test_recorder_overlap_and_duplicate_startup_snapshots(self):
+        c = self.runtime()
+        self.now = T + 6 * MIN
+        self.emit(c, *IDLE, *START)
+        await c.async_start()
+        await c.async_stop()
+        calls = []
+
+        async def recover(start, end):
+            calls.append((start, end))
+            return START + MIDDLE + END + [("sensor.unrelated", "do-not-store", T)]
+
+        self.now = T + 17 * MIN
+        for _ in range(2):
+            c = self.runtime(recover=recover)
+            self.emit(c, *END)
+            await c.async_start()
+            [row] = c.report["history"]
+            self.assertEqual(c.recovery, "replayed")
+            self.assertFalse(row["partial"])
+            self.assertEqual(row["duration_seconds"], 600)
+            self.assertEqual(row["revision"], 1)
+            self.assertEqual(c.report["conflicts"], [])
+            await c.async_stop()
+        self.assertEqual(calls[0], (T + 4 * MIN, self.now))
+        with History(self.db) as db:
+            self.assertEqual(db.db.execute("SELECT COUNT(*) FROM ev_events").fetchone()[0], 16)
+        contents = self.db.read_bytes()
+        self.assertNotIn(b"do-not-store", contents)
+        self.assertNotIn(b"sensor.demo", contents)
+
+    async def test_lost_recorder_does_not_block_realtime_or_make_complete_bill(self):
+        c = self.runtime()
+        self.now = T + 6 * MIN
+        self.emit(c, *IDLE, *START)
+        await c.async_start()
+        await c.async_stop()
+
+        async def broken(*args):
+            raise RuntimeError("sensitive source unavailable")
+
+        self.now = T + 18 * MIN
+        c = self.runtime(recover=broken)
+        self.emit(c, *END)
+        await c.async_start()
+        self.assertEqual(c.recovery, "failed")
+        self.assertEqual(c.health, "review")
+        self.assertEqual(c.report["totals"]["month"]["complete_count"], 0)
+        self.assertEqual(c.report["state"], "idle")
+        self.assertNotIn("sensitive source", repr(c.report))
+        self.assertFalse(c.error)
+
+    async def test_recovery_window_is_bounded_and_signalled(self):
+        c = self.runtime()
+        self.emit(c, *IDLE)
+        await c.async_start()
+        await c.async_stop()
+        self.now += 8 * MAX_RECOVERY
+
+        async def bounded(start, end):
+            self.assertEqual(end - start, MAX_RECOVERY)
+            return []
+
+        c = self.runtime(recover=bounded)
+        await c.async_start()
+        self.assertEqual((c.recovery, c.health), ("limited", "review"))
+
+    async def test_failure_retains_the_batch_then_retries_on_timer(self):
+        fail = False
+
+        async def writer(fn, *args):
+            if fail:
+                raise sqlite3.OperationalError("sensitive db path")
+            return await self.execute(fn, *args)
+
+        c = self.runtime(execute=writer)
+        self.emit(c, *IDLE)
+        await c.async_start()
+        self.emit(c, *START, *MIDDLE)
+        self.now += 11 * MIN
+        fail = True
+        await c.async_refresh()
+        self.assertEqual(c.health, "error")
+        self.assertEqual(c.fault, "OperationalError")
+        self.assertTrue(c.pending)
+        fail = False
+        self.emit(c, *END)
+        self.now += 5 * MIN
+        await c.async_tick()
+        self.assertFalse(c.pending)
+        self.assertFalse(c.error)
+        self.assertEqual(c.report["totals"]["month"]["complete_count"], 1)
+
+    async def test_events_during_background_write_and_stop_are_serialized(self):
+        entered, release = asyncio.Event(), asyncio.Event()
+
+        async def writer(fn, *args):
+            if fn.__name__ == "_persist" and not release.is_set():
+                entered.set()
+                await release.wait()
+            return await self.execute(fn, *args)
+
+        c = self.runtime(execute=writer)
+        self.emit(c, *IDLE, *START)
+        self.now += MIN * 6
+        first = asyncio.create_task(c.async_start())
+        await asyncio.wait_for(entered.wait(), 2)
+        self.emit(c, *MIDDLE, *END)
+        self.now += MIN * 11
+        stop = asyncio.create_task(c.async_stop())
+        release.set()
+        await asyncio.gather(first, stop)
+        self.assertFalse(c.pending)
+        c = self.runtime()
+        await c.async_start()
+        self.assertEqual(c.report["totals"]["month"]["complete_count"], 1)
+
+    async def test_invalid_sensor_value_does_not_poison_future_writes(self):
+        c = self.runtime()
+        self.emit(c, *IDLE)
+        c.accept(MAPPING["soc"], "not-a-number", self.now)
+        await c.async_start()
+        self.assertEqual(c.health, "unavailable")
+        self.assertEqual(c.invalid, 1)
+        self.now += MIN * 5
+        self.emit(c, *START)
+        await c.async_refresh()
+        self.assertFalse(c.error)
+        self.assertEqual(c.report["last_soc"], 40)
+
+    async def test_overflow_is_bounded_and_visible(self):
+        c = self.runtime()
+        for index in range(MAX_BUFFER + 3):
+            c.accept(MAPPING["soc"], "20", T + timedelta(microseconds=index))
+        await c.async_start()
+        self.assertEqual((c.dropped, c.health), (3, "review"))
+
+    async def test_no_following_private_storage_symlink(self):
+        self.db.parent.symlink_to(self.db.parent.parent, target_is_directory=True)
+        c = self.runtime()
+        await c.async_start()
+        self.assertTrue(c.error)
+        self.assertFalse(self.db.exists())
+
+
+class PackageTests(unittest.TestCase):
+    def test_artifact_is_reproducible_passive_and_self_contained(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp)
+            digests = [build(path / f"{n}.zip") for n in range(2)]
+            self.assertEqual(*digests)
+            with self.assertRaises(FileExistsError):
+                build(path / "0.zip")
+            with zipfile.ZipFile(path / "0.zip") as archive:
+                manifest = json.loads(archive.read("custom_components/ev_collector/manifest.json"))
+                self.assertEqual(manifest["version"], "0.4.0")
+                self.assertNotIn("dependencies", manifest)
+                self.assertTrue(manifest["config_flow"])
+                self.assertNotIn("custom_components/ev_collector/maison.py", archive.namelist())
+                for name in archive.namelist():
+                    self.assertTrue(name.startswith("custom_components/ev_collector/"))
+                    source = archive.read(name).decode()
+                    if name.endswith(".json"):
+                        json.loads(source)
+                    elif name.endswith(".py"):
+                        ast.parse(source, filename=name)
+                        for prohibited in ("services.async_call", "services.call(", "requests.",
+                                           "aiohttp.", "hass.bus.async_fire(", "update_entity("):
+                            self.assertNotIn(prohibited, source)
+            self.assertEqual(set(members()), set(archive.namelist()))
+
+    def test_time_unit_guard_for_live_data_and_recorder(self):
+        for unit, expected in (("min", "5"), ("h", "unavailable"), ("s", "unavailable")):
+            state = SimpleNamespace(state="5", attributes={"unit_of_measurement": unit})
+            self.assertEqual(projected_state(MAPPING, MAPPING["remaining"], state), expected)
+
+    def test_time_zone_and_tariff_policy(self):
+        options = policy(SETTINGS, "Europe/Paris")
+        self.assertEqual(options["efficiency"], Decimal(".80"))
+        self.assertEqual(options["tariffs"][0].since.astimezone(UTC),
+                         datetime(2032, 3, 31, 22, tzinfo=UTC))
+        with self.assertRaises(ValueError):
+            policy(SETTINGS | {"since": None}, "UTC")

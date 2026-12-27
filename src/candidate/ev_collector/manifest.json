@@ -1,0 +1,12 @@
+{
+  "domain": "ev_collector",
+  "name": "Maison EV",
+  "after_dependencies": ["recorder", "renault"],
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://github.com/smornierHA/ha-board/blob/feat/ev-charging-costs-0.1.4/docs/EV-COLLECTOR.md",
+  "integration_type": "helper",
+  "iot_class": "local_push",
+  "requirements": [],
+  "version": "0.4.0"
+}

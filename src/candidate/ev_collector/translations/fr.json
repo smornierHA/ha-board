@@ -1,0 +1,61 @@
+{
+  "title": "Maison EV",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Collecte passive",
+        "data": {
+          "battery": "Niveau de batterie Renault",
+          "capacity_kwh": "Capacité utile (kWh)",
+          "efficiency_percent": "Rendement estimé (%)",
+          "target_soc": "Objectif indicatif (%)",
+          "max_input_kw": "Puissance AC maximale (kW)",
+          "price": "Prix TTC à domicile (€/kWh)",
+          "since": "Date d’effet du prix"
+        },
+        "description": "Lecture des cinq capteurs Renault. Aucune commande. Le tarif ne s’applique qu’aux charges à domicile confirmées."
+      }
+    },
+    "abort": {
+      "already_configured": "Véhicule déjà configuré."
+    },
+    "error": {
+      "price_date": "Indiquer le prix et sa date ensemble.",
+      "missing_sensors": "Choisir la batterie d’un véhicule Renault dont les cinq capteurs sont activés."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Collecte passive",
+        "data": {
+          "capacity_kwh": "Capacité utile (kWh)",
+          "efficiency_percent": "Rendement estimé (%)",
+          "target_soc": "Objectif indicatif (%)",
+          "max_input_kw": "Puissance AC maximale (kW)",
+          "price": "Prix TTC à domicile (€/kWh)",
+          "since": "Date d’effet du prix"
+        }
+      }
+    },
+    "error": {
+      "price_date": "Indiquer le prix et sa date ensemble."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "health": {
+        "name": "État de la collecte",
+        "state": {
+          "error": "Erreur locale",
+          "review": "À vérifier",
+          "listening": "En écoute",
+          "consolidating": "Consolidation",
+          "stale": "Données anciennes",
+          "source_missing": "Renault indisponible",
+          "conflict": "Incohérence"
+        }
+      }
+    }
+  }
+}
