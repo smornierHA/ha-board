@@ -2,6 +2,7 @@
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
+import {verifyGarage} from './ev-garage.mjs';
 const [chrome, url, directory] = process.argv.slice(2);
 const child = spawn(chrome, ['--headless=new','--disable-background-networking','--no-sandbox',
   '--disable-gpu','--remote-debugging-port=0','--user-data-dir='+directory+'/profile','about:blank'],
@@ -272,15 +273,18 @@ try{
       return response.result;
     }
   }
-  await send('Emulation.setDeviceMetricsOverride',{width:402,height:874,mobile:true,deviceScaleFactor:1});
+  const garage=process.argv.includes('--garage');
+  await send('Emulation.setDeviceMetricsOverride',{width:garage?1440:402,height:874,mobile:!garage,deviceScaleFactor:1});
   await send('Page.navigate',{url});
   const evaluate=async expression=>(await send('Runtime.evaluate',{expression,awaitPromise:true})).result.value;
   const connected=process.argv.includes('--connected');
+  const ready=garage?"!!customElements.get('home-plan-garage-card')":
+    connected?"!!customElements.get('home-plan-ev-card')":"document.readyState==='complete' && !!document.querySelector('.hero')";
   for(let i=0;i<100;i++){
-    if(await evaluate(connected?"!!customElements.get('home-plan-ev-card')":"document.readyState==='complete' && !!document.querySelector('.hero')"))break;
+    if(await evaluate(ready))break;
     await delay(50);
   }
-  console.log(await evaluate('('+(connected?verifyCard:verify).toString()+')()'));
+  console.log(await evaluate('('+(garage?verifyGarage:connected?verifyCard:verify).toString()+')()'));
 }finally{
   // Let Chrome flush its profile before the Python harness removes it.
   if(child.exitCode===null&&child.signalCode===null){

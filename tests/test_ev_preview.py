@@ -114,6 +114,11 @@ class PreviewTests(unittest.TestCase):
         page = '<!doctype html><body><script type="module">' + maison.bundle() + '</script></body>'
         self._browser(page, "card passed", "--connected")
 
+    def test_garage_with_local_plan_and_readonly_transport(self):
+        js = maison.bundle(garage=True)
+        page = '<!doctype html><body><script type="module">' + js + '</script></body>'
+        self._browser(page, "garage passed", "--garage")
+
     def test_mobile_navigation_in_chromium(self):
         self._browser(preview.build(), "preview passed")
 
