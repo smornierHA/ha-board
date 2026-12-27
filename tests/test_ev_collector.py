@@ -239,6 +239,96 @@ class CollectorTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("sensitive source", repr(c.report))
         self.assertFalse(c.error)
 
+    async def test_transient_recorder_failure_keeps_cursor_and_raw_events_until_replay(self):
+        c = self.runtime()
+        self.now = T + 6 * MIN
+        self.emit(c, *IDLE, *START)
+        await c.async_start()
+        await c.async_stop()
+        calls = []
+
+        async def transient(start, end):
+            calls.append((start, end))
+            if len(calls) == 1:
+                raise TimeoutError
+            return START + MIDDLE + END
+
+        self.now = T + 17 * MIN
+        c = self.runtime(recover=transient)
+        self.emit(c, *END)
+        await c.async_start()
+        self.assertEqual(c.health, "review")
+        self.assertFalse(c.report["history"])  # Do not freeze START as partial.
+        with History(self.db) as db:
+            self.assertEqual(db.db.execute("SELECT COUNT(*) FROM ev_events").fetchone()[0], 12)
+        for i in range(1, 4):
+            self.now += SEC
+            c.accept(MAPPING["remaining"], str(i), self.now)
+            await c.async_refresh()
+            await c.async_tick()
+        self.assertEqual(len(calls), 1)
+        self.now += 27 * SEC
+        await c.async_tick()
+        self.assertEqual([x[0] for x in calls], [T + 4 * MIN] * 2)
+        self.assertEqual(c.recovery, "replayed")
+        self.assertEqual(c.health, "listening")
+        [session] = c.report["history"]
+        self.assertFalse(session["partial"])
+        self.assertEqual(session["quote"]["grid_kwh"], "2")
+        self.assertEqual(session["end_soc"], "44")
+        self.assertEqual(c.report["conflicts"], [])
+
+    async def test_restart_while_recorder_retries_keeps_terminal_and_cursor(self):
+        self.now = T + 6 * MIN
+        c = self.runtime()
+        self.emit(c, *IDLE, *START)
+        await c.async_start()
+        await c.async_stop()
+
+        async def broken(*args):
+            raise TimeoutError
+
+        self.now = T + 17 * MIN
+        c = self.runtime(recover=broken)
+        self.emit(c, *END)
+        await c.async_start()
+        await c.async_stop()
+
+        async def recovered(start, end):
+            self.assertEqual(start, T + 4 * MIN)
+            return MIDDLE  # END survived in SQLite even without Recorder.
+
+        self.now += 5 * SEC
+        c = self.runtime(recover=recovered)
+        await c.async_start()
+        [session] = c.report["history"]
+        self.assertEqual((session["end_soc"], session["partial"]), ("44", False))
+        self.assertEqual(c.report["conflicts"], [])
+
+    async def test_permanent_recorder_failure_has_bounded_backoff_and_resumes_import(self):
+        self.now = T + 6 * MIN
+        c = self.runtime()
+        self.emit(c, *IDLE, *START)
+        await c.async_start()
+        await c.async_stop()
+        calls = []
+
+        async def broken(start, end):
+            calls.append(start)
+            raise TimeoutError
+
+        self.now = T + 17 * MIN
+        c = self.runtime(recover=broken)
+        self.emit(c, *MIDDLE, *END)
+        await c.async_start()
+        for attempts in (2, 2, 3, 3, 3):
+            self.now += 30 * SEC
+            await c.async_tick()
+            self.assertEqual(len(calls), attempts)
+        self.assertEqual((c.health, c.recovery), ("review", "failed"))
+        [session] = c.report["history"]
+        self.assertEqual((session["end_soc"], session["partial"]), ("44", False))
+
     async def test_recovery_window_is_bounded_and_signalled(self):
         c = self.runtime()
         self.emit(c, *IDLE)

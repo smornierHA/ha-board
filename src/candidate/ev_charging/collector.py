@@ -11,10 +11,12 @@ from .adapter import events, instant
 from .detection import MAX_AGE
 from .history import History
 from .pricing import Tariff
+from .report import statement
 
 
 MAX_RECOVERY = timedelta(days=2)
 MAX_BUFFER = 2048
+RECOVERY_DELAYS = (timedelta(seconds=30), timedelta(minutes=1))
 
 
 def projected_state(mapping, entity_id, state):
@@ -60,7 +62,7 @@ def _resume_point(path, vehicle):
         return instant(row[0]) if row else None
 
 
-def _persist(path, vehicle, mapping, records, cutoff, options, markers):
+def _persist(path, vehicle, mapping, records, cutoff, options, markers, hold_cursor):
     with History(path) as db:
         # Recorder may strip the restored flag. Preserve the exact receipt key,
         # never an entity id, to distinguish a placeholder from a real outage.
@@ -74,6 +76,16 @@ def _persist(path, vehicle, mapping, records, cutoff, options, markers):
             "SELECT received, field FROM ev_restored WHERE vehicle=?", (vehicle,))}
         records = [row for row in records if row["state"] not in ("unknown", "unavailable")
                    or (row["last_updated"], reverse[row["entity_id"]]) not in restored]
+        if hold_cursor:
+            # Keep raw observations across restarts but do not freeze any new
+            # session until Recorder has had a chance to fill in the gap.
+            with db._transaction(vehicle):
+                db._capture(vehicle, mapping, records, cutoff)
+            report = statement(vehicle=vehicle, as_of=cutoff,
+                               readings=db._readings(vehicle, cutoff), **options)
+            report.update(db.report(vehicle, as_of=cutoff, zone=options["zone"]))
+            report.update(live=None, conflicts=[], deferred=[])
+            return report
         report = db.import_states(vehicle=vehicle, mapping=mapping, states=records,
                                   as_of=cutoff, **options)
         # A crash between the two commits only replays the overlapping window.
@@ -105,6 +117,8 @@ class Collector:
         self._markers = set()
         self._active = False
         self._restore = True
+        self._retry_at = None
+        self._retries = 0
         self._missing = set()
         self._changed = None
 
@@ -190,14 +204,26 @@ class Collector:
     async def _flush(self):
         cutoff = self._now()
         batch, self._queue = self._queue, deque(maxlen=MAX_BUFFER)
-        restore, self._restore = self._restore, False
+        # A busy stream (including queue overflow) must not hammer Recorder.
+        restore = self._restore if self._retry_at is None else cutoff >= self._retry_at
+        self._restore = False
         markers = set()
         try:
             recovered = await self._restore_rows(cutoff) if restore else []
+            if restore:
+                if self.recovery == "failed" and self._retries < len(RECOVERY_DELAYS):
+                    self._retry_at = self._now() + RECOVERY_DELAYS[self._retries]
+                    self._retries += 1
+                else:
+                    # Exhausted retries leave health at "review" but cannot
+                    # permanently prevent the local ledger from progressing.
+                    self._retry_at = None
+                    self._retries = 0
             markers, self._markers = self._markers, set()
             current = recovered + list(batch)
             report = await self._execute(_persist, self.db_path, self.vehicle, self.mapping,
-                                         current, cutoff, dict(self.options), markers)
+                                         current, cutoff, dict(self.options), markers,
+                                         self._retry_at is not None)
         except (Exception, asyncio.CancelledError) as exc:
             self._markers.update(markers)
             self.error = True
@@ -230,7 +256,8 @@ class Collector:
                        != current["as_of"].astimezone(self.options["zone"]).date())
         expired = (source and now - source >= MAX_AGE
                    and current["state"] not in ("stale", "unavailable"))
-        if self.error or self.pending or current.get("deferred") or expired or changed_day:
+        retry = self._retry_at is not None and now >= self._retry_at
+        if retry or self.error or self.pending or current.get("deferred") or expired or changed_day:
             await self.async_refresh()
 
     async def async_stop(self):
