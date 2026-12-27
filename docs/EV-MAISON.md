@@ -1,4 +1,8 @@
-# Maison et véhicule · candidat 0.5.0
+# Carte Maison et Garage
+
+Le [profil connecté Garage 0.5.1](EV-GARAGE.md) remplace le grand bloc de la carte précédente. Les essais simulés ci-dessous restent propres au profil historique.
+
+## Maison et véhicule · candidat 0.5.0
 
 **Complément du 27 décembre 2026.** Le [profil de production avec envoi facultatif](EV-DELIVERY.md) remplace les indications de construction, d’empreinte et de transport ci-dessous pour la variante explicitement choisie. Les profils antérieurs décrits ici conservent leurs limites.
 

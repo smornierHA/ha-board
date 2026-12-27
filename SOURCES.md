@@ -130,3 +130,5 @@ Ces trois sources, relues au commit frontend `91c28c2f587553a817a315cfbbeee072a6
 - [Notifications Companion](https://companion.home-assistant.io/docs/notifications/notifications-basic/), [actions](https://companion.home-assistant.io/docs/notifications/actionable-notifications/) et [groupes](https://companion.home-assistant.io/docs/notifications/grouping/). Les [tests du moteur](tests/test_ev_notifications.py) et les [doubles de transport](tests/test_ev_mobile.py) séparent l’identité de l’événement de celle du destinataire. Une réponse ou un envoi peut échouer après traitement. Ne pas rejouer une file d’aperçus.
 
 - [Routage Companion Core 2026.12.3](https://github.com/home-assistant/core/blob/2026.12.3/homeassistant/components/mobile_app/notify.py) et [tests de livraison](tests/test_ev_delivery.py). Vérifier que le compte actif, l’entrée et la destination coïncident toujours au moment de transmettre.
+
+- 27 décembre 2026 · [Garage 0.5.1](docs/EV-GARAGE.md), contrat du plan séparé, géométrie sur copie isolée et retour par changement de type. Le modèle et les preuves visuelles de l'installation restent privés.

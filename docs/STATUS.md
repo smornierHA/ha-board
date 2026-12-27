@@ -85,3 +85,7 @@ Cette décision prévaut sur les mentions antérieures de candidat passif. La co
 ### 27 décembre 2026 · qualification du transport iOS séparé
 
 Le [serveur avec transport](EV-DELIVERY.md) de [bda38b0](https://github.com/smornierHA/ha-board/commit/bda38b0739e3be23a8e54714618bb681d43839c5) et la [carte avec réglages d’envoi](https://github.com/smornierHA/ha-board/commit/6ad5e5ad2bd8cd1869d2686b6576bd4d1397fe8b) sont préparés sur la PR #41. Les références du profil sont dans le guide. En local, 242 tests Python dont 223 véhicule et essais de la carte sur les deux thèmes. Sur Core 2026.12.3, huit phases de collecte et de transition réussies et vérification de l’action réservée aux administrateurs avec appareil fictif. La réception réelle reste un contrôle privé. Aucun déploiement ne se déduit de ces tests. Aucun changement de #40 ni publication.
+
+### 27 décembre 2026 · Garage 0.5.1
+
+La carte 0.5.0 et le serveur 0.6.0 avec transport constituent le point de retour constaté sur la cible. [Garage 0.5.1](EV-GARAGE.md) ajoute une composition distincte à partir de [cf64fbb](https://github.com/smornierHA/ha-board/commit/cf64fbb9ff3f393a6215f510fdd82afe4aacc598) avec les [contrôles Chromium](https://github.com/smornierHA/ha-board/commit/0430521be35f41c70a5f273aef038c1fa2a0e0b4). Vérifier sur la [PR #41](https://github.com/smornierHA/ha-board/pull/41) le résultat de la CI et le dernier état de déploiement. La distribution HACS ne change pas.
