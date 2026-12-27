@@ -1,0 +1,95 @@
+"""Public, offline HTML bundle and JavaScript contracts. No external services."""
+
+import base64
+import json
+import os
+import shutil
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+from scripts import build_ev_preview as preview
+
+
+def config(page):
+    return json.JSONDecoder().raw_decode(page.split("const preset = ", 1)[1])[0]
+
+
+class PreviewTests(unittest.TestCase):
+    def test_self_contained_bundle_and_script_syntax(self):
+        page = preview.build()
+        self.assertEqual(page, preview.build())
+        settings = config(page)
+        image = settings.pop("image")
+        self.assertEqual(settings, preview.DEMO)
+        self.assertTrue(image.startswith("data:image/svg+xml;base64,"))
+        self.assertEqual(base64.b64decode(image.split(",")[1]), (preview.UI / "car.svg").read_bytes())
+        self.assertIn("Content-Security-Policy", page)
+        for policy in ("default-src 'none'", "connect-src 'none'", "form-action 'none'", "img-src data:"):
+            self.assertIn(policy, page)
+        for name in ("theme.css", "icons.js", "model.js", "app.js"):
+            self.assertNotIn("{{" + name + "}}", page)
+            self.assertIn((preview.UI / name).read_text(), page)
+        self.assertEqual(page.count("<script>"), 1)
+        script = page.split("<script>")[1].split("</script>")[0]
+        result = subprocess.run(["node", "--check", "-"], input=script, text=True,
+                                capture_output=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_embedded_settings_cannot_close_script_or_mutate_defaults(self):
+        before = preview.DEMO.copy()
+        value = 'Démo <test> "</script><script>1</script>'
+        page = preview.build({"model": value})
+        self.assertEqual(page.count("</script>"), 1)
+        self.assertEqual(config(page)["model"], value)
+        self.assertEqual(preview.DEMO, before)
+        with self.assertRaises(ValueError):
+            preview.build({"unknown_option": 1})
+        for invalid in (b"", b"not a picture", b"RIFF1234jpeg"):
+            with self.assertRaises(ValueError):
+                preview.build(picture=invalid)
+
+    def test_optional_image_is_embedded(self):
+        # A single synthetic pixel, without external assets.
+        pixel = base64.b64decode("UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==")
+        image = config(preview.build(picture=pixel))["image"]
+        self.assertTrue(image.startswith("data:image/webp;base64,"))
+        self.assertEqual(base64.b64decode(image.split(",")[1]), pixel)
+
+    def test_cli_guards_output_and_refuses_overwrite(self):
+        command = [sys.executable, preview.__file__]
+        for option in ("--settings", "--picture"):
+            rejected = subprocess.run(command + [preview.ROOT, option, "unused"],
+                                      text=True, capture_output=True, timeout=10)
+            self.assertEqual(rejected.returncode, 2)
+            self.assertIn("outside the repository", rejected.stderr)
+        with TemporaryDirectory() as directory:
+            output = Path(directory) / "demo.html"
+            subprocess.run(command + [output], check=True, timeout=10)
+            self.assertEqual(output.read_text(encoding="utf-8"), preview.build())
+            output.write_text("existing", encoding="utf-8")
+            second = subprocess.run(command + [output], text=True, capture_output=True, timeout=10)
+            self.assertNotEqual(second.returncode, 0)
+            self.assertEqual(output.read_text(encoding="utf-8"), "existing")
+
+    def test_public_model_without_dom(self):
+        result = subprocess.run(["node", Path(__file__).with_name("ev-preview.mjs")],
+                                input=json.dumps(preview.DEMO), text=True, capture_output=True,
+                                timeout=15)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_mobile_navigation_in_chromium(self):
+        chrome = (os.environ.get("CHROME_BIN") or shutil.which("google-chrome")
+                  or shutil.which("chromium") or shutil.which("chromium-browser"))
+        if not chrome:
+            self.skipTest("Chromium required for the mobile browser test")
+        with TemporaryDirectory() as directory:
+            page = Path(directory) / "public.html"
+            page.write_text(preview.build(), encoding="utf-8")
+            script = Path(__file__).with_name("ev-browser.mjs")
+            args = ["node", "--experimental-websocket", script, chrome, page.as_uri(), directory]
+            result = subprocess.run(args, text=True, capture_output=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stderr[-1500:])
+            self.assertIn("preview passed", result.stdout)

@@ -74,10 +74,12 @@ Le chantier MAP/Core, Livebox (`smornierHA/hass-livebox-component`, branche `liv
 
 ## Suivi des recharges · lot indépendant du 27 décembre 2026
 
-| Version du moteur | Périmètre | Critère de passage |
+| Version véhicule | Périmètre | Critère de passage |
 |---|---|---|
 | [0.1.4](EV-CHARGING.md) | Relecture hors ligne, coûts, provenance et cumuls | Tests synthétiques, CI du candidat, validation des hypothèses |
-| 0.1.5 proposée | Adaptation aux entités natives en lecture seule et conservation privée des sessions | Observer un démarrage et distinguer fin de charge, retrait et perte de communication |
-| Étape suivante | Alertes en observation et maquette des statistiques | Vérifier les doublons, séparer les lieux et valider la maquette avant toute interface finale |
+| [0.1.5](EV-HISTORY.md) | Correction des pics, pauses et doublons. Adaptateur HA, registre SQLite révisable en local | Vérifier les observations lors de la prochaine charge naturelle |
+| [0.2.0](EV-SUPERVISION.md) | Supervision et aperçus iPhone simulés | Étalonner les seuils de fraîcheur et la prévision. Observer les éventuels doublons |
+| [0.3.0](EV-PREVIEW.md) | Maquette interactive, périodes, tarifs et corrections fictives | Valider le parcours mobile et la lecture des coûts avant de retenir l’interface |
+| Suite proposée | Calibration passive et revue du raccordement continu | Vérifier les entrées, la charge de stockage, la sauvegarde et le retour arrière avant installation |
 
-Le suivi ne dépend pas du développement de la carte. Toute commande physique reste hors périmètre.
+Le moteur reste indépendant de la carte. Toute commande physique et tout envoi de notification restent hors périmètre.

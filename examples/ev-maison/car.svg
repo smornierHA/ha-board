@@ -1,0 +1,7 @@
+<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="metal" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#181924"/><stop offset=".44" stop-color="#545867"/><stop offset=".52" stop-color="#262734"/><stop offset="1" stop-color="#161620"/></linearGradient><g id="tyre"><circle r="53" fill="#12131c"/><circle r="36" fill="#9696a0"/><circle r="31" fill="#292a35"/><path d="M0 -31V31M-29 -10L29 10M-18 25L18 -25M18 25L-18 -25M-29 10L29 -10" stroke="#cbcbd0" stroke-width="7"/><circle r="10" fill="#454650"/></g></defs>
+<ellipse cx="314" cy="298" rx="270" ry="11" fill-opacity=".12"/>
+<path d="M49 246Q40 160 147 153L223 74Q243 55 310 55H450Q507 54 544 140Q602 177 591 250L574 268H69Z" fill="url(#metal)"/>
+<path d="M176 151L245 82Q265 70 336 71V151ZM351 71H436Q479 68 509 148L351 151Z" fill="#a3aab9" stroke="#0f121b" stroke-width="7"/>
+<path d="M51 211Q59 178 121 179L95 209Z" fill="white"/><path d="M547 154Q591 177 587 211L561 203Z" fill="#f26552"/>
+<use href="#tyre" x="157" y="250"/><use href="#tyre" x="486" y="250"/></svg>

@@ -31,4 +31,4 @@ Code et exemples fictifs publics uniquement. Données et images familiales exclu
 
 ## Étude hors ligne
 
-[Suivi des recharges et des coûts](docs/EV-CHARGING.md) · Moteur Python 0.1.4 et scénario fictif, hors distribution HACS.
+[Suivi des recharges et des coûts](docs/EV-CHARGING.md) · Moteur Python 0.2.0, [registre privé](docs/EV-HISTORY.md), [supervision simulée](docs/EV-SUPERVISION.md) et [maquette 0.3.0](docs/EV-PREVIEW.md), hors distribution HACS.

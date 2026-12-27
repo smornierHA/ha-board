@@ -56,4 +56,4 @@ Le lot localisation [#8](https://github.com/smornierHA/ha-board/issues/8) est cl
 
 ## Recharge · 27 décembre 2026
 
-Le [moteur 0.1.4](EV-CHARGING.md) est une candidate Python hors ligne du lot véhicule. Les tests unitaires locaux utilisent des données fictives. Les résultats CI sont attachés à la révision de la PR. Aucun branchement à un compte, déploiement, service de commande ou changement du bundle distribué. Les conditions de détection restent à confirmer par observation.
+La [PR #41](https://github.com/smornierHA/ha-board/pull/41) prolonge le moteur hors ligne par le [registre 0.1.5](EV-HISTORY.md), la [supervision 0.2.0](EV-SUPERVISION.md) et la [maquette HTML 0.3.0](EV-PREVIEW.md). Candidats préparés et testés localement sur données fictives. Les preuves de CI par révision sont attachées à la PR. Le moteur accepte les états natifs en lecture seule. La collecte continue reste à installer sur mandat ultérieur. Sans modification du bundle, du tarif global, des ressources ni de la production. Validation de la maquette et calibration sur charge naturelle en attente.

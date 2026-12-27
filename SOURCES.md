@@ -106,3 +106,9 @@ Ces trois sources, relues au commit frontend `91c28c2f587553a817a315cfbbeee072a6
 
 - [Champs détaillés Renault dans Core](https://github.com/home-assistant/core/blob/88cf139e2cae5a6b00e7c4ee747b0cf28178b572/homeassistant/components/renault/sensor.py#L147-L215) et [indicateurs binaires](https://github.com/home-assistant/core/blob/88cf139e2cae5a6b00e7c4ee747b0cf28178b572/homeassistant/components/renault/binary_sensor.py#L85-L115). Ces définitions documentent le sens des états possibles, sans garantir leur présence sur un véhicule.
 - [Codes de la bibliothèque Renault](https://github.com/hacf-fr/renault-api/blob/2291e88d1223e07b4f54b9d075e23277c93feed3/src/renault_api/kamereon/enums.py#L6-L30) et [règles locales](docs/EV-CHARGING.md). Les seuils de fraîcheur et de progression sont des hypothèses du candidat. Les contrats et les données de production restent privés.
+
+## Registre, supervision et maquette véhicule · 27 décembre 2026
+
+- [Adaptateur et registre](docs/EV-HISTORY.md) et [régressions sur la détection](tests/test_ev_regressions.py). Garder séparés la fraîcheur, la plausibilité physique, le lieu et la provenance du prix. Rejouer les imports partiels et chevauchants, y compris après redémarrage.
+- [Décisions de supervision](docs/EV-SUPERVISION.md) et [tests](tests/test_ev_supervision.py). Un aperçu local ou un état observé après une simulation ne valide jamais une commande physique.
+- [Protocole de validation visuelle](docs/EV-PREVIEW.md) et [sources autonomes](examples/ev-maison). Identité graphique inspirée du travail Maison sur la [PR #40](https://github.com/smornierHA/ha-board/pull/40), sans dépendance de distribution. Les images, tarifs et exports personnels restent hors Git.
