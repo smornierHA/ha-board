@@ -1,7 +1,9 @@
 // Optional HA profile. No service call, vehicle command, geolocation or simulated fallback.
-let linked=null,epoch=0,busy=false,pendingWrite=null,settingsAtRead='',zone='UTC',failure='',timer,disposed=false;
+let linked=null,epoch=0,busy=false,pendingWrite=null,settingsAtRead='',zone='UTC',failure='',timer,disposed=false,denied=false;
 const keys=['daily','manual','vacation','long_distance','pre','low','critical','recommend','vacLow','winter','capacity','efficiency'];
-const prefs=()=>({...Object.fromEntries(keys.map(k=>[k,S.cfg[k]])),mode:S.mode,tariffs:S.tariffs,...(S.notifySettings?{notifications:S.notifySettings}:{})});
+const prefs=()=>({...Object.fromEntries(keys.map(k=>[k,S.cfg[k]])),mode:S.mode,tariffs:S.tariffs,
+  ...(S.notifySettings?{notifications:S.notifySettings}:{}),
+  ...(S.delivery&&S.sendChoice!==S.delivery.enabled?{delivery:S.sendChoice}:{})});
 function civil(ms){
   // Calendar projections group by local end date, even if the viewer is abroad.
   const bits=Object.fromEntries(new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',
@@ -49,8 +51,11 @@ function receive(data){
     throw Error('Format du registre incompatible.');
   const p=data.preferences,r=data.report;
   zone=r.zone;
-  S.admin=runtime.admin&&data.can_admin!==false;
+  S.admin=runtime.admin&&data.can_admin===true;
   S.notifySettings=S.admin&&p.notifications?structuredClone(p.notifications):null;
+  const d=data.delivery;
+  S.delivery=S.notifySettings&&d?.available===true&&typeof d.enabled==='boolean'&&Array.isArray(d.approved)?d:null;
+  S.sendChoice=S.delivery?.enabled;
   S.alerts=S.admin?data.alerts:null;
   S.recipients=S.admin?data.recipients??[]:[];
   S.temperatures=S.admin?data.temperatures??[]:[];
@@ -101,6 +106,12 @@ function queueEntry(v,old){
   pendingWrite={op:'session',data};
 }
 function syncView(){
+  if(denied){
+    // Keep the entire plan for an account outside the vehicle's access list.
+    page=-1;runtime.showPlan(true);surface.classList.remove('widePlan');
+    $('#app').replaceChildren();panel.replaceChildren();$('#toast').hidden=true;
+    return true;
+  }
   if(failure||!linked){
     page=-1;runtime.showPlan(true);
     $('#app').innerHTML=`<section class="card">${title('Véhicule')}<p role="status">${esc(failure||'Lecture du registre local…')}</p>${failure?button('refresh','Relire le registre','soft wide'):''}</section>`;
@@ -134,6 +145,9 @@ async function refreshVehicle(force=false,write=null){
     if(disposed||turn!==epoch||(!force&&(drawer||root.activeElement?.id==='target')))return;
     if(result.error)throw Error('État du registre non confirmé');
     if(entry_id&&result.entry_id!==entry_id)throw Error('Mauvais véhicule');
+    const sentPreference=message.preferences?.delivery;
+    if(sentPreference!==undefined&&result.delivery?.enabled!==sentPreference)
+      throw Error('Envoi non confirmé');
     receive(result);
     if(write){
       dismiss();
@@ -142,7 +156,8 @@ async function refreshVehicle(force=false,write=null){
     }
   }catch(err){
     if(disposed||turn!==epoch)return;
-    failure=err?.code==='unauthorized'?'Consultation non autorisée pour ce compte.':write?'Enregistrement non confirmé. Relire le registre avant toute nouvelle saisie.':
+    if(err?.code==='unauthorized'&&!write){denied=true;linked=null;clearInterval(timer)}
+    failure=write?'Enregistrement non confirmé. Relire le registre avant toute nouvelle saisie.':
       'Registre inaccessible. Vérifier la connexion, les droits et le profil Maison.';
     if(drawer)dismiss();
   }finally{

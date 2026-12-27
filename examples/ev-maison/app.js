@@ -175,7 +175,7 @@ function comfort(){
     <p class="muted">Protection hivernale ${S.cfg.winter?'activée':'désactivée'} · Température extérieure ${S.scene.temp==null?'indisponible':S.scene.temp+' °C'}</p></section>`;
   if(connected)return `<div class="layout"><section class="card">${title('Confort',tags('Indisponible'))}
     <p class="muted">Aucune commande de préconditionnement ni programmation transmise à la voiture.</p></section>
-    <section class="card">${title('Protection hivernale')+toggle('winter','Surveillance du froid',S.cfg.winter,'Préférence locale · Envois désactivés')}</section></div>`;
+    <section class="card">${title('Protection hivernale')+toggle('winter','Surveillance du froid',S.cfg.winter,'Alerte selon le capteur et les réglages iPhone')}</section></div>`;
   return `<div class="layout"><div class="stack"><section class="card">${title('Préconditionnement',tags('Simulation'))}
   <div class="dial"><div>${icon('air',30)}<strong>${S.temp}°</strong><small>Température visée</small></div></div>
   <div class="line">${button('temp:-1','−','round','aria-label="Diminuer"')}<span>${S.comfort?'Confort en cours · simulé':'Habitacle · 18 °C simulés'}</span>${button('temp:1','+','round','aria-label="Augmenter"')}</div>
@@ -280,7 +280,7 @@ const dateField=(name,label,value,type='date')=>`<label>${label}<input type="${t
 const submit=label=>`<p class="error" role="alert"></p><button class="primary wide">${label}</button>`;
 function settings(){
   const c=S.cfg;
-  openPanel('config','Réglages',`${row('calculator','bolt','Simuler un coût','Départ et cible libres')+row('rates','euro','Tarifs et rendement','Prix du kWh et capacité utile')+(S.notifySettings?row('notifications','bell','Notifications iPhone',S.notifySettings.enabled?'Aperçus activés':'Aperçus désactivés'):'')}
+  openPanel('config','Réglages',`${row('calculator','bolt','Simuler un coût','Départ et cible libres')+row('rates','euro','Tarifs et rendement','Prix du kWh et capacité utile')+(S.notifySettings?row('notifications','bell','Notifications iPhone',alertStatus()):'')}
   <form id="settings"><h3>Seuils de batterie (%)</h3><div class="fields">
   ${Object.entries({recommend:'Recharge conseillée',low:'Batterie faible',critical:'Batterie critique',pre:'Préalerte quotidienne',daily:'Quotidien',manual:'Manuel',long_distance:'Long trajet',vacation:'Vacances',vacLow:'Alerte vacances'}).map(([k,label])=>field(k,label,c[k],1)).join('')}</div>
   <p class="muted">La préalerte des autres modes conserve l’écart choisi pour le quotidien.</p>
@@ -408,6 +408,19 @@ function editor(id){
   ${v.revisions?.length?button('undo:'+id,'Rétablir la version précédente','soft wide'):''}`);
 }
 
+function alertStatus(){
+  const o=S.notifySettings,d=S.delivery;
+  if(S.supervisionError)return 'Supervision indisponible';
+  if(!o?.enabled)return 'Alertes désactivées';
+  if(!d?.enabled)return 'Aperçus locaux uniquement';
+  return o.recipients.length&&o.recipients.every(x=>d.approved.includes(x)&&S.recipients.includes(x))?
+    'Envoi configuré · '+o.types.length+' alertes':'Vérifier les destinataires';
+}
+function lastSubmission(){
+  const d=S.delivery;
+  if(!d||!Number.isInteger(d.accepted)||!Number.isInteger(d.failed)||!(d.accepted+d.failed))return '';
+  return `<p class="muted">Dernier lot · ${d.accepted} accepté(s) par HA, ${d.failed} échec(s). Réception sur le téléphone non vérifiée.</p>`;
+}
 function inbox(){
   S.unread=false;render();
   const messages=connected?(S.alerts?.queue||[]).map(e=>({
@@ -415,15 +428,15 @@ function inbox(){
     title:e.payload?.title,body:e.payload?.message,
     action:!!S.alerts.offer&&e.payload?.data?.actions?.[0]?.action===S.alerts.offer&&Date.now()-Date.parse(e.created)<5*minute
   })):S.events;
-  openPanel('inbox','Aperçus iPhone',`<p class="muted">Aperçus locaux · Aucun envoi réel. Une dérogation ne modifie que l’objectif de la recharge en cours.</p>
-    ${row('notifications','tune','Gérer les alertes',S.notifySettings?.enabled?'Aperçus activés':'Désactivées')}
+  openPanel('inbox','Aperçus iPhone',`<p class="muted">${S.delivery?'Ces aperçus ne confirment pas la réception sur le téléphone.':'Aperçus locaux · Aucun envoi réel.'} Une dérogation ne modifie que l’objectif de la recharge en cours.</p>
+    ${lastSubmission()+row('notifications','tune','Gérer les alertes',alertStatus())}
     ${messages.map(e=>`<article class="push"><div class="line"><span>${icon('house',15)} Maison</span><small>${esc(e.time)}</small></div>
       <b>${esc(e.title)}</b><p>${esc(e.body)}</p><small>${esc(e.recipient||'')}</small>
       ${e.action&&(connected||e.key.startsWith(S.cycle+':')&&S.scene.now-e.at<5*minute)&&S.mode==='daily'&&S.scene.where==='home'&&live().active&&!S.override?button('trip','Viser 100 % cette fois','primary wide'):''}</article>`).join('')||'<p>Aucune alerte.</p>'}
     ${connected?'':button('scenes','Autre scénario','soft wide')}`);
 }
 function notifConfig(){
-  const o=S.notifySettings;
+  const o=S.notifySettings,d=S.delivery;
   if(!o||!S.admin)return;
   const switchInput=(name,value,label,selected,hint='',kind='checkbox')=>`<label class="choice">
     <input type="${kind}" name="${name}" value="${esc(value)}" ${selected?'checked':''}>
@@ -431,13 +444,17 @@ function notifConfig(){
   const thresholds={recommended:S.cfg.recommend,low:S.cfg.low,critical:S.cfg.critical,prealert:threshold(),target:target()};
   const missing=o.recipients.filter(x=>!S.recipients.includes(x));
   openPanel('notifications','Notifications iPhone',`<form id="alertsForm">
-  <div class="pushSample"><div class="line"><b>${icon('bell',17)} Maison</b>${tags('Sans envoi','green')}</div>
+  <div class="pushSample"><div class="line"><b>${icon('bell',17)} Maison</b>${tags(d?'Exemple':'Sans envoi','green')}</div>
     <p>${o.private?'Une information sur la recharge est disponible dans Maison.':'Bientôt à '+target()+' % · '+threshold()+' % de batterie.'}</p>
     <small>Exemple sur écran verrouillé</small></div>
-  ${button('toggle:notify','<span>Aperçus iPhone<small>Activer la préparation des alertes</small></span><i class="switch"></i>','toggle','role="switch" aria-checked="'+o.enabled+'"')}
-  ${switchInput('private','1','Masquer les détails',o.private,'Message discret sur l’écran verrouillé')}
+  ${d?'<p class="muted" role="status">'+alertStatus()+'</p>'+lastSubmission():''}
+  ${toggle('notify',d?'Préparer les alertes':'Aperçus iPhone',o.enabled,d?'Conserver les aperçus dans Maison':'Activer la préparation des alertes')}
+  ${d?switchInput('delivery','1','Envoyer sur les appareils confirmés',d.enabled,
+    'Enregistrer pour appliquer ce choix aux prochaines alertes. Aucun aperçu passé ne sera renvoyé.') :''}
+  ${switchInput('private','1','Masquer les détails',o.private,d?'Message discret. La dérogation reste accessible dans Maison uniquement.':'Message discret sur l’écran verrouillé')}
   <h3>Destinataires</h3>
-  ${S.recipients.map(x=>switchInput('recipient',x,x.replace('mobile_app_','').replaceAll('_',' ').replace(/^iphone /,'iPhone '),o.recipients.includes(x))).join('')||'<small>Aucun appareil mobile disponible.</small>'}
+  ${S.recipients.map(x=>switchInput('recipient',x,x.replace('mobile_app_','').replaceAll('_',' ').replace(/^iphone /,'iPhone '),o.recipients.includes(x),
+    d?d.approved.includes(x)?'Appareil confirmé':'Aperçu uniquement · Réception à confirmer':'')).join('')||'<small>Aucun appareil mobile disponible.</small>'}
   ${missing.length?'<p class="notice">Un destinataire est indisponible. Vérifiez la sélection avant d’enregistrer.</p>':''}
   <h3>Plage autorisée</h3>
   <div class="fields">${dateField('from','De',o.from,'time')+dateField('until','À',o.until,'time')}</div>
@@ -502,6 +519,8 @@ listen('input',e=>{
   t.style.setProperty('--range',100*(+t.value-t.min)/Math.max(1,t.max-t.min)+'%');
 });
 listen('change',e=>{
+  if(drawer==='notifications'&&e.target.name==='delivery'&&e.target.checked)
+    $('#alertsForm [data-act="toggle:notify"]').setAttribute('aria-checked','true');
   if(!S.admin||e.target.id!=='target')return;
   changeTarget(+e.target.value);assess();render();$('#target').focus({preventScroll:true});
 });
@@ -567,6 +586,7 @@ listen('click',e=>{
     case 'toggle':
       if(v==='notify'){
         const active=btn.getAttribute('aria-checked')==='true';
+        if(active&&S.delivery)$('#alertsForm [name=delivery]').checked=false;
         btn.setAttribute('aria-checked',String(!active));return;
       }
       if(v in offers){S.cfg.alerts=S.cfg.alerts.includes(v)?S.cfg.alerts.filter(x=>x!==v):[...S.cfg.alerts,v]}
@@ -642,6 +662,12 @@ panel.addEventListener('submit',e=>{
       if(enabled&&!recipients.length)return fail('Sélectionnez un destinataire.');
       if(recipients.length>12)return fail('Sélectionnez douze destinataires au maximum.');
       if(enabled&&!types.length)return fail('Sélectionnez au moins une alerte.');
+      if(S.delivery){
+        const send=enabled&&!!data.delivery;
+        if(send&&recipients.some(x=>!S.delivery.approved.includes(x)))
+          return fail('Pour un envoi réel, sélectionnez uniquement des appareils confirmés.');
+        S.sendChoice=send;
+      }
       if(!connected&&data.private&&!S.notifySettings.private){S.events=[];S.unread=false}
       S.notifySettings={enabled,recipients,types,from:data.from,until:data.until,
         private:!!data.private,temperature:data.temperature||''};

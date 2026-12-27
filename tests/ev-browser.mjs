@@ -90,7 +90,7 @@ async function verifyCard(){
   const cfg={type:'custom:home-plan-ev-card',rooms:[{name:'Hall'}],vehicle:{name:'Example',range_entity:'sensor.demo'}};
   const ready={active:true,data_available:true,health:'listening',missing_count:0,
     pending:false,history_incomplete:false,terminal_missing:0,partial_sessions:0};
-  const data={entry_id:'demo',revision:1,diagnostics:ready,preferences:{daily:80,manual:80,vacation:50,long_distance:100,
+  const data={entry_id:'demo',can_admin:true,revision:1,diagnostics:ready,preferences:{daily:80,manual:80,vacation:50,long_distance:100,
     pre:77,low:15,critical:10,recommend:30,vacLow:45,winter:true,capacity:40,efficiency:80,
     tariffs:[{since:'2020-01-01',rate:.30}],mode:'daily'},error:false,
     report:{zone:'UTC',last_source:new Date().toISOString(),state:'charging',last_soc:42,
@@ -106,6 +106,10 @@ async function verifyCard(){
         data.report.live.location=m.location;data.report.live.quote.euros=0.3;
       }else if(m.type==='ev_collector/preferences'){
         test(m.entry_id==='demo'&&m.revision===data.revision,'stale preferences');
+        if(m.preferences.delivery!==undefined){
+          data.delivery.enabled=m.preferences.delivery;
+          delete m.preferences.delivery;
+        }
         data.preferences=m.preferences;data.revision++;
       }else if(m.type==='ev_collector/answer'){
         test(m.action===data.alerts.offer,'answer scoped to the offer');
@@ -159,11 +163,33 @@ async function verifyCard(){
   data.preferences.notifications={enabled:false,recipients:[],from:'00:00',until:'00:00',types:['started','target'],private:true,temperature:''};
   data.recipients=['mobile_app_test'];
   await click('refresh');await click('notifications');await click('toggle:notify');await click('hours:night');
+  test(!find('[name=delivery]'),'no transport in preview only builds');
   find('[name=recipient]').click();find('[value=target]').click();
   find('#alertsForm').requestSubmit();await settle();
   const settings=data.preferences.notifications;
   test(settings.enabled&&settings.from==='22:00'&&settings.until==='07:00'&&settings.recipients[0]==='mobile_app_test'
        &&settings.types.join()==='started','notification preferences saved');
+  data.delivery={available:true,enabled:false,approved:[],accepted:0,failed:0};
+  await click('refresh');await click('notifications');
+  test(!find('[name=delivery]').checked&&find('#panel').textContent.includes('Réception à confirmer'),'no automatic activation');
+  find('[name=delivery]').click();
+  const startCalls=calls.length;
+  find('#alertsForm').requestSubmit();await settle();
+  test(calls.length===startCalls&&find('#alertsForm .error').textContent.includes('confirmés'),'unverified recipient');
+  await click('close');
+  data.delivery.approved=['mobile_app_test'];
+  await click('refresh');await click('notifications');find('[name=delivery]').click();
+  find('#alertsForm').requestSubmit();await settle();
+  test(data.delivery.enabled&&calls.at(-1).preferences.delivery===true&&calls.at(-1).preferences.notifications.private,'explicit real delivery');
+  data.delivery.accepted=1;
+  await click('refresh');await click('inbox');
+  test(find('#panel').textContent.includes('Envoi configuré')&&find('#panel').textContent.includes('non vérifiée')&&
+       !find('#panel').textContent.includes('Aucun envoi réel'),'submission is not a receipt');
+  await click('notifications');await click('toggle:notify');
+  test(!find('[name=delivery]').checked,'master switch disables dispatch');
+  find('#alertsForm').requestSubmit();await settle();
+  test(!data.delivery.enabled&&!data.preferences.notifications.enabled,'dispatch disabled');
+  delete data.delivery;
   data.alerts={queue:[{recipient:'mobile_app_test',created:new Date().toISOString(),
     payload:{title:'Maison',message:'Aperçu',data:{actions:[{action:'EV_TRIP_TEST'}]}}}],
     target:80,offer:'EV_TRIP_TEST'};
@@ -205,6 +231,7 @@ async function verifyCard(){
     {detail:{config:{name:'Home',type:'custom:home-plan-card'}}}));
   test(changed.name==='Home'&&changed.vehicle.name==='Test'&&changed.type===cfg.type,'editor roundtrip');
   const count=calls.length;
+  data.delivery={available:true,enabled:true,approved:['mobile_app_test'],accepted:1,failed:0};
   data.can_admin=false;
   el.hass={...hass,user:{id:'approved',is_admin:false}};await settle();
   test(calls.length===count+1&&calls.at(-1).type==='ev_collector/view'&&find('.tile'),'approved read');
@@ -215,7 +242,8 @@ async function verifyCard(){
   denied=true;el.hass={...hass,user:{id:'guest',is_admin:false}};
   test(!find('.tile')&&!find('[data-act="edit:1"]'),'clear old data synchronously');
   await settle();
-  test(calls.length===count+2&&calls.at(-1).type==='ev_collector/view'&&!find('.tile')&&find('home-plan-card'),
+  test(calls.length===count+2&&calls.at(-1).type==='ev_collector/view'&&!find('#app').textContent&&
+       !find('.widePlan')&&find('home-plan-card'),
     'denied view keeps plan without exposing data');
   el.remove();editor.remove();
   return 'card passed';
