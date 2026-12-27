@@ -122,3 +122,9 @@ Ces trois sources, relues au commit frontend `91c28c2f587553a817a315cfbbeee072a6
 
 - [Permutations, redémarrages et retraits](tests/test_ev_terminal.py) et [état de santé](tests/test_ev_collector.py). Les tests en lot ne suffisent pas pour un flux asynchrone. Contrôler aussi les effets d’une interruption entre deux champs, le même horodatage après indisponibilité et les clôtures contradictoires.
 - [Simulation iPhone](docs/EV-IPHONE.md) et [tests](tests/test_ev_iphone.py). Distinguer une proposition d’action locale, son acceptation en simulation et tout effet sur un appareil. Réévaluer le contexte quand la proposition est utilisée.
+
+## Maison et alertes préparées · 27 décembre 2026
+
+- [Diagnostic en lecture seule](scripts/inspect_ev_session.py), [analyse des intervalles](src/candidate/ev_charging/analysis.py) et [corrections du registre](tests/test_ev_history_repair.py). Observer séparément la disponibilité du direct et la complétude d’un historique.
+- [Autorisations Home Assistant](https://developers.home-assistant.io/docs/auth_permissions/), [WebSocket](https://developers.home-assistant.io/docs/api/websocket/) et [essais Maison](tests/test_ev_maison.py). Filtrer la réponse sur le serveur et vérifier les droits sur chaque action.
+- [Notifications Companion](https://companion.home-assistant.io/docs/notifications/notifications-basic/), [actions](https://companion.home-assistant.io/docs/notifications/actionable-notifications/) et [groupes](https://companion.home-assistant.io/docs/notifications/grouping/). Les [tests du moteur](tests/test_ev_notifications.py) et les [doubles de transport](tests/test_ev_mobile.py) séparent l’identité de l’événement de celle du destinataire. Une réponse ou un envoi peut échouer après traitement. Ne pas rejouer une file d’aperçus.
