@@ -132,12 +132,14 @@ class MaisonTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(live["location"], "public")
         self.assertIsNone(live["quote"]["euros"])
 
-    async def test_place_refuses_expired_source_without_waiting_for_timer(self):
+    async def test_place_refuses_overlong_gap_without_waiting_for_timer(self):
         start = await self.open_charge()
-        self.now += timedelta(minutes=10)
+        self.now += timedelta(hours=4)
         with self.assertRaises(self.api.Conflict):
             await self.request("place", start=start, location="home")
-        self.assertIsNone((await self.request())["report"]["live"])
+        last = (await self.request())["report"]["live"]
+        self.assertTrue(last["provisional"])
+        self.assertEqual(last["location"], "unknown")
 
     async def test_place_consumes_pending_close_before_attribution(self):
         start = await self.open_charge()

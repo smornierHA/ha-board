@@ -82,7 +82,7 @@ def acceptance(previous=None, *, delivery=False):
                         archive.extractall(folder)
                 if phase in UPGRADE:
                     version = json.loads((component / "manifest.json").read_text())["version"]
-                    assert version == ("0.6.0" if phase in ("maison", "resume") else "0.4.0")
+                    assert version == ("0.6.1" if phase in ("maison", "resume") else "0.4.0")
                     assert not (component / "mobile.py").exists()
                 subprocess.run([sys.executable, "-u", Path(__file__).resolve(), phase],
                                cwd=folder, env=env, check=True, timeout=60)

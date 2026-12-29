@@ -198,7 +198,7 @@ class HistoryRepairTests(unittest.IsolatedAsyncioTestCase):
         month = final["totals"]["month"]
         self.assertEqual((month["complete_count"], month["partial_count"], month["euros"]), (1, 1, .6))
 
-    async def test_independent_history_warning_does_not_override_a_real_outage(self):
+    async def test_delayed_session_can_be_confirmed_by_exact_reference(self):
         await self.missing_end()
         start = self.c.report["live"]["start"].isoformat()
         self.now += 15*MIN
@@ -206,7 +206,9 @@ class HistoryRepairTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.c.data_available)
         self.assertEqual(self.c.health, "stale")
         with self.assertRaises(self.api.Conflict):
-            await self.request("place", start=start, location="public")
+            await self.request("place", start=T.isoformat(), location="public")
+        await self.request("place", start=start, location="public")
+        self.assertEqual(self.c.report["live"]["location"], "public")
 
     async def test_actual_overlap_with_live_interval_still_blocks_confirmation(self):
         await self.request("session", operation="add", fields=dict(

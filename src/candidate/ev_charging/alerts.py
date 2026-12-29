@@ -1,4 +1,4 @@
-"""Opt-in 0.6.0 iOS proposals. Only local SQLite, no service call or network."""
+"""Opt-in 0.6.1 iOS proposals. Only local SQLite, no service call or network."""
 
 from decimal import Decimal
 import json
@@ -62,14 +62,31 @@ def _settings(p):
                     manual=p.get("manual", 80), winter=p.get("winter", True))
 
 
+def _identity(row):
+    """Keep the original start key even when the displayed start is corrected."""
+    return instant(row.get("first_observed") or row["start"]).isoformat()
+
+
+def _fragments(row):
+    return {instant(t).isoformat() for t in row.get("resumed_at", ())}
+
+
+def _reconcile(state, out, row):
+    token = _identity(row)
+    aliases = _fragments(row)
+    out.join_session(token, aliases)
+    for field in ("session", "closed", "override_start"):
+        if state.get(field) in aliases:
+            state[field] = token
+
+
 def _terminal(report, now, session):
     """Only import evidence, never a later manual edit, can announce a physical end."""
     for row in reversed(report.get("history", ())):
         if (row.get("operation", "import") not in ("import", "consolidate") or row.get("excluded")
                 or row.get("reason") not in ("idle", "unplugged", "terminal_level_missing")):
             continue
-        token = instant(row["start"]).isoformat()
-        if session and token != session:
+        if session and _identity(row) != session and session not in _fragments(row):
             continue
         if _recent(instant(row.get("end") or row["last"]), now):
             return row
@@ -105,11 +122,26 @@ def _advance(state, vehicle, preferences, report, diagnostics, now, celsius, tem
     live = report.get("live") or {}
     pending = bool(diagnostics.get("pending") or report.get("deferred"))
     fresh = (diagnostics.get("active") and diagnostics.get("data_available")
+             and status not in ("stale", "unavailable", "conflict")
              and _recent(source, now) and soc is not None and not pending)
+    if source and state.get("latest_source") and source < instant(state["latest_source"]):
+        # A reordered snapshot cannot restore a past session, consume an offer,
+        # or rearm a battery band. A corrected packet at equal time remains valid.
+        state.pop("offer", None)
+        return [], "refused" if response is not None else None, (
+            100 if state.get("override_start") else target)
+    if fresh:
+        state["latest_source"] = source.isoformat()
     active = (fresh and status == "charging" and plug == "plugged"
               and charge == "charge_in_progress" and live.get("start") is not None)
+    terminal = (_terminal(report, now, state.get("session"))
+                if fresh and status in ("idle", "unplugged") else None)
+    if terminal:
+        _reconcile(state, out, terminal)
+    if live.get("start") is not None and not pending:
+        _reconcile(state, out, live)
     if active:
-        state["session"] = instant(live["start"]).isoformat()
+        state["session"] = _identity(live)
         state["contact"] = source.isoformat()
     session = state.get("session")
     valid_plan = (mode == "daily" and target < 100 and settings.long_distance == 100
@@ -146,19 +178,21 @@ def _advance(state, vehicle, preferences, report, diagnostics, now, celsius, tem
         level = _battery_alerts(soc, settings, ctx, mode, now, out, state.get("severity", 0))
         state["severity"] = level
         if active:
-            out.add("started", f"Recharge détectée à {soc} %.", key=session)
+            # On replay after an outage the SOC may be fresh while the first
+            # observation belongs to an earlier hour. Do not backfill a start.
+            if _recent(instant(session), now):
+                out.add("started", f"Recharge détectée à {soc} %.", key=session)
             _goal(out, session, soc, target, settings, True)
         elif status == "waiting":
             state.pop("contact", None)
             if session and session != state.get("closed"):
                 _goal(out, session, soc, target, settings, False)
         elif status in ("idle", "unplugged"):
-            terminal = _terminal(report, now, session)
             # A later unplug or mode change must not reclassify this terminal,
             # e.g. as "finished" after an interruption, or a new daily goal
             # after an exceptional trip has already been completed.
-            if terminal and instant(terminal["start"]).isoformat() != state.get("closed"):
-                session = instant(terminal["start"]).isoformat()
+            if terminal and _identity(terminal) != state.get("closed"):
+                session = _identity(terminal)
                 state["session"] = state["closed"] = session
                 final = terminal.get("end_soc")
                 if final is not None:

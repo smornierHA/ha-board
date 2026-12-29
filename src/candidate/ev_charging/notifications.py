@@ -51,6 +51,36 @@ class Outbox:
         # session so toggling 80 → 100 → 80 never repeats the first banner.
         self.scoped = {code: list(keys) for code, keys in previous.get("scoped", {}).items()}
 
+    def join_session(self, token: str, aliases: set[str]):
+        """Fold the former fragment keys into one scope, retaining every goal.
+
+        Only the replay engine knows which fragments actually form one session.
+        No time window, current location or battery percentage is a join key.
+        Keep the original notification records in the audit queue unchanged.
+        """
+        if not aliases:
+            return
+
+        def canonical(code, key):
+            if code in ("target", "prealert", "override") and key:
+                start, _, goal = key.rpartition("-")
+                return f"{token}-{goal}" if start in aliases else key
+            return token if key in aliases else key
+
+        for code in SESSION_CODES:
+            keys = self.scoped.get(code, [])
+            original = [*keys, self.last.get(code, {}).get("key")]
+            for key in original:
+                joined = canonical(code, key)
+                if key != joined and joined not in keys:
+                    # Preserve legacy scopes too, e.g. if a downgrade replays a fragment.
+                    keys.append(joined)
+            if keys:
+                self.scoped[code] = keys[-256:]
+
+    def seen(self, code, key):
+        return key in self.scoped.get(code, ()) or self.last.get(code, {}).get("key") == key
+
     def add(self, code: str, message: str, *, key: str | None = None) -> bool:
         """Return False only when a new event still needs to wait for the cooldown."""
         # Conditions are latched until they clear. Events with an identity, e.g.

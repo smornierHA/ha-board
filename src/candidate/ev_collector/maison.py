@@ -8,6 +8,7 @@ from decimal import Decimal
 import re
 import sqlite3
 
+from . import home_zone
 from .edition import DELIVERY, MOBILE_LAB
 if DELIVERY:
     from . import delivery
@@ -193,7 +194,7 @@ def _session(path, vehicle, policy, msg):
 def _place(path, vehicle, mapping, policy, now, evidence):
     """Use the same atomic import and ev_places constraints as a passive replay."""
     with History(path) as db:
-        db.import_states(vehicle=vehicle, mapping=mapping, states=(), as_of=now,
+        return db.import_states(vehicle=vehicle, mapping=mapping, states=(), as_of=now,
                          evidence=(evidence,), **policy)
 
 
@@ -219,9 +220,12 @@ async def _confirm_place(hass, instance, msg):
     report, now = instance.report, instance._now()
     live = report.get("live")
     source = report.get("last_source")
-    if (not instance.data_available or instance.health != "listening" or instance.pending or not live
-            or report["state"] not in ("charging", "probable")
-            or source is None or not timedelta() <= now - source < MAX_AGE
+    delayed = (instance.health == "stale" and report.get("tracking") == "delayed"
+               and not instance.missing_fields and source and now - source < timedelta(hours=4))
+    if (instance.pending or not live or report.get("live_conflict")
+            or not (delayed or (instance.data_available and instance.health == "listening"
+                                and report["state"] == "charging" and source
+                                and timedelta() <= now - source < MAX_AGE))
             or live["start"].isoformat() != msg["start"] or live["location"] != "unknown"):
         raise Conflict
     await hass.async_add_executor_job(_place, instance.db_path, instance.vehicle,
@@ -292,6 +296,13 @@ async def _cycle(hass, instance, response=None, *, dispatch=False):
     temp, observed = _temperature(hass, instance)
     report = instance.report
     try:
+        if home_zone.detect(hass, instance):
+            proof = Evidence(report["live"]["start"], "home", location_source="zone")
+            update = await hass.async_add_executor_job(
+                _place, instance.db_path, instance.vehicle, dict(instance.mapping),
+                dict(instance.options), now, proof)
+            if update.get("live") and instance.report is report:
+                report = instance.report = report | {"live": update["live"]}
         old_target = instance.maison_alerts.get("target")
         batch = []
 
@@ -321,11 +332,11 @@ async def _cycle(hass, instance, response=None, *, dispatch=False):
         instance.maison_analysis = instance.maison_forecast = None
 
 
-async def async_cycle(hass, instance):
+async def async_cycle(hass, instance, *, dispatch=True):
     """Also run on a timer so that a silent outage needs no open browser."""
     async with instance.maison_lock:
         async with instance.lock:
-            await _cycle(hass, instance, dispatch=True)
+            await _cycle(hass, instance, dispatch=dispatch)
 
 
 async def _snapshot(hass, instance, key, admin):

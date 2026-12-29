@@ -112,7 +112,7 @@ async def async_setup_entry(hass, entry):
         if collector.error:
             raise ConfigEntryNotReady("Local EV database unavailable")
         if MAISON:
-            await maison.async_cycle(hass, collector)
+            await maison.async_cycle(hass, collector, dispatch=False)
         entry.runtime_data = collector
         hass.data[DOMAIN][entry.entry_id] = collector
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

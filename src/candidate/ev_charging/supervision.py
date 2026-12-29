@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Iterable
 
-from .detection import DEFAULT_POINTS_PER_HOUR, MAX_AGE, Reading, _cycles, explicit, replay
+from .detection import DEFAULT_POINTS_PER_HOUR, MAX_AGE, MAX_CLOCK_LEAD, Reading, _cycles, explicit, replay
 from .notifications import Outbox, Preview
 from .pricing import _number, _utc
 
@@ -164,7 +164,8 @@ def _verify(check, rows, timeline, now, out):
         wanted = ("charging",) if check.operation == "start" else ("idle", "unplugged")
         rejected = {a.source for a in timeline.anomalies}
         # A transient confirmation may be followed by the opposite state in one batch.
-        if any(check.issued < row.source <= row.received <= check.issued + MAX_AGE
+        if any(check.issued < min(row.source, row.received)
+               and max(row.source, row.received) <= check.issued + MAX_AGE
                and row.soc is not None and row.source not in rejected
                and explicit(row) in wanted for row in rows):
             return "observed"
@@ -241,6 +242,10 @@ def _battery_alerts(soc, settings, context, mode, now, out, level):
 def _goal(out, token, soc, target, settings, active):
     """Use one goal identity for the synthetic replay and the persisted collector."""
     key = f"{token}-{target}"
+    # A jump across both thresholds warrants only the useful target alert.
+    # Never send a belated approach if a later reading drops below that goal.
+    if out.seen("target", key):
+        return True
     if soc >= target:
         out.add("target", f"Objectif de {target} % atteint. Niveau reçu {soc} %.", key=key)
     elif active and soc >= max(1, target - (settings.daily - settings.prealert)):
@@ -261,6 +266,7 @@ def _charge_alerts(timeline, target, settings, context, out, trip_session):
     if session is None or session.end_soc is None:
         return
     token = session.start.isoformat()
+    out.join_session(token, {t.isoformat() for t in session.resumed_at})
     if token == trip_session:
         target = settings.long_distance
     # A later unplug or parked value is not part of the closed charge.
@@ -303,7 +309,7 @@ def supervise(readings: Iterable[Reading], *, at: datetime, vehicle: str,
     anomalies = []
 
     recent = max(available, key=lambda x: x.received, default=None)
-    if recent and recent.source > recent.received:
+    if recent and recent.source - (recent.source_received or recent.received) > MAX_CLOCK_LEAD:
         anomalies.append("future")
     elif recent and recent.received - recent.source >= MAX_AGE:
         anomalies.append("late")

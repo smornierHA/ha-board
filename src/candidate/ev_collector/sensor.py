@@ -36,4 +36,4 @@ class CollectorHealth(SensorEntity):
 
     @property
     def extra_state_attributes(self):
-        return self._collector.diagnostics
+        return self._collector.diagnostics | {"tracking": self._collector.report.get("tracking", "uncertain")}
