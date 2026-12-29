@@ -132,3 +132,5 @@ Ces trois sources, relues au commit frontend `91c28c2f587553a817a315cfbbeee072a6
 - [Routage Companion Core 2026.12.3](https://github.com/home-assistant/core/blob/2026.12.3/homeassistant/components/mobile_app/notify.py) et [tests de livraison](tests/test_ev_delivery.py). Vérifier que le compte actif, l’entrée et la destination coïncident toujours au moment de transmettre.
 
 - 27 décembre 2026 · [Garage 0.5.1](docs/EV-GARAGE.md), contrat du plan séparé, géométrie sur copie isolée et retour par changement de type. Le modèle et les preuves visuelles de l'installation restent privés.
+
+- 29 décembre 2026 · [Cadence Renault](https://www.home-assistant.io/integrations/renault/), [planification Core](https://github.com/home-assistant/core/blob/2026.12.3/homeassistant/components/renault/renault_hub.py), [coordinateur](https://github.com/home-assistant/core/blob/2026.12.3/homeassistant/components/renault/coordinator.py) et [cas pratique](docs/EV-CONTINUITY.md).

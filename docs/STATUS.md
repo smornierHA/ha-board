@@ -89,3 +89,7 @@ Le [serveur avec transport](EV-DELIVERY.md) de [bda38b0](https://github.com/smor
 ### 27 décembre 2026 · Garage 0.5.1
 
 La carte 0.5.0 et le serveur 0.6.0 avec transport constituent le point de retour constaté sur la cible. [Garage 0.5.1](EV-GARAGE.md) ajoute une composition distincte à partir de [cf64fbb](https://github.com/smornierHA/ha-board/commit/cf64fbb9ff3f393a6215f510fdd82afe4aacc598) avec les [contrôles Chromium](https://github.com/smornierHA/ha-board/commit/0430521be35f41c70a5f273aef038c1fa2a0e0b4). Vérifier sur la [PR #41](https://github.com/smornierHA/ha-board/pull/41) le résultat de la CI et le dernier état de déploiement. La distribution HACS ne change pas.
+
+### 29 décembre 2026 · continuité des données du véhicule
+
+[Moteur 0.3.2](https://github.com/smornierHA/ha-board/commit/ee257c888a66bae4d94ba1ca1c4cd3082ee2f39c), [collecteur 0.6.1](https://github.com/smornierHA/ha-board/commit/b0e94c31066e00773f8eb1e84661ff3d0d8ec4cd) et [Garage 0.5.2](https://github.com/smornierHA/ha-board/commit/16a6e8db04af5d2837869773e0cb0e0c584fcd58) préparés et testés localement. Les 265 tests Python passent. Le [guide de reprise](EV-CONTINUITY.md) distingue la ressource activable à chaud du processus chargé au redémarrage. Consulter #41 pour la CI et le dernier état des deux opérations.

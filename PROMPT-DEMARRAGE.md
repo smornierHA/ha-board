@@ -27,3 +27,5 @@ Pour reprendre Maison et les propositions 0.6.0, vérifier le [profil exact et s
 Pour les livraisons mobiles, distinguer la cible notifiée de l’entité affichée. Vérifier l’inscription, le routage, la personne et ses droits, puis un seul essai sur cible autorisée et sa réception réelle. Ne pas rejouer les aperçus. [Procédure](docs/EV-DELIVERY.md).
 
 Pour Maison Garage, partir du [profil 0.5.1](docs/EV-GARAGE.md) et de la dernière preuve datée de #41. Comparer les surfaces réellement occupées par les pièces et les raccourcis en plus de la géométrie du dessin. Vérifier l'accès en zoom et le refus d'accès au véhicule sans déclencher d'équipement.
+
+Pour toute télémétrie intermittente, distinguer interrogation, réception, date métier et décision. Rejouer sans réseau les trames enregistrées, les horloges décalées, les redémarrages et les anciens registres. Vérifier séparément création, acceptation et réception d’une alerte. [Cas du collecteur](docs/EV-CONTINUITY.md).

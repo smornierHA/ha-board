@@ -1,5 +1,7 @@
 # Maison · Garage 0.5.1
 
+Pour la mise à jour 0.5.2 et le collecteur 0.6.1, utiliser le [complément de reprise](EV-CONTINUITY.md). Les instructions suivantes décrivent le point de retour 0.5.1.
+
 Décision du 27 décembre 2026 pour la [PR #41](https://github.com/smornierHA/ha-board/pull/41).
 Cette évolution ne nécessite que le module de tableau de bord. Home Plan 0.18.0-rc.8 et le collecteur 0.6.0 avec transport restent en place. Aucun redémarrage du Core, changement de tarif ou acquittement de notification n'est requis.
 

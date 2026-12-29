@@ -85,6 +85,7 @@ Le chantier MAP/Core, Livebox (`smornierHA/hass-livebox-component`, branche `liv
 | [0.5.0](EV-MAISON.md) | Carte composée, historique révisable, consultation restreinte, diagnostics et estimation conditionnelle | Valider le parcours tactile et [le plan commun](EV-INSTALLATION.md) avant changement |
 | [0.5.1](EV-GARAGE.md) | Garage intégré aux niveaux du plan, quatre onglets, accès par véhicule | Contrôler sur copie privée puis sur la cible. Revalider après toute évolution du plan |
 | [0.6.0](EV-IPHONE.md) | Serveur commun, douze types de propositions, destinataires et plage locale. [Transport distinct sur inscription confirmée](EV-DELIVERY.md) | Core cible qualifié en laboratoire. Vérifier le routage et la réception sur une seule cible avant activation |
+| [0.5.2 et 0.6.1](EV-CONTINUITY.md) | Veille, retard, mois provisoire, origine déclarée et alertes rapprochées | Contrôler séparément le tableau de bord puis la reprise du service et les totaux après clôture |
 | Suite proposée | Caractériser la cadence, les lacunes et le coût de stockage | Ne calibrer le rendement qu’avec les kWh réellement mesurés à la prise |
 
 Le moteur reste indépendant de la carte. Toute commande physique reste hors périmètre. Chaque destinataire doit être vérifié avant activation des envois.
