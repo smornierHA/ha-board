@@ -1,5 +1,5 @@
 // Optional composition for the unmodified Home Plan card. No prototype or global DOM changes.
-const TYPE=withGarage?'home-plan-garage-card':'home-plan-ev-card';
+const TYPE=withGarage?garageTag:'home-plan-ev-card';
 const original='home-plan-card';
 const timeout=6000;
 const unbox=({vehicle,type,...cfg})=>({...cfg,type:'custom:'+original});
@@ -90,6 +90,8 @@ class MaisonVehicle extends HTMLElement {
       scroll:()=>this.scrollIntoView({block:'start'}),
       theme:darkMode=>{if(demo)this.dispatchEvent(new CustomEvent('demo-theme',{detail:{darkMode}}));if(demo&&this.plan)this.plan.hass={...this.hass,themes:{darkMode}}},
       readSensor:key=>this.hass?.states?.[vehicle[key]]?.state,
+      reconciliation:withGarage?vehicle.reconciliation:null,
+      localState:entity=>this.hass?.states?.[entity],
       call:msg=>this.hass.callWS(msg)};
     if(withGarage)this.garage=runtime.garage=connectGarage(this,runtime);
     const preset={...defaults,model:String(vehicle.name||defaults.model),variant:String(vehicle.variant||defaults.variant)};
@@ -134,7 +136,7 @@ class MaisonVehicleEditor extends HTMLElement {
 if(!customElements.get(TYPE)){
   customElements.define(TYPE,MaisonVehicle);
   customElements.define(TYPE+'-editor',MaisonVehicleEditor);
-  (window.customCards??=[]).push({type:TYPE,name:withGarage?'Maison avec Garage':'Maison avec véhicule',
+  if(!TYPE.endsWith('check-card'))(window.customCards??=[]).push({type:TYPE,name:withGarage?'Maison avec Garage':'Maison avec véhicule',
     description:'Plan de la maison et registre de recharge local',
     documentationURL:'https://github.com/smornierHA/ha-board/blob/feat/ev-charging-costs-0.1.4/docs/EV-MAISON.md'});
 }

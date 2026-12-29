@@ -123,10 +123,107 @@ export async function verifyGarage(){
   check(q('[name=private]').checked&&q('[name=delivery]').checked&&
     root.querySelectorAll('#alertsForm [name=type]:checked').length===4,'alerts intact');
   await action('close');
-  data.report.last_source=new Date(Date.now()-3600000).toISOString();
-  data.diagnostics={...ready,health:'stale'};
+  await click(q('nav [data-act="page:3"]'));await action('add');
+  check(q('#entryForm [name=where]:checked').value==='unknown'&&
+    ['time','mins','a','b'].every(k=>!q('#entryForm [name='+k+']').value),
+    'new entries require the actual session data and an explicit site');
+  await action('close');await click(q('nav [data-act="page:0"]'));
+  // Legacy collectors may drop the live record on age alone. Do not invent
+  // a session from fragments or reuse a domestic price for an unknown site.
+  const text=sel=>q(sel)?.textContent||'';
+  const labels=()=>Array.from(root.querySelectorAll('.summaryCost b'),e=>e.textContent.split(/\s+/)[0]);
+  const prior=n=>new Date(Date.now()-n*60000).toISOString();
+  const r=data.report;
+  if(new Date().getUTCDate()===1&&new Date().getUTCHours()<8)r.zone='Etc/GMT-12';
+  r.last_source=prior(-0.05);r.last_received=prior(0);
+  await action('refresh');
+  check(text('.heroArt').includes('en charge')&&text('.g-tools').includes('instant'),'small clock lead is bounded');
+  r.last_source=prior(-1);
+  await action('refresh');
+  check(!text('.heroArt').includes('en charge')&&text('.notice'),'excessive lead is not fresh');
+  r.last_source=prior(60);r.last_received=prior(56);
+  data.diagnostics={...ready,health:'stale',data_available:false};
   await action('refresh');await action('floor:primary');
-  check(/ancien|obsolèt|périmé/i.test(pin().textContent),'stale readings labelled');
+  check(/retard/i.test(pin().textContent),'delayed charging labelled on old server');
+  await click(pin());
+  check(labels()[0].startsWith('0,90')&&text('.notice').includes('retardé'),'old collector with live quote');
+  const current=r.live;
+  Object.assign(r,{last_charge:'charge_in_progress',state:'stale',live:null});
+  await action('refresh');
+  check(!text('.summaryCost').includes('€')&&text('.summaryCost').includes('kWh')&&
+    !q('[data-act="place:home"]')&&text('.costNotes').includes('relier'),'unlinked legacy gaps');
+  const price=.3017;
+  data.preferences.tariffs[0].rate=price;
+  Object.assign(current,{start:prior(120),last:r.last_source,end_soc:46,declared_start:prior(124),
+    start_estimated:true,gaps:[[prior(102),prior(80)]],location_source:'zone',
+    quote:{grid_kwh:3,euros:3*price,energy_source:'estimated',cost_source:'estimated'}});
+  Object.assign(r,{live:current,tracking:'delayed'});
+  data.forecast={eta:new Date(Date.now()+3600000).toISOString(),minutes:60,target:80,points_per_hour:30};
+  await action('refresh');
+  check(labels().join('|')==='0,91|5,13|0,91','preserve all provisional quotes during silence');
+  check(text('.costNotes').includes('6,03')&&text('.costNotes').includes('provisoire')&&
+    text('.costNotes').includes('Aucune recharge comptabilisée'),'one rounding at objective, separate month');
+  check(!text('.g-strip').includes('kW')&&!text('.g-strip').includes('Heure estimée'),'stale forecast suspended');
+  await action('details');
+  check(text('#panel').includes('Départ estimé')&&text('#panel').includes('Déclaré')&&
+    text('#panel').includes('Réception HA')&&text('#panel').includes('Relevé Renault')&&
+    text('#panel').match(/\d\d:\d\d:\d\d/g)?.length===2&&
+    text('#panel').includes('Domicile reconnu')&&text('#panel').includes('discontinues'),'traceable estimates');
+  await action('close');
+  await action('simulate-rest');
+  check(q('#panel [name=from]').value==='46'&&q('#panel [name=to]').value==='80','simulation uses last level');
+  await action('close');
+  const closed={reference:'first',revision:1,start:prior(300),end:prior(180),duration_seconds:7200,
+    start_soc:40,end_soc:60,location:'public',receipt_eur:4.2,capacity_kwh:40,efficiency:.8,
+    quote:{grid_kwh:10,euros:4.2,cost_source:'receipt'}};
+  r.history=[closed,{...closed,reference:'excluded',excluded:true},{...closed,reference:'partial',partial:true}];
+  await action('refresh');
+  check(labels()[2]==='5,11'&&text('.costNotes').includes('4,20')&&text('.costNotes').includes('1 à vérifier'),
+    'finished, provisional, partial and excluded separated');
+  r.history.push({...closed,reference:'fragment',start:current.start,end:current.last,partial:true});
+  await action('refresh');
+  check(labels()[2]==='5,11'&&text('.costNotes').includes('2 à vérifier'),
+    'unpriced fragments neither block nor duplicate live estimates');
+  r.history.pop();
+  const tariff=data.preferences.tariffs.pop(),amount=current.quote.euros;
+  current.quote.euros=null;
+  await action('refresh');
+  check(labels().join('|')==='3,00|17,00|4,20'&&text('.costNotes').includes('Tarif absent'),'undated price excluded');
+  data.preferences.tariffs.push(tariff);current.quote.euros=amount;
+  current.location_source='unknown';
+  await action('refresh');
+  check(labels()[2]==='4,20'&&!text('.summaryCost button').includes('€')&&!text('.costNotes').includes('6,03'),
+    'untrusted home hint never priced');
+  current.location='public';
+  await action('refresh');
+  check(labels()[2]==='4,20'&&text('.costNotes').includes('Borne publique')&&
+    !text('.summaryCost').includes('5,13')&&!q('[data-act="place:home"]'),'no domestic price at public station');
+  current.location='unknown';current.readonly_bridge=true;
+  await action('refresh');
+  check(!q('[data-act="place:home"]')&&text('.costNotes').includes('lecture seule'),'temporary bridge is never writable');
+  delete current.readonly_bridge;
+  await action('refresh');
+  check(q('[data-act="place:home"]')?.dataset.start===current.start&&q('[data-act="place:public"]'),
+    'location keys use the immutable observation even after delayed reception');
+  data.diagnostics.pending=true;await action('refresh');
+  check(!q('[data-act="place:home"]'),'no editing during reconciliation');
+  data.diagnostics.pending=false;
+  Object.assign(current,{location:'home',location_source:'manual'});
+  Object.assign(r,{tracking:'offline',state:'unavailable',live:null,last_live:current,last_soc:null});
+  await action('refresh');
+  check(labels().join('|')==='0,91|5,13|5,11'&&text('.notice').includes('indisponibles')&&
+    text('.heroArt').includes('46 %')&&!q('[data-act="place:home"]'),'offline keeps last dated valuation');
+  r.history=[{...closed,start:current.declared_start,end:current.last}];
+  await action('refresh');
+  check(labels()[2]==='4,20'&&text('.costNotes').includes('Chevauchement'),'cached overlap never double counted');
+  Object.assign(r,{tracking:'parked',last_plug:'unplugged',state:'stale',last_soc:46,
+    last_charge:'not_in_charge',last_live:null});
+  await action('refresh');
+  check(labels()[2]==='4,20'&&text('.heroArt').includes('123 km')&&text('.heroArt').includes('veille')&&
+    !q('#app>.notice')&&text('.g-tools').includes('Renault'),'parked is informational and retains monthly data');
+  await action('floor:primary');
+  check(pin().textContent.includes('veille')&&pin().textContent.includes('46 %'),'parked known reading');
+  delete r.tracking;
   failure=Error('offline');
   el.hass={...hass,connection:{}};await settle();
   check(visible(garage())&&/indispo/i.test(pin().textContent),'unavailable state');

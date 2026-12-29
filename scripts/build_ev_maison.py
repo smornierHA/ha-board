@@ -15,7 +15,9 @@ CARD = ROOT / "src/candidate/ev_maison"
 PLAN_HASH = "14b598ea8a6b840f8389f90af7c3b027e2fbd962b14efb33d65f0e6ec70396d5"
 
 
-def bundle(preview=False, settings=None, picture=None, *, garage=False):
+def bundle(preview=False, settings=None, picture=None, *, garage=False, recette=False):
+    if recette and not garage:
+        raise ValueError("The isolated tag requires Garage")
     if garage and preview:
         raise ValueError("Garage requires the connected profile")
     if not preview and settings:
@@ -36,7 +38,8 @@ def bundle(preview=False, settings=None, picture=None, *, garage=False):
     # A dashboard column can be much narrower than the containing viewport.
     css = css.replace("@media(max-width:", "@container (max-width:").replace("vw,", "cqw,")
     parts = [
-        "/* Maison EV " + ("0.5.1 Garage" if garage else "0.5.0") + " | separate Home Plan */",
+        "/* Maison EV " + ("0.5.2 Garage" if garage else "0.5.0") + " | separate Home Plan */",
+        "const garageTag=" + json.dumps("home-plan-garage-check-card" if recette else "home-plan-garage-card") + ";",
         "const withGarage=" + json.dumps(garage) + ";",
         "const planStyle=" + json.dumps((CARD / "plan.css").read_text()) + ";" if garage else "",
         (CARD / "plan.js").read_text() if garage else "",
@@ -46,6 +49,8 @@ def bundle(preview=False, settings=None, picture=None, *, garage=False):
         "function startSurface(runtime,preset){",
         (UI / "icons.js").read_text(), (UI / "model.js").read_text(),
         (UI / "app.js").read_text(), (CARD / "bridge.js").read_text(),
+        (CARD / "garage-reconciliation.js").read_text() if garage else "",
+        (CARD / "garage-costs.js").read_text() if garage else "",
         (CARD / "garage.js").read_text() if garage else "",
         "return begin();}", (CARD / "card.js").read_text()]
     return "\n".join(parts)
@@ -69,7 +74,10 @@ if __name__ == "__main__":
     parser.add_argument("--settings", type=Path)
     parser.add_argument("--picture", type=Path)
     parser.add_argument("--garage", action="store_true", help="Build the connected compact Garage module")
+    parser.add_argument("--recette", action="store_true", help="Use a separate tag for private acceptance")
     args = parser.parse_args()
+    if args.recette and not args.garage:
+        parser.error("--recette requires --garage")
     if args.plan and args.garage:
         parser.error("Garage is a connected resource only")
     if args.output.resolve().is_relative_to(ROOT):
@@ -81,7 +89,7 @@ if __name__ == "__main__":
     elif args.settings:
         parser.error("Cost settings belong only in the offline preview")
     else:
-        data = bundle(picture=photo, garage=args.garage)
+        data = bundle(picture=photo, garage=args.garage, recette=args.recette)
     with args.output.open("xb") as file:
         file.write(data.encode())
     print(hashlib.sha256(data.encode()).hexdigest())

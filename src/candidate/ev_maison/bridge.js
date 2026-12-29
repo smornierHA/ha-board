@@ -23,15 +23,18 @@ function sample(key){
 }
 function mapped(item,i){
   const q=item.quote,when=civil(Date.parse(item.start)),end=civil(Date.parse(item.end));
+  const location=runtime.garage?garageLocation(item):item.location;
+  const withheld=location!=='home'&&item.receipt_eur==null;
   return {id:i+1,reference:item.reference,revision:item.revision,when,end,
     mins:Math.max(1,Math.round(item.duration_seconds/60)),a:item.start_soc,b:item.end_soc,
-    where:item.location,rate:q.tariff?.eur_per_kwh??null,kwh:item.metered_kwh??null,
+    where:location,rate:location==='home'?q.tariff?.eur_per_kwh??null:null,kwh:item.metered_kwh??null,
     ticket:item.receipt_eur??null,eff:Math.round(item.efficiency*100),capacity:item.capacity_kwh,
     partial:item.partial,startUnconfirmed:item.start_unconfirmed,startConfirmed:item.start_confirmed,
     original:item.original,firstObserved:civil(Date.parse(item.first_observed??item.start)),
-    rawStart:item.start,rawEnd:item.end,excluded:!!item.excluded,grid:q.grid_kwh,cash:q.euros,
+    rawStart:item.start,rawEnd:item.end,excluded:!!item.excluded,grid:q.grid_kwh,cash:withheld?null:q.euros,
+    estimatedStart:!!item.start_estimated,declaredStart:!!item.declared_start,gaps:item.gaps?.length??0,
     terminalMissing:item.partial&&item.reason==='terminal_level_missing',
-    cashKind:({receipt:'Justificatif',meter:'Sur compteur',estimated:'Estimé'})[q.cost_source]??'Indisponible',
+    cashKind:withheld?'À compléter':({receipt:'Justificatif',meter:'Sur compteur',estimated:'Estimé'})[q.cost_source]??'Indisponible',
     energyKind:q.grid_kwh==null?'Indisponible':item.metered_kwh!=null?'Compteur':'Estimée'};
 }
 function collectorNotice(d){
@@ -73,10 +76,12 @@ function receive(data){
     age:age>=0?age:null,soc:r.last_soc,from:r.live?.start_soc,now,where:r.live?.location??'unknown',
     status:stale?'stale':r.state,range:sample('range_entity'),odometer:sample('odometer_entity'),
     temp:data.temperature_c??null,cable:stale?'À vérifier':({unplugged:'Débranchée',plugged:'Branchée'})[r.last_plug]??'Câble inconnu'};
+  if(runtime.garage)readGarageScene(r,data.diagnostics);
   S.items=r.history.map(mapped);
   linked=data;failure='';settingsAtRead=JSON.stringify(prefs());
 }
 function linkedLive(){
+  if(runtime.garage)return garageLive();
   const s=S.scene,l=linked.report.live,uncertain=s.status==='stale'||s.soc==null;
   const active=!uncertain&&!!l&&['charging','probable'].includes(s.status);
   const rate=s.where==='home'?rateAt(s.now):null;
@@ -150,7 +155,9 @@ async function refreshVehicle(force=false,write=null){
     const sentPreference=message.preferences?.delivery;
     if(sentPreference!==undefined&&result.delivery?.enabled!==sentPreference)
       throw Error('Envoi non confirmé');
-    receive(result);
+    const snapshot=runtime.garage&&!write&&runtime.reconciliation?await reconcileGarage(result):result;
+    if(disposed||turn!==epoch||(!force&&(drawer||root.activeElement?.id==='target')))return;
+    receive(snapshot);
     if(write){
       dismiss();
       toast(write.op!=='answer'?'Enregistré dans le registre local':

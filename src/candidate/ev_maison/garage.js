@@ -2,7 +2,7 @@ function garageArt(d,picture,big=false,light=false){
  const l=light,ink=l?'#202535':'#f6f7fc',muted=l?'#566073':'#c0c6d9';
  const accent=l?'#127453':'#91ebc0',warm=l?'#9b5912':'#ffd491';
  const size=big?[352,156]:[162,90],k=big?'carG':'carM';
- const {soc,range,goal,uncertain,low,mode,short}=d,col=uncertain||low?warm:accent;
+ const {soc,range,goal,uncertain,low,mode,short}=d,col=d.parked?muted:uncertain||low?warm:accent;
  const T=(x,y,n,s,w=500,fill=ink,a="start",sp=0)=>'<text x="'+x+'" y="'+y+'" font-size="'+n+'" text-anchor="'+a+'" letter-spacing="'+sp+'" font-weight="'+w+'" fill="'+fill+'">'+esc(s)+'</text>';
  const R=(x,y,w,h,r,fill)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'"/>';
  const P=(d,c,w=1.5)=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
@@ -23,7 +23,7 @@ function garageArt(d,picture,big=false,light=false){
  return shape+ellipse(256,72,115,93,'light')+ellipse(250,119,96,12,'shade')+photo(157,7,181,125)+
    T(17,26,15,S.cfg.model.slice(0,20),650,ink,'start',-.4)+
    T(16,65,33,soc+' %',650,ink,'start',-1.25)+
-   T(18,86,14,range==='—'?'Autonomie inconnue':range+(uncertain?' km au relevé':' km d’autonomie'),520,muted,'start',-.18)+
+   T(18,86,14,range==='—'?'Autonomie inconnue':range+(uncertain||d.parked?' km au relevé':' km d’autonomie'),520,muted,'start',-.18)+
    dot(21,106,3,col)+T(30,110,d.status.length>18?11:12,d.status,600,col)+
    T(17,130,11.3,mode,550,muted)+T(335,130,11.3,'Objectif '+goal+' %',600,ink,'end')+bar(17,139,318,5)+'</svg>';
 }
@@ -32,17 +32,16 @@ function garageData(){
   if(!linked||failure)return {soc:'—',range:'—',goal:null,uncertain:true,
     short:failure?'Indisponible':'Lecture…',status:'Données indisponibles'};
   const s=S.scene,x=live();
-  const old=s.soc!=null&&(s.age>=10||linked.diagnostics?.health==='stale');
-  const short=x.uncertain?(old?'Obsolète':'Indisponible'):
+  const short=s.parked?'En veille':s.delayed?'Retard':x.uncertain?'Indisponible':
     s.status==='probable'?'Probable':s.status==='charging'?'En charge':
     s.status==='waiting'&&s.cable==='Branchée'?'En attente':
     s.cable==='Débranchée'?'Débranchée':s.cable==='Branchée'?'Branchée':'À vérifier';
-  const status=x.uncertain?(old?'Données anciennes':'Indisponible'):
+  const status=s.parked&&s.cable==='Débranchée'?'Débranchée · veille':x.uncertain?x.status:
     s.cable==='Branchée'&&s.status==='charging'?'Branchée · en charge':
     s.cable==='Branchée'&&s.status==='waiting'?'Branchée · en attente':
     s.cable==='Branchée'&&s.status==='idle'?'Branchée · au repos':x.status;
-  return {soc:levelText(s),range:x.uncertain&&!old?'—':rangeText(s),goal:target(),uncertain:x.uncertain,
-    low:s.soc<=S.cfg.low,mode:modes[S.mode][0],short,status};
+  return {soc:levelText(s),range:s.soc==null?'—':rangeText(s),goal:target(),uncertain:x.uncertain,
+    parked:s.parked,low:s.soc!=null&&s.soc<=S.cfg.low,mode:modes[S.mode][0],short,status};
 }
 function garageHeader(){
   const choices=runtime.garage.levels.map(l=>button('floor:'+esc(l.id),esc(l.name),'','aria-pressed="false"'));
@@ -53,8 +52,8 @@ function garageHeader(){
 }
 function quickLook(){
   const s=S.scene,x=live(),d=garageData();
-  const eta=x.uncertain?'—':s.soc>=target()?'Atteint':x.eta??'—';
-  const more=x.uncertain?'À vérifier':x.active?x.minutes?duration(x.minutes):'Charge active':x.status;
+  const eta=!s.fresh?target()+' %':s.soc>=target()?'Atteint':x.eta??target()+' %';
+  const more=x.uncertain?x.status:x.active?x.minutes?duration(x.minutes):'Charge active':x.status;
   const power=x.active&&s.slope?fmt(S.cfg.capacity*s.slope/S.cfg.efficiency,1)+' kW':'—';
   const item=(act,k,label,val,sub)=>button(act,'<span>'+icon(k,14)+label+'</span><b>'+val+'</b><small>'+sub+'</small>','glanceItem');
   const enabled=S.delivery?.enabled&&S.notifySettings?.enabled;
@@ -79,7 +78,7 @@ function renderGarage(){
   const d=garageData();
   g.draw(garageArt(d,S.cfg.image,false,surface.classList.contains('light')),
     'Ouvrir le garage · '+S.cfg.model+' · '+d.status+' · '+d.soc+' %'+(d.range==='—'?'':' · '+d.range+' km')+
-    (d.goal==null?'':' · Objectif '+d.goal+' %'));
+    (d.goal==null?'':' · Objectif '+d.goal+' %')+(linked&&!failure?' · Relevé '+garageDate(S.scene):''));
   if(page<0){app.replaceChildren();return}
   if(failure||!linked){
     app.innerHTML=garageHeader()+'<section class="card"><p role="status">'+esc(failure||'Lecture du registre local…')+
@@ -87,7 +86,7 @@ function renderGarage(){
     return;
   }
   const notice=alertText();
-  app.innerHTML=garageHeader()+'<div class="g-tools"><span>'+icon('clock',14)+ageLabel(S.scene)+'</span><div>'+
+  app.innerHTML=garageHeader()+'<div class="g-tools"><span>'+icon('clock',14)+'<span>Renault · '+garageDate(S.scene)+'<small>'+ageLabel(S.scene).replace('Renault · ','')+'</small></span>'+'</span><div>'+
     circle('refresh','reset','Relire le registre local')+(S.admin?
       (S.notifySettings?circle('inbox','bell','Aperçus iPhone'):'')+circle('config','tune','Réglages'):'<span>Consultation</span>')+
     '</div></div>'+navigation()+
