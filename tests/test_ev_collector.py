@@ -80,7 +80,7 @@ class CollectorTests(unittest.IsolatedAsyncioTestCase):
         self.now += MIN * 10
         await c.async_tick()
         self.assertEqual(c.health, "stale")
-        self.assertIsNone(c.report["live"])
+        self.assertTrue(c.report["live"]["provisional"])
         self.now += MIN
         c.accept(MAPPING["source"], "unavailable", self.now)
         await c.async_refresh()

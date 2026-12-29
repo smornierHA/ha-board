@@ -94,7 +94,8 @@ def _persist(path, vehicle, mapping, records, cutoff, options, markers, hold_cur
                         (vehicle, field, outage, until)).fetchone()
                     if not value or value[0] is None:
                         report["last_" + field] = None
-                        report["live"] = None
+                        report.update(last_live=report.get("live") or report.get("last_live"),
+                                      tracking="offline", live=None)
             return report, size
 
         if hold_cursor:
@@ -162,7 +163,8 @@ class Collector:
             self._missing.add(entity_id)
             if self.report:
                 if entity_id in (self.mapping["source"], self.mapping["soc"]):
-                    self.report = self.report | {"state": "unavailable", "live": None}
+                    self.report = self.report | dict(state="unavailable", tracking="offline",
+                                                    last_live=self.report.get("live") or self.report.get("last_live"), live=None)
                 if self._changed:
                     self._changed()
 
@@ -297,7 +299,8 @@ class Collector:
             self.stored_events = stored
             if (self._missing.intersection((self.mapping["source"], self.mapping["soc"]))
                     or report["last_source"] is None):
-                report.update(state="unavailable", live=None)
+                report.update(state="unavailable", tracking="offline", live=None,
+                              last_live=report.get("live") or report.get("last_live"))
             self.report, self.error, self.fault = report, False, None
         if self._changed:
             self._changed()
@@ -317,6 +320,7 @@ class Collector:
         expired = (source and now - source >= MAX_AGE
                    and current["state"] not in ("stale", "unavailable"))
         retry = self._retry_at is not None and now >= self._retry_at
+        retry |= bool(current.get("retry_source") and now >= current["retry_source"])
         if retry or self.error or self.pending or current.get("deferred") or expired or changed_day:
             await self.async_refresh()
 

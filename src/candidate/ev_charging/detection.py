@@ -8,6 +8,9 @@ from typing import Iterable
 from .pricing import _number, _utc
 
 MAX_AGE = timedelta(minutes=10)
+MAX_CLOCK_LEAD = timedelta(seconds=5)
+# Bound inference to a single connected interval. Beyond this, require review.
+MAX_BRIDGE = timedelta(hours=4)
 # Fallback for AC replays without a vehicle-specific input limit, in points/hour.
 DEFAULT_POINTS_PER_HOUR = Decimal(120)
 UNKNOWN = {"unknown", "unavailable", None}
@@ -25,9 +28,15 @@ class Reading:
     remaining: Decimal | None = None  # minutes, never proof of current flow
     remaining_at: datetime | None = None
 
+    source_received: datetime | None = None
+    continuity_lost: bool = False
+    disconnected: bool = False
+
     def __post_init__(self):
         object.__setattr__(self, "source", _utc(self.source))
         object.__setattr__(self, "received", _utc(self.received))
+        if self.source_received is not None:
+            object.__setattr__(self, "source_received", _utc(self.source_received))
         if self.remaining_at is not None:
             object.__setattr__(self, "remaining_at", _utc(self.remaining_at))
         if self.soc is not None and _number(self.soc, "soc") > 100:
@@ -58,6 +67,7 @@ class Session:
     # A first observation in progress is not a proven start. A separate
     # marker survives the terminal reason and any later gap or pause.
     start_unconfirmed: bool = False
+    gaps: tuple[tuple[datetime, datetime], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -106,7 +116,9 @@ def _cycles(readings: Iterable[Reading], now: datetime):
     """HA entities from one source packet can arrive seconds apart."""
     previous = None
     for r in sorted(readings, key=lambda x: (x.received, x.source)):
-        if r.received > now or not timedelta() <= r.received - r.source < MAX_AGE:
+        receipt = r.source_received or r.received
+        if (max(r.received, r.source) > now or r.source - receipt > MAX_CLOCK_LEAD
+                or r.received - r.source >= MAX_AGE):
             continue
         if previous is not None:
             if r.source < previous.source:
@@ -153,7 +165,7 @@ def _soc_issue(r: Reading, baseline: Reading | None, limit: Decimal,
 
 def replay(readings: Iterable[Reading], *, at: datetime,
            max_points_per_hour: Decimal | None = None) -> Replay:
-    """Rebuild from the same observation window on restart. Never bill a gap."""
+    """Rebuild deterministically. Keep interruptions distinct from telemetry gaps."""
     now = _utc(at)
     latest = current = baseline = pending_full = last_cycle = None
     state = "unknown"
@@ -181,10 +193,26 @@ def replay(readings: Iterable[Reading], *, at: datetime,
         # A pause belongs to this session only while the observed level stays fixed.
         ambiguous_pause = (current and state == "waiting" and
                            (r.soc is None or r.soc != current.end_soc or status == "unknown"))
-        if gap or issue or ambiguous_pause:
+        # Silence alone is not evidence that a cable was removed. Link only
+        # two coherent, explicit charging observations on the same connection.
+        continuation = (status == "charging" and r.plug == "plugged" and not r.disconnected)
+        # One explicit stop may itself be the first message after a silence.
+        # Never extrapolate an end from an absent cable state or a full-battery spike.
+        terminal = (status in ("idle", "unplugged") and r.plug in ("plugged", "unplugged")
+                    and r.charge in ("charge_ended", "not_in_charge"))
+        if (gap and not issue and current and state == "charging"
+                and latest.plug == "plugged" and (continuation or terminal)
+                and r.source - latest.source <= MAX_BRIDGE and r.soc is not None
+                and current.end_soc is not None and r.soc >= current.end_soc
+                and r.soc != 100):
+            current = replace(current, gaps=(*current.gaps, (latest.source, r.source)),
+                              resumed_at=(*current.resumed_at, r.source) if continuation else current.resumed_at,
+                              partial=current.partial or r.continuity_lost)
+            gap = False
+        if gap or issue or ambiguous_pause or (r.disconnected and current and status == "charging"):
             trend.clear()
             if current:
-                reason = "gap" if gap else issue or "pause"
+                reason = "gap" if gap or r.disconnected else issue or "pause"
                 closed.append(replace(current, partial=True, reason=reason,
                                       interrupted_by=None if gap else r.source))
                 current = None

@@ -92,7 +92,7 @@ class DetectionTest(unittest.TestCase):
         self.assertEqual(analyse([IDLE, point(10, 41, plug="unplugged"), reordered])["state"],
                          "unplugged")
         self.assertEqual(analyse(FULL[:3], 20)["state"], "stale")
-        self.assertIsNone(analyse(FULL[:3], 20)["live"])
+        self.assertTrue(analyse(FULL[:3], 20)["live"]["provisional"])
 
     def test_gap_never_bills_unseen_energy(self):
         result = analyse([*FULL[:3], point(35, 83, plug="unplugged")], 36)

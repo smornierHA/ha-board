@@ -7,7 +7,7 @@ import sqlite3
 from statistics import median
 
 from .adapter import instant, readings
-from .detection import MAX_AGE, explicit
+from .detection import MAX_AGE, MAX_CLOCK_LEAD, explicit
 
 
 def _minutes(delta):
@@ -19,7 +19,7 @@ def _forecast(frames, now, report, target):
     recent = []
     for frame in reversed(frames):
         if (explicit(frame) != "charging" or frame.soc is None
-                or not timedelta() <= frame.received - frame.source < MAX_AGE
+                or not -MAX_CLOCK_LEAD <= (frame.source_received or frame.received) - frame.source < MAX_AGE
                 or (recent and (frame.soc > recent[-1].soc
                                 or recent[-1].source - frame.source >= MAX_AGE))):
             break
@@ -54,7 +54,7 @@ def analyze(path, vehicle, report, available=False, target=None):
                       key=lambda r: instant(r["end"]), default=None)
     if not row:
         return None, None
-    start = instant(row["start"])
+    start = instant(row.get("declared_start") or row["start"]) if live else instant(row["start"])
     end = instant(row["last"] if live else row["end"])
     # Edits to the civil bounds do not manufacture new source points.
     original = row.get("original") or {}
@@ -82,11 +82,11 @@ def analyze(path, vehicle, report, available=False, target=None):
         db.close()
     frames = [distinct[k] for k in sorted(distinct)]
     deltas = [b.source - a.source for a, b in zip(frames, frames[1:])]
-    lag = [(r.received-r.source).total_seconds() for r in frames]
+    lag = [((r.source_received or r.received)-r.source).total_seconds() for r in frames]
     gaps = sum(d >= MAX_AGE for d in deltas)
     if row.get("reason") == "gap":
         gaps += 1  # the split was caused by a gap beyond the last trusted reading
-    delayed = sum(s < 0 or s >= MAX_AGE.total_seconds() for s in lag)
+    delayed = sum(s < -MAX_CLOCK_LEAD.total_seconds() or s >= MAX_AGE.total_seconds() for s in lag)
     q = row["quote"]
     analysis = dict(start=start.isoformat(), end=end.isoformat(), duration_min=_minutes(end-start),
                     live=bool(live), partial=row["partial"], reason=row["reason"],
@@ -96,9 +96,9 @@ def analyze(path, vehicle, report, available=False, target=None):
                     delayed=delayed, lag_seconds=round(median(lag), 1) if lag else None,
                     location=row["location"], energy_source=q["energy_source"], cost_source=q["cost_source"],
                     grid_kwh=_metric(q["grid_kwh"]), euros=_metric(q["euros"]),
-                    points=[dict(at=r.source.isoformat(), soc=_metric(r.soc)) for r in frames])
+                    points=[dict(at=r.source.isoformat(), received=(r.source_received or r.received).isoformat(), soc=_metric(r.soc)) for r in frames])
     forecast = None
     if (available and live and report["state"] == "charging" and not delayed and not losses
-            and not gaps and frames and frames[-1].source == report["last_source"]):
+            and frames and frames[-1].source == report["last_source"]):
         forecast = _forecast(frames, now, report, Decimal(str(target or report["target_soc"])))
     return analysis, forecast

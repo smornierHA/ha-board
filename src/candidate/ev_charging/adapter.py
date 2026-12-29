@@ -96,6 +96,7 @@ def readings(events, *, terminals=None):
     seen = {}
     anchor = frame = terminal = None
     removed = False
+    lost = disconnected = False
 
     def number(key):
         return Decimal(values[key]) if values.get(key) is not None else None
@@ -107,11 +108,19 @@ def readings(events, *, terminals=None):
         if anchor and ("source" in fields or stamp > anchor + SETTLE + FINAL_LEVEL_GRACE):
             yield frame
             anchor = frame = terminal = None
+        # Stop evidence may arrive without an accompanying activity timestamp.
+        # Carry it until the next complete source rather than linking across it.
+        if fields.get("plug") == "unplugged" or fields.get("charge") in ("charge_ended", "not_in_charge"):
+            disconnected = True
+        if any(v is None for k, v in fields.items() if k in ("source", "soc", "plug", "charge")):
+            lost = True
         if "source" in fields:
             if fields["source"] is None:
                 values.clear()
                 seen.clear()
                 continue
+            broken, boundary = lost, disconnected
+            lost = disconnected = False
             anchor = stamp
             removed = False
         values.update(fields)
@@ -121,6 +130,7 @@ def readings(events, *, terminals=None):
         if stamp <= anchor + SETTLE:
             previous = explicit(frame) if terminal else None
             frame = Reading(source=instant(values["source"]), received=stamp,
+                            source_received=anchor, continuity_lost=broken, disconnected=boundary,
                             soc=number("soc"), plug=values.get("plug"), charge=values.get("charge"),
                             remaining=number("remaining"),
                             remaining_at=(instant(values["remaining_at"])

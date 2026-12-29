@@ -6,13 +6,14 @@ from datetime import UTC, datetime
 from decimal import Decimal
 import json
 import os
+from pathlib import Path
 import sqlite3
 
 from .adapter import SETTLE, events, instant, readings
 from .detection import DEFAULT_POINTS_PER_HOUR
 from .ledger import Entry, totals, validate_intervals
 from .pricing import Quote, Tariff, quote
-from .report import Evidence, statement
+from .report import Evidence, Origin, statement
 
 
 SCHEMA = """
@@ -22,6 +23,10 @@ CREATE TABLE IF NOT EXISTS ev_events (
 );
 CREATE TABLE IF NOT EXISTS ev_places (
     vehicle TEXT NOT NULL, reference TEXT NOT NULL, location TEXT NOT NULL,
+    PRIMARY KEY (vehicle, reference)
+);
+CREATE TABLE IF NOT EXISTS ev_home_proof (
+    vehicle TEXT NOT NULL, reference TEXT NOT NULL,
     PRIMARY KEY (vehicle, reference)
 );
 CREATE TABLE IF NOT EXISTS ev_deferred (
@@ -131,6 +136,22 @@ def _verify_completion(row, initial, changes):
     row.update(first_observed=initial["start"], start_confirmed=True, start_unconfirmed=False)
 
 
+def _private_origin(path):
+    """Optional operator declaration per database. Never alter raw measurements."""
+    source = Path(path).with_suffix(".origin.json")
+    try:
+        if source.is_symlink() or not source.is_file() or source.stat().st_size > 4096:
+            return ()
+        data = json.loads(source.read_text(encoding="utf-8"))
+        level = Decimal(str(data["level"]))
+        if not level.is_finite() or not 0 <= level <= 100:
+            return ()
+        return (Origin(instant(data["first"]), instant(data["declared"]), level,
+                       instant(data["home_at"]) if data.get("home_at") else None),)
+    except (ValueError, KeyError, OSError, TypeError, ArithmeticError, AttributeError, OverflowError):
+        return ()
+
+
 class History:
     """One local connection per importer, serialized writers and immutable revisions."""
 
@@ -143,6 +164,7 @@ class History:
                     raise ValueError("Expected a dedicated regular database file")
             else:
                 os.close(fd)
+        self.origins = _private_origin(path) if path != ":memory:" else ()
         self.db = sqlite3.connect(path)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
@@ -171,7 +193,7 @@ class History:
     def _latest(self, vehicle):
         rows = self.db.execute(
             """SELECT document FROM ev_revisions AS r
-               WHERE vehicle = ? AND revision = (SELECT MAX(revision) FROM ev_revisions
+               WHERE vehicle = ? AND operation != 'joined' AND revision = (SELECT MAX(revision) FROM ev_revisions
                  WHERE vehicle = r.vehicle AND reference = r.reference)""", (vehicle,))
         return sorted((_origin(json.loads(row[0])) for row in rows), key=lambda r: instant(r["start"]))
 
@@ -219,11 +241,15 @@ class History:
             versions = self.audit(vehicle, reference)
             if not versions or type(expected_revision) is not int or len(versions) != expected_revision:
                 raise ValueError("Missing or outdated revision")
-            initial = _origin(versions[0])
+            if versions[-1]["operation"] == "joined":
+                raise ValueError("Archived segment")
+            initial = _origin(next((v for v in reversed(versions) if v["operation"] == "import"), versions[0]))
             row = versions[-1].copy()
             row["original"] = {key: initial.get(key) for key in ORIGIN_FIELDS}
             if operation == "edit":
                 row.update(changes)
+                if "location" in changes and row["location"] != versions[-1]["location"]:
+                    row["location_source"] = "manual"
                 _price(row)
                 _verify_completion(row, initial, changes)
             else:
@@ -262,13 +288,17 @@ class History:
             if item.location != "unknown":
                 self.db.execute("INSERT OR IGNORE INTO ev_places VALUES (?, ?, ?)",
                                 (vehicle, _reference(item.start), item.location))
-        for ref, location in self.db.execute(
-                "SELECT reference, location FROM ev_places WHERE vehicle = ?", (vehicle,)):
+                if item.location_source == "zone" and item.location == "home":
+                    self.db.execute("INSERT OR IGNORE INTO ev_home_proof VALUES (?, ?)",
+                                    (vehicle, _reference(item.start)))
+        for ref, location, zone in self.db.execute(
+                "SELECT reference, location, p.reference IS NOT NULL FROM ev_places "
+                "LEFT JOIN ev_home_proof p USING(vehicle,reference) WHERE vehicle = ?", (vehicle,)):
             start = instant(ref)
             if start not in closed and start != live:
                 continue
             if start not in supplied:
-                supplied[start] = Evidence(start, location)
+                supplied[start] = Evidence(start, location, location_source="zone" if zone else "manual")
             elif supplied[start].location != location:
                 raise ValueError("Conflicting location. Revise the closed session instead")
         for ref, end, meter, ticket in self.db.execute(
@@ -283,7 +313,7 @@ class History:
                 if new is not None and old is not None and new != old:
                     raise ValueError("Conflicting evidence for a deferred session")
                 amounts.append(old if new is None else new)
-            supplied[start] = Evidence(start, facts.location, *amounts)
+            supplied[start] = Evidence(start, facts.location, *amounts, location_source=facts.location_source)
 
     def _consolidate(self, vehicle, old, item, terminal):
         """Amend an untouched import only on an explicit, later terminal level."""
@@ -304,9 +334,44 @@ class History:
         self._save(vehicle, corrected, "consolidate")
         return True
 
+    def _join(self, vehicle, analysis, existing, frames):
+        """Archive exact, untouched split imports only. Retain every original revision."""
+        for session in [*analysis["history"], analysis["live"]]:
+            if not session or not existing:
+                continue
+            key = _reference(session["start"])
+            candidates = [r for r in existing.values()
+                          if session["start"] <= instant(r["reference"]) < session["last"]]
+            if not any(r["reason"] == "gap" and not r.get("gaps") for r in candidates):
+                continue
+            # An old engine may have discarded an intermediate, slightly
+            # early level. Its fragment then ends before the new gap boundary.
+            levels = {f.source: f.soc for f in frames
+                      if session["start"] <= f.source <= session["last"]
+                      and f.charge == "charge_in_progress" and f.plug == "plugged"
+                      and f.soc is not None}
+            fragments = candidates
+            if any(row.get("gaps") or row["operation"] != "import" or row["excluded"]
+                   or row.get("metered_kwh") is not None or row.get("receipt_eur") is not None
+                   or row["location"] != "unknown"
+                   or instant(row["reference"]) not in levels
+                   or levels[instant(row["reference"])] != _number(row["start_soc"])
+                   or not ((row["partial"] and row["reason"] == "gap"
+                            and instant(row["end"]) < session["last"]
+                            and instant(row["end"]) in levels
+                            and levels[instant(row["end"])] == _number(row["end_soc"]))
+                           or (row["reference"] != key and session["reason"] in ("idle", "unplugged")
+                               and instant(row["end"]) == session["last"]
+                               and row["reason"] == session["reason"]))
+                   for row in fragments):
+                continue
+            for row in fragments:
+                existing.pop(row["reference"])
+                self._save(vehicle, dict(row, excluded=True, joined_to=key), "joined")
+
     def import_states(self, *, vehicle, mapping, states, as_of, zone, capacity_kwh,
                       efficiency, target_soc, tariffs=(), evidence=(), max_input_kw=None,
-                      distance_km=None):
+                      distance_km=None, origins=None):
         """Keep all receipt events for restart. Freeze a closed session once only."""
         as_of = instant(as_of)
         tariffs = tuple(tariffs)
@@ -318,11 +383,13 @@ class History:
             terminals = {}
             frames = self._readings(vehicle, as_of, terminals=terminals)
             options = dict(vehicle=vehicle, readings=frames,
+                           origins=self.origins if origins is None else tuple(origins),
                            capacity_kwh=capacity_kwh, efficiency=efficiency,
                            target_soc=target_soc, tariffs=tariffs,
                            max_input_kw=max_input_kw, zone=zone, as_of=as_of)
             analysis = statement(**options, evidence=evidence)
             existing = {r["reference"]: r for r in self._latest(vehicle)}
+            self._join(vehicle, analysis, existing, frames)
             closed = {row["start"]: row["last"] for row in analysis["history"]
                       if _reference(row["start"]) not in existing}
             live = analysis["live"]["start"] if analysis["live"] else None
@@ -334,7 +401,7 @@ class History:
                    AND field = 'source' ORDER BY received DESC LIMIT 1""",
                 (vehicle, _reference(as_of))).fetchone()
             if latest and latest[0] is None:
-                analysis.update(state="unavailable", live=None)
+                analysis.update(state="unavailable", tracking="offline", last_live=analysis["live"], live=None)
             # A terminal status can arrive just before the final SoC of its cycle.
             # Do not freeze a bill at the old percentage in a split import.
             pending = {r.source for r in frames
@@ -344,8 +411,8 @@ class History:
             # Guard original intervals too, including manually moved or excluded rows.
             originals = {row["reference"]: json.loads(row["document"]) for row in self.db.execute(
                 """SELECT reference, document FROM ev_revisions
-                   WHERE vehicle = ? AND (revision = 1 OR operation = 'consolidate')
-                   ORDER BY revision""", (vehicle,))}
+                   WHERE vehicle = ? AND (revision = 1 OR operation IN ('import', 'consolidate'))
+                   ORDER BY revision""", (vehicle,)) if row["reference"] in existing}
             reserved = [_entry(vehicle, row) for row in (*existing.values(), *originals.values())]
             for item in analysis["history"]:
                 start, end = item["start"], item.pop("last")
@@ -375,12 +442,14 @@ class History:
                                         (vehicle, ref, _reference(end), *amounts))
                     deferred.append(ref)
                     continue
-                if any(start < prev.end and prev.start < end for prev in reserved):
+                bill_start = item.get("declared_start") or start
+                if any(bill_start < prev.end and prev.start < end for prev in reserved):
                     conflicts.append(ref)
                     continue
-                item.update(end=end, reference=ref, revision=0, excluded=False,
+                item.update(start=bill_start, end=end, reference=ref,
+                            revision=len(self.audit(vehicle, ref)), excluded=False,
                             first_observed=start, start_confirmed=False, max_input_kw=max_input_kw,
-                            duration_seconds=int((end - start).total_seconds()),
+                            duration_seconds=int((end - bill_start).total_seconds()),
                             capacity_kwh=capacity_kwh, efficiency=efficiency,
                             tariffs=[asdict(t) for t in tariffs], metered_kwh=facts.metered_kwh,
                             receipt_eur=facts.receipt_eur)
@@ -397,7 +466,8 @@ class History:
             # An overlap with this open interval is a different matter.
             current = analysis["live"]
             live_conflict = bool(current and any(
-                not row["excluded"] and instant(row["end"]) > current["start"]
+                not row["excluded"] and (instant(row["end"]) > (current.get("declared_start") or current["start"])
+                or row["reference"] == _reference(current["start"]))
                 and instant(row["start"]) <= current["last"]
                 for row in summary["history"]))
             return analysis | summary | {"conflicts": conflicts, "deferred": deferred,
