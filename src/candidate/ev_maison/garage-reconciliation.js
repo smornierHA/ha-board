@@ -101,8 +101,11 @@ function garageProjection(data,c,w,history,states,now){
   const live={start:fragments[0].start,declared_start:c.declared,start_soc:level,start_estimated:true,
     last:latest.s,end_soc:prev,gaps,location:recognized?'home':'unknown',location_source:recognized?'zone':'unknown',
     quote:{grid_kwh:grid,euros:priced?grid*rate:null,energy_source:'estimated'},
-    readonly_bridge:true,provisional:true};
-  return {...data,forecast:null,report:{...r,live,last_soc:prev,last_source:latest.s,
+    readonly_bridge:true,fragment_count:fragments.length,provisional:true};
+  // Only fold the exact imports attested above, without mutating the response.
+  // This also prevents the legacy edit form from pricing one fragment twice.
+  const historyView=r.history.filter(v=>!fragments.includes(v));
+  return {...data,forecast:null,analysis:null,report:{...r,history:historyView,live,last_soc:prev,last_source:latest.s,
     last_received:new Date(latest.at).toISOString(),state:delayed?'stale':'charging',
     tracking:delayed?'delayed':'charging'}};
 }

@@ -57,7 +57,9 @@ function scenario(){
     assert.equal(x.report.live.location_source,'zone');
     assert.equal(x.report.live.quote.grid_kwh,6.5);
     assert.equal(x.report.live.quote.euros.toFixed(2),'1.95');
-    assert.equal(x.report.history,data.report.history);
+    assert.equal(x.report.history.length,0);
+    assert.equal(x.report.live.fragment_count,2);
+    assert.equal(data.report.history.length,2);
     assert.equal(x.forecast,null);
   }
 }

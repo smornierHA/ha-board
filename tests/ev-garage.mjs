@@ -162,7 +162,7 @@ export async function verifyGarage(){
   await action('refresh');
   check(labels().join('|')==='0,91|5,13|0,91','preserve all provisional quotes during silence');
   check(text('.costNotes').includes('6,03')&&text('.costNotes').includes('provisoire')&&
-    text('.costNotes').includes('Aucune recharge comptabilisée'),'one rounding at objective, separate month');
+    text('.costNotes').includes('Aucune recharge terminée chiffrée'),'one rounding at objective, separate month');
   check(!text('.g-strip').includes('kW')&&!text('.g-strip').includes('Heure estimée'),'stale forecast suspended');
   await action('details');
   check(text('#panel').includes('Départ estimé')&&text('#panel').includes('Déclaré')&&

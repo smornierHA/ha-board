@@ -121,7 +121,7 @@ function garagePlace(){
 function garageMonthInfo(m){
   const parts=[];
   if(m.closed!=null)parts.push(m.count+' terminée'+(m.count>1?'s':'')+' · '+money(m.closed)+' ('+m.source.toLowerCase()+')');
-  else parts.push('Aucune recharge comptabilisée');
+  else parts.push('Aucune recharge terminée chiffrée');
   if(m.include)parts.push(m.current==null?'En cours non chiffrée':'En cours '+money(m.current)+' (provisoire)');
   if(m.pending)parts.push(m.pending+' à vérifier dans Coûts');
   if(m.overlap)parts.push('Chevauchement à vérifier. Recharge en cours exclue du cumul.');
@@ -138,7 +138,8 @@ function garageCosts(){
   const reason=garageReason(x);
   const hint=x.grid!=null?energy(x.grid)+(x.measured?' mesurés':' estimés'):'';
   const line=[hint,projection].filter(Boolean).join(' · ');
-  const interim=x.session?.readonly_bridge?'Rapprochement provisoire en lecture seule. '+
+  const interim=x.session?.readonly_bridge?'Départ déclaré à '+garageTime(x.session.declared_start).slice(0,5)+' · '+x.session.start_soc+
+    ' % estimés · '+x.session.fragment_count+' fragments rapprochés en lecture seule. '+
     (s.soc>=target()?'Objectif atteint au dernier relevé.':s.soc>=threshold()?'Seuil de préalerte atteint.':''):'';
   return '<section class="summaryCost" aria-label="Coûts de recharge">'+
     unit('details','En cours',spent,x.grid!=null?origin:x.hasSession?missing:s.delayed?'En attente':'Aucune')+
