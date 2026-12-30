@@ -54,6 +54,7 @@ function collectorNotice(d){
 function receive(data){
   if(!data?.entry_id||!data.report||!data.preferences||!Object.hasOwn(modes,data.preferences.mode))
     throw Error('Format du registre incompatible.');
+  if(runtime.garage)data=garageDeclaredView(data);
   const p=data.preferences,r=data.report;
   zone=r.zone;
   S.admin=runtime.admin&&data.can_admin===true;

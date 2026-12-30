@@ -38,7 +38,7 @@ def bundle(preview=False, settings=None, picture=None, *, garage=False, recette=
     # A dashboard column can be much narrower than the containing viewport.
     css = css.replace("@media(max-width:", "@container (max-width:").replace("vw,", "cqw,")
     parts = [
-        "/* Maison EV " + ("0.5.3 Garage" if garage else "0.5.0") + " | separate Home Plan */",
+        "/* Maison EV " + ("0.5.4 Garage" if garage else "0.5.0") + " | separate Home Plan */",
         "const garageTag=" + json.dumps("home-plan-garage-check-card" if recette else "home-plan-garage-card") + ";",
         "const withGarage=" + json.dumps(garage) + ";",
         "const planStyle=" + json.dumps((CARD / "plan.css").read_text()) + ";" if garage else "",

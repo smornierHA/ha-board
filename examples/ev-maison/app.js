@@ -210,7 +210,7 @@ function chart(r,prev){
     <div class="line summary"><div><strong>${has?unit(value):'—'}</strong>
       ${S.compare&&delta!=null?tags((delta>0?'+':'')+fmt(delta,1)+' %'):''}</div>
       ${selected?button('clear',dayLabel(selected)+icon('close',14),'text'):tags(S.unit==='cash'?'Dépenses':'Électricité')}</div>
-    <div class="fine line"><span>${has?selected?selected.n+' recharge(s)':r.selected.length+' recharges retenues':'Aucune valeur'}</span>
+    <div class="fine line"><span>${has?selected?selected.n+' recharge(s)':r.selected.length===1?'1 recharge retenue':r.selected.length+' recharges retenues':'Aucune valeur'}</span>
     ${S.compare?'<span>Précédent · '+(selected&&!old[picked]?.n?'—':unit(compare))+'</span>':''}</div>
     <div class="plot ${S.period}">${cur.map((v,i)=>{
       const height=v.value*100/max,ratio=v.value?v.known/v.value*100:0;

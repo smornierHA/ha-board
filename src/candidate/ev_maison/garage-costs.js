@@ -6,6 +6,24 @@ function garageLocation(row){
   // Older registries only stored explicit, session-specific confirmations.
   return !Object.hasOwn(row,'location_source')||['zone','manual'].includes(row.location_source)?'home':'unknown';
 }
+// A previous collector can read a confirmed revision while still projecting
+// the same old open frame. Never suppress a different or newer observation.
+function garageDeclaredView(data){
+  const {report:r,diagnostics:d}=data,l=r.live;
+  if('session_status' in r||data.error||!l||d?.active!==true||d.pending||!r.live_conflict||
+      r.tracking!=='delayed'||r.state!=='stale'||r.deferred?.length||r.conflicts?.length||
+      Date.parse(l.last)!==Date.parse(r.last_source))return data;
+  const ends=r.history.filter(v=>v.operation==='confirm_end'&&!v.excluded&&v.end_approximate&&
+    Number.isFinite(v.end_soc)&&Number.isFinite(Date.parse(v.end_declared))&&
+    Date.parse(v.first_observed)===Date.parse(l.start)&&Date.parse(v.last_observed)===Date.parse(l.last)&&
+    Number(v.observed_end_soc)===l.end_soc&&Date.parse(v.end)>=Date.parse(l.last));
+  if(ends.length!==1)return data;
+  const row=ends[0],manual_end={end:row.end_declared,end_soc:row.end_soc,approximate:true};
+  const analysis=data.analysis?.live?{...data.analysis,live:false,reason:row.reason,end:row.end,
+    end_soc:row.end_soc,grid_kwh:row.quote.grid_kwh,euros:row.quote.euros}:data.analysis;
+  return {...data,analysis,forecast:null,report:{...r,live:null,last_live:null,manual_end,
+    session_status:'unplugged',can_confirm_end:false}};
+}
 function readGarageScene(r,d){
   const s=S.scene;
   // A local reception is not a newer battery measurement.

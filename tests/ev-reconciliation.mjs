@@ -177,6 +177,18 @@ for(const update of [
   assert.equal(rows(duplicate),1);
   assert.equal(duplicate.garageMonth(duplicate.live()).total,.9);
   assert.equal(duplicate.mayFinish(),false);
+  const old=structuredClone(r);
+  delete r.session_status;
+  Object.assign(r,{tracking:'delayed',state:'stale',live_conflict:true,last_source:last});
+  Object.assign(r.history[0],{operation:'confirm_end',last_observed:last,observed_end_soc:String(draft.end_soc)});
+  assert.equal(project(1600).garageData().status,'Débranchée');
+  assert.equal(project(1600).garageOpenRow(),null);
+  assert.equal(project(1600).garageMonth(project(1600).live()).total,.9);
+  r.last_source=at(45);
+  assert.notEqual(project(1600).garageData().status,'Débranchée');
+  r.last_source=last;r.history[0].excluded=true;
+  assert.notEqual(project(1600).garageData().status,'Débranchée');
+  Object.assign(r,old);
   Object.assign(r,{live:null,manual_end:{end:at(40),end_soc:46,approximate:true},session_status:'unplugged'});
   const ui=project(1600);
   assert.equal(ui.garageEndRecorded(r,request(form,fields).data),true);

@@ -1,8 +1,10 @@
 # Suivre une recharge malgré les interruptions de données
 
-Candidats du 30 décembre 2026 pour la [PR #41](https://github.com/smornierHA/ha-board/pull/41) · moteur 0.3.3, collecteur Maison 0.6.2 avec transport et Garage 0.5.3. La ressource du plan reste indépendante. Ces numéros ne désignent pas une publication HACS.
+Candidats du 30 décembre 2026 pour la [PR #41](https://github.com/smornierHA/ha-board/pull/41) · moteur 0.3.3, collecteur Maison 0.6.2 avec transport et Garage 0.5.4. La ressource du plan reste indépendante. Ces numéros ne désignent pas une publication HACS.
 
 ## Horloges et preuves
+
+Garage 0.5.4 traite aussi la transition entre les deux lecteurs du registre. Si le lecteur antérieur renvoie à la fois la révision confirmée et exactement sa dernière observation encore ouverte, seule la fin déclarée est affichée. La source, le premier relevé, le dernier relevé et son niveau doivent correspondre. Une autre mesure, une révision exclue ou le statut natif 0.6.2 désactive ce rapprochement en lecture. Le diagnostic technique du lecteur reste indépendant.
 
 Conserver la date du constructeur et la réception de cette date par HA. Une nouvelle interrogation peut renvoyer le même échantillon. Le journal des changements ne compte donc ni les appels HTTP ni les messages arrivés à l’identique. Ne jamais fabriquer une série de mesures durant un silence. Une avance de cinq secondes au plus reste en attente jusqu’à l’heure source. L’événement suivant ou le contrôle local de trente secondes la réévalue sans interroger le véhicule. Rejeter les échantillons déjà vieux de dix minutes à leur réception, les sauts impossibles et les niveaux pleins suspects.
 
