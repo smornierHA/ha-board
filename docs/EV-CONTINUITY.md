@@ -1,12 +1,38 @@
-# Distinguer une veille, une remontée tardive et une panne
+# Suivre une recharge malgré les interruptions de données
 
-Candidat du 29 décembre 2026 pour la [PR #41](https://github.com/smornierHA/ha-board/pull/41). Moteur 0.3.2, collecteur Maison 0.6.1 avec transport, Garage 0.5.2. La ressource du plan reste indépendante. Ces numéros ne désignent pas une publication HACS.
+Candidats du 30 décembre 2026 pour la [PR #41](https://github.com/smornierHA/ha-board/pull/41) · moteur 0.3.3, collecteur Maison 0.6.2 avec transport et Garage 0.5.3. La ressource du plan reste indépendante. Ces numéros ne désignent pas une publication HACS.
 
 ## Horloges et preuves
 
 Conserver la date du constructeur et la réception de cette date par HA. Une nouvelle interrogation peut renvoyer le même échantillon. Le journal des changements ne compte donc ni les appels HTTP ni les messages arrivés à l’identique. Ne jamais fabriquer une série de mesures durant un silence. Une avance de cinq secondes au plus reste en attente jusqu’à l’heure source. L’événement suivant ou le contrôle local de trente secondes la réévalue sans interroger le véhicule. Rejeter les échantillons déjà vieux de dix minutes à leur réception, les sauts impossibles et les niveaux pleins suspects.
 
-Le diagnostic opérationnel conserve les états existants. L’attribut `tracking` et la carte distinguent une voiture immobile débranchée, une mesure récente, un retard en charge, une absence de données et un état à vérifier. Au repos, afficher le niveau et l’heure du dernier relevé. En retard, figer le coût connu, masquer l’heure de fin incertaine et laisser l’administrateur confirmer le lieu de la même session pendant moins de quatre heures. En panne, ne pas déduire une fin. Une série continue et récente est nécessaire pour rétablir les prévisions.
+Le diagnostic du collecteur et `report.tracking` restent distincts de `report.session_status`, lu dans `ev_collector/view`. L’écoute des événements peut fonctionner pendant une panne de données. Le tableau décrit les situations à reconnaître dans Garage.
+
+| État | Critère | Affichage |
+|---|---|---|
+| En charge (`charging`) | Session ouverte et recharge attestée par un relevé de moins de dix minutes | En cours, avec heure du relevé et coût provisoire si calculable |
+| Actualisation en attente (`waiting`) | Session ouverte depuis le dernier relevé, âgé de moins de quatre heures. La mesure a au moins dix minutes ou ne confirme plus la charge active | En attente de nouvelles données, avec dernières valeurs connues |
+| Fin à confirmer (`confirm_end`) | Session ouverte sans nouvelle mesure depuis au moins quatre heures | Maintenir l’estimation et proposer la confirmation lorsque le serveur l’autorise |
+| Débranchée (`unplugged`) | Débranchement explicite récent ou confirmé par l’administrateur | Indiquer la provenance et l’heure de la confirmation le cas échéant |
+| En veille (`sleeping`) | Dernier relevé ancien compatible avec une voiture au repos, sans recharge ouverte | Dernier niveau et heure du relevé, sans alerte de panne |
+| Au repos (`idle`) | Aucune session ouverte et charge inactive ou programmée | Distinguer le câble branché de la recharge effective |
+| Renault indisponible (`unavailable`) | Source indisponible ou état inexploitable | Conserver les données utiles et leur ancienneté, y compris la session ouverte |
+
+Une incohérence reste à vérifier. Le silence seul ne prouve ni une panne ni une fin. Suspendre les prévisions jusqu’au retour d’une série récente et cohérente. La confirmation du lieu pendant une interruption reste limitée à la même session et à moins de quatre heures.
+
+## Une ligne pendant toute la recharge
+
+Garage affiche `report.live` dès l’ouverture dans l’historique de l’onglet Coûts. Le registre SQLite permet de reconstituer cette ligne et son estimation après minuit, après fermeture du navigateur et après reprise du Core. Conserver la première observation technique comme clé, même si le départ affiché est déclaré. Ne pas dupliquer cette ligne dans `report.history`. Le montant provisoire du mois reste identifiable séparément et ne doit pas recouvrir une recharge clôturée.
+
+Une fin fiable remplace la ligne provisoire par la ligne terminée. Compter une recharge complète une seule fois dans la semaine, le mois et l’année de sa fin locale. Les fragments archivés et les sessions partielles ne contribuent pas aux montants des recharges terminées. Une confirmation de fin ne transforme ni un niveau initial estimé ni une consommation calculée en mesure à la prise.
+
+## Confirmer un débranchement
+
+1. Vérifier le débranchement réel. Si `report.can_confirm_end` est vrai, un administrateur peut choisir **Confirmer la fin de recharge**. Renseigner la date, l’heure locale approximative et le niveau final puis confirmer le débranchement. L’accès en consultation reste sans droit d’écriture.
+2. L’action locale `ev_collector/confirm_end` cible `entry_id`, `start` et `last` de la session relue et transmet `end` avec fuseau et `end_soc` en pourcentage. Utiliser `live.start`, même en présence de `declared_start`. Si la session change pendant la saisie ou si l’écriture n’est pas confirmée, relire la fiche avant toute nouvelle tentative.
+3. Contrôler `manual_end` dans le rapport et `end_declared`, `end_approximate` dans l’historique. La table SQLite `ev_confirmed_ends` conserve la déclaration séparément des mesures Renault. Conserver le dernier relevé, les révisions et le fichier privé d’origine. Une ancienne mesure reçue à nouveau ne doit ni rouvrir cette session ni déclencher d’alerte.
+
+La confirmation ne commande pas le véhicule et ne déclenche aucun rattrapage de notifications. Pour un audit, distinguer l’aperçu enregistré, la tentative de transport et la réception sur le téléphone. Un aperçu seul ne prouve pas l’envoi.
 
 ## Rapprochement et lieu
 
@@ -20,11 +46,15 @@ Pour les nouveaux départs, vérifier le même appareil et la même entrée Rena
 
 ## Recette et activation séparée
 
+Le 30 décembre 2026, la construction déterministe locale du profil Maison avec transport 0.6.2 donne le SHA-256 `15aeacdf84fe71ce5083d1fc9854a13fce10b8d91126a480804b21cd08de1366`. Le moteur conserve le dernier calcul provisoire dans `ev_provisional`, en dehors des révisions comptables. La reprise recalcule la ligne à partir des événements durables et des paramètres privés. Les tests de reprise sur disque couvrent la confirmation à la minute, le rejeu, la portée des alertes, le changement de jour et une nouvelle charge après débranchement.
+
 1. Vérifier la révision, le Core, la configuration, les entrées, la capacité de retour et les sauvegardes. Contrôler une copie SQLite hors écriture, avec journal absent ou sauvegarde SQLite cohérente. Conserver les préférences et la ressource précédente à part. Les preuves privées ne vont jamais dans Git.
-2. Exécuter `python -m unittest discover -s tests -p 'test_*.py'` et la [recette isolée](EV-HA-ACCEPTANCE.md) avec transport. Construire hors dépôt avec `python scripts/build_ev_collector.py --maison --delivery <archive>`. Empreinte de la livraison de [b0e94c3](https://github.com/smornierHA/ha-board/commit/b0e94c31066e00773f8eb1e84661ff3d0d8ec4cd) sous Python 3.12 et 3.14, `068c1411122c4ec3f7a384c6f4e033861cf422699f685cf484068fecff187d96`.
+2. Exécuter `python -m unittest discover -s tests -p 'test_*.py'` et la [recette isolée](EV-HA-ACCEPTANCE.md) avec transport. Construire hors dépôt avec `python scripts/build_ev_collector.py --maison --delivery <archive>`. Relever la révision et l’empreinte propres à 0.6.2. L’empreinte `068c1411122c4ec3f7a384c6f4e033861cf422699f685cf484068fecff187d96` correspond uniquement à [0.6.1](https://github.com/smornierHA/ha-board/commit/b0e94c31066e00773f8eb1e84661ff3d0d8ec4cd) sous Python 3.12 et 3.14.
 3. Construire le module [Garage](EV-GARAGE.md) avec `--garage --recette` puis `--garage` avec la même illustration privée. Vérifier les deux empreintes en privé. Tester sur copie réservée aux administrateurs et conserver un seul module par type. Changer la ressource de production avec contrôle des versions et de la configuration de la carte.
 4. Si le redémarrage doit attendre, le pont de lecture pour administrateurs est facultatif. Utiliser uniquement sur copie privée le champ `vehicle.reconciliation` avec la déclaration et `entities` indexé par `soc`, `source`, `plug` et `charge`. Sur la vue principale mettre uniquement le chemin de cette copie. L’ancienne réponse autorisée doit correspondre aux quatre historiques locaux, au jour et à la même session. Refuser toute incohérence. Le pont ne modifie ni le registre ni les alertes et s’efface dès que le service expose `tracking`. Retirer ces deux paramètres après vérification du nouveau service.
-5. Pour activer le composant, préférer une fin confirmée, attendre la consolidation, revérifier l’état du véhicule, les automatismes sensibles et la configuration avant le redémarrage. Vérifier ensuite les compteurs, le nombre réel de sessions, le mode privé, le routage, la non-répétition des alertes et le coût du mois. Ne jamais envoyer de message d’essai pendant cette opération.
+5. Avant tout redémarrage, vérifier la version chargée, la fin de charge, l’absence de reprise, d’écritures en attente et de conflit d’exploitation, puis valider la configuration. Contrôler ensuite le Core, Recorder, les intégrations, le registre et les versions actives. La présence de `tracking` seule ne distingue pas 0.6.1 de 0.6.2. Vérifier aussi `session_status`, le mode privé et le routage. Ne jamais envoyer de message d’essai pendant cette opération.
 6. Si nécessaire rétablir la ressource précédente, retirer uniquement le paramètre de transition, puis rétablir le composant précédent après sauvegarde de la base courante. Ne jamais écraser des observations plus récentes. Si la reprise de l’ancien registre est nécessaire, préserver les deux copies et rejouer les événements manquants sur copie avant toute substitution.
 
-Cas reproductibles dans [les tests du moteur](../tests/test_ev_silence.py), [la zone](../tests/test_ev_zone.py), [les alertes](../tests/test_ev_alerts_continuity.py) et [le pont](../tests/ev-reconciliation.mjs). Les origines, lieux et tarifs sont fictifs.
+Sur copie isolée, provoquer les deux seuils de silence, franchir minuit et rouvrir le registre avant puis après confirmation. Rejouer l’ancienne mesure, puis un débranchement récent. Vérifier dans Garage une seule ligne, les trois cumuls, les révisions préservées et l’absence de renvoi historique. Contrôler séparément sur la cible les observations disponibles sans solliciter le véhicule.
+
+Cas reproductibles dans [les tests du moteur](../tests/test_ev_silence.py), [la zone](../tests/test_ev_zone.py), [les alertes](../tests/test_ev_alerts_continuity.py), [la reprise des alertes](../tests/test_ev_alerts_recovery.py) et [le pont](../tests/ev-reconciliation.mjs). Les origines, lieux et tarifs sont fictifs.

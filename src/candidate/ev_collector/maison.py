@@ -18,7 +18,7 @@ from .ev_charging.adapter import instant
 from .ev_charging.alerts import alert_tick, default_alerts, validate_alerts
 from .ev_charging.analysis import analyze
 from .ev_charging.detection import MAX_AGE
-from .ev_charging.history import History
+from .ev_charging.history import History, describe_session
 from .ev_charging.pricing import Tariff
 from .ev_charging.report import Evidence
 from .ev_charging.supervision import MODES, Settings
@@ -28,7 +28,7 @@ PREFERENCES = {"mode", "daily", "manual", "vacation", "long_distance", "pre", "l
                "critical", "recommend", "vacLow", "winter", "capacity", "efficiency", "tariffs", "notifications"}
 FIELDS = {"start", "end", "start_soc", "end_soc", "partial", "location",
           "metered_kwh", "receipt_eur"}
-NUMERIC = {"capacity_kwh", "efficiency", "start_soc", "end_soc", "metered_kwh",
+NUMERIC = {"capacity_kwh", "efficiency", "start_soc", "end_soc", "observed_end_soc", "metered_kwh",
            "receipt_eur", "eur_per_kwh", "euros", "stored_kwh", "grid_kwh"}
 
 
@@ -114,6 +114,7 @@ async def async_prepare(hass, instance, *, store=None):
     data["preferences"].setdefault("notifications", default_alerts())
     instance.maison_readers = frozenset()
     instance.maison_alerts = {}
+    instance.alerts_since = instance._now()
     instance.maison_report = None
     instance.maison_analysis = instance.maison_forecast = None
     instance.maison_fault = False
@@ -196,6 +197,26 @@ def _place(path, vehicle, mapping, policy, now, evidence):
     with History(path) as db:
         return db.import_states(vehicle=vehicle, mapping=mapping, states=(), as_of=now,
                          evidence=(evidence,), **policy)
+
+
+def _declare_end(path, vehicle, mapping, policy, now, values):
+    with History(path) as db:
+        db.import_states(vehicle=vehicle, mapping=mapping, states=(), as_of=now,
+                         confirmation=values, **policy)
+
+
+async def _confirm_end(hass, instance, msg):
+    """Use a freshly replayed snapshot. Never call a vehicle or delivery service."""
+    report, now = instance.report, instance._now()
+    live = report.get("live") or report.get("last_live")
+    if (instance.pending or instance.error or instance.health == "review"
+            or not live or not describe_session(dict(report), now)["can_confirm_end"]
+            or instant(msg["start"]) != live["start"] or instant(msg["last"]) != live["last"]):
+        raise Conflict
+    values = dict(start=live["start"], last=live["last"], end=instant(msg["end"]),
+                  end_soc=_number(msg["end_soc"], 0, 100))
+    await hass.async_add_executor_job(_declare_end, instance.db_path, instance.vehicle,
+                                      dict(instance.mapping), dict(instance.options), now, values)
 
 
 def _diagnostics(instance):
@@ -312,7 +333,8 @@ async def _cycle(hass, instance, response=None, *, dispatch=False):
         alerts = await hass.async_add_executor_job(
             alert_tick, instance.db_path, instance.vehicle, instance.maison_preferences,
             report, _diagnostics(instance), now, temp, observed, response,
-            instance.options["zone"], capture if MOBILE_LAB or (DELIVERY and dispatch) else None)
+            instance.options["zone"], capture if MOBILE_LAB or (DELIVERY and dispatch) else None,
+            instance.alerts_since)
         instance.maison_alerts = alerts
         if DELIVERY and dispatch and batch:
             delivery.dispatch(hass, instance, batch)
@@ -360,10 +382,13 @@ async def _snapshot(hass, instance, key, admin):
         prefs.pop("notifications", None)
         alerts = {k: v for k, v in alerts.items() if k in ("override_start", "target")}
     recipients, sensors = _catalogue(hass) if admin else ([], [])
+    public = describe_session({k: v for k, v in report.items() if k != "vehicle"}, instance._now())
+    if not admin or instance.pending or instance.error or instance.health == "review":
+        public["can_confirm_end"] = False
     return await hass.async_add_executor_job(_wire, {
         **({"delivery": delivery.status(instance, admin_card=True)} if DELIVERY and admin else {}),
         "entry_id": key, "revision": instance.maison_revision, "can_admin": admin,
-        "preferences": prefs, "report": {k: v for k, v in report.items() if k != "vehicle"},
+        "preferences": prefs, "report": public,
         "error": instance.error, "diagnostics": diagnostics, "analysis": instance.maison_analysis,
         "forecast": forecast, "alerts": alerts, "supervision_error": instance.maison_fault,
         "recipients": recipients, "temperatures": sensors,
@@ -384,7 +409,7 @@ async def async_request(hass, msg, *, viewer=None):
     if viewer is not None and (action != DOMAIN + "/view" or not _allowed(viewer, instance)):
         raise LookupError("Not authorized")
     async with instance.maison_lock:
-        if action in (DOMAIN + "/place", DOMAIN + "/answer"):
+        if action in (DOMAIN + "/place", DOMAIN + "/answer", DOMAIN + "/confirm_end"):
             # Consume a terminal event even when the background worker has not run yet.
             await instance.async_tick()
         async with instance.lock:
@@ -396,6 +421,8 @@ async def async_request(hass, msg, *, viewer=None):
                 await _preferences(hass, instance, msg)
             elif action == DOMAIN + "/place":
                 await _confirm_place(hass, instance, msg)
+            elif action == DOMAIN + "/confirm_end":
+                await _confirm_end(hass, instance, msg)
             elif action == DOMAIN + "/session":
                 await hass.async_add_executor_job(_session, instance.db_path, instance.vehicle,
                                                   dict(instance.options), msg)
@@ -470,6 +497,9 @@ async def async_setup(hass):
                          vol.Required("preferences"): dict}),
         ("place", {vol.Required("entry_id"): str, vol.Required("start"): str,
                    vol.Required("location"): vol.In(("home", "public"))}),
+        ("confirm_end", {vol.Required("entry_id"): str, vol.Required("start"): str,
+                         vol.Required("last"): str, vol.Required("end"): str,
+                         vol.Required("end_soc"): vol.Any(int, float)}),
         ("session", {vol.Required("entry_id"): str,
                      vol.Required("operation"): vol.In(("add", "edit", "exclude", "restore")),
                      vol.Optional("fields"): dict, vol.Optional("reference"): str,

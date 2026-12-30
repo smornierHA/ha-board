@@ -13,36 +13,41 @@ function readGarageScene(r,d){
   const valid=Number.isFinite(source)&&source<=now+5000;
   const age=valid?Math.max(0,Math.floor((now-source)/minute)):null;
   const old=age>=10||d?.health==='stale'||r.state==='stale';
-  const unavailable=r.tracking==='offline'||r.state==='unavailable';
-  const l=unavailable?r.last_live??r.live:r.live;
+  const phase=r.session_status;
+  const unavailable=phase?phase==='unavailable':r.tracking==='offline'||r.state==='unavailable';
+  const l=r.live??((unavailable||phase==='waiting'||phase==='confirm_end')&&!r.manual_end?r.last_live:null);
+  const manual=!l&&r.manual_end&&Number.isFinite(Date.parse(r.manual_end.end))?r.manual_end:null;
   const plugged=['plugged','plugged_waiting_for_charge'].includes(r.last_plug);
   const known=Number.isFinite(r.last_soc);
   const conflict=d?.active!==true||d.pending||['stopped','review','conflict','consolidating'].includes(d.health)||
     ['conflict','uncertain'].includes(r.state)||r.tracking==='uncertain';
-  const parked=old&&valid&&known&&!conflict&&!unavailable&&!l&&
-    (r.tracking==='parked'||(!r.tracking&&r.last_plug==='unplugged'&&r.last_charge!=='charge_in_progress'));
-  const delayed=!unavailable&&!conflict&&known&&!parked&&valid&&
+  const parked=phase?!l&&['sleeping','unplugged'].includes(phase):
+    old&&valid&&known&&!conflict&&!unavailable&&!l&&
+      (r.tracking==='parked'||(!r.tracking&&r.last_plug==='unplugged'&&r.last_charge!=='charge_in_progress'));
+  const delayed=phase?['waiting','confirm_end'].includes(phase):!unavailable&&!conflict&&known&&!parked&&valid&&
     (r.tracking==='delayed'||old&&plugged&&(!!r.live||r.last_charge==='charge_in_progress'));
   const fresh=!conflict&&!unavailable&&!parked&&!delayed&&!old&&valid&&known&&!s.notice;
   const notice=parked||fresh?'':unavailable?'Données Renault indisponibles. Dernier relevé conservé.':
-    delayed?'Suivi retardé. Les estimations datent du dernier relevé.':
+    phase==='confirm_end'?'Fin à confirmer. Le dernier relevé ne prouve pas la fin de charge.':
+    delayed?'Actualisation en attente. Les estimations datent du dernier relevé.':
     s.notice||'Mesure à vérifier. Les prévisions sont suspendues.';
-  const current=unavailable?l?.end_soc??r.last_soc:r.last_soc;
-  const last=unavailable&&l?.last?l.last:r.last_source;
+  const current=manual?.end_soc??((unavailable||delayed||!known)?l?.end_soc??r.last_soc:r.last_soc);
+  const last=(unavailable||delayed)&&l?.last?l.last:r.last_source;
   const sampled=Number.isFinite(Date.parse(last))?last:null;
-  Object.assign(s,{parked,delayed,unavailable,fresh,notice,sampled,
+  Object.assign(s,{parked,delayed,unavailable,fresh,notice,sampled,phase,manual,
     received:sampled===r.last_source&&Number.isFinite(Date.parse(r.last_received))?r.last_received:null,
     age:sampled?Math.max(0,Math.floor((now-Date.parse(sampled))/minute)):null,
     soc:Number.isFinite(current)?current:null,from:l?.start_soc,where:garageLocation(l),
-    status:parked?'parked':fresh?r.state:'stale',
-    cable:unavailable||conflict?'À vérifier':plugged?'Branchée':r.last_plug==='unplugged'?'Débranchée':'Câble inconnu'});
+    status:parked?phase??'parked':fresh?r.state:'stale',
+    cable:manual?'Débranchée (confirmée)':phase==='unplugged'?'Débranchée':
+      unavailable||conflict||delayed?'À vérifier':plugged?'Branchée':r.last_plug==='unplugged'?'Débranchée':'Câble inconnu'});
 }
 function garageLive(){
   const s=S.scene,r=linked.report,d=linked.diagnostics;
-  const l=s.unavailable?r.last_live??r.live:r.live;
+  const l=r.live??((s.unavailable||s.delayed)&&!r.manual_end?r.last_live:null);
   const uncertain=!s.fresh&&!s.parked;
   const active=s.fresh&&!!l&&['charging','probable'].includes(s.status);
-  const hasSession=!!l&&(active||s.delayed||s.unavailable);
+  const hasSession=!!l&&(s.phase!=null||active||s.delayed||s.unavailable);
   const canConfirm=!!(S.admin&&r.live?.start&&!l?.readonly_bridge&&l?.location==='unknown'&&
     (active||s.delayed&&s.age<240&&r.tracking==='delayed')&&d?.active&&!d.pending&&
     ['listening','stale','delayed'].includes(d.health)&&
@@ -56,7 +61,8 @@ function garageLive(){
   const left=rest!=null&&rate!=null?rest*rate:null;
   const f=linked.forecast;
   const future=active&&f&&target()===f.target&&Date.parse(f.eta)>Date.now();
-  const status=s.parked?'En veille':s.delayed?'Suivi retardé':s.unavailable?'Indisponible':
+  const status=s.unavailable?'Renault indisponible':s.manual||s.phase==='unplugged'?'Débranchée':
+    s.parked?'En veille':s.phase==='confirm_end'?'Fin à confirmer':s.delayed?'Actualisation en attente':
     uncertain?'À vérifier':({charging:'En charge',probable:'Charge probable',waiting:'En attente',
       unplugged:'Débranchée',idle:'Au repos'})[s.status]??'Non confirmé';
   return {active,uncertain,hasSession,canConfirm,session:l,spent,grid,rest,rate,left,status,measured,
@@ -64,16 +70,33 @@ function garageLive(){
     total:spent!=null&&left!=null?spent+left:null,
     minutes:future?Math.ceil(f.minutes):null,eta:future?timeStr(civil(Date.parse(f.eta))):null};
 }
+function garageOverlap(x){
+  const start=Date.parse(x.session?.declared_start??x.session?.start);
+  const last=Date.parse(x.session?.last??S.scene.sampled);
+  // A cached session that has already closed must not re-enter the cumulative amount.
+  return x.hasSession&&S.items.some(v=>!v.excluded&&!v.partial&&
+    (Date.parse(v.rawStart)===start||Date.parse(v.rawStart)<last&&Date.parse(v.rawEnd)>start));
+}
+// One read-only row projected from the collector. No local copy, no editable
+// duplicate and no cut-off at midnight. Closed statistics use only S.items.
+function garageOpenRow(){
+  const s=S.scene,x=live(),l=x.session;
+  if(!x.hasSession||garageOverlap(x))return null;
+  const first=Date.parse(l.declared_start??l.start);
+  if(!Number.isFinite(first))return null;
+  const state=s.phase==='confirm_end'?'Fin à confirmer':x.active?'En cours':'En attente de nouvelles données';
+  return {when:civil(first),where:s.where,a:l.start_soc,b:l.end_soc??s.soc,
+    state:state+(x.estimatedStart?' · Départ estimé':''),grid:x.grid,cash:x.spent,
+    energyKind:x.grid==null?'Indisponible':x.measured?'Compteur':'Estimée',
+    cashKind:x.spent==null?'Indisponible':x.measured?'Calculé · provisoire':'Estimé · provisoire'};
+}
 function garageMonth(x){
   const r=report('month',0,'all');
   const payable=r.selected.filter(v=>v.cash!=null);
   const pending=r.unknown+r.list.filter(v=>v.partial&&!v.excluded).length;
   const [a,b]=interval('month',0);
-  const start=Date.parse(x.session?.declared_start??x.session?.start);
   const last=Date.parse(x.session?.last??S.scene.sampled);
-  // A cached session that has already closed must not re-enter the cumulative amount.
-  const overlap=x.hasSession&&S.items.some(v=>!v.excluded&&!v.partial&&v.cash!=null&&
-    (Date.parse(v.rawStart)===start||Date.parse(v.rawStart)<last&&Date.parse(v.rawEnd)>start));
+  const overlap=garageOverlap(x);
   const include=x.hasSession&&!overlap&&Number.isFinite(last)&&civil(last)>=a&&civil(last)<b;
   const current=include?x.spent:null;
   const total=current==null?r.cash:(r.cash??0)+current;
@@ -95,6 +118,8 @@ function garageTime(when){
 function garageReason(x){
   const s=S.scene;
   if(!x.hasSession){
+    if(s.manual)return 'Débranchement confirmé le '+timed(s.manual.end)+(s.manual.approximate?' environ':'')+
+      ' · '+s.manual.end_soc+' %.';
     if(s.delayed)return 'Dernière charge signalée. Le registre ne permet pas de relier les relevés. Vérifier les sessions dans Coûts.';
     if(s.unavailable)return 'Aucune recharge récente dans le registre. Attendre la prochaine mesure Renault.';
     if(x.uncertain)return 'Session non confirmée. Ouvrir le diagnostic de recharge.';
@@ -113,10 +138,55 @@ function garageReason(x){
 }
 function garagePlace(){
   const x=live();
-  if(!x.canConfirm)return '';
+  const finish=garageMayFinish(x)?button('confirm-end','Confirmer la fin de recharge','primary wide'):'';
+  if(!x.canConfirm)return finish;
   const token='data-start="'+esc(x.session.start)+'"';
   return '<div class="twocol siteChoice">'+button('place:home','Domicile','soft',token)+
-    button('place:public','Borne publique','soft',token)+'</div>';
+    button('place:public','Borne publique','soft',token)+'</div>'+finish;
+}
+function garageMayFinish(x){
+  const {diagnostics:d,report:r}=linked,l=x.session;
+  return S.admin&&!busy&&d?.active===true&&!d.pending&&r.can_confirm_end===true&&
+    x.hasSession&&!x.active&&!l.readonly_bridge&&!garageOverlap(x)&&
+    Number.isFinite(Date.parse(l.start))&&Number.isFinite(Date.parse(l.last));
+}
+function garageEndPanel(){
+  const x=live(),l=x.session;
+  if(!garageMayFinish(x))return;
+  openPanel('confirm-end','Confirmer la fin de recharge',
+    '<p class="muted">Dernier relevé le '+timed(l.last)+' · '+(l.end_soc??'—')+
+    ' %. Le silence de Renault ne suffit pas à clôturer la recharge.</p>'+
+    '<form id="confirmEndForm" data-start="'+esc(l.start)+'" data-last="'+esc(l.last)+'">'+
+    '<div class="fields">'+dateField('date','Date de fin',iso(instantLocal(l.last)))+
+    dateField('time','Heure approximative','','time')+field('end_soc','Niveau final (%)','',0,100,1)+'</div>'+
+    '<p class="muted">Heure locale du domicile ('+esc(zone)+'). Les relevés d’origine restent accessibles. '+
+    'Aucune commande au véhicule.</p>'+
+    '<label class="check"><input type="checkbox" name="unplugged" required>Je confirme avoir débranché le véhicule.</label>'+
+    submit('Enregistrer la fin de recharge')+'</form>');
+}
+function garageEndRequest(form,data){
+  const x=live(),l=x.session;
+  if(!garageMayFinish(x)||form.dataset.start!==l.start||form.dataset.last!==l.last)
+    throw Error('La session a changé. Relisez le registre avant de confirmer.');
+  if(!data.unplugged||!data.time||!data.date||!data.end_soc)throw Error('Confirmez le débranchement et renseignez la fin.');
+  const soc=Number(data.end_soc);
+  if(!Number.isInteger(soc)||soc<0||soc>100||soc<(l.end_soc??l.start_soc??0))
+    throw Error('Vérifiez le niveau final par rapport au dernier relevé.');
+  let end;
+  try{end=absolute(stamp(data.date,data.time))}catch{throw Error('Heure locale ambiguë ou inexistante.')}
+  if(end>Date.now()||end<Math.floor(Date.parse(l.last)/minute)*minute)
+    throw Error('La fin doit se situer entre le dernier relevé à la minute près et maintenant.');
+  return {op:'confirm_end',data:{start:l.start,last:l.last,end:new Date(end).toISOString(),end_soc:soc}};
+}
+function garageSaveEnd(form,data,fail){
+  try{pendingWrite=garageEndRequest(form,data)}catch(e){return fail(e.message)}
+  render();
+}
+function garageEndRecorded(r,request){
+  const first=Date.parse(request.start),same=v=>Date.parse(v)===first;
+  return !same(r?.live?.start)&&!same(r?.last_live?.start)&&r?.history?.filter(row=>
+    !row.excluded&&(same(row.first_observed)||same(row.start)||same(row.reference))&&
+    Date.parse(row.end_declared)===Date.parse(request.end)&&row.end_soc===request.end_soc).length===1;
 }
 function garageMonthInfo(m){
   const parts=[];
@@ -136,7 +206,7 @@ function garageCosts(){
   const missing=s.where==='unknown'&&x.hasSession?'Lieu à préciser':s.where==='public'?'Borne publique':'À vérifier';
   const projection=x.total==null?'':(x.partial?'Du premier relevé à ':'Total estimé à ')+target()+' % · '+money(x.total);
   const reason=garageReason(x);
-  const hint=x.grid!=null?energy(x.grid)+(x.measured?' mesurés':' estimés'):'';
+  const hint=x.grid!=null?energy(x.grid)+(x.measured?' mesurés':' estimés')+' · Provisoire':'';
   const line=[hint,projection].filter(Boolean).join(' · ');
   const interim=x.session?.readonly_bridge?'Départ déclaré à '+garageTime(x.session.declared_start).slice(0,5)+' · '+x.session.start_soc+
     ' % estimés · '+x.session.fragment_count+' fragments rapprochés en lecture seule. '+
@@ -164,7 +234,9 @@ function garageDetails(){
   const first=l?.declared_start??l?.start;
   const provenance=l?.location_source==='zone'?'Domicile reconnu par la zone':s.where==='home'?'Domicile confirmé':place[s.where];
   const measurements='<div class="twocol">'+pair('Relevé Renault',garageTime(s.sampled),ageLabel(s))+
-    pair('Réception HA',garageTime(s.received),s.received?'Pour ce relevé':'Non horodatée')+'</div>';
+    pair('Réception HA',garageTime(s.received),s.received?'Pour ce relevé':'Non horodatée')+'</div>'+
+    (s.manual?'<p class="muted">Dernière valeur Renault · '+(linked.report.last_soc??'—')+
+      ' %. Le niveau affiché correspond à votre déclaration de fin.</p>':'');
   const breakdown=!x.hasSession?'':'<div class="price">'+
     pair(x.estimatedStart?'Départ estimé':'Niveau initial',(s.from??'—')+' %',first?timed(first)+(l.declared_start?' · Déclaré':''):'')+
     pair('Dernier niveau',levelText(s)+' %',x.status)+'</div><div class="twocol">'+

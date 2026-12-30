@@ -6,7 +6,7 @@ from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from . import __version__
-from .detection import MAX_AGE, MAX_CLOCK_LEAD, Reading, replay
+from .detection import MAX_AGE, MAX_CLOCK_LEAD, Reading, explicit, replay
 from .ledger import Entry, totals
 from .pricing import Tariff, _number, _utc, quote
 
@@ -110,7 +110,7 @@ def statement(*, vehicle: str, as_of: datetime, zone: ZoneInfo, readings: list[R
         entries.append(entry)
         history.append(dict(row, quote=asdict(cost)))
 
-    live = None
+    live = last_live = None
     if timeline.current is not None:
         session = timeline.current
         row, info = evidence_for(session)
@@ -119,14 +119,17 @@ def statement(*, vehicle: str, as_of: datetime, zone: ZoneInfo, readings: list[R
         delayed = (timeline.state == "stale" and timeline.latest.plug == "plugged"
                    and timeline.latest.charge == "charge_in_progress"
                    and timeline.latest.source == session.last)
-        if (timeline.state in ("charging", "probable") or delayed) and timeline.latest.soc is not None:
+        paused = explicit(timeline.latest) == "waiting" and timeline.latest.source == session.last
+        if (timeline.state in ("charging", "probable") or delayed or paused) and timeline.latest.soc is not None:
             cost = price(row["start_soc"], session.end_soc, row["declared_start"] or session.start, session.last, info)
             # Projection at today's price, without reusing past meter readings.
             forecast = asdict(price(session.end_soc, max(target_soc, session.end_soc),
                                     as_of, as_of, Evidence(session.start, info.location)))
             duration = timeline.latest.usable_minutes() if timeline.latest.remaining_at else None
             live = dict(row, quote=asdict(cost), to_target=forecast,
-                        remaining_min=None if delayed else duration, provisional=True)
+                        remaining_min=None if delayed or paused else duration, provisional=True)
+            if paused:
+                last_live, live = live, None
     if facts:
         raise ValueError("Evidence has no matching session")
 
@@ -152,7 +155,7 @@ def statement(*, vehicle: str, as_of: datetime, zone: ZoneInfo, readings: list[R
         "last_plug": timeline.latest.plug if timeline.latest else None,
         "last_charge": timeline.latest.charge if timeline.latest else None,
         "last_soc": timeline.latest.soc if timeline.latest else None,
-        "live": live, "history": history,
+        "live": live, "last_live": last_live, "history": history,
         "totals": {period: totals(entries, vehicle=vehicle, at=as_of, zone=zone, period=period,
                                   distance_km=(distance_km or {}).get(period))
                    for period in ("week", "month", "year")},

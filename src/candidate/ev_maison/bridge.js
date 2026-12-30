@@ -33,6 +33,8 @@ function mapped(item,i){
     original:item.original,firstObserved:civil(Date.parse(item.first_observed??item.start)),
     rawStart:item.start,rawEnd:item.end,excluded:!!item.excluded,grid:q.grid_kwh,cash:withheld?null:q.euros,
     estimatedStart:!!item.start_estimated,declaredStart:!!item.declared_start,gaps:item.gaps?.length??0,
+    declaredEnd:item.end_declared,approximateEnd:!!item.end_approximate,
+    lastObserved:item.last_observed,observedEnd:item.observed_end_soc,
     terminalMissing:item.partial&&item.reason==='terminal_level_missing',
     cashKind:withheld?'À compléter':({receipt:'Justificatif',meter:'Sur compteur',estimated:'Estimé'})[q.cost_source]??'Indisponible',
     energyKind:q.grid_kwh==null?'Indisponible':item.metered_kwh!=null?'Compteur':'Estimée'};
@@ -155,6 +157,8 @@ async function refreshVehicle(force=false,write=null){
     const sentPreference=message.preferences?.delivery;
     if(sentPreference!==undefined&&result.delivery?.enabled!==sentPreference)
       throw Error('Envoi non confirmé');
+    if(write?.op==='confirm_end'&&!garageEndRecorded(result.report,message))
+      throw Error('Fin non confirmée dans le registre');
     const snapshot=runtime.garage&&!write&&runtime.reconciliation?await reconcileGarage(result):result;
     if(disposed||turn!==epoch||(!force&&(drawer||root.activeElement?.id==='target')))return;
     receive(snapshot);

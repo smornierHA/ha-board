@@ -1,4 +1,4 @@
-"""Opt-in 0.6.1 iOS proposals. Only local SQLite, no service call or network."""
+"""Opt-in iOS proposals. Only local SQLite, no service call or network."""
 
 from decimal import Decimal
 import json
@@ -72,21 +72,36 @@ def _fragments(row):
 
 
 def _reconcile(state, out, row):
+    """Keep the physical scope when a later replay shows only a known fragment."""
     token = _identity(row)
     aliases = _fragments(row)
+    known = set(state.get("fragments", ()))
+    if token in known or known.intersection(aliases):
+        aliases.update(known)
+        aliases.add(token)
+        token = min(aliases, key=instant)
+    aliases.discard(token)
+    state["fragments"] = [token, *sorted(aliases, key=instant)[-255:]]
     out.join_session(token, aliases)
-    for field in ("session", "closed", "override_start"):
+    for field in ("session", "closed", "override_start", "awaiting_end"):
         if state.get(field) in aliases:
             state[field] = token
+    return token
 
 
-def _terminal(report, now, session):
+def _terminal(report, now, state, confirmed):
     """Only import evidence, never a later manual edit, can announce a physical end."""
+    session = state.get("session")
     for row in reversed(report.get("history", ())):
         if (row.get("operation", "import") not in ("import", "consolidate") or row.get("excluded")
+                or row.get("end_declared")
                 or row.get("reason") not in ("idle", "unplugged", "terminal_level_missing")):
             continue
-        if session and _identity(row) != session and session not in _fragments(row):
+        token = _identity(row)
+        if confirmed and instant(token) <= confirmed:
+            continue
+        if (session and token != session and session not in _fragments(row)
+                and token not in state.get("fragments", ())):
             continue
         if _recent(instant(row.get("end") or row["last"]), now):
             return row
@@ -108,7 +123,7 @@ def _compose(out, config, offer):
 
 
 def _advance(state, vehicle, preferences, report, diagnostics, now, celsius, temperature_at,
-             response, zone):
+             response, zone, since):
     config = validate_alerts(preferences.get("notifications", default_alerts()))
     settings = _settings(preferences)
     mode = preferences.get("mode", "daily")
@@ -124,6 +139,23 @@ def _advance(state, vehicle, preferences, report, diagnostics, now, celsius, tem
     fresh = (diagnostics.get("active") and diagnostics.get("data_available")
              and status not in ("stale", "unavailable", "conflict")
              and _recent(source, now) and soc is not None and not pending)
+    # A user-confirmed stop is an audit event, not a notification. Keep its
+    # watermark in the same transaction as the alert keys, even after restart.
+    confirmed = instant(state["confirmed_until"]) if state.get("confirmed_until") else None
+    if report.get("manual_end"):
+        manual = report["manual_end"]
+        end = max(instant(manual["end"]), instant(manual.get("observed") or manual["end"]))
+        if confirmed is None or end > confirmed:
+            confirmed = end
+            state["confirmed_until"] = end.isoformat()
+    if confirmed:
+        if state.get("session") and instant(state["session"]) <= confirmed:
+            for name in ("session", "contact", "offer", "override_start", "awaiting_end", "fragments"):
+                state.pop(name, None)
+        if ((source and source <= confirmed)
+                or (live.get("start") is not None and instant(_identity(live)) <= confirmed)):
+            return [], "refused" if response is not None else None, (
+                100 if state.get("override_start") else target)
     if source and state.get("latest_source") and source < instant(state["latest_source"]):
         # A reordered snapshot cannot restore a past session, consume an offer,
         # or rearm a battery band. A corrected packet at equal time remains valid.
@@ -134,14 +166,24 @@ def _advance(state, vehicle, preferences, report, diagnostics, now, celsius, tem
         state["latest_source"] = source.isoformat()
     active = (fresh and status == "charging" and plug == "plugged"
               and charge == "charge_in_progress" and live.get("start") is not None)
-    terminal = (_terminal(report, now, state.get("session"))
+    terminal = (_terminal(report, now, state, confirmed)
                 if fresh and status in ("idle", "unplugged") else None)
+    # A deferred terminal can settle after the initial, non-delivering cycle.
+    # Latch its keys too, but never enqueue a historical alert or offer.
+    if since and fresh and source <= since:
+        permitted = False
     if terminal:
-        _reconcile(state, out, terminal)
-    if live.get("start") is not None and not pending:
-        _reconcile(state, out, live)
+        token = _reconcile(state, out, terminal)
+        if (since and token != state.get("closed")
+                and instant(terminal.get("end") or terminal["last"]) <= since):
+            permitted = False
+    elif live.get("start") is not None and not pending:
+        token = _reconcile(state, out, live)
     if active:
-        state["session"] = _identity(live)
+        state["session"] = token
+        if state.pop("awaiting_end", None) == token:
+            # A resumed, previously unannounced interruption can still finish.
+            state.pop("closed", None)
         state["contact"] = source.isoformat()
     session = state.get("session")
     valid_plan = (mode == "daily" and target < 100 and settings.long_distance == 100
@@ -180,7 +222,7 @@ def _advance(state, vehicle, preferences, report, diagnostics, now, celsius, tem
         if active:
             # On replay after an outage the SOC may be fresh while the first
             # observation belongs to an earlier hour. Do not backfill a start.
-            if _recent(instant(session), now):
+            if _recent(instant(session), now) and (not since or instant(session) > since):
                 out.add("started", f"Recharge détectée à {soc} %.", key=session)
             _goal(out, session, soc, target, settings, True)
         elif status == "waiting":
@@ -191,8 +233,8 @@ def _advance(state, vehicle, preferences, report, diagnostics, now, celsius, tem
             # A later unplug or mode change must not reclassify this terminal,
             # e.g. as "finished" after an interruption, or a new daily goal
             # after an exceptional trip has already been completed.
-            if terminal and _identity(terminal) != state.get("closed"):
-                session = _identity(terminal)
+            if terminal and token != state.get("closed"):
+                session = token
                 state["session"] = state["closed"] = session
                 final = terminal.get("end_soc")
                 if final is not None:
@@ -202,8 +244,16 @@ def _advance(state, vehicle, preferences, report, diagnostics, now, celsius, tem
                         and final is not None and final < target and mode != "manual"):
                     out.add("interrupted", f"Arrêt sous l’objectif à {final} %, câble branché.",
                             key=session)
+                    if "interrupted" in muted:
+                        # The four-alert profile did not announce an interruption.
+                        # Wait for explicit evidence before announcing a finish.
+                        state["awaiting_end"] = session
                 else:
                     out.add("finished", "Fin de recharge observée.", key=session)
+            if (session and state.get("awaiting_end") == session
+                    and (charge == "charge_ended" or plug == "unplugged")):
+                out.add("finished", "Fin de recharge observée.", key=session)
+                state.pop("awaiting_end")
             state.pop("contact", None)
             if status == "unplugged" and plug == "unplugged" and session:
                 out.add("unplugged", "Câble débranché.", key=session)
@@ -211,7 +261,8 @@ def _advance(state, vehicle, preferences, report, diagnostics, now, celsius, tem
                 state.pop("override_start", None)
                 target = settings.target(mode)
     elif session and state.get("contact") and not pending:
-        if now - instant(state["contact"]) >= MAX_AGE:
+        lost = instant(state["contact"]) + MAX_AGE
+        if now >= lost and (not since or lost > since):
             out.add("offline", "Aucune donnée récente pendant la recharge. Vérifier la connexion.",
                     key=session)
 
@@ -228,9 +279,10 @@ def _advance(state, vehicle, preferences, report, diagnostics, now, celsius, tem
 
 
 def alert_tick(path, vehicle, preferences, report, diagnostics, now, celsius=None,
-               temperature_at=None, response=None, zone=None, test_sink=None):
+               temperature_at=None, response=None, zone=None, test_sink=None, since=None):
     """Process a collector snapshot atomically. An injected test sink only sees new proposals."""
     now = instant(now)
+    since = instant(since) if since is not None else None
     if report.get("vehicle", vehicle) != vehicle:
         raise ValueError("Wrong vehicle")
     zone = zone or ZoneInfo(report["zone"])
@@ -244,7 +296,7 @@ def alert_tick(path, vehicle, preferences, report, diagnostics, now, celsius=Non
         if state.get("updated") and instant(state["updated"]) > now:
             raise ValueError("Clock rollback")
         new, reply, target = _advance(state, vehicle, preferences, report, diagnostics, now,
-                                      celsius, temperature_at, response, zone)
+                                      celsius, temperature_at, response, zone, since)
         config = preferences.get("notifications", default_alerts())
         previous = [item for item in state.get("queue", ()) if item["recipient"] in config["recipients"]]
         if config["private"] and not state.get("private"):

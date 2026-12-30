@@ -93,3 +93,7 @@ La carte 0.5.0 et le serveur 0.6.0 avec transport constituent le point de retour
 ### 29 décembre 2026 · continuité des données du véhicule
 
 [Moteur 0.3.2](https://github.com/smornierHA/ha-board/commit/ee257c888a66bae4d94ba1ca1c4cd3082ee2f39c), [collecteur 0.6.1](https://github.com/smornierHA/ha-board/commit/b0e94c31066e00773f8eb1e84661ff3d0d8ec4cd) et [Garage 0.5.2](https://github.com/smornierHA/ha-board/commit/16a6e8db04af5d2837869773e0cb0e0c584fcd58) préparés et testés localement. Les 265 tests Python passent. Le [guide de reprise](EV-CONTINUITY.md) distingue la ressource activable à chaud du processus chargé au redémarrage. Consulter #41 pour la CI et le dernier état des deux opérations.
+
+### 30 décembre 2026 · fin de recharge déclarée
+
+La [PR #41](https://github.com/smornierHA/ha-board/pull/41) prépare le collecteur Maison 0.6.2 et Garage 0.5.3. Le [guide de continuité](EV-CONTINUITY.md) décrit le suivi d’une ligne provisoire, l’attente après dix minutes et la confirmation administrative possible après quatre heures de silence. La fin déclarée reste distincte des observations constructeur. La recette porte sur la conservation de l’estimation, la clôture persistante, les cumuls et l’absence de renvoi historique. Distinguer les versions préparées, les fichiers installés et les versions réellement chargées.

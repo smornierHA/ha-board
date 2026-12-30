@@ -24,7 +24,7 @@ function garageArt(d,picture,big=false,light=false){
    T(17,26,15,S.cfg.model.slice(0,20),650,ink,'start',-.4)+
    T(16,65,33,soc+' %',650,ink,'start',-1.25)+
    T(18,86,14,range==='—'?'Autonomie inconnue':range+(uncertain||d.parked?' km au relevé':' km d’autonomie'),520,muted,'start',-.18)+
-   dot(21,106,3,col)+T(30,110,d.status.length>18?11:12,d.status,600,col)+
+   dot(21,106,3,col)+T(30,110,d.status.length>21?10:d.status.length>18?11:12,d.status,600,col)+
    T(17,130,11.3,mode,550,muted)+T(335,130,11.3,'Objectif '+goal+' %',600,ink,'end')+bar(17,139,318,5)+'</svg>';
 }
 
@@ -32,11 +32,12 @@ function garageData(){
   if(!linked||failure)return {soc:'—',range:'—',goal:null,uncertain:true,
     short:failure?'Indisponible':'Lecture…',status:'Données indisponibles'};
   const s=S.scene,x=live();
-  const short=s.parked?'En veille':s.delayed?'Retard':x.uncertain?'Indisponible':
+  const short=s.unavailable?'Indisponible':s.manual||s.phase==='unplugged'?'Débranchée':
+    s.parked?'En veille':s.phase==='confirm_end'?'Fin à valider':s.delayed?'En attente':x.uncertain?'Indisponible':
     s.status==='probable'?'Probable':s.status==='charging'?'En charge':
     s.status==='waiting'&&s.cable==='Branchée'?'En attente':
     s.cable==='Débranchée'?'Débranchée':s.cable==='Branchée'?'Branchée':'À vérifier';
-  const status=s.parked&&s.cable==='Débranchée'?'Débranchée · veille':x.uncertain?x.status:
+  const status=s.phase==='unplugged'||s.manual?x.status:s.parked&&s.cable==='Débranchée'?'Débranchée · veille':x.uncertain?x.status:
     s.cable==='Branchée'&&s.status==='charging'?'Branchée · en charge':
     s.cable==='Branchée'&&s.status==='waiting'?'Branchée · en attente':
     s.cable==='Branchée'&&s.status==='idle'?'Branchée · au repos':x.status;

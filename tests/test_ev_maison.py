@@ -100,6 +100,93 @@ class MaisonTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(live["quote"]["euros"])
         return live["start"]
 
+    async def test_one_open_line_midnight_confirmation_restart_retransmission(self):
+        self.now = self.now.replace(day=3, second=27)
+        first = await self.open_charge()
+        await self.request("place", start=first, location="home")
+        observed = self.now
+        declaration = dict(start=first, last=observed.isoformat(),
+                           end=observed.replace(second=0).isoformat(), end_soc=42)
+        self.assertEqual((await self.request())["report"]["session_status"], "charging")
+        with self.assertRaises(self.api.Conflict):
+            await self.request("confirm_end", **declaration)
+        for offset, state in ((10, "waiting"), (239, "waiting"), (240, "confirm_end"),
+                              (24 * 60, "confirm_end")):
+            self.now = observed + timedelta(minutes=offset)
+            await self.instance.async_tick()
+            report = (await self.request())["report"]
+            self.assertEqual(report["session_status"], state)
+            self.assertEqual(report["can_confirm_end"], offset >= 240)
+            self.assertFalse(report["history"])
+            self.assertEqual(report["live"]["quote"]["euros"], 0.3)
+        await self.instance.async_stop()
+        self.instance = await self.start("demo", self.store)
+        self.assertEqual((await self.request())["report"]["live"]["quote"]["euros"], 0.3)
+        for invalid in (dict(end_soc=40), dict(end_soc=99), dict(end_soc=True),
+                        dict(end=first), dict(end=(self.now+timedelta(days=1)).isoformat()),
+                        dict(last=first), dict(start=observed.isoformat())):
+            with self.assertRaises(ValueError):
+                await self.request("confirm_end", **(declaration | invalid))
+        count = self.instance.stored_events
+        result = await self.request("confirm_end", **declaration)
+        self.assertEqual(self.instance.stored_events, count)
+        self.assertFalse(result["supervision_error"])
+        self.assertEqual(result["report"]["manual_end"]["end"], declaration["end"])
+        with self.assertRaises(self.api.Conflict):
+            await self.request("confirm_end", **declaration)
+        await self.instance.async_stop()
+        self.instance = await self.start("demo", self.store)
+        for event in (None, "echo", "same_level", "unplugged"):
+            self.now += timedelta(minutes=1)
+            if event == "echo":
+                self.instance.accept("sensor.timestamp", observed.isoformat(), self.now)
+            elif event == "same_level":
+                self.packet(0, 42, "charge_in_progress")
+            elif event == "unplugged":
+                self.packet(0, 42, "not_in_charge", "unplugged")
+            await self.instance.async_refresh()
+            report = (await self.request())["report"]
+            self.assertFalse(report["live"] or report["conflicts"])
+            self.assertEqual(report["session_status"], "unplugged")
+            [row] = report["history"]
+            self.assertEqual((row["revision"], row["operation"]), (1, "confirm_end"))
+            self.assertEqual((row["last_observed"], row["end_declared"]),
+                             (declaration["last"], declaration["end"]))
+            for period in ("week", "month", "year"):
+                totals = report["totals"][period]
+                self.assertEqual((totals["complete_count"], totals["euros"]), (1, 0.3))
+        self.now += timedelta(minutes=3)
+        self.packet(0, 42, "charge_in_progress")
+        await self.instance.async_refresh()
+        new = (await self.request())["report"]
+        self.assertEqual(new["session_status"], "charging")
+        self.assertNotEqual(new["live"]["start"], first)
+        self.assertIsNone(new["manual_end"])
+
+    async def test_confirmation_does_not_race_a_new_measurement(self):
+        first = await self.open_charge()
+        last = self.now.isoformat()
+        self.now += timedelta(hours=5)
+        self.packet(0, 46, "charge_in_progress")
+        with self.assertRaises(self.api.Conflict):
+            await self.request("confirm_end", start=first, last=last, end=last, end_soc=42)
+        self.assertFalse(any(row.get("end_declared") for row in self.instance.report["history"]))
+
+    async def test_offline_confirmation_no_automatic_cost_for_unknown_location(self):
+        first = await self.open_charge()
+        last = self.now.isoformat()
+        self.now += timedelta(hours=5)
+        self.instance.accept("sensor.timestamp", "unavailable", self.now)
+        await self.instance.async_tick()
+        view = (await self.request())["report"]
+        self.assertEqual(view["session_status"], "unavailable")
+        self.assertTrue(view["can_confirm_end"])
+        self.assertEqual(view["last_live"]["end_soc"], 42)
+        result = await self.request("confirm_end", start=first, last=last, end=last, end_soc=42)
+        [item] = result["report"]["history"]
+        self.assertIsNone(item["quote"]["euros"])
+        self.assertEqual(item["location"], "unknown")
+
     async def test_place_persisted_after_restart_and_terminal_replay(self):
         start = await self.open_charge()
         reply = await self.request("place", start=start, location="home")
@@ -295,7 +382,7 @@ class MaisonTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("queue", reply["alerts"])
         self.assertNotIn("offer", reply["alerts"])
         self.assertEqual((reply["temperatures"], reply["recipients"]), ([], []))
-        for command in ("answer", "preferences", "place", "session"):
+        for command in ("answer", "preferences", "place", "session", "confirm_end"):
             with self.assertRaises(LookupError):
                 await self.api.async_request(self.hass, {"type": "ev_collector/"+command,
                                                          "entry_id": "demo"}, viewer=reader)

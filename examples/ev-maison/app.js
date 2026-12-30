@@ -224,13 +224,18 @@ function chart(r,prev){
 }
 function historyLine(v){
   const state=v.excluded?'Exclue':v.partial&&v.estimatedStart?'Partielle':v.estimatedStart?'Départ estimé':v.startUnconfirmed?'Début à confirmer':v.startConfirmed?'Début validé':v.terminalMissing?'Fin à vérifier':v.partial?'Partielle':place[v.where];
-  return button('edit:'+v.id,`<i>${icon(v.where==='home'?'house':'plug')}</i><span>${dateStr(v.when)} · ${timeStr(v.when)}
-    <small>${state} · ${duration(v.mins)}</small></span><span>${v.a??'—'} → ${v.b??'—'} %<small>${energy(v.grid)} · ${v.energyKind}</small></span>
+  const closed=connected&&runtime.garage&&!v.excluded&&!v.partial;
+  const label=v.state??((closed?'Terminée · ':'')+state+' · '+duration(v.mins));
+  const end=closed&&v.declaredEnd?' · Fin '+(v.approximateEnd?'vers ':'à ')+timeStr(instantLocal(v.declaredEnd)):'';
+  return button(v.state?'details':'edit:'+v.id,`<i>${icon(v.where==='home'?'house':'plug')}</i><span>${dateStr(v.when)} · ${timeStr(v.when)}
+    <small>${label}${end}</small></span><span>${v.a??'—'} → ${v.b??'—'} %<small>${energy(v.grid)} · ${v.energyKind}</small></span>
     <span>${money(v.cash)}<small>${v.cashKind}</small></span>${icon('next',16)}`,'entry'+(v.excluded||v.partial?' skip':''));
 }
 function statistics(){
   const r=report(),prev=report(S.period,S.offset-1,S.location,r.days);
-  const cap=showAll?r.list.length:5;
+  const provisional=connected&&runtime.garage&&!S.offset?garageOpenRow():null;
+  const rows=provisional&&(S.location==='all'||provisional.where===S.location)?[provisional,...r.list]:r.list;
+  const cap=showAll?rows.length:5;
   return `<section class="toolbar card"><div class="line">${tabs('period',periods)}
   <div class="range">${circle('move:-1','back','Période précédente')}<b>${periodName(interval())}</b>${button('move:1',icon('next'),'round','aria-label="Période suivante" '+(!S.offset?'disabled':''))}</div></div>
   ${tabs('location',{all:'Tous',home:'Domicile',public:'Bornes',unknown:'Inconnu'})}</section>
@@ -252,9 +257,9 @@ function statistics(){
   <section class="card">${title('Batterie')}${connected?'<p class="muted">Courbe d’autonomie indisponible.</p>':row('range','gauge','Évolution de l’autonomie','Exemple sur sept jours')}<small>Santé de la batterie (SOH) indisponible.</small></section></div></div>
   <section class="card below">${title('Historique',S.admin?button('add',icon('plus',17)+'Ajouter','soft'):'')}
   ${connected&&S.scene.historyIncomplete?'<p class="notice">Historique incomplet. Vérifier les sessions partielles et les éventuelles lacunes avant de comparer les périodes.</p>':''}
-  <p class="muted">${r.list.length} ${r.list.length>1?'sessions':'session'} · Ouvrir une ligne pour ${S.admin?'la modifier':'la consulter'}. ${connected&&runtime.garage?'Les statistiques excluent les charges en cours, partielles ou écartées. Le cumul provisoire de l’aperçu inclut la recharge en cours si son coût est connu.':'Les cumuls excluent les charges en cours, partielles ou écartées.'}</p>
-  ${r.list.slice(0,cap).map(historyLine).join('')||'<p>Aucun enregistrement pour cette période.</p>'}
-  ${r.list.length>5?button('more',showAll?'Réduire':'Voir les '+r.list.length+' sessions','soft wide'):''}</section>`;
+  <p class="muted">${rows.length} ${rows.length>1?'sessions':'session'} · Ouvrir une ligne pour la consulter. ${connected&&runtime.garage?'Les statistiques excluent les charges en cours, partielles ou écartées. Le cumul provisoire de l’aperçu inclut la recharge en cours si son coût est connu et son dernier relevé date de ce mois.':'Les cumuls excluent les charges en cours, partielles ou écartées.'}</p>
+  ${rows.slice(0,cap).map(historyLine).join('')||'<p>Aucun enregistrement pour cette période.</p>'}
+  ${rows.length>5?button('more',showAll?'Réduire':'Voir les '+rows.length+' sessions','soft wide'):''}</section>`;
 }
 function render(){
   if(mounted)runtime.showPlan(page<0);
@@ -400,11 +405,13 @@ function editor(id){
   const x=item?priced(item):null;
   const heading=`<div class="line fine">${timed(v.when)} · ${timed(endTime(v))}</div><div class="line fine"><b>${v.a??'—'} → ${v.b??'—'} %</b> ${place[v.where]}</div>
     ${v.estimatedStart?'<p class="muted">Niveau de départ estimé. Premier relevé de charge à '+timeStr(v.firstObserved)+'.</p>':''}
+    ${v.declaredEnd?'<p class="muted">Fin confirmée manuellement le '+timed(v.declaredEnd)+(v.approximateEnd?' environ':'')+'.</p>':''}
+    ${v.lastObserved?'<p class="muted">Dernier relevé Renault le '+timed(v.lastObserved)+' · '+esc(v.observedEnd??'—')+' %.</p>':''}
     ${v.gaps?'<p class="muted">Certains relevés intermédiaires sont manquants.</p>':''}`;
   if(!S.admin)return openPanel('edit','Détail de la recharge',`${heading}<div class="price">${pair(x.energyKind,energy(x.grid),duration(v.mins))+pair(x.cashKind,money(x.cash),v.excluded?'Exclue':v.partial?'Partielle':'Retenue')}</div>${originalRecord(v)}`);
   openPanel('edit',item?'Détail de la recharge':'Ajouter une recharge',`${x?`<div class="price">${pair(x.energyKind,energy(x.grid),duration(v.mins))+pair(x.cashKind,money(x.cash),v.rate!=null?fmt(v.rate,4)+' €/kWh':place[v.where])}</div>
     <p class="muted">${v.eff} % de rendement · ${fmt(v.capacity,1)} kWh utiles · ${v.excluded?'Exclue':v.partial?'Partielle':'Retenue'} · Révision ${v.revision??((v.revisions?.length||0)+1)}</p>`:''}
-  ${originalRecord(v)}
+  ${item?heading:''}${originalRecord(v)}
   ${v.startUnconfirmed?`<p class="notice">Début non observé. Premier relevé le ${timed(v.firstObserved)} · ${v.original?.start_soc??v.revisions?.[0]?.a??v.a??'—'} %. Vérifiez le début réel avant de valider la session.</p>`:''}
   ${v.terminalMissing?'<p class="notice">Niveau final non confirmé. Renseignez la valeur vérifiée pour retenir cette session.</p>':''}
   <form id="entryForm" data-index="${id??''}"><div class="fields">
@@ -566,6 +573,7 @@ listen('click',e=>{
       $('#alertsForm [name=from]').value=a;$('#alertsForm [name=until]').value=b;return;
     }
     case 'calculator':return calculator();
+    case 'confirm-end':if(connected&&runtime.garage)return garageEndPanel();return;
     case 'example':$('#panel [name=from]').value=n;$('#panel [name=to]').value=n===0?100:80;return simulate();
     case 'notifications':return notifConfig();
     case 'rates':return rates();
@@ -670,6 +678,7 @@ panel.addEventListener('submit',e=>{
   };
   if(!S.admin&&form.id!=='distanceForm')return;
   switch(form.id){
+    case 'confirmEndForm':if(connected&&runtime.garage)return garageSaveEnd(form,data,fail);return;
     case 'distanceForm':{
       const key=report().distanceKey;
       if(v.km)S.distances[key]=v.km;else delete S.distances[key];

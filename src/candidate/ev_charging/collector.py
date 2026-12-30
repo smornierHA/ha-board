@@ -8,8 +8,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from .adapter import events, instant
-from .detection import MAX_AGE, UNKNOWN
-from .history import History
+from .detection import MAX_AGE, MAX_BRIDGE, UNKNOWN
+from .history import History, describe_session
 from .pricing import Tariff
 from .report import statement
 
@@ -106,7 +106,7 @@ def _persist(path, vehicle, mapping, records, cutoff, options, markers, hold_cur
             report = statement(vehicle=vehicle, as_of=cutoff,
                                readings=db._readings(vehicle, cutoff), **options)
             report.update(db.report(vehicle, as_of=cutoff, zone=options["zone"]))
-            report.update(live=None, conflicts=[], deferred=[])
+            report.update(live=None, last_live=None, conflicts=[], deferred=[])
             return checked(report)
         report = db.import_states(vehicle=vehicle, mapping=mapping, states=records,
                                   as_of=cutoff, **options)
@@ -301,7 +301,7 @@ class Collector:
                     or report["last_source"] is None):
                 report.update(state="unavailable", tracking="offline", live=None,
                               last_live=report.get("live") or report.get("last_live"))
-            self.report, self.error, self.fault = report, False, None
+            self.report, self.error, self.fault = describe_session(report, cutoff), False, None
         if self._changed:
             self._changed()
 
@@ -320,6 +320,9 @@ class Collector:
         expired = (source and now - source >= MAX_AGE
                    and current["state"] not in ("stale", "unavailable"))
         retry = self._retry_at is not None and now >= self._retry_at
+        open_row = current.get("live") or current.get("last_live")
+        if open_row and current["as_of"] < open_row["last"] + MAX_BRIDGE <= now:
+            retry = True
         retry |= bool(current.get("retry_source") and now >= current["retry_source"])
         if retry or self.error or self.pending or current.get("deferred") or expired or changed_day:
             await self.async_refresh()

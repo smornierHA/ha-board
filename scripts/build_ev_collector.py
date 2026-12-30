@@ -37,7 +37,7 @@ def members(maison=False, *, mobile_lab=False, delivery=False):
         files["maison.py"] = (BASE / "maison.py").read_bytes()
         for module in ("analysis.py", "alerts.py"):
             files["ev_charging/" + module] = (CANDIDATE / "ev_charging" / module).read_bytes()
-        manifest.update(version="0.6.1", dependencies=["websocket_api"])
+        manifest.update(version="0.6.2", dependencies=["websocket_api"])
     files["manifest.json"] = (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode()
     return {"custom_components/" + DOMAIN + "/" + key: files[key] for key in sorted(files)}
 

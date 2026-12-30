@@ -109,3 +109,83 @@ for(const update of [
   assert.equal(await ctx.run(ctx.data),ctx.data,String(update));
   assert.ok(ctx.calls.every(v=>v===privateRead||v===historyRead));
 }
+
+// Native transport, using the shipped presentation functions with no browser,
+// storage, network or service. Reload the context to simulate a closed tab.
+{
+  const code=['icons','model','app'].map(k=>'examples/ev-maison/'+k)
+    .concat(['bridge','garage-costs','garage'].map(k=>'src/candidate/ev_maison/'+k))
+    .map(k=>readFileSync(new URL('../'+k+'.js',import.meta.url),'utf8')).join('\n');
+  const last=at(40.9),draft={start:at(2),declared_start:at(0),last,start_estimated:true,
+    start_soc:40,end_soc:46,location:'home',location_source:'manual',
+    quote:{grid_kwh:3,euros:.9,cost_source:'estimated',energy_source:'estimated'}};
+  const r={zone:'Europe/Paris',last_source:last,last_received:at(41),last_soc:46,last_plug:'plugged',
+    last_charge:'charge_in_progress',state:'charging',tracking:'charging',session_status:'charging',live:draft,history:[]};
+  const view={entry_id:'sample',can_admin:true,report:r,
+    preferences:{mode:'daily',daily:80,efficiency:80,capacity:40,tariffs:[{since:'2021-06-01',rate:.3}]},
+    diagnostics:{active:true,pending:false,health:'listening',data_available:true,missing_count:0}};
+  function project(now){
+    const node={addEventListener(){},showModal(){this.open=true}};
+    const runtime={admin:true,readSensor:()=>null,garage:{},root:{addEventListener(){},querySelector:()=>node}};
+    return runInNewContext(code+
+      '\nreceive(view);({statistics,garageData,garageOpenRow,garageMonth,garagePlace,report,live,'+
+      'garageEndRequest,garageEndRecorded,toUTC:t=>absolute(Date.parse(t)),mayFinish:()=>garageMayFinish(live())})',
+      {runtime,view:structuredClone(view),structuredClone,preset:{day:'2021-06-01'},
+        Date:class extends Date{static now(){return Date.parse(at(now))}}},{timeout:2000});
+  }
+  const rows=ui=>ui.statistics().match(/class="entry"/g)?.length??0;
+  for(const [phase,now,state,status] of [
+    ['charging',41,'En cours','Branchée · en charge'],
+    ['waiting',100,'En attente de nouvelles données','Actualisation en attente'],
+    ['unavailable',200,'En attente de nouvelles données','Renault indisponible'],
+    ['confirm_end',1600,'Fin à confirmer','Fin à confirmer']
+  ]){
+    r.session_status=phase;r.can_confirm_end=phase==='confirm_end';
+    const ui=project(now);
+    assert.equal(rows(ui),1);
+    assert.equal(ui.garageOpenRow().state,state+' · Départ estimé');
+    assert.equal(ui.garageData().status,status);
+    assert.equal(ui.garageMonth(ui.live()).total,.9);
+    assert.equal(ui.report().cash,null);
+    assert.equal(ui.mayFinish(),phase==='confirm_end');
+  }
+  const form={dataset:{start:draft.start,last:draft.last}};
+  const fields={date:'2021-06-02',time:'09:40',end_soc:'46',unplugged:'on'};
+  const request=project(1600).garageEndRequest;
+  assert.deepEqual(structuredClone(request(form,fields)),{op:'confirm_end',
+    data:{start:draft.start,last:draft.last,end:at(40),end_soc:46}});
+  Object.assign(r,{live:null,last_live:draft,session_status:'unavailable'});
+  const offline=project(1600);
+  assert.equal(offline.garageOpenRow().cash,.9);
+  assert.deepEqual(structuredClone(offline.garageEndRequest(form,fields)),structuredClone(request(form,fields)));
+  Object.assign(r,{live:draft,last_live:null,session_status:'confirm_end'});
+  for(const delta of [{time:'09:39'},{date:'2021-06-04'},{end_soc:'42'},{end_soc:'103'},{unplugged:''}]){
+    assert.throws(()=>request(form,{...fields,...delta}));
+  }
+  assert.throws(()=>request({dataset:{...form.dataset,last:at(41)}},fields),/changé/);
+  view.can_admin=false;
+  assert.throws(()=>project(1600).garageEndRequest(form,fields),/changé/);
+  assert.equal(project(1600).garagePlace(),'');
+  view.can_admin=true;
+  assert.equal(project(1600).toUTC('2021-06-02T09:40:00Z'),Date.parse(at(40)));
+  assert.throws(()=>project(1600).toUTC('2021-10-31T02:30:00Z'),/ambiguë/);
+  assert.throws(()=>project(1600).toUTC('2021-03-28T02:30:00Z'),/inexistante/);
+  r.history=[{...draft,start:draft.declared_start,first_observed:draft.start,end:last,end_declared:at(40),end_approximate:true,
+    reference:'closed',revision:2,duration_seconds:2454,capacity_kwh:40,efficiency:.8}];
+  const duplicate=project(1600);
+  assert.equal(duplicate.garageEndRecorded(r,request(form,fields).data),false);
+  assert.equal(rows(duplicate),1);
+  assert.equal(duplicate.garageMonth(duplicate.live()).total,.9);
+  assert.equal(duplicate.mayFinish(),false);
+  Object.assign(r,{live:null,manual_end:{end:at(40),end_soc:46,approximate:true},session_status:'unplugged'});
+  const ui=project(1600);
+  assert.equal(ui.garageEndRecorded(r,request(form,fields).data),true);
+  assert.equal(ui.garageData().status,'Débranchée');
+  assert.match(ui.statistics(),/Terminée · Départ estimé.+Fin vers 09:40/);
+  assert.equal(rows(ui),1);
+  for(const period of ['week','month','year']){
+    const totals=ui.report(period);
+    assert.equal(totals.selected.length,1);
+    assert.equal(totals.grid,3);assert.equal(totals.cash,.9);
+  }
+}

@@ -88,6 +88,21 @@ class SilenceTests(unittest.TestCase):
             self.assertEqual(session["first_observed"], DECLARED["first"])
             self.assertEqual(session["revision"], 1)
 
+    def test_source_alone_does_not_replace_open_estimate_or_its_observed_time(self):
+        self.declare()
+        live = self.run_at(86, START + RESUME)["live"]
+        rows = [dict(entity_id=MAP["source"], state="unavailable", last_updated=T+90*MIN),
+                dict(entity_id=MAP["source"], state=(T+95*MIN).isoformat(), last_updated=T+95*MIN)]
+        for batch in (rows, (), rows):
+            report = self.run_at(500, batch)
+            self.assertEqual(report["session_status"], "unavailable")
+            self.assertFalse(report["live"] or report["history"])
+            self.assertEqual(report["last_live"]["last"], live["last"])
+            self.assertEqual(report["last_live"]["quote"], live["quote"])
+        with History(self.path) as db:
+            [saved] = db.db.execute("SELECT document FROM ev_provisional")
+            self.assertEqual(D(json.loads(saved[0])["quote"]["euros"]), D("1.80"))
+
     def test_legacy_split_records_archived_once_even_when_clock_added_a_point(self):
         # Install two untouched older imports, one ending before a newly valid point.
         for minute, soc in [(4, 41), (61, 49)]:

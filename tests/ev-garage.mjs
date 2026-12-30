@@ -144,9 +144,9 @@ export async function verifyGarage(){
   r.last_source=prior(60);r.last_received=prior(56);
   data.diagnostics={...ready,health:'stale',data_available:false};
   await action('refresh');await action('floor:primary');
-  check(/retard/i.test(pin().textContent),'delayed charging labelled on old server');
+  check(/en attente/i.test(pin().textContent),'delayed charging labelled on old server');
   await click(pin());
-  check(labels()[0].startsWith('0,90')&&text('.notice').includes('retardé'),'old collector with live quote');
+  check(labels()[0].startsWith('0,90')&&text('.notice').includes('Actualisation en attente'),'old collector with live quote');
   const current=r.live;
   Object.assign(r,{last_charge:'charge_in_progress',state:'stale',live:null});
   await action('refresh');
@@ -247,6 +247,62 @@ export async function verifyGarage(){
   el.hass={...hass,user:{id:'guest',is_admin:false}};await settle();
   check(visible(floor())&&!visible(garage())&&!visible(pin())&&!q('#app').textContent,'access denied still shows plan');
   check(calls.length>0&&calls.every(type=>type==='ev_collector/view'),'read only');
+  el.remove();await settle();
+  // A separate synthetic server accepts exactly one administrative closure.
+  // The viewer's timezone must not affect the collector's local calendar.
+  const clock=Date.now;
+  let now=Date.parse('2032-12-31T22:52:00Z');
+  Date.now=()=>now;
+  const draft={...current,start:prior(45),declared_start:prior(49),last:prior(.1),gaps:[]};
+  Object.assign(r,{zone:'Europe/Paris',last_source:draft.last,last_received:prior(0),
+    last_plug:'plugged',last_charge:'charge_in_progress',last_soc:46,state:'charging',
+    session_status:'charging',tracking:'charging',live:draft,history:[],can_confirm_end:false,manual_end:null});
+  Object.assign(data,{diagnostics:ready,can_admin:true});
+  let writes=0;
+  const native={...hass,async callWS(m){
+    if(m.type==='ev_collector/view')return structuredClone(data);
+    check(m.type==='ev_collector/confirm_end'&&++writes===1,'only one local closure permitted');
+    check(m.entry_id==='demo'&&m.start===draft.start&&m.last===draft.last&&m.end_soc===46&&
+      m.end==='2032-12-31T22:51:00.000Z','local minute and original observations sent to server');
+    r.manual_end={end:m.end,end_soc:m.end_soc,approximate:true};
+    r.history=[{...draft,start:draft.declared_start,first_observed:draft.start,end:draft.last,end_declared:m.end,end_approximate:true,
+      reference:'closed',revision:2,duration_seconds:2934,capacity_kwh:40,efficiency:.8}];
+    Object.assign(r,{session_status:'unplugged',live:null,can_confirm_end:false});
+    return structuredClone(data);
+  }};
+  el.setConfig(config);el.hass=native;el.style.width='375px';document.body.append(el);await settle();
+  await click(pin());await click(q('nav [data-act="page:3"]'));
+  const onlyEntry=state=>root.querySelectorAll('.entry').length===1&&text('.entry').includes(state)&&text('.entry').includes('0,91');
+  check(onlyEntry('En cours')&&text('.entry').includes('provisoire')&&!q('[data-act=confirm-end]'),'open history');
+  now+=3600000;
+  Object.assign(r,{state:'stale',tracking:'delayed',session_status:'waiting'});
+  data.diagnostics={...ready,health:'stale'};
+  await action('refresh');
+  check(onlyEntry('En attente de nouvelles données')&&!q('[data-act=confirm-end]'),'survives change of year');
+  r.session_status='unavailable';await action('refresh');
+  check(onlyEntry('En attente')&&text('.notice').includes('indisponibles'),'retained across outage');
+  Object.assign(r,{session_status:'confirm_end',can_confirm_end:true});
+  data.diagnostics.pending=true;await action('refresh');
+  check(onlyEntry('Fin à confirmer')&&!q('[data-act=confirm-end]'),'pending work prevents closure');
+  data.diagnostics.pending=false;data.can_admin=false;await action('refresh');
+  check(!q('[data-act=confirm-end]'),'readers cannot confirm a session');
+  data.can_admin=true;await action('refresh');
+  await click(q('.entry'));await click(q('#panel [data-act=confirm-end]'));
+  const form=q('#confirmEndForm');
+  check(form.date.value==='2032-12-31'&&!form.time.value&&!form.end_soc.value,'no invented end');
+  form.time.value='23:50';form.end_soc.value='46';form.unplugged.checked=true;
+  form.requestSubmit();await settle();
+  check(!writes&&text('#confirmEndForm .error'),'reject end before last observation');
+  form.time.value='23:51';form.requestSubmit();await settle();
+  check(writes===1&&!q('#panel').open&&!q('.entry'),'closed session belongs to previous year');
+  await action('move:-1');
+  check(onlyEntry('Terminée')&&text('.entry').includes('vers 23:51'),'one manually confirmed entry');
+  await click(q('.entry'));check(text('#panel').includes('Fin confirmée manuellement'),'traceable manual ending');
+  await action('close');await click(q('nav [data-act="page:0"]'));
+  await action('refresh');
+  check(text('.heroArt').includes('Débranchée')&&text('.costNotes').includes('Débranchement confirmé')&&
+    labels()[2]==='—'&&writes===1,'old plug state cannot reopen a closed session');
+  Date.now=clock;
   el.remove();await settle();
   check(!faults.length,faults.join(' / '));
   return 'garage passed';

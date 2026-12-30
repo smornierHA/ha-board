@@ -49,7 +49,7 @@ def _metric(value):
 
 def analyze(path, vehicle, report, available=False, target=None):
     """Return the ongoing or most recent retained session, without exposing other vehicles."""
-    live = report.get("live")
+    live = report.get("live") or report.get("last_live")
     row = live or max((r for r in report.get("history", ()) if not r["excluded"]),
                       key=lambda r: instant(r["end"]), default=None)
     if not row:

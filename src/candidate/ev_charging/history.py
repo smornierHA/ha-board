@@ -10,7 +10,7 @@ from pathlib import Path
 import sqlite3
 
 from .adapter import SETTLE, events, instant, readings
-from .detection import DEFAULT_POINTS_PER_HOUR
+from .detection import DEFAULT_POINTS_PER_HOUR, MAX_AGE, MAX_BRIDGE, MAX_CLOCK_LEAD, explicit
 from .ledger import Entry, totals, validate_intervals
 from .pricing import Quote, Tariff, quote
 from .report import Evidence, Origin, statement
@@ -38,6 +38,15 @@ CREATE TABLE IF NOT EXISTS ev_revisions (
     vehicle TEXT NOT NULL, reference TEXT NOT NULL, revision INTEGER NOT NULL,
     changed TEXT NOT NULL, operation TEXT NOT NULL, document TEXT NOT NULL,
     PRIMARY KEY (vehicle, reference, revision)
+);
+CREATE TABLE IF NOT EXISTS ev_confirmed_ends (
+    vehicle TEXT NOT NULL, reference TEXT NOT NULL, observed TEXT NOT NULL,
+    declared TEXT NOT NULL, level TEXT NOT NULL, confirmed TEXT NOT NULL,
+    PRIMARY KEY (vehicle, reference)
+);
+CREATE TABLE IF NOT EXISTS ev_provisional (
+    vehicle TEXT NOT NULL, reference TEXT NOT NULL, observed TEXT NOT NULL,
+    document TEXT NOT NULL, PRIMARY KEY (vehicle, reference)
 );
 """
 EDITABLE = {"start", "end", "start_soc", "end_soc", "location", "metered_kwh",
@@ -93,6 +102,34 @@ def _reference(start):
     return instant(start).isoformat(timespec="microseconds")
 
 
+def describe_session(report, now):
+    """Data freshness and a driver's declaration are independent of HA health."""
+    live = report.get("live") or report.get("last_live")
+    manual = report.get("manual_end")
+    delayed = bool(live and now - instant(live["last"]) >= MAX_BRIDGE)
+    if manual and not live:
+        status = "unplugged"
+    elif report.get("tracking") == "offline":
+        status = "unavailable"
+    elif live:
+        if delayed:
+            status = "confirm_end"
+        elif report["state"] == "charging" and now - instant(live["last"]) < MAX_AGE:
+            status = "charging"
+        else:
+            status = "waiting"
+    elif report.get("tracking") == "parked":
+        status = "sleeping"
+    elif report.get("last_plug") == "unplugged" and report["state"] == "unplugged":
+        status = "unplugged"
+    else:
+        status = "idle" if report["state"] in ("idle", "waiting") else "unavailable"
+    report.update(session_status=status, can_confirm_end=bool(
+        delayed and not report.get("live_conflict") and not report.get("deferred")
+        and not report.get("retry_source") and live.get("end_soc") is not None))
+    return report
+
+
 def _origin(row):
     """Keep initial observation bounds distinct from later manual entries."""
     if row["operation"] == "import":
@@ -105,7 +142,7 @@ def _origin(row):
 
 
 def _verify_completion(row, initial, changes):
-    if not initial["partial"] or initial["operation"] != "import":
+    if not initial["partial"] or initial["operation"] not in ("import", "confirm_end"):
         return
     if row["partial"]:
         # A desk edit is not evidence that the origin was complete.
@@ -243,7 +280,8 @@ class History:
                 raise ValueError("Missing or outdated revision")
             if versions[-1]["operation"] == "joined":
                 raise ValueError("Archived segment")
-            initial = _origin(next((v for v in reversed(versions) if v["operation"] == "import"), versions[0]))
+            initial = _origin(next((v for v in reversed(versions)
+                                    if v["operation"] in ("import", "confirm_end")), versions[0]))
             row = versions[-1].copy()
             row["original"] = {key: initial.get(key) for key in ORIGIN_FIELDS}
             if operation == "edit":
@@ -369,9 +407,83 @@ class History:
                 existing.pop(row["reference"])
                 self._save(vehicle, dict(row, excluded=True, joined_to=key), "joined")
 
+    def _checkpoint(self, vehicle, result):
+        """One provisional snapshot per physical start, outside billable revisions."""
+        row = result.get("live") or result.get("last_live")
+        if not row or result.get("live_conflict") or result.get("deferred"):
+            return
+        self.db.execute(
+            """INSERT INTO ev_provisional VALUES(?,?,?,?)
+               ON CONFLICT(vehicle,reference) DO UPDATE SET
+               observed=excluded.observed,document=excluded.document
+               WHERE excluded.observed>=ev_provisional.observed
+               AND excluded.document<>ev_provisional.document""",
+            (vehicle, _reference(row["start"]), _reference(row["last"]),
+             json.dumps(row, default=_encode, allow_nan=False)))
+
+    def _after_confirmations(self, vehicle, frames, as_of):
+        """Partition replay by observation time. No synthetic unplug in the raw log."""
+        manual = None
+        for start, last, end, soc, confirmed in self.db.execute(
+                "SELECT reference, observed, declared, level, confirmed FROM ev_confirmed_ends "
+                "WHERE vehicle=? ORDER BY reference", (vehicle,)):
+            first, final, level = instant(start), max(instant(end), instant(last)), Decimal(soc)
+            # A retransmission of the last active state is not a new connection.
+            # Require newer, coherent evidence of a boundary or a changed level.
+            next_source = min((r.source for r in frames
+                               if final < r.source <= as_of and r.received <= as_of
+                               and -MAX_CLOCK_LEAD <= r.received - r.source < MAX_AGE
+                               and (explicit(r) in ("idle", "waiting", "unplugged")
+                                    or (r.source > instant(confirmed) and r.plug == "plugged"
+                                        and explicit(r) == "charging"
+                                        and (r.disconnected or r.soc is not None
+                                             and r.soc != level and r.soc != 100)))), default=None)
+            frames = [r for r in frames if r.source < first
+                      or next_source is not None and r.source >= next_source]
+            manual = (None if next_source is not None else
+                      dict(end=instant(end), end_soc=level, approximate=True, observed=instant(last)))
+        return frames, manual
+
+    def _close_confirmed(self, vehicle, result, values, now, options, facts):
+        """Compare and append a declared end in the same transaction as the replay."""
+        live = result.get("live") or result.get("last_live")
+        if (not result["can_confirm_end"] or not live or set(values) != {"start", "last", "end", "end_soc"}
+                or instant(values["start"]) != live["start"] or instant(values["last"]) != live["last"]):
+            raise ValueError("Missing or outdated open session")
+        start, last = live["start"], live["last"]
+        end, level = instant(values["end"]), values["end_soc"]
+        elapsed = (end - last).total_seconds()
+        power, capacity = options["max_input_kw"], options["capacity_kwh"]
+        limit = power * Decimal(100) / capacity if power else DEFAULT_POINTS_PER_HOUR
+        if (end > now or end < last.replace(second=0, microsecond=0)
+                or type(level) not in (int, Decimal) or not live["end_soc"] <= level <= 100
+                or (level-live["end_soc"]-1)*3600 > max(0, Decimal(str(elapsed))) * limit):
+            raise ValueError("Inconsistent declared endpoint")
+        ref = _reference(start)
+        if any(instant(r["end"]) > (live.get("declared_start") or start)
+               and instant(r["start"]) < max(last, end) for r in result["history"]):
+            raise ValueError("Existing interval overlaps the declared session")
+        row = dict(live)
+        for key in ("last", "provisional", "to_target", "remaining_min"):
+            row.pop(key, None)
+        row.update(start=live.get("declared_start") or start, end=max(last, end), end_soc=level,
+                   last_observed=last, observed_end_soc=live["end_soc"], end_approximate=True,
+                   end_declared=end, reason="unplugged", reference=ref, excluded=False,
+                   revision=len(self.audit(vehicle, ref)), max_input_kw=power,
+                   start_confirmed=bool(live.get("declared_start")), capacity_kwh=capacity,
+                   efficiency=options["efficiency"], tariffs=[asdict(t) for t in options["tariffs"]],
+                   metered_kwh=facts.metered_kwh, receipt_eur=None)
+        _price(row)
+        self.db.execute("INSERT INTO ev_confirmed_ends VALUES(?,?,?,?,?,?)",
+                        (vehicle, ref, _reference(last), _reference(end), str(level), _reference(now)))
+        self._save(vehicle, row, "confirm_end")
+        self._check(vehicle)
+        result.update(live=None, last_live=None, state="stale", tracking="parked",
+                      manual_end=dict(end=end, end_soc=level, approximate=True, observed=last))
+
     def import_states(self, *, vehicle, mapping, states, as_of, zone, capacity_kwh,
                       efficiency, target_soc, tariffs=(), evidence=(), max_input_kw=None,
-                      distance_km=None, origins=None):
+                      distance_km=None, origins=None, confirmation=None):
         """Keep all receipt events for restart. Freeze a closed session once only."""
         as_of = instant(as_of)
         tariffs = tuple(tariffs)
@@ -382,6 +494,15 @@ class History:
             self._capture(vehicle, mapping, states, as_of)
             terminals = {}
             frames = self._readings(vehicle, as_of, terminals=terminals)
+            raw = frames
+            frames, manual = self._after_confirmations(vehicle, frames, as_of)
+            # A source timestamp returning alone after an outage is not an
+            # observation of a new vehicle state. Keep the last complete frame.
+            missing = None
+            while (frames and frames[-1].soc is None and explicit(frames[-1]) == "unknown"
+                   and not frames[-1].disconnected):
+                missing = missing or frames[-1]
+                frames = frames[:-1]
             options = dict(vehicle=vehicle, readings=frames,
                            origins=self.origins if origins is None else tuple(origins),
                            capacity_kwh=capacity_kwh, efficiency=efficiency,
@@ -392,16 +513,29 @@ class History:
             self._join(vehicle, analysis, existing, frames)
             closed = {row["start"]: row["last"] for row in analysis["history"]
                       if _reference(row["start"]) not in existing}
-            live = analysis["live"]["start"] if analysis["live"] else None
+            opened = analysis["live"] or analysis.get("last_live")
+            live = opened["start"] if opened else None
             self._recover(vehicle, by_start, closed, live)
             if tuple(by_start.values()) != evidence:
                 analysis = statement(**options, evidence=tuple(by_start.values()))
+            analysis["manual_end"] = manual
+            if manual:
+                # Expose the actual old Renault values, separate from the driver statement.
+                prior = statement(**(options | {"readings": raw}))
+                for key in ("last_source", "last_received", "last_charge", "last_plug", "last_soc"):
+                    analysis[key] = prior[key]
+                analysis.update(state="stale", tracking="parked", live=None, last_live=None)
             latest = self.db.execute(
                 """SELECT value FROM ev_events WHERE vehicle = ? AND received <= ?
                    AND field = 'source' ORDER BY received DESC LIMIT 1""",
                 (vehicle, _reference(as_of))).fetchone()
-            if latest and latest[0] is None:
-                analysis.update(state="unavailable", tracking="offline", last_live=analysis["live"], live=None)
+            if missing or (latest and latest[0] is None):
+                analysis.update(state="unavailable", tracking="offline",
+                                last_live=analysis["live"] or analysis.get("last_live"), live=None)
+                if missing and latest and latest[0] is not None and missing.source <= as_of:
+                    analysis.update(state="unknown", last_source=missing.source, last_soc=None,
+                                    last_charge=None, last_plug=None,
+                                    last_received=missing.source_received or missing.received)
             # A terminal status can arrive just before the final SoC of its cycle.
             # Do not freeze a bill at the old percentage in a split import.
             pending = {r.source for r in frames
@@ -411,7 +545,7 @@ class History:
             # Guard original intervals too, including manually moved or excluded rows.
             originals = {row["reference"]: json.loads(row["document"]) for row in self.db.execute(
                 """SELECT reference, document FROM ev_revisions
-                   WHERE vehicle = ? AND (revision = 1 OR operation IN ('import', 'consolidate'))
+                   WHERE vehicle = ? AND (revision = 1 OR operation IN ('import', 'consolidate','confirm_end'))
                    ORDER BY revision""", (vehicle,)) if row["reference"] in existing}
             reserved = [_entry(vehicle, row) for row in (*existing.values(), *originals.values())]
             for item in analysis["history"]:
@@ -464,11 +598,18 @@ class History:
             # A missing terminal level in an earlier, closed interval has
             # no bearing on the current telemetry or its place confirmation.
             # An overlap with this open interval is a different matter.
-            current = analysis["live"]
+            current = analysis["live"] or analysis.get("last_live")
             live_conflict = bool(current and any(
                 not row["excluded"] and (instant(row["end"]) > (current.get("declared_start") or current["start"])
                 or row["reference"] == _reference(current["start"]))
                 and instant(row["start"]) <= current["last"]
                 for row in summary["history"]))
-            return analysis | summary | {"conflicts": conflicts, "deferred": deferred,
-                                         "live_conflict": live_conflict}
+            result = describe_session(analysis | summary | {"conflicts": conflicts, "deferred": deferred,
+                                      "live_conflict": live_conflict}, as_of)
+            self._checkpoint(vehicle, result)
+            if confirmation is not None:
+                self._close_confirmed(vehicle, result, confirmation, as_of, options,
+                                      by_start.get(live, Evidence(live)))
+                result.update(self.report(vehicle, as_of=as_of, zone=zone, distance_km=distance_km))
+                describe_session(result, as_of)
+            return result
