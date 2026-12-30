@@ -161,7 +161,7 @@ function recharge(){
   const s=S.scene,x=live();
   if(connected||!S.admin)return `${costs()}<div class="layout"><div class="stack"><section class="card">${title('Progression',badge())}
     <div class="line battery"><b>${levelText(s)} %</b><span>${target()} % visés</span></div>${meter()}
-    <div class="twocol">${pair('Heure estimée',x.eta||'—',x.minutes?'Dans '+duration(x.minutes):'Prévision indisponible')+pair('Câble',cableText(s),place[s.where])}</div>
+    <div class="twocol">${pair('Heure estimée',x.eta||'—',x.minutes?'Dans '+duration(x.minutes):'Prévision indisponible')+pair('Câble',cableText(s),connected&&runtime.garage&&!x.hasSession?'':place[s.where])}</div>
     <p class="muted">${ageLabel(s)}. Objectif local, sans commande du véhicule.</p>
     </section>${sessionCard()}</div><div class="stack">${targetPanel()}${toolsCard()}</div></div>`;
   return `${costs()}<div class="layout"><div class="stack"><section class="card">
@@ -222,10 +222,18 @@ function chart(r,prev){
     ${toggle('compare','Comparer',S.compare,S.compare?'Période précédente · '+prev.days+' jours, contre '+r.days+' jours':'Afficher la période précédente')}
     </section>`;
 }
+function displayedMinutes(v){
+  if(!v.declaredEnd)return v.mins;
+  // Compare absolute instants across DST. Keep the technical interval for
+  // editing and respect any later change of the end to another minute.
+  const end=Date.parse(v.declaredEnd),start=Date.parse(v.rawStart);
+  return end>start&&Math.floor(end/minute)===Math.floor(Date.parse(v.rawEnd)/minute)
+    ?Math.max(1,Math.round((end-start)/minute)):v.mins;
+}
 function historyLine(v){
   const state=v.excluded?'Exclue':v.partial&&v.estimatedStart?'Partielle':v.estimatedStart?'Départ estimé':v.startUnconfirmed?'Début à confirmer':v.startConfirmed?'Début validé':v.terminalMissing?'Fin à vérifier':v.partial?'Partielle':place[v.where];
   const closed=connected&&runtime.garage&&!v.excluded&&!v.partial;
-  const label=v.state??((closed?'Terminée · ':'')+state+' · '+duration(v.mins));
+  const label=v.state??((closed?'Terminée · ':'')+state+' · '+duration(displayedMinutes(v)));
   const end=closed&&v.declaredEnd?' · Fin '+(v.approximateEnd?'vers ':'à ')+timeStr(instantLocal(v.declaredEnd)):'';
   return button(v.state?'details':'edit:'+v.id,`<i>${icon(v.where==='home'?'house':'plug')}</i><span>${dateStr(v.when)} · ${timeStr(v.when)}
     <small>${label}${end}</small></span><span>${v.a??'—'} → ${v.b??'—'} %<small>${energy(v.grid)} · ${v.energyKind}</small></span>
@@ -367,6 +375,9 @@ function diagnostic(){
   const a=connected?S.diagnostic:demoDiagnostic();
   if(S.supervisionError)return openPanel('diagnostic','Diagnostic de recharge','<p class="muted">Analyse temporairement indisponible. Le registre reste accessible dans les statistiques.</p>');
   if(!a)return openPanel('diagnostic','Diagnostic de recharge','<p class="muted">Aucune session analysable. Le diagnostic affichera les horaires, la progression et les écarts entre remontées dès que les relevés seront disponibles.</p>');
+  const declared=connected&&runtime.garage&&!a.live?garageConfirmedRow():null;
+  const elapsed=declared&&Date.parse(declared.rawEnd)===Date.parse(a.end)&&declared.b===a.end_soc?
+    displayedMinutes(declared):a.duration_min;
   const pts=(a.points||[]).map(p=>({t:instantLocal(p.at),v:p.soc})).filter(p=>Number.isFinite(p.t)&&Number.isFinite(p.v));
   const span=pts.length>1?pts.at(-1).t-pts[0].t:0;
   const mins=v=>v==null?'—':fmt(v,1)+' min';
@@ -380,7 +391,7 @@ function diagnostic(){
   openPanel('diagnostic','Diagnostic de recharge',`<div class="line fine">${tags(a.live?'En cours':'Dernière recharge','green')}${tags(connected?'Collecte locale':'Simulation')}</div>
     <div class="twocol">${pair('Début retenu',(a.start_soc??'—')+' %',timed(a.start))+pair(a.live?'Dernier niveau':'Fin',(a.end_soc??'—')+' %',timed(a.end))}</div>${graph}
     ${a.partial||a.gaps||a.losses||a.delayed?'<p class="notice">Session à vérifier. Les relevés manquants ne sont pas reconstitués.</p>':''}
-    <div class="twocol">${pair('Durée retenue',a.duration_min==null?'—':duration(Math.round(a.duration_min)),place[a.location]??'Lieu inconnu')+pair('Délai de réception',a.lag_seconds==null?'—':fmt(a.lag_seconds,0)+' s','Médiane des relevés')}
+    <div class="twocol">${pair('Durée retenue',elapsed==null?'—':duration(Math.round(elapsed)),place[a.location]??'Lieu inconnu')+pair('Délai de réception',a.lag_seconds==null?'—':fmt(a.lag_seconds,0)+' s','Médiane des relevés')}
       ${pair('Intervalle médian',mins(a.median_min),'Entre les relevés')+pair('Plus grand écart',mins(a.max_gap_min),'Entre les relevés')}
       ${pair('Lacunes possibles',a.gaps??'—')+pair('Champs indisponibles',a.losses??'—')}
       ${pair('À la prise',energy(a.grid_kwh),a.grid_kwh==null?'Indisponible':a.energy_source==='meter'?'Mesure compteur':'Estimation')+pair('Coût',money(a.euros),a.euros==null?'Indisponible':a.cost_source==='receipt'?'Justificatif':a.cost_source==='meter'?'Calcul sur compteur':'Estimation')}
@@ -408,8 +419,8 @@ function editor(id){
     ${v.declaredEnd?'<p class="muted">Fin confirmée manuellement le '+timed(v.declaredEnd)+(v.approximateEnd?' environ':'')+'.</p>':''}
     ${v.lastObserved?'<p class="muted">Dernier relevé Renault le '+timed(v.lastObserved)+' · '+esc(v.observedEnd??'—')+' %.</p>':''}
     ${v.gaps?'<p class="muted">Certains relevés intermédiaires sont manquants.</p>':''}`;
-  if(!S.admin)return openPanel('edit','Détail de la recharge',`${heading}<div class="price">${pair(x.energyKind,energy(x.grid),duration(v.mins))+pair(x.cashKind,money(x.cash),v.excluded?'Exclue':v.partial?'Partielle':'Retenue')}</div>${originalRecord(v)}`);
-  openPanel('edit',item?'Détail de la recharge':'Ajouter une recharge',`${x?`<div class="price">${pair(x.energyKind,energy(x.grid),duration(v.mins))+pair(x.cashKind,money(x.cash),v.rate!=null?fmt(v.rate,4)+' €/kWh':place[v.where])}</div>
+  if(!S.admin)return openPanel('edit','Détail de la recharge',`${heading}<div class="price">${pair(x.energyKind,energy(x.grid),duration(displayedMinutes(v)))+pair(x.cashKind,money(x.cash),v.excluded?'Exclue':v.partial?'Partielle':'Retenue')}</div>${originalRecord(v)}`);
+  openPanel('edit',item?'Détail de la recharge':'Ajouter une recharge',`${x?`<div class="price">${pair(x.energyKind,energy(x.grid),duration(displayedMinutes(v)))+pair(x.cashKind,money(x.cash),v.rate!=null?fmt(v.rate,4)+' €/kWh':place[v.where])}</div>
     <p class="muted">${v.eff} % de rendement · ${fmt(v.capacity,1)} kWh utiles · ${v.excluded?'Exclue':v.partial?'Partielle':'Retenue'} · Révision ${v.revision??((v.revisions?.length||0)+1)}</p>`:''}
   ${item?heading:''}${originalRecord(v)}
   ${v.startUnconfirmed?`<p class="notice">Début non observé. Premier relevé le ${timed(v.firstObserved)} · ${v.original?.start_soc??v.revisions?.[0]?.a??v.a??'—'} %. Vérifiez le début réel avant de valider la session.</p>`:''}

@@ -96,7 +96,7 @@ La carte 0.5.0 et le serveur 0.6.0 avec transport constituent le point de retour
 
 ### 30 décembre 2026 · fin de recharge déclarée
 
-La [PR #41](https://github.com/smornierHA/ha-board/pull/41) prépare le collecteur Maison 0.6.2 et Garage 0.5.4. Le [guide de continuité](EV-CONTINUITY.md) décrit le suivi d’une ligne provisoire, l’attente après dix minutes et la confirmation administrative possible après quatre heures de silence. La fin déclarée reste distincte des observations constructeur. La recette porte sur la conservation de l’estimation, la clôture persistante, les cumuls et l’absence de renvoi historique. Distinguer les versions préparées, les fichiers installés et les versions réellement chargées.
+La [PR #41](https://github.com/smornierHA/ha-board/pull/41) prépare le collecteur Maison 0.6.2 et Garage 0.5.5. Le [guide de continuité](EV-CONTINUITY.md) décrit le suivi d’une ligne provisoire, l’attente après dix minutes et la confirmation administrative possible après quatre heures de silence. La fin déclarée reste distincte des observations constructeur. La recette porte sur la conservation de l’estimation, la clôture persistante, les cumuls et l’absence de renvoi historique. Distinguer les versions préparées, les fichiers installés et les versions réellement chargées.
 
 ### Compatibilité Garage 0.5.4 · 30 décembre 2026
 

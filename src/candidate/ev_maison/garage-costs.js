@@ -237,15 +237,25 @@ function garageCosts(){
     '<span>'+garageMonthInfo(m)+'</span>'+(interim?'<span>'+interim+'</span>':'')+
     (reason?'<span>'+reason+'</span>':'')+'</div>';
 }
+// Match the declared end only to its own retained revision. The site belongs
+// to this past session, never to the vehicle's current location or tariff.
+function garageConfirmedRow(){
+  const m=S.scene.manual;
+  if(!Number.isFinite(m?.end_soc))return null;
+  const matches=S.items.filter(v=>!v.excluded&&v.b===m.end_soc&&Date.parse(v.declaredEnd)===Date.parse(m.end));
+  return matches.length===1?matches[0]:null;
+}
 function garageSessionCard(){
   const s=S.scene,x=live(),reason=garageReason(x);
+  const where=x.hasSession?s.where:garageConfirmedRow()?.where;
+  const site=where&&(x.hasSession||where!=='unknown')?' · '+place[where]:'';
   const details=x.hasSession?'<div class="twocol">'+
     pair(x.measured?'Coût sur compteur':'Coût estimé',money(x.spent),energy(x.grid)+(x.grid==null?'':x.measured?' mesurés':' estimés'))+
     pair('Jusqu’à '+target()+' %',money(x.left),energy(x.rest)+(x.rest==null?'':' estimés'))+'</div>':'';
   return '<section class="card cost">'+title('Cette recharge',button('calculator',icon('euro',15)+'Simuler','text'))+
     details+(x.partial?'<p class="muted">Début incomplet. Seule la partie observée est comptée.</p>':'')+
     (reason?'<p class="muted">'+reason+'</p>':'')+garagePlace()+
-    '<div class="line fine">'+garageDate(s)+' · '+place[s.where]+button('details','Détail '+icon('next',14),'text')+'</div></section>';
+    '<div class="line fine">'+garageDate(s)+site+button('details','Détail '+icon('next',14),'text')+'</div></section>';
 }
 function garageDetails(){
   const s=S.scene,x=live(),l=x.session,reason=garageReason(x);

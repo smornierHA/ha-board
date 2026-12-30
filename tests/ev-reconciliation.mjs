@@ -129,6 +129,8 @@ for(const update of [
     const runtime={admin:true,readSensor:()=>null,garage:{},root:{addEventListener(){},querySelector:()=>node}};
     return runInNewContext(code+
       '\nreceive(view);({statistics,garageData,garageOpenRow,garageMonth,garagePlace,report,live,'+
+      'garageSessionCard,displayedMinutes,edit:()=>{editor(1);return panel.innerHTML},'+
+      'diagnosis:()=>{diagnostic();return panel.innerHTML},'+
       'garageEndRequest,garageEndRecorded,toUTC:t=>absolute(Date.parse(t)),mayFinish:()=>garageMayFinish(live())})',
       {runtime,view:structuredClone(view),structuredClone,preset:{day:'2021-06-01'},
         Date:class extends Date{static now(){return Date.parse(at(now))}}},{timeout:2000});
@@ -182,6 +184,7 @@ for(const update of [
   Object.assign(r,{tracking:'delayed',state:'stale',live_conflict:true,last_source:last});
   Object.assign(r.history[0],{operation:'confirm_end',last_observed:last,observed_end_soc:String(draft.end_soc)});
   assert.equal(project(1600).garageData().status,'Débranchée');
+  assert.match(project(1600).garageSessionCard(),/Domicile/);
   assert.equal(project(1600).garageOpenRow(),null);
   assert.equal(project(1600).garageMonth(project(1600).live()).total,.9);
   r.last_source=at(45);
@@ -190,14 +193,41 @@ for(const update of [
   assert.notEqual(project(1600).garageData().status,'Débranchée');
   Object.assign(r,old);
   Object.assign(r,{live:null,manual_end:{end:at(40),end_soc:46,approximate:true},session_status:'unplugged'});
+  view.analysis={live:false,start:at(0),end:last,end_soc:46,duration_min:40.9};
   const ui=project(1600);
   assert.equal(ui.garageEndRecorded(r,request(form,fields).data),true);
   assert.equal(ui.garageData().status,'Débranchée');
-  assert.match(ui.statistics(),/Terminée · Départ estimé.+Fin vers 09:40/);
+  assert.match(ui.statistics(),/Terminée · Départ estimé · 40 min · Fin vers 09:40/);
+  assert.match(ui.garageSessionCard(),/Domicile/);
+  assert.equal(ui.live().rate,null);
+  assert.match(ui.diagnosis(),/Durée retenue<\/small><b>40 min/);
+  assert.match(ui.edit(),/40 min/);
+  assert.match(ui.edit(),/name="mins"[^>]+value="41"/);
+  assert.equal(ui.report().selected[0].mins,41);
+  for(const [rawStart,declaredEnd] of [
+    ['2021-03-28T01:30:00+01:00','2021-03-28T03:30:00+02:00'],
+    ['2021-10-31T02:30:00+02:00','2021-10-31T02:30:00+01:00']
+  ]){
+    const rawEnd=new Date(Date.parse(declaredEnd)+30000).toISOString();
+    assert.equal(ui.displayedMinutes({rawStart,declaredEnd,rawEnd,mins:61}),60);
+    assert.equal(ui.displayedMinutes({rawStart,declaredEnd,rawEnd:at(0),mins:61}),61);
+  }
   assert.equal(rows(ui),1);
   for(const period of ['week','month','year']){
     const totals=ui.report(period);
     assert.equal(totals.selected.length,1);
     assert.equal(totals.grid,3);assert.equal(totals.cash,.9);
   }
+  const original=r.history[0];
+  for(const change of [{excluded:true},{end_soc:47},{end_declared:at(41)},
+                       {location:'unknown'},{location_source:'unknown'}]){
+    r.history=[{...original,...change}];
+    assert.doesNotMatch(project(1600).garageSessionCard(),/Domicile|Borne publique|Lieu inconnu/);
+  }
+  r.history=[{...original,location:'public'}];
+  assert.match(project(1600).garageSessionCard(),/Borne publique/);
+  r.history.push(original);
+  assert.doesNotMatch(project(1600).garageSessionCard(),/Domicile|Borne publique|Lieu inconnu/);
+  r.manual_end=null;r.history=[original];
+  assert.doesNotMatch(project(1600).garageSessionCard(),/Domicile|Borne publique|Lieu inconnu/);
 }

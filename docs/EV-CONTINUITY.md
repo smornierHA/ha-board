@@ -1,6 +1,6 @@
 # Suivre une recharge malgré les interruptions de données
 
-Candidats du 30 décembre 2026 pour la [PR #41](https://github.com/smornierHA/ha-board/pull/41) · moteur 0.3.3, collecteur Maison 0.6.2 avec transport et Garage 0.5.4. La ressource du plan reste indépendante. Ces numéros ne désignent pas une publication HACS.
+Candidats du 30 décembre 2026 pour la [PR #41](https://github.com/smornierHA/ha-board/pull/41) · moteur 0.3.3, collecteur Maison 0.6.2 avec transport et Garage 0.5.5. La ressource du plan reste indépendante. Ces numéros ne désignent pas une publication HACS.
 
 ## Horloges et preuves
 
@@ -23,6 +23,8 @@ Le diagnostic du collecteur et `report.tracking` restent distincts de `report.se
 Une incohérence reste à vérifier. Le silence seul ne prouve ni une panne ni une fin. Suspendre les prévisions jusqu’au retour d’une série récente et cohérente. La confirmation du lieu pendant une interruption reste limitée à la même session et à moins de quatre heures.
 
 ## Une ligne pendant toute la recharge
+
+Depuis Garage 0.5.5, la durée présentée pour une fin déclarée est calculée à partir des instants de départ et de fin déclarée, même si le dernier échantillon technique arrive quelques secondes plus tard. Le registre conserve cet échantillon. La carte ne rattache un lieu à la fin confirmée que si une unique révision correspondante en apporte la preuve. Ce lieu ne détermine ni la position actuelle ni le tarif de la prochaine charge.
 
 Garage affiche `report.live` dès l’ouverture dans l’historique de l’onglet Coûts. Le registre SQLite permet de reconstituer cette ligne et son estimation après minuit, après fermeture du navigateur et après reprise du Core. Conserver la première observation technique comme clé, même si le départ affiché est déclaré. Ne pas dupliquer cette ligne dans `report.history`. Le montant provisoire du mois reste identifiable séparément et ne doit pas recouvrir une recharge clôturée.
 
