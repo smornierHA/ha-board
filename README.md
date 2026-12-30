@@ -28,3 +28,7 @@ HACS télécharge les trois modules ; Personnes reste la première ressource du 
 Pour contribuer : [AGENTS.md](AGENTS.md), [projet](PROJECT.md), [architecture](docs/ARCHITECTURE.md), [CI](docs/CI-CONTRACT.md), [roadmap](docs/ROADMAP.md). Le socle central est privé ; ses règles applicables sont disponibles ici dans AGENTS.md. Les originaux immuables restent dans `src/`, les sources maintenues dans `src/candidate/`, le bundle HACS dans `dist/`.
 
 Code et exemples fictifs publics uniquement. Données et images familiales exclues. Les tests Node simulent les contrats frontend ; la CI documentaire ne valide aucune application. Les protections GitHub observées sont absentes : PR, revue et contrôle du SHA intégré sont des règles de livraison, sans verrou natif revendiqué.
+
+## Suivi de recharge en préparation
+
+[Suivi des recharges et des coûts](docs/EV-CHARGING.md) · Moteur Python 0.3.1, [registre privé](docs/EV-HISTORY.md), [supervision simulée](docs/EV-SUPERVISION.md), [maquette 0.3.1](docs/EV-PREVIEW.md), [collecteur passif 0.4.0](docs/EV-COLLECTOR.md) et [intégration Maison 0.5.0](docs/EV-MAISON.md). [Aperçus iPhone 0.6.0](docs/EV-IPHONE.md) avec paramètres locaux et transport exclu. [Recette et installation commune](docs/EV-INSTALLATION.md) hors distribution HACS.

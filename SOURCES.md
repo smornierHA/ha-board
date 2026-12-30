@@ -101,3 +101,38 @@ Ces trois sources, relues au commit frontend `91c28c2f587553a817a315cfbbeee072a6
 - Dépendance : métadonnées npm et package installé `lit-element@4.2.0`, licence BSD-3-Clause, résolution exacte dans `package-lock.json`. `lit-html@3.3.3` et `@lit/reactive-element@2.1.2` sont les dépendances runtime incorporées ; `esbuild@0.25.9` est uniquement l’outil de construction.
 - Méthode HACS installée déjà qualifiée par le pilote météo et fixture exacte réutilisée. Le test Garage ajoute un troisième module et une mise à jour ultérieure : Personnes doit rester la première ressource du namespace, météo et Garage sont mis à jour explicitement par identifiant. La migration météo n’est pas rejouée.
 - Originaux, export, candidat et distribution sont distingués dans `garage-provenance.json` et `docs/GARAGE-PROVENANCE.md`. Les seules images ajoutées sont des SVG fictifs du banc. La comparaison Chrome CI ne vaut pas recette Home Assistant native.
+
+## Relecture des recharges · 0.1.4
+
+- [Champs détaillés Renault dans Core](https://github.com/home-assistant/core/blob/88cf139e2cae5a6b00e7c4ee747b0cf28178b572/homeassistant/components/renault/sensor.py#L147-L215) et [indicateurs binaires](https://github.com/home-assistant/core/blob/88cf139e2cae5a6b00e7c4ee747b0cf28178b572/homeassistant/components/renault/binary_sensor.py#L85-L115). Ces définitions documentent le sens des états possibles, sans garantir leur présence sur un véhicule.
+- [Codes de la bibliothèque Renault](https://github.com/hacf-fr/renault-api/blob/2291e88d1223e07b4f54b9d075e23277c93feed3/src/renault_api/kamereon/enums.py#L6-L30) et [règles locales](docs/EV-CHARGING.md). Les seuils de fraîcheur et de progression sont des hypothèses du candidat. Les contrats et les données de production restent privés.
+
+## Registre, supervision et maquette véhicule · 27 décembre 2026
+
+- [Adaptateur et registre](docs/EV-HISTORY.md) et [régressions sur la détection](tests/test_ev_regressions.py). Garder séparés la fraîcheur, la plausibilité physique, le lieu et la provenance du prix. Rejouer les imports partiels et chevauchants, y compris après redémarrage.
+- [Décisions de supervision](docs/EV-SUPERVISION.md) et [tests](tests/test_ev_supervision.py). Un aperçu local ou un état observé après une simulation ne valide jamais une commande physique.
+- [Protocole de validation visuelle](docs/EV-PREVIEW.md) et [sources autonomes](examples/ev-maison). Identité graphique inspirée du travail Maison sur la [PR #40](https://github.com/smornierHA/ha-board/pull/40), sans dépendance de distribution. Les images, tarifs et exports personnels restent hors Git.
+
+## Collecte et intégration véhicule · 27 décembre 2026
+
+- [Collector et reprise](docs/EV-COLLECTOR.md), [laboratoire HA](docs/EV-HA-ACCEPTANCE.md), [tests de réouverture](tests/test_ev_collector.py). Les heures source, réception et écriture sont distinctes. Conserver les données brutes avant de décider une clôture en cas de panne du fournisseur d’historique.
+- [Composition Maison et retour arrière](docs/EV-MAISON.md), [contrat des messages locaux](docs/EV-MAISON-API.md), [tests de concurrence](tests/test_ev_maison.py) et [recette navigateur](tests/ev-browser.mjs). Sans lieu confirmé, garder le prix inconnu. Lors d’une reprise, vérifier aussi les valeurs d’édition du composant d’origine et la révocation des droits sans rechargement.
+
+## Seconde revue du collecteur · 27 décembre 2026
+
+- [Permutations, redémarrages et retraits](tests/test_ev_terminal.py) et [état de santé](tests/test_ev_collector.py). Les tests en lot ne suffisent pas pour un flux asynchrone. Contrôler aussi les effets d’une interruption entre deux champs, le même horodatage après indisponibilité et les clôtures contradictoires.
+- [Simulation iPhone](docs/EV-IPHONE.md) et [tests](tests/test_ev_iphone.py). Distinguer une proposition d’action locale, son acceptation en simulation et tout effet sur un appareil. Réévaluer le contexte quand la proposition est utilisée.
+
+## Maison et alertes préparées · 27 décembre 2026
+
+- [Diagnostic en lecture seule](scripts/inspect_ev_session.py), [analyse des intervalles](src/candidate/ev_charging/analysis.py) et [corrections du registre](tests/test_ev_history_repair.py). Observer séparément la disponibilité du direct et la complétude d’un historique.
+- [Autorisations Home Assistant](https://developers.home-assistant.io/docs/auth_permissions/), [WebSocket](https://developers.home-assistant.io/docs/api/websocket/) et [essais Maison](tests/test_ev_maison.py). Filtrer la réponse sur le serveur et vérifier les droits sur chaque action.
+- [Notifications Companion](https://companion.home-assistant.io/docs/notifications/notifications-basic/), [actions](https://companion.home-assistant.io/docs/notifications/actionable-notifications/) et [groupes](https://companion.home-assistant.io/docs/notifications/grouping/). Les [tests du moteur](tests/test_ev_notifications.py) et les [doubles de transport](tests/test_ev_mobile.py) séparent l’identité de l’événement de celle du destinataire. Une réponse ou un envoi peut échouer après traitement. Ne pas rejouer une file d’aperçus.
+
+- [Routage Companion Core 2026.12.3](https://github.com/home-assistant/core/blob/2026.12.3/homeassistant/components/mobile_app/notify.py) et [tests de livraison](tests/test_ev_delivery.py). Vérifier que le compte actif, l’entrée et la destination coïncident toujours au moment de transmettre.
+
+- 27 décembre 2026 · [Garage 0.5.1](docs/EV-GARAGE.md), contrat du plan séparé, géométrie sur copie isolée et retour par changement de type. Le modèle et les preuves visuelles de l'installation restent privés.
+
+- 29 décembre 2026 · [Cadence Renault](https://www.home-assistant.io/integrations/renault/), [planification Core](https://github.com/home-assistant/core/blob/2026.12.3/homeassistant/components/renault/renault_hub.py), [coordinateur](https://github.com/home-assistant/core/blob/2026.12.3/homeassistant/components/renault/coordinator.py) et [cas pratique](docs/EV-CONTINUITY.md).
+
+- 30 décembre 2026 · [Collecteur Maison 0.6.2 et Garage 0.5.5](docs/EV-CONTINUITY.md). Croiser le [registre des révisions](src/candidate/ev_charging/history.py), le [contrat des accès Maison](src/candidate/ev_collector/maison.py), la [projection des coûts](src/candidate/ev_maison/garage-costs.js) et la [reprise des alertes](tests/test_ev_alerts_recovery.py). Les seuils de dix minutes et de quatre heures sont des règles locales de suivi. Ils ne constituent pas une garantie de cadence Renault.

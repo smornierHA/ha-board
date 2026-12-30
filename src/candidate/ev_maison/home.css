@@ -1,0 +1,63 @@
+:host{container-type:inline-size;display:block;min-width:0;scroll-margin-top:68px}
+.ev-surface{border-radius:26px;min-height:auto;position:relative}
+.ev-surface.homeScreen{container-type:inline-size;background:none;box-shadow:none}
+.ev-surface [hidden]{display:none!important}
+.homeScreen main{padding:0;max-width:680px;margin:auto}
+.homeScreen header{padding:9px 2px 15px;border:0}
+.evHome .tile{width:100%;margin:0;box-shadow:none;border:0;padding:19px 22px 15px;background:var(--card);border-radius:26px 26px 0 0}
+.evHome .tile .line>b{font-size:20px;letter-spacing:-.03em}
+.evHome .homeHero{display:flex;align-items:center;gap:12px}
+.evHome .left{flex:1}
+.evHome .left strong{font-size:clamp(34px,6vw,48px)}
+.evHome .left small{font-size:16px;margin:1px 0 8px}
+.evHome .left>span{font-size:14px;color:var(--lilac)}
+.evHome .miniCar{width:53%;margin:10px 0 0;aspect-ratio:2.1}
+.evHome .miniCar .auto{width:78%}
+.evHome .tile .go{display:flex;justify-content:space-between;font-size:14px;margin-top:12px}
+.evHome .tile .gauge{height:7px;margin:15px 0 10px}
+.evHome .summaryCost{border:none;border-top:1px solid var(--line);border-radius:0 0 26px 26px;margin:0 0 16px}
+.evHome .summaryCost b{font-size:21px}
+.evHome .attention{color:var(--gold);margin-top:8px}
+.evHome .tile .small{font-size:13px}
+.homeScreen .brand{cursor:default}
+.floors{min-height:90px}
+.floors>button{padding:16px}
+@container (min-width:920px){
+ .widePlan.homeScreen main{max-width:1160px;display:grid;grid-template-columns:1fr 1.38fr;gap:22px;align-items:start}
+ .widePlan .floors{grid-column:2}
+ .widePlan.homeScreen header{padding-top:2px}
+ .widePlan .evHome .summaryCost button{padding:0 9px;align-items:center}
+ .widePlan .evHome .summaryCost button span{font-size:13px}
+}
+@media(max-width:640px){
+ .evHome .tile{padding:15px 17px}
+ .evHome .left>span,.evHome .tile .small{font-size:12px}
+ .evHome .left small{font-size:14px}
+ .evHome .miniCar{width:52%;aspect-ratio:1.75}
+ .evHome .miniCar .auto{width:88%}
+ .evHome .summaryCost b{font-size:18px}
+ .homeScreen main{padding:0}
+ .evHome .tile .line>b{font-size:18px}
+}
+@media(max-width:360px){.evHome .tile{padding:12px}.evHome .left>span{font-size:11px}.evHome .tile .small{font-size:10px}}
+@container (max-width:480px){
+ .evHome .tile{padding-inline:15px}
+ .evHome .summaryCost button{font-size:12px;align-items:center;padding:0 2px}
+ .evHome .summaryCost button b{font-size:18px}
+ .evHome .tile .small{font-size:12px}
+}
+
+.shortcuts{display:none}
+@container (min-width:920px){
+ .widePlan.homeScreen .shortcuts{display:block;padding:5px 20px}
+}
+.evHome .miniCar .auto{top:50%}
+.evHome .miniCar{aspect-ratio:1.93}
+@media(max-width:640px){.evHome .miniCar{aspect-ratio:1.7}}
+.ev-surface[aria-busy=true]{opacity:.75}
+
+@media(min-width:700px){
+ @container (max-width:640px){
+  nav{position:sticky;top:66px;left:auto;right:auto;bottom:auto;margin-bottom:12px}
+ }
+}

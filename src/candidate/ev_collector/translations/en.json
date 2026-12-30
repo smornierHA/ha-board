@@ -1,0 +1,64 @@
+{
+  "title": "Maison EV",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passive collection",
+        "data": {
+          "battery": "Renault battery level",
+          "capacity_kwh": "Usable capacity (kWh)",
+          "efficiency_percent": "Estimated efficiency (%)",
+          "target_soc": "Advisory target (%)",
+          "max_input_kw": "Maximum AC power (kW)",
+          "price": "Home price including tax (€/kWh)",
+          "since": "Price effective from"
+        },
+        "description": "Read five native Renault sensors. No control. Home prices only apply to confirmed home sessions."
+      }
+    },
+    "abort": {
+      "already_configured": "Vehicle already configured."
+    },
+    "error": {
+      "price_date": "Enter both a price and an effective date.",
+      "missing_sensors": "Choose a Renault battery with all five sensors enabled."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Passive collection",
+        "data": {
+          "capacity_kwh": "Usable capacity (kWh)",
+          "efficiency_percent": "Estimated efficiency (%)",
+          "target_soc": "Advisory target (%)",
+          "max_input_kw": "Maximum AC power (kW)",
+          "price": "Home price including tax (€/kWh)",
+          "since": "Price effective from",
+          "readers": "View vehicle and costs (read only)"
+        }
+      }
+    },
+    "error": {
+      "price_date": "Enter both a price and an effective date."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "health": {
+        "name": "Collection status",
+        "state": {
+          "error": "Local error",
+          "review": "Review needed",
+          "listening": "Listening, data available",
+          "consolidating": "Consolidating",
+          "stale": "Stale",
+          "source_missing": "Source unavailable",
+          "conflict": "Conflict",
+          "incomplete": "Incomplete data",
+          "stopped": "Stopped"
+        }
+      }
+    }
+  }
+}

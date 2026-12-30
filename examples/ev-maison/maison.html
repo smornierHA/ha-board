@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Maison · Mon véhicule · Véhicule 0.5.0 · Alertes 0.6.0</title>
+<style>
+*{box-sizing:border-box}
+body{--ha-card-background:#292730;--primary-text-color:#fbf9fc;--secondary-text-color:#c0bbc8;--card-background-color:#292730;--ha-card-border-radius:26px;margin:0 auto;padding:0 12px 20px;max-width:1184px;background:linear-gradient(145deg,#322c39,#1c1b22 70%);min-height:100vh;color:#c0bbc8;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body.day{--ha-card-background:#fff;--primary-text-color:#30283b;--secondary-text-color:#685e76;--card-background-color:#fff;background:linear-gradient(145deg,#ebe6f4,#f6f7fa);color:#61546b}
+body:has(home-plan-ev-card[detail]){max-width:none;padding:0}
+home-plan-ev-card[detail]+footer{display:none}
+footer{padding:18px 12px 10px;text-align:center;line-height:1.55}
+@media(min-width:950px){body{padding-top:26px}}
+</style></head>
+<body><noscript>Ouvrir cette maquette dans un navigateur avec JavaScript activé.</noscript>
+<home-plan-ev-card></home-plan-ev-card>
+<footer>Maison · Véhicule 0.5.0 · Alertes 0.6.0<br>Plan et données simulés · Aucun envoi</footer>
+<script type="module">{{plan}}</script>
+<script type="module">{{card}}</script>
+<script type="module">{{host}}</script>
+</body></html>

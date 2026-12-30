@@ -1,0 +1,16 @@
+{
+  "vehicle": "demo-a",
+  "zone": "Europe/Paris",
+  "as_of": "2032-05-04T17:16:00Z",
+  "capacity_kwh": 40,
+  "efficiency": 0.80,
+  "target_soc": 85,
+  "tariffs": [{"since": "2032-01-01T00:00:00Z", "eur_per_kwh": 0.30}],
+  "readings": [
+    {"source": "2032-05-04T17:00:00Z", "received": "2032-05-04T17:00:30Z", "soc": 42, "plug": "unplugged", "charge": "not_in_charge"},
+    {"source": "2032-05-04T17:05:00Z", "received": "2032-05-04T17:05:30Z", "soc": 42, "plug": "plugged", "charge": "charge_in_progress", "remaining": 150},
+    {"source": "2032-05-04T17:10:00Z", "received": "2032-05-04T17:10:30Z", "soc": 43, "plug": "plugged", "charge": "charge_in_progress", "remaining": 145},
+    {"source": "2032-05-04T17:15:00Z", "received": "2032-05-04T17:15:30Z", "soc": 44, "plug": "plugged", "charge": "charge_ended", "remaining": 145}
+  ],
+  "evidence": [{"start": "2032-05-04T17:05:00Z", "location": "home"}]
+}

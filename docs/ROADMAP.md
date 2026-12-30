@@ -71,3 +71,22 @@ Le chantier MAP/Core, Livebox (`smornierHA/hass-livebox-component`, branche `liv
 - [Migration et rollback ciblés](HACS.md#migration-météo-020-rc1) : conserver Personnes avant météo, une ressource par module. Rollback disponible, non exécuté.
 - Documentation de distribution à aligner avant publication ; informations HACS et recette à relire après déploiement selon [HACS.md](HACS.md#documentation-à-chaque-livraison).
 - Suite : #13 Garage puis #14 Portail. #10 reste au backlog ; aucune adoption complète du socle RC.8.
+
+## Suivi des recharges · lot indépendant du 27 décembre 2026
+
+| Version véhicule | Périmètre | Critère de passage |
+|---|---|---|
+| [0.1.4](EV-CHARGING.md) | Relecture hors ligne, coûts, provenance et cumuls | Tests synthétiques, CI du candidat, validation des hypothèses |
+| [0.1.5](EV-HISTORY.md) | Correction des pics, pauses et doublons. Adaptateur HA, registre SQLite révisable en local | Vérifier les observations lors de la prochaine charge naturelle |
+| [0.2.0](EV-SUPERVISION.md) | Supervision et aperçus iPhone simulés | Étalonner les seuils de fraîcheur et la prévision. Observer les éventuels doublons |
+| [0.3.0](EV-PREVIEW.md) | Maquette interactive, périodes, tarifs et corrections fictives | Valider le parcours mobile et la lecture des coûts avant de retenir l’interface |
+| [0.3.1](EV-PREVIEW.md) | Consolidation tardive, objectif et réarmement, modes indépendants, montants et simulateur | Vérifier la lisibilité et la saisie tactile sur appareil |
+| [0.4.0](EV-COLLECTOR.md) | Collecte passive de référence `8d81784` validée par le responsable de l’installation | Maintenir cette version. Analyser la première recharge naturelle sur copie privée |
+| [0.5.0](EV-MAISON.md) | Carte composée, historique révisable, consultation restreinte, diagnostics et estimation conditionnelle | Valider le parcours tactile et [le plan commun](EV-INSTALLATION.md) avant changement |
+| [0.5.1](EV-GARAGE.md) | Garage intégré aux niveaux du plan, quatre onglets, accès par véhicule | Contrôler sur copie privée puis sur la cible. Revalider après toute évolution du plan |
+| [0.6.0](EV-IPHONE.md) | Serveur commun, douze types de propositions, destinataires et plage locale. [Transport distinct sur inscription confirmée](EV-DELIVERY.md) | Core cible qualifié en laboratoire. Vérifier le routage et la réception sur une seule cible avant activation |
+| [0.5.2 et 0.6.1](EV-CONTINUITY.md) | Veille, retard, mois provisoire, origine déclarée et alertes rapprochées | Contrôler séparément le tableau de bord puis la reprise du service et les totaux après clôture |
+| [Garage 0.5.5 et collecteur 0.6.2](EV-CONTINUITY.md) · 30 décembre 2026 | Une ligne de recharge dès le départ, estimation conservée, confirmation administrative de fin et alertes par recharge physique | Vérifier le franchissement de minuit, la réouverture après redémarrage, la clôture persistante et les trois cumuls sans doublon ni renvoi historique |
+| Suite proposée | Caractériser la cadence, les lacunes et le coût de stockage | Ne calibrer le rendement qu’avec les kWh réellement mesurés à la prise |
+
+Le moteur reste indépendant de la carte. Toute commande physique reste hors périmètre. Chaque destinataire doit être vérifié avant activation des envois.

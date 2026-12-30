@@ -1,0 +1,25 @@
+configure_delivery:
+  name: "Notifications iPhone"
+  description: "État sans modification si le champ d’activation est absent. L’activation remplace les destinataires et n’autorise que quatre types de messages privés. La désactivation révoque tous les appareils de cette entrée."
+  fields:
+    entry_id:
+      name: "Entrée du collecteur"
+      selector:
+        config_entry:
+          integration: ev_collector
+    recipient:
+      name: "Destination mobile_app sans le préfixe notify."
+      selector:
+        text:
+    recipients:
+      name: "Liste de destinations confirmées en remplacement du champ individuel"
+      selector:
+        object:
+    enabled:
+      name: "Activer ou révoquer les envois"
+      selector:
+        boolean:
+    confirmed:
+      name: "Réception du test confirmée sur chaque appareil"
+      selector:
+        boolean:
